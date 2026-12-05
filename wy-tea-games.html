@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>茶水間復古遊戲 預覽</title>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>茶水間復古遊戲 預覽</title>
 <style>
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}body{margin:0;background:#0b1f2f;overflow:hidden;font-family:'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#4A3420;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:6px}
@@ -9,8 +9,8 @@
 .rule{height:3px;background:linear-gradient(90deg,#E9C46A,#C08A2E);margin:12px 88px 12px 0;border-radius:2px}
 .foot{margin-top:12px;padding:7px 0;border-radius:12px;background:#F3E2B8;text-align:center;font:800 12.5px sans-serif;color:#8A6424}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:9px 0;border-radius:20px;border:2px solid #E2C88C;background:#FFF8EA;color:#8A6424;font:900 13px sans-serif}.tabs button.on{background:linear-gradient(#FFEFB8,#E9C46A 50%,#C9963C);color:#4A3420;border-color:#C08A2E}
-.big{width:100%;padding:13px 0;border:0;border-radius:24px;background:#1F6B4F;color:#fff;font:900 16px sans-serif;box-shadow:0 4px 0 #0f3f2e;margin-top:10px}
-.who{display:flex;gap:10px;align-items:center;background:#E9F6EF;border:1.5px solid #9ED3B8;border-radius:14px;padding:8px 10px;margin-top:8px}.who img{width:52px}.who b{display:block;font:900 13px sans-serif;color:#1F6B4F}.who span{font:700 13px/1.45 sans-serif}
+.big{width:100%;padding:13px 0;border:0;border-radius:24px;background:#5277CC;color:#fff;font:900 16px sans-serif;box-shadow:0 4px 0 #0f3f2e;margin-top:10px}
+.who{display:flex;gap:10px;align-items:center;background:#EAF0FB;border:1.5px solid #A9BDE8;border-radius:14px;padding:8px 10px;margin-top:8px}.who img{width:52px}.who b{display:block;font:900 13px sans-serif;color:#5277CC}.who span{font:700 13px/1.45 sans-serif}
 
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,251,242,.93);border-radius:18px;padding:16px}
 .ov.lcd{background:rgba(169,194,74,.96);border-radius:6px}
@@ -21,10 +21,10 @@
 .lcd .res .rule2{color:#2E3B12}
 .say{display:flex;gap:8px;align-items:center;background:#FFF8EA;border:1.5px solid #E2C88C;border-radius:14px;padding:6px 10px;text-align:left}.say img{width:46px}.say span{font:800 13px/1.45 sans-serif;color:#4A3420;word-break:keep-all}
 .bar{display:flex;justify-content:space-between;font:900 15px sans-serif;color:#1A2C66;margin-bottom:6px;padding:0 4px}
-.res .who{text-align:left;width:100%}.res .who b{font:900 13px sans-serif;color:#1F6B4F;display:block}.res .who span{font:700 13px/1.45 sans-serif}
+.res .who{text-align:left;width:100%}.res .who b{font:900 13px sans-serif;color:#5277CC;display:block}.res .who span{font:700 13px/1.45 sans-serif}
 #snPromo .who{margin-top:10px}
 .hint{margin-top:6px;text-align:center;font:700 12.5px sans-serif;color:#8A6424}
-.nokia{margin:0 auto;width:300px;padding:18px 18px 16px;border-radius:46px 46px 70px 70px;background:radial-gradient(120% 80% at 30% 10%,#E6F4EC,#9ED3B8 55%,#5FA98A);box-shadow:inset 0 -8px 0 #3E8A6C,inset 0 4px 0 #fff8,0 6px 0 #C08A2E,0 10px 16px #0005;border:3px solid #E9C46A}
+.nokia{margin:0 auto;width:300px;padding:18px 18px 16px;border-radius:46px 46px 70px 70px;background:radial-gradient(120% 80% at 30% 10%,#E6F4EC,#A9BDE8 55%,#5FA98A);box-shadow:inset 0 -8px 0 #3E8A6C,inset 0 4px 0 #fff8,0 6px 0 #C08A2E,0 10px 16px #0005;border:3px solid #E9C46A}
 .lcdwrap{position:relative;width:252px;height:300px;margin:0 auto;border-radius:10px;padding:0;background:#2E3B12;box-shadow:0 0 0 6px #1F4D45,0 0 0 9px #E9C46A}
 #sn{display:block;width:252px;height:300px;border-radius:6px;touch-action:none}
 .pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin-top:16px}
@@ -280,4 +280,4 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
 <script>/* v514 網站內嵌 */(function(){const Q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(!Q.has('embed'))return;document.body.classList.add('emb');
 const card=document.querySelector('.card');if(card){const x=document.createElement('button');x.className='xcl';x.setAttribute('aria-label','關閉');x.textContent='×';x.onclick=()=>{try{const st=document.getElementById('stage');if(st)st.innerHTML=''}catch(e){}parent.postMessage('wy2fClose','*')};card.append(x)}
 /* v515 視窗一定完整放進框內：內容比框高就等比縮小，標題列和關閉鈕不會被切掉 */const fit=()=>{if(!card)return;card.style.transform='none';const h=card.scrollHeight+12,w=card.offsetWidth+8;const k=Math.min(1,innerHeight/h,innerWidth/w);card.style.transform=k<1?'scale('+k+')':'none';card.style.marginTop=k<1?'4px':(Math.max(4,(innerHeight-h)/2))+'px'};fit();addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200);
-const g=+Q.get('g')||0,b=document.querySelectorAll('.tabs button');if(b[g])b[g].click();const t=document.querySelector('.hd b');if(t)t.textContent=g===1?'貪食有法度':'彈珠有法度';const sm=document.querySelector('.hd small');if(sm)sm.textContent='德威陽 2 樓茶水間';})();</script></body></html>
+const g=+Q.get('g')||0,b=document.querySelectorAll('.tabs button');if(b[g])b[g].click();const t=document.querySelector('.hd b');if(t)t.textContent=g===1?'貪食有法度':'彈珠有法度';const sm=document.querySelector('.hd small');if(sm)sm.textContent='德威陽 2 樓茶水間';})();</script><script src="wy-letter-lite.js?v=524"></script><script src="wy-linelink.js?v=542"></script></body></html>
