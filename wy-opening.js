@@ -33,7 +33,7 @@ export function setupOpening(T, c){
  @keyframes wyOpBtn{0%{opacity:0;transform:translate(-50%,20px)}100%{opacity:1;transform:translateX(-50%)}}
  @keyframes wyOpNudge{0%,100%{transform:translateX(-50%) scale(1);box-shadow:0 0 0 3px #fff,0 6px 0 3px #8A6224,0 0 0 0 #FFE7A8}50%{transform:translateX(-50%) scale(1.08);box-shadow:0 0 0 3px #fff,0 6px 0 3px #8A6224,0 0 26px 8px #FFE7A8}}
  #wyOp .point{position:absolute;left:50%;bottom:calc(9% + 62px + env(safe-area-inset-bottom));width:64px;height:64px;margin-left:-150px;opacity:0;transition:opacity .4s}
- #wyOp .point.on{opacity:1;animation:wyOpPt .8s infinite}
+ #wyOp .point,#wyOp .point.on{display:none}/* v546 陳老闆：律師函後面露出半個人頭像（提示用），拿掉 */
  @keyframes wyOpPt{50%{transform:translate(10px,8px)}}
  #wyOp .point img{width:64px;height:64px;filter:drop-shadow(0 3px 4px #0004)}
  #wyOp .point i{position:absolute;right:-16px;bottom:2px;width:0;height:0;border:9px solid transparent;border-left:14px solid #D9A84E}
@@ -105,7 +105,10 @@ export function setupOpening(T, c){
   const end=()=>{if(ended||!ov)return;ended=true;sk.classList.remove('on');window.__wyQuietUntil=performance.now()+5000;
    const C=[...ov.querySelectorAll('.cl')];C.forEach(el=>{el.style.transition='transform .7s cubic-bezier(.3,0,.3,1),opacity .5s';el.style.transform='none';el.style.opacity='1'});
    setTimeout(()=>{if(!ov)return;try{v.pause();v.removeAttribute('src');v.load()}catch(e){}v.remove();window.__wyPause3D=false;window.__wyVidGo=0;try{c.follow()}catch(e){}
-    setTimeout(()=>{if(!ov)return;C.forEach(el=>{const dx=+el.dataset.dx,dy=+el.dataset.dy;el.style.transition='';el.style.transform=`translate(${dx}vw,${dy}vh) scale(1.6)`;el.style.opacity='0'});setTimeout(done,1300)},250)},800)};
+    /* v546 陳老闆：雲散開接到訪客畫面那一段會卡：白雲還蓋著時，先把畫面要用的東西準備好，等畫面順了（連續幾張都快）才打開白雲；最多等 3 秒 */
+    const open=()=>{if(!ov)return;C.forEach(el=>{const dx=+el.dataset.dx,dy=+el.dataset.dy;el.style.transition='';el.style.transform=`translate(${dx}vw,${dy}vh) scale(1.6)`;el.style.opacity='0'});setTimeout(done,1300)};
+    const T0=performance.now();let pre=Promise.resolve();try{const R=c.renderer,S=c.scene&&c.scene();if(R&&S&&R.compileAsync)pre=R.compileAsync(S,c.camera)}catch(e){}
+    Promise.race([pre.catch(()=>{}),new Promise(r=>setTimeout(r,1500))]).then(()=>{let last=performance.now(),good=0;const chk=t=>{if(!ov)return;const dt=t-last;last=t;good=dt<40?good+1:0;if(good>=4||t-T0>3000){window.__wyQuietUntil=performance.now()+5000;open();return}requestAnimationFrame(chk)};requestAnimationFrame(chk)})},800)};
   v.onended=end;sk.onclick=end;setTimeout(()=>{if(!ended&&(v.paused||v.currentTime<.1))end()},4000);setTimeout(end,20000);return true}
  function stamp(){if(stamped)return;stamped=true;/* v545 開場影片：蓋章這一下先解鎖影片播放（手機需要手指點過才能有聲音播放） */try{const v=ov.querySelector('.vid');if(v){let off=false;try{off=localStorage.getItem('wy-sound')==='off'}catch(e){}v.muted=off;const p=v.play();if(p&&p.then)p.then(()=>{if(!window.__wyVidGo){v.pause();v.currentTime=0}}).catch(()=>{v.muted=true})}}catch(e){}clearTimeout(nudgeT);{const sk=ov.querySelector('.skip');if(sk)sk.style.display='none'}const L=ov.querySelector('.letter'),s=L.querySelector('.seal');L.querySelector('.slot').style.opacity=0;s.classList.add('down');ov.querySelector('.point').classList.remove('on');const go=ov.querySelector('.go');go.classList.add('gone');
   setTimeout(()=>{thud();sfx('done');L.classList.add('shk');confetti();

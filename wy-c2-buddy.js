@@ -4,20 +4,20 @@ export function setupBuddy(o) {
   const { T, buildChibi, prof, scale, track, scene, camera, canvas, stage } = o;
   const c = buildChibi(T, prof); c.group.scale.setScalar(scale);
   const g = new T.Group(); g.add(c.group); g.userData.wyNoLux = true; track(c, g);
-  g.scale.setScalar(.46); g.position.set(1.2, 0, .85); g.rotation.y = -.55; scene.add(g); window.__buddyG = g; // 完整站在訪客右邊
+  g.scale.setScalar(.46); g.position.set(2.15, 0, .85); g.rotation.y = 2.6;/* v546：轉過來面向訪客，看得到臉 */ scene.add(g); window.__buddyG = g; // 完整站在訪客右邊
   g.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(g); g.position.y -= bb.min.y; const headY = bb.max.y - bb.min.y;
     const st = document.createElement('style'); st.textContent = `
-  #wcBuddy{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);background:#FFF8EC;color:#1A2B4C;border-radius:14px;padding:6px 11px;font-size:12.5px;font-weight:700;line-height:1.45;letter-spacing:.5px;text-align:center;white-space:nowrap;box-shadow:0 0 0 2px #E7A8BC,0 6px 14px #8a5a4033;transition:opacity .2s}
+  #wcBuddy{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);background:#FFF8EC;color:#1A2B4C;border-radius:14px;padding:6px 11px;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:.3px;text-align:center;white-space:normal;width:max-content;max-width:170px;box-shadow:0 0 0 2px #E7A8BC,0 6px 14px #8a5a4033;transition:opacity .2s}
   #wyC2 .wcStage .wcTip{right:auto;left:8px}
   #wcBuddy small{display:block;font-size:9.5px;font-weight:600;color:#C06A8A;letter-spacing:1px}
-  #wcBuddy:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#FFF8EC;filter:drop-shadow(0 2px 0 #E7A8BC)}
+  #wcBuddy:after{content:"";position:absolute;left:var(--tl,50%);bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#FFF8EC;filter:drop-shadow(0 2px 0 #E7A8BC)}
   #wcBuddy.pop{animation:wcBp .35s cubic-bezier(.3,1.7,.5,1)}@keyframes wcBp{0%{transform:translate(-50%,-100%) scale(.6)}100%{transform:translate(-50%,-100%)}}`;
   document.head.appendChild(st);
   const b = document.createElement('div'); b.id = 'wcBuddy'; stage.appendChild(b);
   const LINES = ['這個造型幫您登記好了！', '這套很有精神，記下來！', '這樣很亮眼，登記！', '幫您記在平板上囉！', '想再換也可以喔'];
   let li = -1, tmr = 0;
   // 停手後才反應：往前跳一下、揮手、講一句，講完縮回角落
-  const HOME = { x: 1.2, z: .85, s: .46 }, OUT = { x: 1.02, z: 1.05, s: .5 }; let k = 0, kTo = 0, hideT = 0;
+  const HOME = { x: 2.15, z: .85, s: .46 }, OUT = { x: 2.0, z: 1.05, s: .5 }; let k = 0, kTo = 0, hideT = 0;
   const say = (t, wave = true) => { b.innerHTML = '<small>夢奇奇飼養者</small>' + t; b.style.opacity = 1; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (wave) { c.wave(); c.hop(); kTo = 1 } clearTimeout(hideT); hideT = setTimeout(() => { kTo = 0; b.style.opacity = 0 }, 2600) };
   say('我來幫您辦入島登記！', false); clearTimeout(hideT); hideT = setTimeout(() => { b.style.opacity = 0 }, 3500);
   const panel = document.querySelector('#wyC2 .wcPanel');
@@ -27,14 +27,15 @@ export function setupBuddy(o) {
   // 必填都完成（開始探索按鈕變可按）時說最後一句，接到律師函
   const sb = document.getElementById('startExplore');
   if (sb) { let was = sb.disabled; new MutationObserver(() => { if (was && !sb.disabled) { clearTimeout(tmr); say('登記完成！<br>德威陽要發函給您囉') } was = sb.disabled }).observe(sb, { attributes: true, attributeFilter: ['disabled'] }) }
-  const v = new T.Vector3();
+  const v = new T.Vector3(), cv = new T.Vector3(), vb = new T.Box3(); let fr = 0, visR = 0;
   (function loop() {
     if (!g.parent) { b.remove(); return }
     requestAnimationFrame(loop);
     k += (kTo - k) * .14; g.position.x = HOME.x + (OUT.x - HOME.x) * k; g.position.z = HOME.z + (OUT.z - HOME.z) * k; g.scale.setScalar(HOME.s + (OUT.s - HOME.s) * k);
     v.set(g.position.x, g.position.y + headY * 1.02, g.position.z).project(camera);
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return;
-    const bw = b.offsetWidth || 120; let x = (v.x * .5 + .5) * w; x = Math.max(bw / 2 + 4, Math.min(w - bw / 2 - 4, x));
+    /* v546：量出訪客在畫面上的右邊界，對話框一律放在它右邊，保證不壓到訪客 */ if (!(fr++ % 20)) { visR = 0; for (const ch of scene.children) { if (ch === g || !ch.isObject3D || ch.isLight || (ch.isMesh && ch.geometry && ch.geometry.type === 'RingGeometry')) continue; vb.setFromObject(ch); if (vb.isEmpty() || vb.max.y - vb.min.y < .5) continue; for (let i = 0; i < 8; i++) { cv.set(i & 1 ? vb.max.x : vb.min.x, i & 2 ? vb.max.y : vb.min.y, i & 4 ? vb.max.z : vb.min.z).project(camera); visR = Math.max(visR, (cv.x * .5 + .5) * w) } } b.style.maxWidth = Math.max(110, Math.min(170, w - visR - 12)) + 'px' }
+    const bw = b.offsetWidth || 120; const bx = (v.x * .5 + .5) * w; /* v546 陳老闆：對話框不要壓到訪客：一律靠右上角，尾巴指向夢奇奇飼養者 */ const x = w - bw / 2 - 6; b.style.setProperty('--tl', Math.max(14, Math.min(bw - 14, bx - (x - bw / 2))) + 'px');
     b.style.left = x + 'px'; b.style.top = Math.max(b.offsetHeight + 4, (-v.y * .5 + .5) * h - 4) + 'px';
   })();
   return { remove() {
