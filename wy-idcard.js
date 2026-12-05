@@ -10,7 +10,7 @@ function firstDate(){let d=localStorage.getItem('wyIdDate');if(!d){const t=new D
 export function cardData(){const p=prof();const V=visited();const pe=persona();return{name:(p.name||'島民').slice(0,8),kind:KIND[p.industry]||'上班族島民',title:titleOf(V.length),date:firstDate(),done:V.length,persona:pe.name,pdesc:pe.desc}}
 function opts(d,t){return{pc:'x',bb:[0,0,1,1],bg:'cd',night:false,badges:'panel',spin:true,fantasy:true,t,...d}}
 let busy=false;
-function hint(){/* v534：島民證「待鑑定」點了直接開始鑑定，不用走到 3F（陳老闆 12-01 同意） */import('./wy-persona.js?v=546').then(m=>m.openPersona()).catch(e=>console.error(e))}
+function hint(){/* v534：島民證「待鑑定」點了直接開始鑑定，不用走到 3F（陳老闆 12-01 同意） */import('./wy-persona.js?v=551').then(m=>m.openPersona()).catch(e=>console.error(e))}
 export async function openIdCard(first){if(busy)return;busy=true;
  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(14,20,40,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;opacity:0;transition:opacity .35s';
  const hd=document.createElement('div');hd.textContent=first?'恭喜！您的島民證核發了':'我的島民證';hd.style.cssText='color:#FFE7B0;font-weight:900;font-size:18px;letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.5)';

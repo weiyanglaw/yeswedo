@@ -58,7 +58,7 @@ export async function openFriend(code){
 const CSS=`#wyPs{position:fixed;inset:0;z-index:99970;background:rgba(14,20,40,.72);display:flex;align-items:center;justify-content:center;padding:14px}
 #wyPs .pc{width:min(380px,94vw);max-height:90vh;overflow:auto;background:linear-gradient(#FFF9EC,#F6EBD3);border:3px solid #C9A66B;border-radius:22px;box-shadow:0 14px 44px rgba(0,0,0,.45);padding:18px 16px 16px;color:#3A2E22;text-align:center}
 #wyPs h2{margin:2px 0 6px;color:#1A2750;font-size:20px;letter-spacing:1px}#wyPs p{margin:6px 0;font-size:14.5px;line-height:1.75}
-#wyPs .bk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}#wyPs .bk button{border:0;border-radius:6px 12px 12px 6px;height:118px;color:#FFE7B0;font-weight:900;font-size:13px;box-shadow:inset 6px 0 0 rgba(0,0,0,.22),0 5px 0 rgba(0,0,0,.25);cursor:pointer;position:relative;writing-mode:vertical-rl;letter-spacing:3px}
+#wyPs .bk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}#wyPs .bk button{border:0;border-radius:6px 12px 12px 6px;height:136px;color:#FFE7B0;font-weight:900;font-size:13px;box-shadow:inset 6px 0 0 rgba(0,0,0,.22),0 5px 0 rgba(0,0,0,.25);cursor:pointer;position:relative;writing-mode:vertical-rl;letter-spacing:1px;line-height:1;white-space:nowrap}/* v551 書名五個字排成一直行，不換行 */
 #wyPs .bk button:active{transform:translateY(3px)}#wyPs .bk i{position:absolute;left:50%;top:10px;width:22px;height:22px;transform:translateX(-50%);background:#F2D488;-webkit-mask:url(wy-logo-mask.png) center/contain no-repeat;mask:url(wy-logo-mask.png) center/contain no-repeat}
 #wyPs .scr{margin:14px auto;width:86%;padding:18px 14px;background:linear-gradient(#FBF3DF,#F1E2BF);border-radius:6px;box-shadow:0 0 0 3px #C9A66B,0 8px 16px rgba(0,0,0,.2);position:relative;animation:wyPsOpen .9s cubic-bezier(.2,.8,.2,1) both;transform-origin:50% 0}
 #wyPs .scr:before,#wyPs .scr:after{content:'';position:absolute;left:-12px;right:-12px;height:14px;border-radius:8px;background:linear-gradient(#8A5A1C,#D9AE55,#8A5A1C)}#wyPs .scr:before{top:-10px}#wyPs .scr:after{bottom:-10px}
@@ -100,7 +100,7 @@ async function result(){const k=judge(sc);const p=P21[k];const main=mainOf(sc);t
  shell(`${cert}<p style="color:#1A2750;font-weight:800">${first?'島民證已經更新了！找朋友來測，看看你們合不合？':'島民證已經更新了'}</p><div class="row"><button class="bt a" data-a="share">分享給朋友測</button><button class="bt b" data-a="card">看島民證</button></div><div class="row"><button class="bt b" data-a="again">再鑑定一次</button><button class="bt b" data-a="x" style="background:#F4ECDD;color:#4A3420">回到沙發區</button></div><p class="fine">趣味分類，非正式心理測驗或法律意見。</p>`)}
 function onClick(e){const b=e.target.closest('button');if(!b)return;tap();const a=b.dataset.a;
  if(a==='x')return close();if(a==='book')return scroll();if(a==='start'||a==='again')return start();
- if(a==='ans'){const t=qs[ix][2][+b.dataset.i];sc[t]++;ix++;return ix<8?ask():result()}
+ if(a==='ans'){if(ix>=8||!qs[ix])return;/* v551 最後一題連點兩下不出錯 */const t=qs[ix][2][+b.dataset.i];sc[t]++;ix++;return ix<8?ask():result()}
  if(a==='card'){close();window.wyIdCard&&window.wyIdCard.open();return}
  if(a==='share'){shareMine(b);return}
  if(a==='fshare'||a==='enter'){const nm=(document.getElementById('wyPsNm')||{}).value||'';sendVisit(nm);if(nm.trim()){try{const pr=JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}');if(!pr.name){window.__wyFriendName=nm.trim().slice(0,8)}}catch(e){}}if(a==='fshare'){shareMine(b);return}close();track('persona_friend_enter',{});window.__wyFriendEnter&&window.__wyFriendEnter();return}}
