@@ -236,6 +236,10 @@ function openMachine(mi) {
     }, 650);
   };
 }
+/* v550 陳老闆：從哪個方向靠近扭蛋機都一樣，鏡頭自己滑到扭蛋機正前方（動森、寶可夢互動的做法） */
+function machFrame(M) { const g = M.g; g.updateMatrixWorld(true); const q = g.getWorldQuaternion(new T.Quaternion()); const fr = new T.Vector3(0, 0, 1).applyQuaternion(q); fr.y = 0; fr.normalize(); const rx = new T.Vector3(1, 0, 0).applyQuaternion(q); rx.y = 0; rx.normalize(); const gp = g.getWorldPosition(new T.Vector3()); let H = M.__H; if (!H) { try { const bb = new T.Box3().setFromObject(g); H = Math.max(3, Math.min(9, bb.max.y - bb.min.y)) } catch (e) { H = 6 } M.__H = H } return { fr, rx, gp, H } }
+function camFront(M, ms) { try { const { fr, rx, gp, H } = machFrame(M); const D = Math.max(8.5, H * 1.45); const c = gp.clone().addScaledVector(fr, D).addScaledVector(rx, -D * .22); c.y = gp.y + H * .62; const L = gp.clone().addScaledVector(fr, .6); L.y = gp.y + H * .42; window.wyCamTo && window.wyCamTo([c.x, c.y, c.z], [L.x, L.y, L.z], ms || 600) } catch (e) { } }
+let camWatch = 0; function camWatchStart() { clearInterval(camWatch); let n = 0; camWatch = setInterval(() => { if (!ov && !showing) { if (++n >= 2) { clearInterval(camWatch); try { window.wyCamBack && window.wyCamBack() } catch (e) { } } } else n = 0 }, 300) }
 /* v542 出蛋演出（12-03 定稿五點）：鏡頭對準出口；金蛋門晃兩下；彈兩下、長腳、抖一抖、轉身眨眼；金蛋反光掃過；機內滾不超過 2 秒 */
 let showing = false;
 function spinShow(M, egg, done0) {
@@ -246,11 +250,12 @@ function spinShow(M, egg, done0) {
   const q = g.getWorldQuaternion(new T.Quaternion()); const fr = new T.Vector3(0, 0, 1).applyQuaternion(q); fr.y = 0; fr.normalize(); const sd = new T.Vector3(-fr.z, 0, fr.x);
   const gp = g.getWorldPosition(new T.Vector3()); let land = gp.clone().addScaledVector(fr, 2.25).addScaledVector(sd, .35);
   /* 蛋落在角色腳前（12-03 定）；鏡頭從側面同時看到出口、蛋和角色 */
-  try { const ac = ctx.actor(); const ap = ac.getWorldPosition(new T.Vector3()); const v = new T.Vector3(dp.x - ap.x, 0, dp.z - ap.z); const L = v.length(); if (L > 1.6 && L < 7) { v.normalize(); land = ap.clone().addScaledVector(v, Math.min(1.1, L * .45)) } } catch (e) { }
+  try { const ac = ctx.actor(); const ap = ac.getWorldPosition(new T.Vector3()); const v = new T.Vector3(dp.x - ap.x, 0, dp.z - ap.z); const L = v.length(); const inFront = (ap.x - gp.x) * fr.x + (ap.z - gp.z) * fr.z > 1.2; if (inFront && L > 1.6 && L < 7) { v.normalize(); land = ap.clone().addScaledVector(v, Math.min(1.1, L * .45)) } } catch (e) { }
   land.y = (() => { try { return ctx.surfaceY(land.x, land.z) } catch (e) { return gp.y } })() + .05;
   const mid = new T.Vector3((dp.x + land.x) / 2, 0, (dp.z + land.z) / 2); const ax = new T.Vector3(land.x - dp.x, 0, land.z - dp.z).normalize(); let sv = new T.Vector3(-ax.z, 0, ax.x); const rx = new T.Vector3(1, 0, 0).applyQuaternion(q); if (sv.dot(rx) > 0) sv.negate(); // 鏡頭在主打小牌的另一側，不會被擋
   const sg = M.sign ? M.sign.getWorldPosition(new T.Vector3()) : null; if (sg && sv.dot(new T.Vector3(sg.x - mid.x, 0, sg.z - mid.z)) > 0) sv.negate();
-  try { window.wyCamTo && window.wyCamTo([mid.x + sv.x * 8.2 + ax.x * 1.6, land.y + 4.0, mid.z + sv.z * 8.2 + ax.z * 1.6], [mid.x, land.y + 1.3, mid.z], 900) } catch (e) { }
+  /* v550：鏡頭在扭蛋機正前方稍微偏一邊（主打小牌的另一側），整台機器、出口和蛋都看得到 */
+  try { const F = machFrame(M); const D = Math.max(8.5, F.H * 1.45); const side = F.rx.clone().multiplyScalar(-1); const c = mid.clone().addScaledVector(F.fr, D * .92).addScaledVector(side, D * .3); c.y = land.y + F.H * .55; window.wyCamTo && window.wyCamTo([c.x, c.y, c.z], [mid.x, land.y + F.H * .3, mid.z], 700) } catch (e) { }
   const o = EF.makeEgg(egg.t, egg.c[0], egg.c[1]); o.visible = false; const SC = 1.6; o.scale.setScalar(SC * .75); (g.parent || ctx.scene).add(o);
   const MB = M.m; const s0 = MB.scale.clone(); const r0 = M.door.userData.rest || 0; const gold = egg.t === 'r';
   const tW = 1.0, tR = 1.6, tWob = gold ? 1.0 : 0, tOpen = .25, tPop = 1.0, tLeg = 1.4;
@@ -695,7 +700,7 @@ export async function setupGacha(o) {
       let eb = null; if (o.onBridge) for (let s2 = 0; s2 <= 14; s2 += .25) { if (o.onBridge(mx + nx * s2, mz + nz * s2)) eb = s2; else if (eb !== null) break }
       const edge = eb !== null ? eb : smax; const GS = 1.85; /* 陳老闆：機台放大一點、誇張一點，但不擋路 */ const px = mx + nx * (edge - 2.4), pz = mz + nz * (edge - 2.4); const py = o.surfaceY(px, pz);
       const [a, b] = MACH[mi]; const g = new T.Group(); g.position.set(px, py, pz); g.rotation.y = Math.atan2(-nx, -nz); g.scale.setScalar(GS); o.scene.add(g);
-      try { o.addSolid && o.addSolid(px, pz, 2.05, 2.05) } catch (e) { }
+      try { o.addSolid && o.addSolid(px, pz, 1.7, 1.7) } catch (e) { }
       const M = { g, mi, cam: 'world', m: null, fk: null }; dressMachine(M, a, b); try { featSign(M) } catch (e) { } machines.push(M);
     } catch (e) { console.error('gacha place', e) }
   }
@@ -718,7 +723,7 @@ export async function setupGacha(o) {
     const cam = o.camNow(); if (!cam) return; const r = o.canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v, cam);
     const list = []; for (const M of machines) if (M.g.visible && (M.cam === cam.userData.wyKind || (M.cam === 'world' && cam === o.camera) || (M.cam === 'office' && cam === o.officeCam))) list.push(M.g);
     const hit = ray.intersectObjects(list, true)[0]; if (!hit) return; const k = hit.object.userData.wyGacha; e.stopPropagation();
-    const go = () => { if (k === 'store') openStore(); else openMachine(k) }; if (window.wyOneBusy && window.wyOneBusy('扭蛋', go)) return; go();
+    const go = () => { if (k === 'store') openStore(); else { const M = machines.find(x => x.mi === k); if (M && M.cam === 'world') { camFront(M, 600); camWatchStart() } openMachine(k) } }; if (window.wyOneBusy && window.wyOneBusy('扭蛋', go)) return; go();
   });
   setTimeout(attach, 400);
   setInterval(() => { try { if (INST && INST.fk !== festKey() && !showing) instBuild(); for (const M of machines) if (typeof M.mi === 'number') featSign(M) } catch (e) { } }, 10 * 60 * 1000);

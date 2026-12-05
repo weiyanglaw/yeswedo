@@ -513,7 +513,7 @@ export function setupFest(T, c, api){
   const bow=new T.Group();bow.position.set(0,-r,r*.25);for(const e of [-1,1]){const l=sph(r*.2,M('#C8342B'),1.3,.8,.5);l.position.x=e*r*.22;bow.add(l)}g.add(bow);return g}
  function candyCane(){const g=new T.Group();const H=1.9;for(let k=0;k<8;k++){const s=cyl(.09,.09,H/8,M(k%2?'#FFFFFF':'#E23B2E'),10);s.position.y=k*H/8+H/16;g.add(s)}const hook=new T.Mesh(new T.TorusGeometry(.28,.09,8,16,Math.PI),M('#E23B2E'));hook.position.set(.28,H,0);g.add(hook);return g}
  function buildXmas(){try{api.setSnow&&api.setSnow()}catch(e){}
-  const tp=[{x:-16.5,z:6}];const big=xmasTree(1.7);add(big,tp[0].x,tp[0].z);solid(tp[0].x,tp[0].z,3.2,3.2);
+  /* v550 陳老闆：巨型聖誕樹原本放在城堡左側通道，擋住去其他島的路；移到廣場前方左邊，不在任何主要走道上 */const tp=[{x:-5.2,z:20.4}];const big=xmasTree(1.25);add(big,tp[0].x,tp[0].z);solid(tp[0].x,tp[0].z,2.3,2.3);
   // v497 巨型聖誕樹：頂端金色 WY 星＋夜晚螺旋燈串
   {big.children.filter(o=>o.geometry&&o.geometry.type==='OctahedronGeometry').forEach(o=>o.visible=false);const sh=new T.Shape();for(let k=0;k<10;k++){const r=k%2?.28:.62,a=k/10*Math.PI*2+Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;k?sh.lineTo(x,y):sh.moveTo(x,y)}
    const star=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}),glowM('#FFD36E',1.0));star.position.set(0,5.25,-.08);big.add(star);
@@ -534,7 +534,7 @@ export function setupFest(T, c, api){
   // v497 薑餅人在廣場前圍圈跳舞
   {const gbM=M('#B5652B',{roughness:.6}),ic=M('#FFFFFF');const mk=()=>{const g=new T.Group();const bd=sph(.42,gbM,1,1.15,.45);bd.position.y=.95;g.add(bd);const hd=sph(.32,gbM,1,1,.5);hd.position.y=1.62;g.add(hd);for(const e of [-1,1]){const ey=sph(.045,ic);ey.position.set(e*.11,1.68,.15);g.add(ey);const lg=sph(.17,gbM,1,1.8,.5);lg.position.set(e*.2,.38,0);g.add(lg);const ar=sph(.15,gbM,1.9,.9,.5);ar.position.set(e*.5,1.1,0);ar.userData.arm=e;g.add(ar)}
     const sm=new T.Mesh(new T.TorusGeometry(.1,.02,4,10,Math.PI),ic);sm.rotation.z=Math.PI;sm.position.set(0,1.56,.16);g.add(sm);for(let k=0;k<3;k++){const bt=sph(.055,M(['#E23B2E','#2F8F4E','#E23B2E'][k]));bt.position.set(0,1.15-k*.2,.19);g.add(bt)}const bow=sph(.09,M('#E23B2E'),1.6,.7,.6);bow.position.set(0,1.33,.17);g.add(bow);g.scale.setScalar(1.25);return g};
-   const cx3=-4.6,cz3=20.2;const men=[];for(let k=0;k<5;k++){const m=mk();root.add(m);men.push(m)}solid(cx3,cz3,1.9,1.9);
+   const cx3=4.8,cz3=19.6;/* v550：讓位置給巨型聖誕樹，移到廣場前方右邊 */const men=[];for(let k=0;k<5;k++){const m=mk();root.add(m);men.push(m)}solid(cx3,cz3,1.9,1.9);
    movers.push(t=>{men.forEach((m,k)=>{const a=t*.7+k/5*Math.PI*2;const x=cx3+Math.cos(a)*1.6,z=cz3+Math.sin(a)*1.6;m.position.set(x,gy(x,z)+Math.abs(Math.sin(t*5+k))*.25,z);m.rotation.y=-a;m.children.forEach(o=>{if(o.userData.arm)o.rotation.z=o.userData.arm*(.4+Math.sin(t*6+k)*.5)})})})}
   const bulbs=[];const cols=['#FF5A5A','#FFD36E','#7FD0F2','#B8E986','#FFFFFF'];for(const yy of [7.2,10.2]){for(let k=0;k<=30;k++){const t=k/30;const x=-8+t*16;const z=castleFrontZ(x,yy)+.3;const y=yy-Math.sin(t*Math.PI)*.8;const b=sph(.13,glowM(cols[k%5],.9),1,1,1,8);add(b,x,z,y);bulbs.push(b)}}
   movers.push(t=>{const ph=Math.floor(t*2)%2;bulbs.forEach((b,k)=>{b.material.emissiveIntensity=((k+ph)%2)?1.2:.35})});
