@@ -24,10 +24,10 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
  /* 紋理全部為白底淺紋，與原本顏色相乘，所以顏色維持不變，只增加質感 */
  const T={
   marble:marble('#ffffff',['#e4e1dc','#ece4d6'],11,.4),
-  floor:marble('#ffffff',['#dedad3','#e9dfcd'],19,.45),
+  /* v545 陳老闆 12-05：地板改用牆面同一張大理石紋（共用一份，約省 5MB；顏色不變） */floor:null,
   wood:wood('#ffffff','#ddd0c4',71),
   velvet:velvetTex('#ffffff',97)
- };
+ };T.floor=T.marble.clone();
  const cache=new Map();
  function upgrade(m,isFloor){
   const id=m.uuid+(isFloor?'f':'');if(cache.has(id))return cache.get(id);

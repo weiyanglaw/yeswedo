@@ -1,0 +1,1 @@
+await (window.wyFontsReady||Promise.resolve());const m=await import('./wy-talk.js?v=524');m.openTalk({name:'夢奇奇飼養者',lines:['現在離開，這個遊戲會從頭開始喔。要先去扭蛋嗎？'],lang:'zh',onEnd:()=>{}});setTimeout(()=>{const l=document.querySelector(';

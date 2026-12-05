@@ -1,0 +1,38 @@
+// v542 一次一件事（陳老闆 12-03 17:51～19:11 定）：同一時間只做一件事，最不容易卡、不閃退
+// 正在玩時點了要跳去的事 → 信紙視窗「要先離開嗎？」；換場景（電梯、進出建築、回城堡）2～3 秒內按鈕變淡；自動出現的東西延後
+(function(){
+ const GAMES=['wy2fOv','wyLF','wy3B','wy3F','wy3L','wy3P','wy3U','wyPs','wyBench','wyJustice','wyJusticeLink','wy-lit-games','wyFee','wyFiling','wyMediation','wyMedicalExperience','wyMedRecords','wyFamPlay','wyBizPlay','wyFamilyExperience','wy410BusinessPanel','wyRC'];
+ const STAFF={castle:'夢奇奇飼養者',lit:'夢奇奇飼養者',med:'薪水掌門人',fam:'哈姆太郎',biz:'林律師',know:'哈姆太郎'};
+ const vis=e=>{if(!e||!e.isConnected)return false;const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden')return false;const r=e.getBoundingClientRect();return r.width>40&&r.height>40};
+ function playing(){if(window.__wyMagicOn)return{magic:1};for(const id of GAMES){const e=document.getElementById(id);if(vis(e))return{el:e,id}}return null}
+ window.wyIsPlaying=()=>!!playing()||document.body.classList.contains('wyMoving')||['wyGacha','wyEggDoc','wyTalk','wyOneAsk','wyDomeFr','wyBlimpOv'].some(id=>document.getElementById(id));
+ function isleNow(){try{const g=window.__wyGame;const r=g&&g.room?g.room():null;const n=typeof r==='number'?r:(g&&g.inside?g.inside():-1);return({1:'lit',2:'med',3:'fam',4:'biz',5:'know'})[n]||'castle'}catch(e){return'castle'}}
+ function closeGame(p){if(!p)return;if(p.magic){try{const b=[...document.querySelectorAll('#wyMagic button')].find(x=>/回到島上|離開|關閉/.test(x.textContent));if(b)b.click();else if(window.wyMagicExit)window.wyMagicExit()}catch(e){}return}
+  const el=p.el;const b=[...el.querySelectorAll('button,[role=button],.x,.close')].find(x=>/^(關閉|離開|回到島上|回到城堡|回島上|×|✕|X)$/.test((x.textContent||'').trim())||x.classList.contains('x')||x.classList.contains('close'));
+  if(b){b.click();setTimeout(()=>{if(vis(el)){try{el.style.display='none'}catch(e){}}},300)}else{try{el.style.display='none'}catch(e){}}}
+ let open=false;
+ function ask(label,go){if(open)return;open=true;const p=playing();const k=isleNow();
+  const sh=document.createElement('div');sh.id='wyOneAsk';sh.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(14,20,40,.45);font-family:WYRound,"Noto Sans TC",sans-serif';
+  const c=document.createElement('div');c.style.cssText='width:min(86vw,360px);padding:18px 18px 16px;text-align:center';
+  c.innerHTML='<h3 class="wyl-title" style="margin:2px 0 10px;font:900 22px WYRound">要先離開嗎？</h3><p style="margin:0 0 14px;font:800 16.5px/1.6 WYRound;color:#4A3420">'+STAFF[k]+'：現在離開，這個遊戲會從頭開始喔。要先去'+label+'嗎？</p><div style="display:flex;gap:10px;justify-content:center"><button type="button" data-a="stay" style="flex:1;max-width:140px;padding:11px 0;border-radius:999px;font:900 17px WYRound;border:0">繼續玩</button><button type="button" data-a="go" style="flex:1;max-width:140px;padding:11px 0;border-radius:999px;font:900 17px WYRound;border:0">離開</button></div>';
+  sh.appendChild(c);document.body.appendChild(sh);try{window.wyLetterDress&&window.wyLetterDress(c,k)}catch(e){}
+  sh.addEventListener('click',e=>{const b=e.target.closest('button');if(!b&&e.target!==sh)return;const a=b?b.dataset.a:'stay';sh.remove();open=false;try{window.wySfx&&window.wySfx('tap')}catch(err){}
+   if(a==='go'){closeGame(p);setTimeout(()=>{try{go&&go()}catch(err){console.error(err)}},350)}})}
+ /* 換場景時：等它跑完 */
+ let mvT=0;function moving(ms){document.body.classList.add('wyMoving');clearTimeout(mvT);mvT=setTimeout(()=>document.body.classList.remove('wyMoving'),ms||2600)}
+ window.wyMoving=moving;
+ const st=document.createElement('style');st.textContent='body.wyMoving .guRB,body.wyMoving .guBadge .guEm{opacity:.45!important;transition:opacity .2s}#wyOneToast{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:2147483001;padding:8px 16px;border-radius:999px;background:#1A2B4Ce6;color:#FFE7B0;border:2px solid #E6C27A;font:800 15px WYRound,"Noto Sans TC",sans-serif;pointer-events:none}';document.head.appendChild(st);
+ function toast(t){let d=document.getElementById('wyOneToast');if(!d){d=document.createElement('div');d.id='wyOneToast';document.body.appendChild(d)}d.textContent=t;d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.remove(),1600)}
+ /* 對外：要跳去做某件事前先問 */
+ window.wyOneBusy=function(label,go){if(document.body.classList.contains('wyMoving')){toast('到了再打開喔');return true}if(!playing())return false;ask(typeof label==='string'&&label.length<10?label:'那裡',go);return true};
+ /* 選單、Logo、律師函、島民證、我的收藏：在玩的時候點了先問 */
+ const LBL={guide:'看指南',letter:'看律師函',idcard:'看島民證',collection:'我的收藏',lightshow:'看燈光秀',sky:'',view:'',sound:'',help:''};
+ document.addEventListener('click',e=>{if(e.__wyOk)return;const t=e.target.closest&&e.target.closest('.guTile,.guMi');if(!t)return;const k=t.dataset.t||t.dataset.m;if(!LBL[k])return;
+  if(document.body.classList.contains('wyMoving')){e.stopImmediatePropagation();e.preventDefault();toast('到了再打開喔');return}
+  if(!playing())return;e.stopImmediatePropagation();e.preventDefault();ask(LBL[k],()=>{const ev=new MouseEvent('click',{bubbles:true});ev.__wyOk=1;t.dispatchEvent(ev)})},true);
+ /* 包裝：扭蛋、玻璃罩小島、相機 */
+ const wrap=(name,label)=>{const f=window[name];if(typeof f!=='function'||f.__wyOne)return false;const g=function(...a){if(window.wyOneBusy(label,()=>f.apply(this,a)))return;return f.apply(this,a)};g.__wyOne=1;window[name]=g;return true};
+ let tries=0;const iv=setInterval(()=>{tries++;wrap('wyGachaOpen','扭蛋');wrap('wyOpenDome','我的收藏');wrap('wyOpenPhoto','拍照');
+  const G=window.__wyGame;if(G&&!G.__wyOne){G.__wyOne=1;for(const k of['enter','leave','setFloor']){const f=G[k];if(typeof f==='function')G[k]=function(...a){moving(2600);return f.apply(this,a)}}}
+  if(tries>120)clearInterval(iv)},1000);
+})();

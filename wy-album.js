@@ -1,7 +1,7 @@
 // v507 拍照＋紀念相簿：五座島相機各開一個合照小遊戲（photo/<島>/index.html，iframe 全螢幕），
 // 拍好的照片自動收進「紀念相簿」（存在這支手機的瀏覽器裡）；五座島都拍到就出現「德威陽紀念套組」。知識島那格先空著。
 const KEY = 'wy507Album';
-const ISL = [['castle', '德威陽城堡', '#1E2A4F'], ['lit', '訴訟法律島', '#5A3420'], ['med', '醫療法律島', '#1F4A33'], ['fam', '家庭生活島', '#7E1E2A'], ['biz', '企業商務島', '#3E2160']];
+const ISL = [['castle', '德威陽城堡', '#1E2A4F'], ['lit', '訴訟法律島', '#5A3420'], ['med', '醫療法律島', '#1F4A33'], ['fam', '家庭生活島', '#7E1E2A'], ['biz', '企業商務島', '#3E2160'], ['know', '法律知識島', '#1E5F78']];
 const LINE = 'LINE：@wylaw　｜　官網：weiandyang.com';
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}') } catch (e) { return {} } };
 const store = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true } catch (e) { return false } };
@@ -43,10 +43,10 @@ function ensure() {
     else if (a === 'save') save(); else if (a === 'share') share(); else if (b.dataset.k) openOne(b.dataset.k); });
   addEventListener('message', e => { const d = e.data; if (!d || !d.wy507) return;
     if (d.t === 'close') closePhoto();
-    if (d.t === 'photo' && d.src) shrink(d.src).then(src => { const A = load(); const first = !A[ISL[d.k][0]]; A[ISL[d.k][0]] = src; if (!store(A)) { delete A.set; store(A) } if (first && ISL.every(i => A[i[0]])) setTimeout(() => { closePhoto(); openSet() }, 1800) }); });
+    if (d.t === 'photo' && d.src) shrink(d.src).then(src => { const A = load(); const first = !A[ISL[d.k][0]]; A[ISL[d.k][0]] = src; if (!store(A)) { delete A.set; store(A) } if (first && ISL.slice(0, 5).every(i => A[i[0]])) setTimeout(() => { closePhoto(); openSet() }, 1800) }); });
 }
 function shrink(src) { return new Promise(r => { const im = new Image(); im.onload = () => { const s = Math.min(1, 1000 / im.width); const c = document.createElement('canvas'); c.width = im.width * s | 0; c.height = im.height * s | 0; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); r(c.toDataURL('image/jpeg', .82)) }; im.onerror = () => r(src); im.src = src }) }
-export function openPhoto(i) { ensure(); const k = ISL[i] && ISL[i][0]; if (!k) return; frame.innerHTML = '<iframe allow="web-share" src="./ph-' + k + '.html?v=510"></iframe>'; frame.style.display = 'block'; try { window.wySfx && window.wySfx('open') } catch (e) { } }
+export function openPhoto(i) { ensure(); const k = ISL[i] && ISL[i][0]; if (!k) return; frame.innerHTML = '<iframe allow="web-share" src="./ph-' + k + '.html?v=542"></iframe>'; frame.style.display = 'block'; try { window.wySfx && window.wySfx('open') } catch (e) { } }
 function closePhoto() { if (!frame) return; frame.style.display = 'none'; frame.innerHTML = '' }
 function shell(title, sub, inner) {
   box.innerHTML = `<div class="c"><div class="br"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="x" data-a="close" aria-label="關閉">×</button></div><div class="bd"><h3>${title}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}</div></div>`;
@@ -62,11 +62,11 @@ export function openAlbum() {
 function openOne(k) { const A = load(), n = ISL.find(i => i[0] === k)[1]; cur = { url: A[k], name: '德威陽紀念照-' + n + '.jpg' };
   shell(n, '', `<img class="big" src="${A[k]}" alt="${n}"><div class="row"><button class="a" data-a="save">存到手機</button><button class="a" data-a="share">分享</button><button class="b" data-a="grid">回相簿</button></div><div class="toast" id="wyABt"></div>`) }
 function openSet() {
-  ensure(); const A = load(); if (!ISL.every(i => A[i[0]])) return openAlbum();
+  ensure(); const A = load(); if (!ISL.slice(0, 5).every(i => A[i[0]])) return openAlbum();
   const W = 1200, H = 1500, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
   g.fillStyle = '#FFFBF2'; g.fillRect(0, 0, W, H); g.fillStyle = '#1F2E5C'; g.fillRect(0, 0, W, 190); g.strokeStyle = '#E6C27A'; g.lineWidth = 10; g.strokeRect(18, 18, W - 36, H - 36);
   g.fillStyle = '#F6DC9A'; g.textAlign = 'center'; g.font = '900 72px "Noto Serif TC",serif'; g.fillText('德威陽紀念套組', W / 2, 105); g.font = '700 30px Georgia,serif'; g.fillText('WEIYANG 3D LAW ISLANDS', W / 2, 158);
-  const ims = ISL.map(i => { const im = new Image(); im.src = A[i[0]]; return im });
+  const ims = ISL.slice(0, 5).map(i => { const im = new Image(); im.src = A[i[0]]; return im });
   const logo = new Image(); logo.src = './office-logo-transparent.png';
   const draw = () => {
     const cells = [[60, 230], [620, 230], [60, 620], [620, 620], [340, 1010]], cw = 520, ch = 360;
