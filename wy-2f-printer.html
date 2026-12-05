@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>辦公室叛亂中 試玩</title>
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>辦公室叛亂中 試玩</title>
 <style>
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}body{margin:0;background:#0b1f2f;overflow:hidden;font-family:'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#4A3420;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:6px}
@@ -9,8 +9,8 @@
 .rule{height:3px;background:linear-gradient(90deg,#E9C46A,#C08A2E);margin:12px 88px 12px 0;border-radius:2px}
 .foot{margin-top:12px;padding:7px 0;border-radius:12px;background:#F3E2B8;text-align:center;font:800 12.5px sans-serif;color:#8A6424}
 .tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:9px 0;border-radius:20px;border:2px solid #E2C88C;background:#FFF8EA;color:#8A6424;font:900 13px sans-serif}.tabs button.on{background:linear-gradient(#FFEFB8,#E9C46A 50%,#C9963C);color:#4A3420;border-color:#C08A2E}
-.big{width:100%;padding:13px 0;border:0;border-radius:24px;background:#1F6B4F;color:#fff;font:900 16px sans-serif;box-shadow:0 4px 0 #0f3f2e;margin-top:10px}
-.who{display:flex;gap:10px;align-items:center;background:#E9F6EF;border:1.5px solid #9ED3B8;border-radius:14px;padding:8px 10px;margin-top:8px}.who img{width:52px}.who b{display:block;font:900 13px sans-serif;color:#1F6B4F}.who span{font:700 13px/1.45 sans-serif}
+.big{width:100%;padding:13px 0;border:0;border-radius:24px;background:#5277CC;color:#fff;font:900 16px sans-serif;box-shadow:0 4px 0 #0f3f2e;margin-top:10px}
+.who{display:flex;gap:10px;align-items:center;background:#EAF0FB;border:1.5px solid #A9BDE8;border-radius:14px;padding:8px 10px;margin-top:8px}.who img{width:52px}.who b{display:block;font:900 13px sans-serif;color:#5277CC}.who span{font:700 13px/1.45 sans-serif}
 
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,251,242,.93);border-radius:18px;padding:16px}
 .ov.lcd{background:rgba(169,194,74,.96);border-radius:6px}
@@ -21,10 +21,10 @@
 .lcd .res .rule2{color:#2E3B12}
 .say{display:flex;gap:8px;align-items:center;background:#FFF8EA;border:1.5px solid #E2C88C;border-radius:14px;padding:6px 10px;text-align:left}.say img{width:46px}.say span{font:800 13px/1.45 sans-serif;color:#4A3420;word-break:keep-all}
 .bar{display:flex;justify-content:space-between;font:900 15px sans-serif;color:#1A2C66;margin-bottom:6px;padding:0 4px}
-.res .who{text-align:left;width:100%}.res .who b{font:900 13px sans-serif;color:#1F6B4F;display:block}.res .who span{font:700 13px/1.45 sans-serif}
+.res .who{text-align:left;width:100%}.res .who b{font:900 13px sans-serif;color:#5277CC;display:block}.res .who span{font:700 13px/1.45 sans-serif}
 #snPromo .who{margin-top:10px}
 .hint{margin-top:6px;text-align:center;font:700 12.5px sans-serif;color:#8A6424}
-.nokia{margin:0 auto;width:300px;padding:18px 18px 16px;border-radius:46px 46px 70px 70px;background:radial-gradient(120% 80% at 30% 10%,#E6F4EC,#9ED3B8 55%,#5FA98A);box-shadow:inset 0 -8px 0 #3E8A6C,inset 0 4px 0 #fff8,0 6px 0 #C08A2E,0 10px 16px #0005;border:3px solid #E9C46A}
+.nokia{margin:0 auto;width:300px;padding:18px 18px 16px;border-radius:46px 46px 70px 70px;background:radial-gradient(120% 80% at 30% 10%,#E6F4EC,#A9BDE8 55%,#5FA98A);box-shadow:inset 0 -8px 0 #3E8A6C,inset 0 4px 0 #fff8,0 6px 0 #C08A2E,0 10px 16px #0005;border:3px solid #E9C46A}
 .lcdwrap{position:relative;width:252px;height:300px;margin:0 auto;border-radius:10px;padding:0;background:#2E3B12;box-shadow:0 0 0 6px #1F4D45,0 0 0 9px #E9C46A}
 #sn{display:block;width:252px;height:300px;border-radius:6px;touch-action:none}
 .pad{display:grid;grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin-top:16px}
@@ -142,12 +142,12 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
       for (const k of st.floor) { g.save(); g.translate(k.x, k.y); g.rotate(k.a); drawImg(I.kuai, 0, 14, 30); g.restore() }
       if (st.drag) { const d = st.drag, dx = d.x - d.x0, dy = d.y - d.y0; if (dy < -10) { const p = Math.min(1.9, -dy / 150); g.strokeStyle = 'rgba(31,107,79,.55)'; g.lineWidth = 4; g.setLineDash([6, 8]); g.beginPath(); g.moveTo(HAND.x, HAND.y); g.lineTo(HAND.x + dx * .8, HAND.y - p * 70); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(255,251,242,.9)'; rr(322, 396, 26, 106, 10); g.fill(); g.fillStyle = '#E9D7B4'; rr(328, 404, 14, 90, 7); g.fill(); const ph = Math.min(90, p / 1.9 * 90); g.fillStyle = p > 1.6 ? '#EF5B5B' : p > .95 ? '#4FB37A' : '#E9C46A'; rr(328, 494 - ph, 14, ph, 7); g.fill(); g.fillStyle = '#8A6424'; g.font = '900 11px sans-serif'; g.textAlign = 'center'; g.fillText('力道', 335, 516) } }
       // 林律師端咖啡走過（前排前面）
-      if (st.lin) { const L = st.lin; const bob = Math.abs(Math.sin(t * 7)) * 3; drawImg(I.lin, L.x, 448 - bob, 64); if (L.hit) { g.fillStyle = '#fff'; g.strokeStyle = '#C08A2E'; g.lineWidth = 2; rr(L.x - 20, 366, 40, 20, 10); g.fill(); g.stroke(); g.fillStyle = '#1F6B4F'; g.font = '900 12px sans-serif'; g.textAlign = 'center'; g.fillText('？', L.x, 381) } }
+      if (st.lin) { const L = st.lin; const bob = Math.abs(Math.sin(t * 7)) * 3; drawImg(I.lin, L.x, 448 - bob, 64); if (L.hit) { g.fillStyle = '#fff'; g.strokeStyle = '#C08A2E'; g.lineWidth = 2; rr(L.x - 20, 366, 40, 20, 10); g.fill(); g.stroke(); g.fillStyle = '#5277CC'; g.font = '900 12px sans-serif'; g.textAlign = 'center'; g.fillText('？', L.x, 381) } }
       // 手上的乖乖
       if (!st.fly) { const bob = Math.sin(performance.now() / 260) * 3; g.fillStyle = 'rgba(0,0,0,.1)'; g.beginPath(); g.ellipse(HAND.x, HAND.y + 40, 34, 7, 0, 0, 7); g.fill(); drawImg(I.kuai, HAND.x, HAND.y + 36 + bob, 64) }
       else { const f = st.fly; f.t += dt / f.dur; const k = Math.min(1, f.t), x = f.x0 + (f.tx - f.x0) * k, y = f.y0 + (f.ty - f.y0) * k - Math.sin(k * Math.PI) * (60 + f.p * 50), sc = 1 - k * Math.min(.62, .18 + f.p * .25); g.save(); g.translate(x, y); g.rotate(k * 7); drawImg(I.kuai, 0, 32 * sc, 64 * sc); g.restore(); if (k >= 1) { land(f); st.fly = null } }
       for (const p of st.parts) { p.x += p.vx; p.y += p.vy; p.vy += .12; p.life -= dt; g.globalAlpha = Math.max(0, p.life); g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, 3.5, 0, 7); g.fill() } st.parts = st.parts.filter(p => p.life > 0); g.globalAlpha = 1;
-      for (const p of st.pops) { g.globalAlpha = Math.max(0, p.life); g.font = '900 16px sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#fff'; g.strokeText(p.t, p.x, p.y); g.fillStyle = '#1F6B4F'; g.fillText(p.t, p.x, p.y); p.y -= dt * 28; p.life -= dt } st.pops = st.pops.filter(p => p.life > 0); g.globalAlpha = 1;
+      for (const p of st.pops) { g.globalAlpha = Math.max(0, p.life); g.font = '900 16px sans-serif'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#fff'; g.strokeText(p.t, p.x, p.y); g.fillStyle = '#5277CC'; g.fillText(p.t, p.x, p.y); p.y -= dt * 28; p.life -= dt } st.pops = st.pops.filter(p => p.life > 0); g.globalAlpha = 1;
       if (st.card) { const c = st.card; g.globalAlpha = Math.min(1, c.life * 2); g.fillStyle = '#FFFBF2'; g.strokeStyle = '#C08A2E'; g.lineWidth = 2.5; rr(56, 62, 248, 54, 14); g.fill(); g.stroke(); g.fillStyle = '#1A2C66'; g.font = '900 16px sans-serif'; g.textAlign = 'center'; g.fillText(c.d[0], 180, 84); g.fillStyle = '#8A6424'; g.font = '800 12.5px sans-serif'; g.fillText(c.d[1], 180, 104); g.globalAlpha = 1; c.life -= dt; if (c.life <= 0) st.card = null }
       if (st.msg) { const m = st.msg; g.globalAlpha = Math.min(1, m.life * 3); g.fillStyle = '#FFFBF2'; g.strokeStyle = '#C08A2E'; g.lineWidth = 2; rr(60, 8, 290, 46, 14); g.fill(); g.stroke(); drawImg(I[m.who], 34, 58, 52); g.fillStyle = '#4A3420'; g.font = '800 14px sans-serif'; g.textAlign = 'left'; wrap(m.t, 74, 36, 266, 18); g.globalAlpha = 1; m.life -= dt; if (m.life <= 0) st.msg = null }
       if (!st.msg && st.t > 16.5) { g.fillStyle = '#8A6424'; g.font = '900 15px sans-serif'; g.textAlign = 'center'; g.fillText('按住乖乖往上甩，遠的要甩大力一點', W / 2, 38) }
@@ -163,7 +163,7 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
     function start() { ov.style.display = 'none'; reset(); run = 1; last = T0 = performance.now(); requestAnimationFrame(loop) }
     function end() {
       run = 0; const n = st.n, t = n >= 14 ? ['鎮壓大師', 'lin', '有你在，<br>整層樓的機器都不敢叛亂。'] : n >= 8 ? ['鎮壓好手', 'meng', '機器都乖了！<br>LINE 那邊也交給你？'] : ['鎮壓新手', 'ham', '沒關係，<br>我第一次丟中的是自己的電腦。'];
-      ov.innerHTML = `<div class="res"><small>20 秒鎮壓</small><b>${n} 台機器</b><em>${t[0]}</em><div class="say"><img src="${IMG[t[1]]}"><span>${t[2]}</span></div><div class="who"><img src="${IMG.lin}"><div><b>德威陽怎麼幫您</b><span>機器會叛亂，案件不能卡關。<br>林柏均律師陪您一路處理。</span></div></div><button class="big" id="rtA">再玩一次</button></div>`;
+      ov.innerHTML = `<div class="res"><small>20 秒鎮壓</small><b>${n} 台機器</b><em>${t[0]}</em><div class="say"><img src="${IMG[t[1]]}"><span>${t[2]}</span></div><div class="who"><div><b>德威陽怎麼幫您</b><span>機器會叛亂，案件不能卡關。<br>林柏均律師陪您一路處理。</span></div></div><button class="big" id="rtA">再玩一次</button></div>`;
       ov.style.display = 'flex'; $('#rtA').onclick = start; [784, 988, 1175, 1568].forEach((f, i) => tone(f, .2, 'triangle', .1, i * .1))
     }
     reset(); draw(0, 0);
@@ -176,4 +176,4 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
 <script>/* v514 網站內嵌 */(function(){const Q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(!Q.has('embed'))return;document.body.classList.add('emb');
 const card=document.querySelector('.card');if(card){const x=document.createElement('button');x.className='xcl';x.setAttribute('aria-label','關閉');x.textContent='×';x.onclick=()=>{try{const st=document.getElementById('stage');if(st)st.innerHTML=''}catch(e){}parent.postMessage('wy2fClose','*')};card.append(x)}
 /* v515 視窗一定完整放進框內：內容比框高就等比縮小，標題列和關閉鈕不會被切掉 */const fit=()=>{if(!card)return;card.style.transform='none';const h=card.scrollHeight+12,w=card.offsetWidth+8;const k=Math.min(1,innerHeight/h,innerWidth/w);card.style.transform=k<1?'scale('+k+')':'none';card.style.marginTop=k<1?'4px':(Math.max(4,(innerHeight-h)/2))+'px'};fit();addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200);
-})();</script></body></html>
+})();</script><script src="wy-letter-lite.js?v=524"></script><script src="wy-linelink.js?v=542"></script></body></html>
