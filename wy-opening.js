@@ -121,7 +121,7 @@ export function setupOpening(T, c){
   let cl='';const B=[[-8,8,120,-60,-30],[46,4,130,40,-40],[100,14,120,70,-30],[-4,44,140,-70,0],[56,40,150,0,-70],[104,52,130,70,10],[6,84,140,-60,40],[60,92,150,10,70],[100,88,120,70,40],[30,24,110,-20,-60],[76,70,120,50,50],[20,64,120,-50,30]];
   B.forEach(([x,y,sz,dx,dy])=>{cl+=`<div class="cl" data-dx="${dx}" data-dy="${dy}" style="left:${x}%;top:${y}%;width:${sz*2.6}px;height:${sz*1.9}px;margin:-${sz*.95}px 0 0 -${sz*1.3}px"></div>`});
   const H=heads();
-  ov.innerHTML=`<video class="vid" playsinline webkit-playsinline preload="auto" src="wy-opening.mp4?v=545"></video><div class="sky"></div>${cl}<button class="vskip" type="button">跳過</button><div class="letter">${letterHTML(H)}</div><div class="yes"><b>YES, WE DO!</b></div><div class="heads"></div>
+  ov.innerHTML=`<video class="vid" playsinline webkit-playsinline preload="auto" src="wy-opening.mp4?v=548"></video><div class="sky"></div>${cl}<button class="vskip" type="button">跳過</button><div class="letter">${letterHTML(H)}</div><div class="yes"><b>YES, WE DO!</b></div><div class="heads"></div>
    <div class="point">${H[0]?`<img src="${H[0]}" alt="">`:''}<i></i></div><button class="go" type="button">${kind==='letter'?'點一下　蓋上有法度印章':'點一下　簽上您的名字'}</button>`;
   document.body.appendChild(ov);paintRing();
   const a=c.actor().position;c.camera.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}
