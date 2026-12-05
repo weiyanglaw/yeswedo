@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
-let _logo=null;const LOGO_T=()=>{if(!_logo){const c=document.createElement('canvas');c.width=c.height=256;_logo=new THREE.CanvasTexture(c);_logo.colorSpace=THREE.SRGBColorSpace;const im=new Image();im.onload=()=>{c.getContext('2d').drawImage(im,0,0,256,256);_logo.needsUpdate=true};im.src='office-logo-transparent.png'}return _logo};/* 小張 Logo（256px），不另外佔 2048px 大圖 */
+let _logo=null;const LOGO_T=()=>{if(!_logo){const c=document.createElement('canvas');c.width=c.height=512;_logo=new THREE.CanvasTexture(c);_logo.colorSpace=THREE.SRGBColorSpace;_logo.anisotropy=8;const im=new Image();im.onload=()=>{/* v546 陳老闆：機台上的 Logo 要清楚：512px、裁掉原圖四周透明留白，Logo 填滿 */const S=im.width/2048;c.getContext('2d').drawImage(im,265*S,290*S,1520*S,1520*S,0,0,512,512);_logo.needsUpdate=true};im.src='office-logo-transparent.png'}return _logo};/* 小張 Logo（256px），不另外佔 2048px 大圖 */
 let _seed=7;const rnd=()=>(_seed=(_seed*16807)%2147483647)/2147483647;
 export function buildMachine(params={}){
 const Q={get:k=>params[k]??null};const k=params.k||'b1';const SZ=512;const IC=params.c||'#2FA37A';const ICL=params.l||'#BFE8D6';const IC2=params.c2||IC;const UP=params.u||ICL;

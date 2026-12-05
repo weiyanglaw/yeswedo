@@ -2,7 +2,7 @@
 // 這是事務所，不是遊戲公司：不用保底、抽卡、稀有、大獎等字；不做新手禮；介面不顯示第幾次
 // 外圈 6 座橋各一台（雙色、造型統一）＋城堡 2F 本店；每天最多扭 3 台（台北時間半夜重置）
 // 橋上扭到的是未開的蛋，帶進兩端建築由同仁幫忙開；本店扭了直接開
-import { buildMachine, mergeByMaterial, slimUp } from './wy-gacha3d.js?v=542';
+import { buildMachine, mergeByMaterial, slimUp } from './wy-gacha3d.js?v=546';
 import * as EF from './wy-eggfx.js?v=542';
 
 const ISL = { castle: ['城堡', '#5277CC'], lit: ['訴訟島', '#EF9B6B'], med: ['醫療島', '#5CBF9B'], fam: ['家庭島', '#D46F84'], biz: ['企業島', '#9A80D0'], know: ['知識島', '#1E9AAE'] };
@@ -238,8 +238,9 @@ function openMachine(mi) {
 }
 /* v542 出蛋演出（12-03 定稿五點）：鏡頭對準出口；金蛋門晃兩下；彈兩下、長腳、抖一抖、轉身眨眼；金蛋反光掃過；機內滾不超過 2 秒 */
 let showing = false;
-function spinShow(M, egg, done) {
-  if (!M || !M.door || !ctx) { done(null); return }
+function spinShow(M, egg, done0) {
+  if (!M || !ctx) { done0(null); return } if (typeof M.mi === 'number') { try { realize(M) } catch (e) { console.error('realize', e) } } const done = o => { if (typeof M.mi === 'number') setTimeout(() => { try { unrealize(M) } catch (e) { } }, 400); done0(o) };
+  if (!M.door || !M.m) { done(null); return }
   showing = true; EF.eggInit(T); const g = M.g; g.updateMatrixWorld(true);
   const dp = new T.Vector3(); M.door.getWorldPosition(dp);
   const q = g.getWorldQuaternion(new T.Quaternion()); const fr = new T.Vector3(0, 0, 1).applyQuaternion(q); fr.y = 0; fr.normalize(); const sd = new T.Vector3(-fr.z, 0, fr.x);
@@ -610,16 +611,37 @@ function featSign(M) {
   /* 下方一行獎品名稱 */ let nm = fe.name, fs = 26; x.font = `900 ${fs}px WYRound,"Noto Sans TC",sans-serif`; while (x.measureText(nm).width > 250 && fs > 16) { fs--; x.font = `900 ${fs}px WYRound,"Noto Sans TC",sans-serif` }
   const tw = x.measureText(nm).width + 34; x.fillStyle = '#1A2B4C'; x.beginPath(); x.roundRect(W / 2 - tw / 2, 124, tw, 42, 21); x.fill(); x.strokeStyle = '#E6C27A'; x.lineWidth = 2.5; x.stroke(); x.fillStyle = '#FFE7B0'; x.fillText(nm, W / 2, 146);
   const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter;
-  const sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(2.0, 1.1, 1); sp.position.set(2.1, 2.5, .4); sp.userData.id = key; sp.userData.wyGacha = M.mi; M.g.add(sp); M.sign = sp;
-  try { const sm = sampleModel(fe); sm.position.set(2.1, 3.55, .4); sm.traverse(o => { o.userData.wyGacha = M.mi; o.castShadow = false }); M.g.add(sm); M.sample = sm } catch (e) { console.error('sample', e) }
+  const sp = new T.Sprite(new T.SpriteMaterial({ map: t, transparent: true, depthWrite: false })); sp.scale.set(2.0, 1.1, 1); sp.position.set(2.05, 3.75, .1); /* v546 陳老闆：今日主打牌子放側邊上方、飄著，不碰任何東西 */ sp.userData.id = key; sp.userData.wyGacha = M.mi; M.g.add(sp); M.sign = sp;
+  try { const sm = sampleModel(fe); sm.position.set(2.05, 4.85, .1); sm.traverse(o => { o.userData.wyGacha = M.mi; o.castShadow = false }); M.g.add(sm); M.sample = sm } catch (e) { console.error('sample', e) } try { window.wyBendObj && (window.wyBendObj(M.sign), M.sample && window.wyBendObj(M.sample)) } catch (e) { }
 }
-function dressMachine(M, a, b) {
-  const fk = festKey(); if (M.m && M.fk === fk) return;
-  if (M.m) { M.g.remove(M.m); M.m.traverse(x => { if (x.geometry) x.geometry.dispose() }) }
-  const p = fk ? { k: 'b2', c: ISL[a][1], c2: ISL[b][1], u: '#F5AE2E', f: fk, g: '1', gc: FEST_GLOW[fk][0], pt: FEST_GLOW[fk][1] } : { k: 'b1', c: ISL[a][1], c2: ISL[b][1], g: '1' };
-  const m = slimUp(buildMachine(p), false); M.g.add(m); M.m = m; M.fk = fk; M.door = m.userData.door;
-  m.traverse(x => { if (x.isMesh) { x.userData.wyGacha = M.mi; x.castShadow = false } });
-}
+function machParams(fk, c, c2) { return fk ? { k: 'b2', c, c2, u: '#F5AE2E', fk, g: '1', gc: FEST_GLOW[fk][0], pt: FEST_GLOW[fk][1] } : { k: 'b1', c, c2, g: '1' } }
+/* v546 陳老闆：6 台扭蛋機共用同一份形狀（只畫一台、其他複製），用「實例化」6 台一次畫完；每台的雙色用 instance 顏色換。
+   扭蛋表演（機器晃、出口門打開）時，只把那一台換成真的模型，演完收掉、還回記憶體。 */
+const MK_A = '#fe01a1', MK_B = '#fe02b2'; let INST = null;
+function instDispose() { if (!INST) return; for (const im of INST.list) { im.parent && im.parent.remove(im); im.dispose && im.dispose() } INST.tpl.traverse(x => { if (x.geometry) x.geometry.dispose() }); INST = null }
+function instBuild() {
+  const ms = machines.filter(M => typeof M.mi === 'number'); if (!ms.length || !ctx) return; const fk = festKey();
+  instDispose(); const tpl = slimUp(buildMachine(machParams(fk, MK_A, MK_B)), false); tpl.updateMatrixWorld(true);
+  const door = tpl.userData.door; const doorM = door ? door.matrixWorld.clone() : null; const list = []; const tmp = new T.Matrix4(); const white = new T.Color('#ffffff');
+  const parts = []; tpl.traverse(o => { if (o.isMesh && o.visible !== false) parts.push(o) });
+  for (const o of parts) { const mats = Array.isArray(o.material) ? o.material : [o.material]; if (mats.length !== 1 || !mats[0]) continue; let mat = mats[0]; const hx = mat.color ? mat.color.getHexString() : ''; const slot = hx === MK_A.slice(1) ? 0 : hx === MK_B.slice(1) ? 1 : -1; if (slot >= 0) { mat = mat.clone(); mat.color.set('#ffffff') }
+    const im = new T.InstancedMesh(o.geometry, mat, ms.length); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = !!o.receiveShadow; im.renderOrder = o.renderOrder || 0; im.userData.wyGachaInst = 1;
+    ms.forEach((M, i) => { M.g.updateMatrixWorld(true); tmp.multiplyMatrices(M.g.matrixWorld, o.matrixWorld); im.setMatrixAt(i, tmp); if (slot >= 0) { const [a, b] = MACH[M.mi]; im.setColorAt(i, new T.Color(ISL[slot ? b : a][1])) } else if (im.instanceColor || false) im.setColorAt(i, white) });
+    im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; ctx.scene.add(im); list.push(im) }
+  /* 線條、光點、多材質零件：每台各放一份（共用形狀和材質，不多佔記憶體） */
+  const extras = []; tpl.traverse(o => { if (o.visible === false) return; if ((o.isLine || o.isSprite || o.isPoints) || (o.isMesh && Array.isArray(o.material) && o.material.length !== 1)) extras.push(o) });
+  ms.forEach(M => { if (M.extra) { M.g.remove(M.extra) } const eg = new T.Group(); for (const o of extras) { const c = o.clone(false); o.matrixWorld.decompose(c.position, c.quaternion, c.scale); eg.add(c) } M.g.add(eg); M.extra = eg });
+  INST = { tpl, list, fk, ms };
+  ms.forEach((M, i) => { M.ii = i; M.fk = fk; if (!M.doorObj) { M.doorObj = new T.Object3D(); M.g.add(M.doorObj) } if (doorM) { M.doorObj.position.setFromMatrixPosition(doorM) } M.door = M.doorObj; M.door.userData.rest = 0;
+    if (!M.hit) { M.hit = new T.Mesh(new T.CylinderGeometry(1.25, 1.25, 3.2, 12), new T.MeshBasicMaterial({ visible: false })); M.hit.position.y = 1.6; M.hit.userData.wyGacha = M.mi; M.g.add(M.hit) } });
+  try { window.wyBendObj && list.forEach(im => window.wyBendObj(im)) } catch (e) { } }
+function instHide(M, hide) { if (!INST || M.ii == null) return; const tmp = new T.Matrix4(); for (const im of INST.list) { if (hide) tmp.makeScale(0, 0, 0); else { const o = INST.tpl; } } INST.list.forEach((im, k) => { if (hide) im.setMatrixAt(M.ii, tmp); im.instanceMatrix.needsUpdate = true }); if (!hide) instBuildOne(M) }
+function instBuildOne(M) { if (!INST) return; const parts = []; INST.tpl.traverse(o => { if (o.isMesh && o.visible !== false) parts.push(o) }); const tmp = new T.Matrix4(); let k = 0; M.g.updateMatrixWorld(true);
+  for (const o of parts) { const mats = Array.isArray(o.material) ? o.material : [o.material]; if (mats.length !== 1 || !mats[0]) continue; const im = INST.list[k++]; if (!im) break; tmp.multiplyMatrices(M.g.matrixWorld, o.matrixWorld); im.setMatrixAt(M.ii, tmp); im.instanceMatrix.needsUpdate = true } }
+function realize(M) { if (M.real) return; const [a, b] = MACH[M.mi]; const m = slimUp(buildMachine(machParams(festKey(), ISL[a][1], ISL[b][1])), false); m.traverse(x => { if (x.isMesh) { x.userData.wyGacha = M.mi; x.castShadow = false } }); M.g.add(m); try { window.wyBendObj && window.wyBendObj(m) } catch (e) { } M.real = m; M.m = m; M.door = m.userData.door; if (M.extra) M.extra.visible = false; instHide(M, true) }
+function unrealize(M) { if (!M.real) return; const m = M.real; M.g.remove(m); m.traverse(x => { if (x.geometry) x.geometry.dispose(); (Array.isArray(x.material) ? x.material : [x.material]).forEach(mm => { if (mm && mm.dispose) { if (mm.map && mm.map !== null && !mm.map.userData?.shared) { } mm.dispose() } }) }); M.real = null; M.m = null; M.door = M.doorObj; if (M.extra) M.extra.visible = true; instHide(M, false) }
+function dressMachine(M, a, b) { /* v546：改由 instBuild() 一次建 6 台（見上） */ }
+
 // ---------- 3D 擺放 ----------
 const machines = [];
 let early = false;
@@ -669,13 +691,15 @@ export async function setupGacha(o) {
       if ((mx - C.x) * nx + (mz - C.z) * nz < 0) { nx = -nx; nz = -nz }
       let smin = null, smax = null; for (let s = -14; s <= 14; s += .5) if (o.walkAllowed(mx + nx * s, mz + nz * s)) { if (smin === null) smin = s; smax = s }
       if (smax === null) smax = 3; const cx = mx + nx * ((smin + smax) / 2), cz = mz + nz * ((smin + smax) / 2); const y = o.surfaceY(cx, cz);
-      const px = mx + nx * (smax + 1.9), pz = mz + nz * (smax + 1.9);
-      const [a, b] = MACH[mi]; const g = new T.Group(); g.position.set(px, y, pz); g.rotation.y = Math.atan2(-nx, -nz) + .35; o.scene.add(g);
-      const deck = new T.Mesh(new T.CylinderGeometry(1.7, 1.75, .22, 40), mm('#F7EEDC', { roughness: .5 })); deck.position.y = -.08; deck.receiveShadow = true; g.add(deck);
-      const rim = new T.Mesh(new T.TorusGeometry(1.72, .05, 8, 48), mm('#E8C072', { metalness: .5, roughness: .3 })); rim.rotation.x = Math.PI / 2; rim.position.y = .03; g.add(rim);
+      /* v546 陳老闆：扭蛋機放在每座橋正中間、貼著外側欄杆（站在橋面上，不再放海上圓盤）；加碰撞，人物會自然繞開，不擋走道 */
+      let eb = null; if (o.onBridge) for (let s2 = 0; s2 <= 14; s2 += .25) { if (o.onBridge(mx + nx * s2, mz + nz * s2)) eb = s2; else if (eb !== null) break }
+      const edge = eb !== null ? eb : smax; const GS = 1.85; /* 陳老闆：機台放大一點、誇張一點，但不擋路 */ const px = mx + nx * (edge - 2.4), pz = mz + nz * (edge - 2.4); const py = o.surfaceY(px, pz);
+      const [a, b] = MACH[mi]; const g = new T.Group(); g.position.set(px, py, pz); g.rotation.y = Math.atan2(-nx, -nz); g.scale.setScalar(GS); o.scene.add(g);
+      try { o.addSolid && o.addSolid(px, pz, 2.05, 2.05) } catch (e) { }
       const M = { g, mi, cam: 'world', m: null, fk: null }; dressMachine(M, a, b); try { featSign(M) } catch (e) { } machines.push(M);
     } catch (e) { console.error('gacha place', e) }
   }
+  try { instBuild() } catch (e) { console.error('gacha inst', e) }
   await new Promise(r => setTimeout(r, 120));
   // 城堡 2F 本店（珠寶向日葵）
   try { if (o.store) { const g = new T.Group(); g.position.set(...o.store.pos); g.rotation.y = o.store.ry || 0; o.store.parent.add(g); const m = slimUp(buildMachine({ k: 'lux', base: 'c', g: '1' }), true); g.add(m); g.traverse(x => { if (x.isMesh) { x.userData.wyGacha = 'store'; x.castShadow = false } }); machines.push({ g, mi: 'store', cam: 'office', m, door: m.userData.door }) } } catch (e) { console.error('gacha store', e) }
@@ -697,7 +721,7 @@ export async function setupGacha(o) {
     const go = () => { if (k === 'store') openStore(); else openMachine(k) }; if (window.wyOneBusy && window.wyOneBusy('扭蛋', go)) return; go();
   });
   setTimeout(attach, 400);
-  setInterval(() => { try { for (const M of machines) if (typeof M.mi === 'number') { dressMachine(M, ...MACH[M.mi]); featSign(M) } } catch (e) { } }, 10 * 60 * 1000);
+  setInterval(() => { try { if (INST && INST.fk !== festKey() && !showing) instBuild(); for (const M of machines) if (typeof M.mi === 'number') featSign(M) } catch (e) { } }, 10 * 60 * 1000);
   return { openMachine, openStore, openWardrobe, openCollection, machines };
 }
 

@@ -59,8 +59,8 @@
     const a = window.__wyGame.actor(); const ap = a.getWorldPosition(new T.Vector3()); cam.updateMatrixWorld();
     /* 停在畫面右上方、角色所在島的側上方（一定看得到；鏡頭動了也跟著） */
     /* 離鏡頭 55～110，在島上方低空，畫面右上方；鏡頭往下看時就往畫面上方找，直到飛艇在島上方的天空 */
-    const want = ap.y + 7; const dn = new T.Vector3(.28, .72, .5).unproject(cam).sub(cam.position).normalize(); let tt = dn.y < -.01 ? (want - cam.position.y) / dn.y : 90; tt = Math.max(28, Math.min(110, tt)); B.userData.showS = Math.max(.42, Math.min(1, tt / 70)) * (B.userData.s0 || (B.userData.s0 = B.scale.x)); /* 鏡頭往下看時離得近，飛艇縮小一點，看起來跟遠處一樣大 */
-    const spot = cam.position.clone().addScaledVector(dn, tt); B.parent.updateMatrixWorld(true); return B.parent.worldToLocal(spot);
+    let want = ap.y + 7; const dn = new T.Vector3(.28, .72, .5).unproject(cam).sub(cam.position).normalize(); let tt = dn.y < -.01 ? (want - cam.position.y) / dn.y : 90; tt = Math.max(28, Math.min(110, tt));/* v546 陳老闆：停的地方一定在屋頂上方 6 公尺 */ for (let it = 0; it < 2; it++) { const sx = cam.position.x + dn.x * tt, sz = cam.position.z + dn.z * tt; const rf = window.wyRoofAt ? window.wyRoofAt(sx, sz, 9) : 0; if (rf + 6 <= want) break; want = rf + 6; tt = dn.y < -.01 ? (want - cam.position.y) / dn.y : tt; tt = Math.max(28, Math.min(110, tt)) } B.userData.showS = Math.max(.42, Math.min(1, tt / 70)) * (B.userData.s0 || (B.userData.s0 = B.scale.x)); /* 鏡頭往下看時離得近，飛艇縮小一點，看起來跟遠處一樣大 */
+    const spot = cam.position.clone().addScaledVector(dn, tt); { const rf = window.wyRoofAt ? window.wyRoofAt(spot.x, spot.z, 9) : 0; if (spot.y < rf + 6) spot.y = rf + 6 } B.parent.updateMatrixWorld(true); return B.parent.worldToLocal(spot);
   }
   function startShow() {
     const G = window.__wyGame; const a = G.actor(); if (!a || !B) return;
@@ -69,14 +69,16 @@
   }
   function endShow() { if (!show) return; show.state = 'out'; show.t = 0; show.from = B.position.clone(); show.ry0 = B.rotation.y; const h = document.getElementById('wyBlimpHint'); if (h) h.remove() }
   const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+  /* v546 陳老闆：照知名遊戲做法，先爬高到沿路建築上方、水平飛、到了再降，不穿過建築 */
+  let _p = null; function arc(from, to, e) { if (!_p) _p = new T.Vector3(); const R = window.wyRoofAt; let top = Math.max(from.y, to.y); if (R) for (let k = 0; k <= 8; k++) { const f = k / 8; top = Math.max(top, R(from.x + (to.x - from.x) * f, from.z + (to.z - from.z) * f, 10) + 8) } const h = e; _p.set(from.x + (to.x - from.x) * h, 0, from.z + (to.z - from.z) * h); const up = Math.min(1, e / .3), dn2 = Math.max(0, (e - .65) / .35); const yUp = from.y + (top - from.y) * ease(up); _p.y = e < .65 ? yUp : top + (to.y - top) * ease(dn2); return _p }
   const lerpA = (a, b, k) => a + ((((b - a) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI) * k;
   function tick(dt) {
     if (!B) return; const now = performance.now();
     if (!show) { if (!done() && !later() && now > nextAt && outdoor() && !busy() && B.visible !== false) { nextAt = now + 300000; startShow() } return }
     show.t += dt; if (show.state !== 'out') show.spot.lerp(spotNow(), Math.min(1, dt * 2));
-    if (show.state === 'in') { const u = Math.min(1, show.t / 3.2), e = ease(u); B.position.lerpVectors(show.from, show.spot, e); B.position.y += Math.sin(now / 500) * .3 * e; const cl = B.parent.worldToLocal(cam.position.clone()); const face = Math.atan2(cl.x - B.position.x, cl.z - B.position.z) - Math.PI / 2; B.rotation.y = lerpA(show.ry0, face, e); B.rotation.z = Math.sin(now / 650) * .04; B.scale.setScalar(B.userData.s0 + (B.userData.showS - B.userData.s0) * e); if (u >= 1) { show.state = 'hold'; show.t = 0 } }
+    if (show.state === 'in') { const u = Math.min(1, show.t / 3.2), e = ease(u); B.position.copy(arc(show.from, show.spot, e)); B.position.y += Math.sin(now / 500) * .3 * e; const cl = B.parent.worldToLocal(cam.position.clone()); const face = Math.atan2(cl.x - B.position.x, cl.z - B.position.z) - Math.PI / 2; B.rotation.y = lerpA(show.ry0, face, e); B.rotation.z = Math.sin(now / 650) * .04; B.scale.setScalar(B.userData.s0 + (B.userData.showS - B.userData.s0) * e); if (u >= 1) { show.state = 'hold'; show.t = 0 } }
     else if (show.state === 'hold') { B.position.y = show.spot.y + Math.sin(now / 500) * .3; const cl = B.parent.worldToLocal(cam.position.clone()); const face = Math.atan2(cl.x - B.position.x, cl.z - B.position.z) - Math.PI / 2; B.rotation.y = face; if (show.t > 10 || !outdoor() || busy()) endShow() }
-    else { const u = Math.min(1, show.t / 3), e = ease(u); const O = B.userData.orbit; if (O) B.position.lerpVectors(show.from, O, e); B.rotation.y = lerpA(show.ry0, B.userData.orbitRy || 0, e); B.scale.setScalar(B.userData.showS + (B.userData.s0 - B.userData.showS) * e); if (u >= 1) { B.userData.hold = 0; show = null } }
+    else { const u = Math.min(1, show.t / 3), e = ease(u); const O = B.userData.orbit; if (O) B.position.copy(arc(show.from, O, e)); B.rotation.y = lerpA(show.ry0, B.userData.orbitRy || 0, e); B.scale.setScalar(B.userData.showS + (B.userData.s0 - B.userData.showS) * e); if (u >= 1) { B.userData.hold = 0; show = null } }
   }
   // 點飛艇（任何時候都可以點；表演中最好點）
   let d0 = null; const ray = () => new T.Raycaster();
