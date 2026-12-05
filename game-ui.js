@@ -129,7 +129,7 @@
  /* ---------- v487 載入畫面品牌動畫 ---------- */
  (function(){
   const st=document.createElement('style');st.textContent=`
-  #guSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 80% at 50% 38%,#2E4A7A 0%,#1A2B4C 55%,#0E1A31 100%);font-family:${F};color:#FFF3D6;overflow:hidden;transition:opacity .6s,transform .6s}
+  #guSplash{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(120% 80% at 50% 38%,#2E4A7A 0%,#1A2B4C 55%,#0E1A31 100%);font-family:${F};color:#FFF3D6;overflow:hidden;transition:opacity .45s,transform .45s}
   #guSplash.out{opacity:0;transform:scale(1.06);pointer-events:none}
   #guSplash .sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFE7A8;box-shadow:0 0 10px #FFD36E;opacity:0;animation:guTw 2.6s ease-in-out infinite}
   @keyframes guTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}
@@ -196,12 +196,12 @@
      const LEAF=(a,l,d)=>'<svg viewBox="0 0 20 8" style="--a:'+a+'deg;--d:'+d+'s;width:'+l+'px" aria-hidden="true"><path d="M1.2 4C5 .6 13 .4 18.8 4C13 7.6 5 7.4 1.2 4Z" fill="#E9C46A" stroke="#1A2B4C" stroke-width="1.6" stroke-linejoin="round"/></svg>';
      box.innerHTML='<div class="w">'+SUN+'<div class="bb"></div><div class="fan">'+LEAF(-12,15,.35)+LEAF(38,19,.42)+LEAF(88,14,.49)+'</div></div>';
      const w=box.querySelector('.w'),bb=box.querySelector('.bb');let k=0;
-     const next=()=>{if(!sp.isConnected)return;if(k>=SAY.length){setTimeout(()=>{window.__guSayDone=1},350);return}const [n,t]=SAY[k++];ds.forEach(d=>d.classList.remove('talk'));ds[n].classList.add('talk');hd.classList.add('talking');
+     const next=()=>{if(!sp.isConnected)return;if(k>=SAY.length){setTimeout(()=>{window.__guSayDone=1},200);return}const [n,t]=SAY[k++];ds.forEach(d=>d.classList.remove('talk'));ds[n].classList.add('talk');hd.classList.add('talking');
       box.style.width=hd.offsetWidth+'px';w.classList.remove('go');bb.textContent=t;const W=hd.offsetWidth,hb=hd.getBoundingClientRect(),db=ds[n].getBoundingClientRect(),x=db.left+db.width/2-hb.left,bw=bb.offsetWidth;const l=Math.max(18,Math.min(W-bw-22,x-bw/2));
-      w.style.left=l+'px';w.style.transformOrigin=Math.max(10,Math.min(bw-10,x-l))+'px 0';void w.offsetWidth;w.classList.add('go');setTimeout(next,900)};
-     setTimeout(next,4*180+300)}}
+      w.style.left=l+'px';w.style.transformOrigin=Math.max(10,Math.min(bw-10,x-l))+'px 0';void w.offsetWidth;w.classList.add('go');setTimeout(next,1000)/* v546：每句 1 秒，看得完 */};
+     setTimeout(next,4*180-160)/* v546 陳老闆：開始講前的空等縮短 */}}
    const cr=document.getElementById('creator');const ready=!!window.__wyGame||(cr&&cr.style.display&&cr.style.display!=='none');
-   if(ready&&headsOn&&window.__guSayDone&&!window.__guHold){/* v516：載入畫面不等；每次都有選角和律師函，島在這段時間整理，蓋章後才起飛 */done=true;bar.style.width='100%';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();clearInterval(step)},650)},950)}
+   if(ready&&headsOn&&window.__guSayDone&&!window.__guHold){/* v516：載入畫面不等；每次都有選角和律師函，島在這段時間整理，蓋章後才起飛 */done=true;bar.style.width='100%';setTimeout(()=>{sp.classList.add('out');setTimeout(()=>{sp.remove();clearInterval(step)},450)},500)}
    if(performance.now()-t0>20000&&!done&&!window.__guHold){done=true;sp.classList.add('out');setTimeout(()=>{sp.remove();clearInterval(step)},650)}},120);
  })();
  /* ---------- 元件 ---------- */

@@ -4,7 +4,7 @@ export function setupBuddy(o) {
   const { T, buildChibi, prof, scale, track, scene, camera, canvas, stage } = o;
   const c = buildChibi(T, prof); c.group.scale.setScalar(scale);
   const g = new T.Group(); g.add(c.group); g.userData.wyNoLux = true; track(c, g);
-  g.scale.setScalar(.46); g.position.set(2.15, 0, .85); g.rotation.y = 2.6;/* v546：轉過來面向訪客，看得到臉 */ scene.add(g); window.__buddyG = g; // 完整站在訪客右邊
+  g.scale.setScalar(.46); g.position.set(2.15, 0, .85); g.rotation.y = -.55; scene.add(g); window.__buddyG = g; // 完整站在訪客右邊
   g.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(g); g.position.y -= bb.min.y; const headY = bb.max.y - bb.min.y;
     const st = document.createElement('style'); st.textContent = `
   #wcBuddy{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-100%);background:#FFF8EC;color:#1A2B4C;border-radius:14px;padding:6px 11px;font-size:11.5px;font-weight:700;line-height:1.45;letter-spacing:.3px;text-align:center;white-space:normal;width:max-content;max-width:170px;box-shadow:0 0 0 2px #E7A8BC,0 6px 14px #8a5a4033;transition:opacity .2s}
@@ -18,7 +18,7 @@ export function setupBuddy(o) {
   let li = -1, tmr = 0;
   // 停手後才反應：往前跳一下、揮手、講一句，講完縮回角落
   const HOME = { x: 2.15, z: .85, s: .46 }, OUT = { x: 2.0, z: 1.05, s: .5 }; let k = 0, kTo = 0, hideT = 0;
-  const say = (t, wave = true) => { b.innerHTML = '<small>夢奇奇飼養者</small>' + t; b.style.opacity = 1; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (wave) { c.wave(); c.hop(); kTo = 1 } clearTimeout(hideT); hideT = setTimeout(() => { kTo = 0; b.style.opacity = 0 }, 2600) };
+  const say = (t, wave = true) => { b.innerHTML = '<small>夢奇奇飼養者</small>' + t; b.style.opacity = 1; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); if (wave) { c.wave(); jT = performance.now(); kTo = 1 } /* v546 陳老闆：原本 hop 會原地轉一圈、轉到背面；改成只往上輕跳一下，一直面向訪客 */ clearTimeout(hideT); hideT = setTimeout(() => { kTo = 0; b.style.opacity = 0 }, 2600) };
   say('我來幫您辦入島登記！', false); clearTimeout(hideT); hideT = setTimeout(() => { b.style.opacity = 0 }, 3500);
   const panel = document.querySelector('#wyC2 .wcPanel');
   if (panel) panel.addEventListener('click', e => { if (!e.target.closest('button')) return; clearTimeout(tmr); tmr = setTimeout(() => { li = (li + 1 + Math.floor(Math.random() * (LINES.length - 1))) % LINES.length; say(LINES[li]) }, 550) });
@@ -27,11 +27,12 @@ export function setupBuddy(o) {
   // 必填都完成（開始探索按鈕變可按）時說最後一句，接到律師函
   const sb = document.getElementById('startExplore');
   if (sb) { let was = sb.disabled; new MutationObserver(() => { if (was && !sb.disabled) { clearTimeout(tmr); say('登記完成！<br>德威陽要發函給您囉') } was = sb.disabled }).observe(sb, { attributes: true, attributeFilter: ['disabled'] }) }
+  const baseY = g.position.y; let jT = -1e9;
   const v = new T.Vector3(), cv = new T.Vector3(), vb = new T.Box3(); let fr = 0, visR = 0;
   (function loop() {
     if (!g.parent) { b.remove(); return }
     requestAnimationFrame(loop);
-    k += (kTo - k) * .14; g.position.x = HOME.x + (OUT.x - HOME.x) * k; g.position.z = HOME.z + (OUT.z - HOME.z) * k; g.scale.setScalar(HOME.s + (OUT.s - HOME.s) * k);
+    k += (kTo - k) * .14; g.position.x = HOME.x + (OUT.x - HOME.x) * k; g.position.z = HOME.z + (OUT.z - HOME.z) * k; g.scale.setScalar(HOME.s + (OUT.s - HOME.s) * k); { const u = (performance.now() - jT) / 520; g.position.y = baseY + (u >= 0 && u < 1 ? Math.sin(u * Math.PI) * .32 : 0) }
     v.set(g.position.x, g.position.y + headY * 1.02, g.position.z).project(camera);
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w) return;
     /* v546：量出訪客在畫面上的右邊界，對話框一律放在它右邊，保證不壓到訪客 */ if (!(fr++ % 20)) { visR = 0; for (const ch of scene.children) { if (ch === g || !ch.isObject3D || ch.isLight || (ch.isMesh && ch.geometry && ch.geometry.type === 'RingGeometry')) continue; vb.setFromObject(ch); if (vb.isEmpty() || vb.max.y - vb.min.y < .5) continue; for (let i = 0; i < 8; i++) { cv.set(i & 1 ? vb.max.x : vb.min.x, i & 2 ? vb.max.y : vb.min.y, i & 4 ? vb.max.z : vb.min.z).project(camera); visR = Math.max(visR, (cv.x * .5 + .5) * w) } } b.style.maxWidth = Math.max(110, Math.min(170, w - visR - 12)) + 'px' }
