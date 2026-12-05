@@ -228,12 +228,12 @@ export function setupSea(T, c){
   [[2,'#F28AB2',5.2],[4,'#FF9F5A',2.0]].forEach(([k,col,a],n)=>{const I=isles[k];const r=I.r+7.2;const x=I.x+Math.cos(a)*r,z=I.z+Math.sin(a)*r;const rk=rock();rk.scale.multiplyScalar(.6);rk.position.set(x+2,SEA+.1,z);root.add(rk);const o=octo(col);o.userData.dyn=1;o.position.set(x,SEA-.1,z);o.rotation.y=Math.atan2(I.x-x,I.z-z)+Math.PI;root.add(o);
    movers.push(t=>{o.position.y=SEA-.1+Math.sin(t*.9+n)*.12;o.userData.legs.forEach((lg,k)=>{lg.rotation.z=Math.sin(t*1.4+k*.8)*.35})})})}
  // ---------- 效能：把不會動的裝飾依材質合併，大幅減少手機要畫的物件數 ----------
- async function freeze(container){try{const U=await import('three/addons/utils/BufferGeometryUtils.js');const roots=Array.isArray(container)?container:[container];const groups=new Map(),drop=[];
+ async function freeze(container){try{{const I=await import('./wy-inst.js');const L=[];const rr=Array.isArray(container)?container:[container];rr.forEach(r=>{r.updateMatrixWorld(true);r.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;for(let q=o;q;q=q.parent){if(q.userData&&(q.userData.dyn||q.userData.wyGacha!=null))return}const m=o.material;if(Array.isArray(m)||m.isShaderMaterial||m.map||m.transparent)return;L.push(o)})});(window.__instSea=window.__instSea||[]).push(I.instancify(T,L,scene))}const U=await import('three/addons/utils/BufferGeometryUtils.js');const roots=Array.isArray(container)?container:[container];const groups=new Map(),drop=[];
   for(const rt of roots){rt.updateMatrixWorld(true);rt.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;for(let q=o;q&&q!==rt.parent;q=q.parent){if(q.userData&&q.userData.dyn)return;if(q.visible===false)return}
-   const m=o.material;if(Array.isArray(m)||m.isShaderMaterial||m.map||m.transparent)return;const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);
+   const m=o.material;if(Array.isArray(m)||m.isShaderMaterial||m.map||m.transparent)return;const g=o.geometry.clone();g.applyMatrix4(o.matrixWorld);
    for(const k of Object.keys(g.attributes))if(!['position','normal'].includes(k))g.deleteAttribute(k);if(!g.attributes.normal)g.computeVertexNormals();
-   if(!groups.has(m))groups.set(m,[]);groups.get(m).push(g);drop.push(o)})}
-  for(const [m,list] of groups){const merged=U.mergeGeometries(list,false);if(!merged)continue;const mesh=new T.Mesh(merged,m);mesh.matrixAutoUpdate=false;scene.add(mesh);mesh.userData.wyFrozen=1;frozen.push(mesh)}
+   const gk=m.uuid+(g.index?'i':'n');if(!groups.has(gk))groups.set(gk,[m,[]]);groups.get(gk)[1].push(g);drop.push(o)})}
+  for(const [,[m,list]] of groups){const merged=U.mergeGeometries(list,false);if(!merged)continue;const mesh=new T.Mesh(merged,m);mesh.matrixAutoUpdate=false;scene.add(mesh);mesh.userData.wyFrozen=1;frozen.push(mesh)}
   drop.forEach(o=>{o.parent&&o.parent.remove(o);o.geometry.dispose()});return drop.length}catch(e){console.error('freeze',e);return 0}}
  const frozen=[];window.wySeaFreeze=()=>freeze(root);
  // ---------- 每格更新 ----------

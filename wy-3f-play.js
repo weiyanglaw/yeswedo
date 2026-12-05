@@ -10,27 +10,27 @@ let lastHS = -1, lastHP = -1, box, ac;
 function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
 function note(f, t, d = .18, v = .07, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + Math.max(0, t); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .012); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 const CSS = `
-#wy3P{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#1f6b4fdd,#0b241bf0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#wy3P{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #wy3P .c{position:relative;width:min(97vw,440px);margin-top:56px;background:#fff;border:3px solid #d9b25f;border-radius:22px;box-shadow:0 0 0 6px #f3d48c55,0 20px 60px #0009;box-sizing:border-box}
 #wy3P .br{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #ecd3a8}
 #wy3P .br img{width:32px;height:32px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
-#wy3P .br div{flex:1;min-width:0;padding-right:84px}#wy3P .br b{display:block;font-size:15.5px;color:#1f3b2f}#wy3P .br small{font-size:10px;color:#a07d45}
+#wy3P .br div{flex:1;min-width:0;padding-right:84px}#wy3P .br b{display:block;font-size:15.5px;color:#1F2E5C}#wy3P .br small{font-size:10px;color:#a07d45}
 #wy3P .peek{position:absolute;right:-6px;top:-74px;width:108px;height:108px;object-fit:contain;z-index:5;transform-origin:50% 95%;filter:drop-shadow(0 4px 6px #0005);transition:transform .3s}
 #wy3P .peek.nod{animation:pNod .45s ease}#wy3P .peek.shake{animation:pShake .4s ease}#wy3P .peek.yay{animation:pYay .8s ease 2}
 @keyframes pNod{40%{transform:translateY(-12px)}}@keyframes pShake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes pYay{30%{transform:translateY(-20px) rotate(-8deg)}60%{transform:translateY(0) rotate(8deg)}}
-#wy3P .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#1f5a43;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
+#wy3P .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
 #wy3P .bd{padding:8px 11px 11px}
-#wy3P h3{margin:2px 0 2px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#1f5a43}
+#wy3P h3{margin:2px 0 2px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3P .sub{text-align:center;font-size:15px;font-weight:700;color:#4c6a5e;margin:0 0 8px;line-height:1.5}
 #wy3P .say{background:#eef7f2;border:2px solid #9fd2b9;border-radius:14px;padding:7px 11px;font-size:16px;font-weight:700;color:#17402f;line-height:1.45;margin:8px 0 0;min-height:24px}
-#wy3P .say b{display:block;font-size:12.5px;color:#2e8a62}
+#wy3P .say b{display:block;font-size:12.5px;color:#5277CC}
 #wy3P .say.pop{animation:pPop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes pPop{0%{transform:scale(.9);opacity:.3}100%{transform:none;opacity:1}}
 #wy3P .wy{margin-top:9px;background:#FDE3C8;border:2px solid #E9B98A;border-left:6px solid #C6A25D;border-radius:12px;padding:10px 12px;color:#5A3216;font-weight:700;font-size:15.5px;line-height:1.5}
 #wy3P .wy>b{display:block;font-size:19px;font-weight:900;margin-bottom:3px;color:#8A3D10}
 #wy3P .wy:after{content:"${LINE}";display:block;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font-size:15px;font-weight:800;color:#8A3D10}
 #wy3P .btns{display:flex;gap:8px;margin-top:9px}
 #wy3P .btns button,#wy3P .go{flex:1;padding:12px 6px;border-radius:12px;font-weight:900;font-size:17px;border:1.5px solid #c6a25d;touch-action:manipulation}
-#wy3P .a,#wy3P .go{background:#1f6b4f;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3P .b{background:#fff;color:#1f5a43}
+#wy3P .a,#wy3P .go{background:#5277CC;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3P .b{background:#fff;color:#3E5FAE}
 #wy3P .go{width:100%;font-size:19px;padding:15px}
 #wy3P .end{text-align:center;background:linear-gradient(#fff8e1,#fff);border:2px solid #f0c95a;border-radius:14px;padding:12px;margin:2px 0 0}
 #wy3P .end b{display:block;font:900 26px 'Noto Serif TC',serif;color:#b0782a;margin-bottom:4px}
@@ -40,7 +40,7 @@ const CSS = `
 #wy3P .lane{position:absolute;left:0;right:0;top:92px;height:96px;background:repeating-linear-gradient(90deg,#d9c08a33 0 40px,transparent 40px 80px)}
 #wy3P .ring{position:absolute;left:58px;top:84px;width:112px;height:112px;margin-left:-0px;border-radius:50%;border:6px solid #e0b64e;box-shadow:0 0 0 4px #fff8,0 0 20px #f3d48c;box-sizing:border-box}
 #wy3P .ring.hit{animation:pRing .25s ease}@keyframes pRing{50%{transform:scale(1.12);border-color:#f7d36a}}
-#wy3P .doc{position:absolute;top:96px;width:84px;height:88px;margin-left:-42px;background:#fff;border:2px solid #cdb07a;border-radius:6px;box-shadow:0 4px 0 #0002;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;box-sizing:border-box;font:900 13px/1.25 'Noto Serif TC',serif;color:#1f3b2f;text-align:center}
+#wy3P .doc{position:absolute;top:96px;width:84px;height:88px;margin-left:-42px;background:#fff;border:2px solid #cdb07a;border-radius:6px;box-shadow:0 4px 0 #0002;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:8px;box-sizing:border-box;font:900 13px/1.25 'Noto Serif TC',serif;color:#1F2E5C;text-align:center}
 #wy3P .doc i{display:block;width:60%;height:4px;background:#e2d6bd;border-radius:2px;margin-top:5px}
 #wy3P .doc .seal{position:absolute;right:4px;bottom:4px;width:40px;height:40px;border:3px solid #d2443f;border-radius:50%;color:#d2443f;font:900 11px/1.1 'Noto Serif TC',serif;display:flex;align-items:center;justify-content:center;transform:scale(0) rotate(-12deg);opacity:0;background:#fff4f2}
 #wy3P .doc.done .seal{transform:scale(1) rotate(-12deg);opacity:.92;transition:transform .18s cubic-bezier(.3,1.8,.5,1)}
@@ -53,10 +53,10 @@ const CSS = `
 #wy3P .judge{position:absolute;left:114px;top:50px;font:900 22px 'Noto Serif TC',serif;color:#d2443f;opacity:0;transform:translateY(6px);pointer-events:none;white-space:nowrap}
 #wy3P .judge.on{animation:pJ .6s ease forwards}@keyframes pJ{0%{opacity:0;transform:translateY(8px) scale(.8)}20%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-16px)}}
 #wy3P .hud{position:absolute;right:10px;top:8px;font:900 15px system-ui;color:#5a3a10;background:#fff9;padding:3px 9px;border-radius:999px}
-#wy3P .bar{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:5px;background:#fff8;overflow:hidden}#wy3P .bar u{display:block;height:100%;width:0;background:#1f6b4f}
+#wy3P .bar{position:absolute;left:10px;right:10px;bottom:10px;height:8px;border-radius:5px;background:#fff8;overflow:hidden}#wy3P .bar u{display:block;height:100%;width:0;background:#5277CC}
 #wy3P .tap{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:900 15px system-ui;color:#5a3a10}
 /* 拼圖 */
-#wy3P .pz{position:relative;width:min(84vw,330px);aspect-ratio:1;margin:0 auto;border-radius:12px;border:4px solid #c9963c;background:#1f3b2f;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;box-sizing:border-box;box-shadow:0 0 16px #f3d48c88}
+#wy3P .pz{position:relative;width:min(84vw,330px);aspect-ratio:1;margin:0 auto;border-radius:12px;border:4px solid #c9963c;background:#1F2E5C;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:2px;box-sizing:border-box;box-shadow:0 0 16px #f3d48c88}
 #wy3P .pc{background-size:300% 300%;border-radius:6px;touch-action:none;cursor:grab;transition:transform .12s,box-shadow .12s}
 #wy3P .pc.sel{transform:scale(.92);box-shadow:0 0 0 3px #f3d48c,0 0 12px #f3d48c}
 #wy3P .pc.ok{box-shadow:inset 0 0 0 2px #f3d48c88}
@@ -65,7 +65,7 @@ const CSS = `
 #wy3P .pzt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px}
 #wy3P .pzt img{width:58px;height:58px;border-radius:8px;border:2px solid #e2c27e;object-fit:cover}
 #wy3P .pzt span{flex:1;font:800 14.5px system-ui;color:#4c6a5e;line-height:1.4}
-#wy3P .pzt b{font:900 18px system-ui;color:#1f5a43;min-width:52px;text-align:right}
+#wy3P .pzt b{font:900 18px system-ui;color:#3E5FAE;min-width:52px;text-align:right}
 `;
 function ensure() {
   if (box) return; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
@@ -140,7 +140,7 @@ function makeImgs() {
   const logo = new Image(); logo.src = LOGO; const linI = new Image(); linI.src = LIN;
   return new Promise(res => { let n = 0; const ok = () => { if (++n < 2) return;
     const a = mk(g => { const gr = g.createRadialGradient(300, 260, 40, 300, 300, 420); gr.addColorStop(0, '#2a8a63'); gr.addColorStop(1, '#0f3d2b'); g.fillStyle = gr; g.fillRect(0, 0, 600, 600); g.strokeStyle = '#e0b64e'; g.lineWidth = 14; g.strokeRect(22, 22, 556, 556); g.fillStyle = '#fff'; g.beginPath(); g.arc(300, 230, 130, 0, 7); g.fill(); g.drawImage(logo, 185, 115, 230, 230); g.fillStyle = '#f6dc9a'; g.textAlign = 'center'; g.font = '900 48px "Noto Serif TC",serif'; g.fillText('德威陽國際法律事務所', 300, 435); g.font = '900 60px "Noto Serif TC",serif'; g.fillText('YES, WE DO! 有法度', 300, 515) });
-    const b = mk(g => { const gr = g.createLinearGradient(0, 0, 0, 600); gr.addColorStop(0, '#fff6dc'); gr.addColorStop(1, '#f3d48c'); g.fillStyle = gr; g.fillRect(0, 0, 600, 600); g.fillStyle = '#1f6b4f'; g.fillRect(0, 430, 600, 170); g.drawImage(linI, 150, 40, 300, 346); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.font = '900 54px "Noto Serif TC",serif'; g.fillText('林柏均律師', 300, 500); g.font = '800 34px system-ui'; g.fillText('台灣律師｜美國紐約州律師', 300, 556) });
+    const b = mk(g => { const gr = g.createLinearGradient(0, 0, 0, 600); gr.addColorStop(0, '#fff6dc'); gr.addColorStop(1, '#f3d48c'); g.fillStyle = gr; g.fillRect(0, 0, 600, 600); g.fillStyle = '#5277CC'; g.fillRect(0, 430, 600, 170); g.drawImage(linI, 150, 40, 300, 346); g.fillStyle = '#fff3d6'; g.textAlign = 'center'; g.font = '900 54px "Noto Serif TC",serif'; g.fillText('林柏均律師', 300, 500); g.font = '800 34px system-ui'; g.fillText('台灣律師｜美國紐約州律師', 300, 556) });
     res([HONOR, a, b]) }; logo.onload = logo.onerror = ok; linI.onload = linI.onerror = ok });
 }
 let IMGS = null;

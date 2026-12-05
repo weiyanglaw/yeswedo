@@ -1,3 +1,4 @@
+// v542 飛艇新外型（德威陽號：寶藍船身、香檳金、粗金帶鑲寶石、羽毛筆尾翼、電視「獨家｜林律師上電視了！」）
 // 德威陽｜有法度 v499 天空：德威陽小飛艇（常駐）、白天隨機驚喜（熱氣球、飛機拉布條、彩虹、風箏、紙飛機）、夜晚流星
 // 同一時間最多一樣驚喜；夏天熱氣球與風箏出現機率較高。
 export function setupSky(T, c, api){
@@ -14,12 +15,59 @@ export function setupSky(T, c, api){
  const ban2=(geo,mat)=>{const g=new T.Group();const a=new T.Mesh(geo,mat);const b=new T.Mesh(geo,mat);b.rotation.y=Math.PI;b.position.z=-.02;g.add(a,b);return g};
  // ---------- 常駐：德威陽小飛艇 ----------
  const banner=ctex(1024,128,(x,w,h)=>{x.fillStyle='#FFFFFF';x.fillRect(0,0,w,h);x.strokeStyle='#F2C14E';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.fillStyle='#1F3460';x.font='bold 64px "Noto Sans TC","PingFang TC",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('有法度 YES, WE DO!',w/2,h/2+4)});
- const blimp=new T.Group();root.add(blimp);{const body=sph(3,'#1F3460',1,1,1.9);blimp.add(body);const band=new T.Mesh(new T.TorusGeometry(2.5,.12,8,40),GOLD);band.position.z=-3.2;blimp.add(band);/* v500：金環移到後段，不再壓到 Logo */
+ const banner2=ctex(1024,128,(x,w,h)=>{x.fillStyle='#FFFFFF';x.fillRect(0,0,w,h);x.strokeStyle='#F2C14E';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.fillStyle='#C8342B';x.font='900 66px WYRound,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('林律師上電視啦！',w/2,h/2+4)});
+ const blimp=new T.Group();root.add(blimp);{/* v538 德威陽號：亮寶藍船身＋珍珠白上分片＋兩條粗金帶；機頭金色麥穗徽章；羽毛筆尾翼；少碎細節，手機看得清楚 */
+  const BODY=new T.MeshPhysicalMaterial({color:'#2346B0',roughness:.22,metalness:.1,clearcoat:1,clearcoatRoughness:.06,sheen:.4,sheenColor:new T.Color('#9FC0FF')});
+  const PRL=new T.MeshPhysicalMaterial({color:'#EBCB82',metalness:.75,roughness:.28,clearcoat:1,clearcoatRoughness:.15});
+  const GOLDF=new T.MeshStandardMaterial({color:'#F2C14E',metalness:.8,roughness:.22,emissive:'#5a3c08',emissiveIntensity:.35});
+  const body=sph(3,BODY,1,1,1.9,40);blimp.add(body);
+  {const top=new T.Mesh(new T.SphereGeometry(3.03,40,20,0,Math.PI*2,0,Math.PI*.30),PRL);top.scale.set(1,1,1.9);blimp.add(top)}
+  const rz=z=>3*Math.sqrt(Math.max(0,1-(z/5.7)**2));
+  for(const z of[-2.6,2.6]){const ring=new T.Mesh(new T.TorusGeometry(rz(z)+.04,.2,12,72),GOLDF);ring.position.z=z;blimp.add(ring);const R=rz(z)+.26;for(let k=0;k<10;k++){const a=k/10*Math.PI*2+.31;const gm=new T.Mesh(new T.OctahedronGeometry(.2),new T.MeshPhysicalMaterial({color:k%2?'#D9263A':'#1E7BFF',roughness:.04,metalness:.1,clearcoat:1,emissive:k%2?'#4a0010':'#06205a',emissiveIntensity:.6}));gm.position.set(Math.cos(a)*R,Math.sin(a)*R,z);gm.lookAt(0,0,z);blimp.add(gm)}}
+  {const md=new T.Group();md.position.z=5.62;blimp.add(md);const disc=logoDisc(.95,'#1B2F6B');md.add(disc);const rim=new T.Mesh(new T.TorusGeometry(1.0,.13,12,48),GOLDF);md.add(rim);
+   const leafG=new T.SphereGeometry(.16,10,8);for(const s of[-1,1])for(let k=0;k<7;k++){const a=Math.PI*(.62+k*.1);const lf=new T.Mesh(leafG,GOLDF);lf.scale.set(.55,1.25,.35);lf.position.set(s*Math.cos(a)*1.28*-1,-Math.sin(a)*1.28+.35,0.02);lf.rotation.z=s*(a-Math.PI/2)*-1;md.add(lf)}}
+  const tailc=sph(.45,GOLDF,1,1,.8,18);tailc.position.z=-5.5;blimp.add(tailc);
+  {/* 金色光點環繞，豪華感 */const n=60,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,r=3.6+Math.random()*1.2,z=(Math.random()-.5)*11;p[i*3]=Math.cos(a)*r;p[i*3+1]=Math.sin(a)*r;p[i*3+2]=z}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));
+   const st=ctex(64,64,(x,w,h)=>{const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,190,1)');gr.addColorStop(.25,'rgba(255,200,80,.95)');gr.addColorStop(1,'rgba(230,160,30,0)');x.fillStyle=gr;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,246,210,1)';x.beginPath();x.moveTo(32,0);x.lineTo(36,28);x.lineTo(64,32);x.lineTo(36,36);x.lineTo(32,64);x.lineTo(28,36);x.lineTo(0,32);x.lineTo(28,28);x.closePath();x.fill()});
+   const sp=new T.Points(g,new T.PointsMaterial({map:st,size:.7,transparent:true,depthWrite:false,alphaTest:.05,color:'#F2B93A'}));blimp.add(sp);blimp.userData.spk=sp}
   for(const e of[-1,1]){const l=logoDisc(1.45);l.position.set(e*2.99,.15,1.1);l.rotation.y=e*Math.PI/2;blimp.add(l)}
-  for(const [rx,rz] of[[0,1],[1,0],[0,-1],[-1,0]]){const fin=new T.Mesh(new T.BoxGeometry(rx?2.2:.15,rz?2.2:.15,1.6),GOLD);fin.position.set(rx*1.0,rz*1.0,-5.4);blimp.add(fin)}
-  const gond=new T.Mesh(new T.BoxGeometry(1.2,.7,2.4),M('#FFFFFF'));gond.position.set(0,-3.2,0);blimp.add(gond);const prop=new T.Group();prop.position.set(0,0,-6.1);blimp.add(prop);for(let k=0;k<3;k++){const b=new T.Mesh(new T.BoxGeometry(.18,1.6,.06),M('#333333'));b.rotation.z=k*Math.PI/1.5;prop.add(b)}blimp.userData.prop=prop;
-  const bnG=new T.PlaneGeometry(14,1.75,16,1);const bn=ban2(bnG,new T.MeshStandardMaterial({map:banner,roughness:.6}));bn.position.set(0,-4.6,-12);bn.rotation.y=Math.PI/2;blimp.add(bn);blimp.userData.bn={geometry:bnG};const rope=cyl(.03,.03,6,'#888888',4);rope.rotation.x=Math.PI/2.4;rope.position.set(0,-4.1,-7.5);blimp.add(rope)}
- const bnPos=blimp.userData.bn.geometry.attributes.position,bnBase=bnPos.array.slice();
+  {/* 羽毛筆尾翼：四片白羽毛＋金色羽軸 */const FE=new T.MeshStandardMaterial({color:'#F2C14E',metalness:.85,roughness:.25,emissive:'#5a3c08',emissiveIntensity:.3,side:T.DoubleSide});const SH=new T.MeshPhysicalMaterial({color:'#1B2F6B',roughness:.3,clearcoat:1});
+   const fs=new T.Shape();fs.moveTo(0,0);fs.bezierCurveTo(.55,.25,1.0,1.1,.75,2.6);fs.bezierCurveTo(.55,2.9,.2,3.0,0,3.1);fs.bezierCurveTo(-.25,2.6,-.4,1.2,0,0);
+   const fg=new T.ExtrudeGeometry(fs,{depth:.05,bevelEnabled:false,curveSegments:16});fg.translate(0,0,-.025);
+   for(let k=0;k<4;k++){const g=new T.Group();g.position.z=-4.9;g.rotation.z=k*Math.PI/2+Math.PI/4;blimp.add(g);const f=new T.Mesh(fg,FE);f.rotation.x=-1.05;f.position.y=1.15;g.add(f);
+    const sh=new T.Mesh(new T.CylinderGeometry(.04,.025,3.0,8),SH);sh.position.set(0,1.15,0);sh.rotation.x=-1.05;sh.translateY(1.5);g.add(sh)}}
+  /* v535 吊籃改金框電視（媒體報導） */
+ {const tvT=ctex(640,400,(x,w,h)=>{x.fillStyle='#10182e';x.fillRect(0,0,w,h);const im=new Image();im.onload=()=>{x.drawImage(im,0,0,w,h);x.fillStyle='#1F3460';x.fillRect(0,h-64,w,64);x.fillStyle='#F7DFA0';x.font='800 38px WYRound,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('媒體報導｜林律師上電視',w/2,h-31);tvT.needsUpdate=true};im.src='./news-ftv-thumb.jpg?v=542'});
+  const tv=new T.Group();tv.position.set(0,-6.7,0);tv.scale.setScalar(2.3);blimp.add(tv);
+  const fr=new T.Mesh(new T.BoxGeometry(.5,1.9,2.9),GOLD);tv.add(fr);
+  const body=new T.Mesh(new T.BoxGeometry(.42,1.62,2.62),M('#1F3460'));tv.add(body);
+  for(const e of[-1,1]){const sc=new T.Mesh(new T.PlaneGeometry(2.5,1.5),new T.MeshBasicMaterial({map:tvT,toneMapped:false}));sc.position.x=e*.27;sc.rotation.y=e*Math.PI/2;tv.add(sc)}
+  for(const z of[-.9,.9]){const r=cyl(.035,.035,1.9,'#C9A04F',6);r.position.set(0,2.0,z);tv.add(r)}
+  {/* v538 電視上方紅色標題條：獨家｜林律師上電視了！ */const ht=ctex(1024,192,(x,w,h)=>{x.fillStyle='#C8102E';x.fillRect(0,0,w,h);x.fillStyle='#F2C14E';x.fillRect(0,0,w,10);x.fillRect(0,h-10,w,10);
+    x.fillStyle='#FFFFFF';x.fillRect(26,34,190,124);x.fillStyle='#C8102E';x.font='900 78px WYRound,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('獨家',121,100);
+    x.fillStyle='#FFFFFF';x.font='900 96px WYRound,sans-serif';x.textAlign='left';x.fillText('林律師上電視了！',250,102)});
+   const hb=new T.Mesh(new T.BoxGeometry(.3,.62,3.0),new T.MeshStandardMaterial({color:'#F2C14E',metalness:.8,roughness:.25}));hb.position.y=1.32;tv.add(hb);
+   for(const e of[-1,1]){const p=new T.Mesh(new T.PlaneGeometry(2.86,.54),new T.MeshBasicMaterial({map:ht,toneMapped:false}));p.position.set(e*.16,1.32,0);p.rotation.y=e*Math.PI/2;tv.add(p)}}
+  {/* 電視頂：小皇冠＋「德威陽號」名牌 */const cm=new T.MeshStandardMaterial({color:'#F2C14E',metalness:.8,roughness:.22,emissive:'#5a3c08',emissiveIntensity:.3});const cr=new T.Group();cr.position.set(0,-1.15,0);cr.scale.setScalar(.6);tv.add(cr);
+   const base=new T.Mesh(new T.CylinderGeometry(.42,.46,.16,24),cm);cr.add(base);for(let k=0;k<5;k++){const a=k/5*Math.PI*2;const sp=new T.Mesh(new T.ConeGeometry(.08,.3,8),cm);sp.position.set(Math.cos(a)*.38,.2,Math.sin(a)*.38);cr.add(sp);const pb=sph(.05,cm,1,1,1,8);pb.position.set(Math.cos(a)*.38,.37,Math.sin(a)*.38);cr.add(pb)}
+   const rg=sph(.09,new T.MeshPhysicalMaterial({color:'#D9263A',roughness:.05,clearcoat:1}),1,1,1,12);rg.position.y=.12;rg.position.x=.44;cr.add(rg);
+   const nt=ctex(512,128,(x,w,h)=>{x.fillStyle='#1B2F6B';x.fillRect(0,0,w,h);x.strokeStyle='#F2C14E';x.lineWidth=10;x.strokeRect(5,5,w-10,h-10);x.fillStyle='#F7DFA0';x.font='900 72px WYRound,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('德威陽號',w/2,h/2+4)});
+   cr.visible=false;for(const zz of[-.95,.95]){const c2=cr.clone();c2.visible=true;c2.position.set(0,-1.12,zz);c2.scale.setScalar(.5);tv.add(c2)}
+   for(const e of[-1,1]){const pl=new T.Mesh(new T.PlaneGeometry(1.5,.38),new T.MeshStandardMaterial({map:nt,roughness:.5}));pl.position.set(e*.27,-1.15,0);pl.rotation.y=e*Math.PI/2;tv.add(pl)}}
+ }
+ /* v537 飛艇後方兩條燕尾緞帶（金邊、有字）：寶藍「有法度」、金色「YES, WE DO!」；正反兩面字都是正的 */
+ {const rs=[];const ribTex=(bg,edge,txt,col,mirror)=>ctex(1024,96,(x,w,h)=>{x.clearRect(0,0,w,h);x.beginPath();x.moveTo(0,0);x.lineTo(w,0);x.lineTo(w,h);x.lineTo(0,h);x.lineTo(70,h/2);x.closePath();x.fillStyle=bg;x.fill();x.save();x.clip();x.fillStyle=edge;x.fillRect(0,0,w,9);x.fillRect(0,h-9,w,9);x.fillStyle='rgba(255,255,255,.18)';x.fillRect(0,12,w,4);x.restore();
+   x.save();if(mirror){x.translate(w,0);x.scale(-1,1)}x.fillStyle=col;x.font='900 54px WYRound,sans-serif';x.textAlign='center';x.textBaseline='middle';const xs=mirror?[w-560,w-180]:[560,180];for(const cx of xs){}x.fillText(txt+'   ✦   '+txt,mirror?w*.5-30:w*.5+30,h/2+3);x.restore()});
+  for(const [x,bg,edge,txt,col] of [[-.95,'#2448A8','#F2C14E','有法度','#F7DFA0'],[.95,'#F2C14E','#FFF4D0','YES, WE DO!','#1B2F6B']]){const geo=new T.PlaneGeometry(11,.95,48,1);geo.translate(-5.5,0,0);
+   const fm=new T.Mesh(geo,new T.MeshStandardMaterial({map:ribTex(bg,edge,txt,col,false),transparent:true,alphaTest:.4,roughness:.4,metalness:.2,side:T.FrontSide}));
+   const bm=new T.Mesh(geo,new T.MeshStandardMaterial({map:ribTex(bg,edge,txt,col,true),transparent:true,alphaTest:.4,roughness:.4,metalness:.2,side:T.BackSide}));
+   for(const m of[fm,bm]){m.rotation.y=-Math.PI/2;m.position.set(x,1.25,-5.9);blimp.add(m)}rs.push({m:fm,base:geo.attributes.position.array.slice(),ph:x})}blimp.userData.ribs=rs}
+ /* v535 驚嘆號提醒 */
+ {const ex=new T.Group();ex.position.set(0,4.6,0);blimp.add(ex);const exM=M('#F2C14E',{metalness:.3,roughness:.35,emissive:'#7a5a10',emissiveIntensity:.25});
+  const bar=new T.Mesh(new T.CapsuleGeometry(.32,1.3,6,12),exM);bar.position.y=.9;ex.add(bar);const dot=sph(.36,exM);dot.position.y=-.45;ex.add(dot);blimp.userData.ex=ex}
+const prop=new T.Group();prop.position.set(0,0,-6.1);blimp.add(prop);for(let k=0;k<3;k++){const b=new T.Mesh(new T.BoxGeometry(.18,1.6,.06),M('#333333'));b.rotation.z=k*Math.PI/1.5;prop.add(b)}blimp.userData.prop=prop;
+  const bnG=new T.PlaneGeometry(14,1.75,16,1);const bnMat=new T.MeshStandardMaterial({map:banner,roughness:.6});blimp.userData.bnMat=bnMat;const bn=ban2(bnG,bnMat);bn.position.set(0,-4.6,-12);bn.rotation.y=Math.PI/2;bn.visible=false;/* v538 拿掉白布條 */blimp.add(bn);blimp.userData.bn={geometry:bnG};const rope=cyl(.03,.03,6,'#888888',4);rope.rotation.x=Math.PI/2.4;rope.position.set(0,-4.1,-7.5);rope.visible=false;blimp.add(rope)}
+ blimp.scale.setScalar(2.2);const bnPos=blimp.userData.bn.geometry.attributes.position,bnBase=bnPos.array.slice();
  // ---------- 隨機驚喜 ----------
  const balloonTex=c2=>ctex(64,128,(x,w,h)=>{const cols=c2;for(let k=0;k<8;k++){x.fillStyle=cols[k%cols.length];x.fillRect(k*w/8,0,w/8+1,h)}});
  function mkBalloon(cols,logo){const g=new T.Group();const env=new T.Mesh(new T.SphereGeometry(3,24,18),new T.MeshStandardMaterial({map:balloonTex(cols),roughness:.5}));env.scale.y=1.15;env.position.y=4;g.add(env);if(logo){const l=logoDisc(1.25,'#1F3460');l.position.set(0,4,3.03);g.add(l)}
@@ -44,7 +92,7 @@ export function setupSky(T, c, api){
  window.__wySky={start:k=>{if(ev)endEvent();startEvent(k);ev.t=ev.dur*.45},meteor:()=>{mCd=0},blimp,cur:()=>ev,meteorMesh:meteor};
  return function tick(dt){tt+=dt;const ins=c.inside&&c.inside();root.visible=!ins;if(ins)return;const ph=api.phase();const t=tt;
   // 飛艇
-  {const a=t*.035;blimp.position.set(OX+Math.cos(a)*62,33+Math.sin(t*.4)*1.2,OZ+Math.sin(a)*48);/* v500：航線往中間收，不躲在右上角按鈕後面 */blimp.rotation.y=-a;blimp.rotation.z=Math.sin(t*.4)*.03;blimp.userData.prop.rotation.z+=dt*8;for(let i=0;i<bnPos.count;i++){const xx=bnBase[i*3];bnPos.setZ(i,Math.sin(t*3+xx*.6)*.25)}bnPos.needsUpdate=true}
+  {const a=t*.035;const OP=blimp.userData.orbit||(blimp.userData.orbit=new T.Vector3());OP.set(OX+Math.cos(a)*62,33+Math.sin(t*.4)*1.2,OZ+Math.sin(a)*48);blimp.userData.orbitRy=-a;/* v542 飛艇表演時由 wy-blimp.js 接手 */if(!blimp.userData.hold){blimp.position.copy(OP);blimp.rotation.y=-a}{const U=blimp.userData;U.bnMat.map=(Math.floor(t/6)%2?banner:banner2);if(U.ribs)for(const r of U.ribs){const ps=r.m.geometry.attributes.position;for(let i=0;i<ps.count;i++){const xx=r.base[i*3],d=-xx;ps.setY(i,r.base[i*3+1]+Math.sin(t*3.2-d*.55+r.ph)*.32*d/5-d*.06);ps.setZ(i,Math.sin(t*2.1-d*.4+r.ph*2)*.25*d/5)}ps.needsUpdate=true}if(U.ex){U.ex.position.y=4.6+Math.sin(t*2.4)*.35;U.ex.rotation.y=t*1.2}}if(!blimp.userData.hold)blimp.rotation.z=Math.sin(t*.4)*.03;blimp.userData.prop.rotation.z+=dt*8;for(let i=0;i<bnPos.count;i++){const xx=bnBase[i*3];bnPos.setZ(i,Math.sin(t*3+xx*.6)*.25)}bnPos.needsUpdate=true}
   // 白天驚喜
   if(ph!=='night'){if(!ev){evCd-=dt;if(evCd<=0)startEvent()}}
   if(ev){ev.t+=dt;const u=ev.t/ev.dur;const k=ev.k;

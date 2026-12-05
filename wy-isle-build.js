@@ -347,9 +347,9 @@ export function cleanupIsleLux(T, scene, xy, which = [1, 2, 3, 4]) {
   const Z = { 1: [11, -8, 10], 2: [12, -10, 8], 3: [8, -10, 14], 4: [10, -8, 14] };
   const root = scene.getObjectByName('wyIsleLux'); if (!root) return -1; root.updateMatrixWorld(true); const v = new T.Vector3(); let n = 0;
   const visit = o => { if (o.children.length && o.position.length() < 1 && !o.isMesh) { o.children.slice().forEach(visit); return }
-    o.getWorldPosition(v); for (const i of which) { const [hx, z0, z1] = Z[i]; const dx = v.x - xy[i][0], dz = v.z - xy[i][1]; if (Math.abs(dx) < hx && dz > z0 && dz < z1) { o.visible = false; n++; break } } };
+    o.getWorldPosition(v); for (const i of which) { const [hx, z0, z1] = Z[i]; const dx = v.x - xy[i][0], dz = v.z - xy[i][1]; if (Math.abs(dx) < hx && dz > z0 && dz < z1) { o.visible = false; o.userData.wyPurge = 1; n++; break } } };
   /* v507 企業島：沿用上一版精緻直升機（玻璃座艙、旋翼會轉），搬到新塔頂停機坪；舊停機坪本身藏起來 */
   const oh = root.getObjectByName('wyOldHeli'); const nb = scene.getObjectByName('wyBizNew');
-  if (oh && nb && which.includes(4)) { const pad = nb.getObjectByName('wyBizPad'); if (pad) { const v2 = new T.Vector3(); pad.updateMatrixWorld(true); pad.getWorldPosition(v2); oh.position.set(v2.x, v2.y + .05, v2.z) } oh.children.forEach(ch => { if (ch.isMesh) ch.visible = false }); oh.userData.keep = 1 }
+  if (oh && nb && which.includes(4)) { const pad = nb.getObjectByName('wyBizPad'); if (pad) { const v2 = new T.Vector3(); pad.updateMatrixWorld(true); pad.getWorldPosition(v2); oh.position.set(v2.x, v2.y + .05, v2.z) } oh.children.forEach(ch => { if (ch.isMesh) ch.visible = false }); oh.userData.keep = 1; /* v545 陳老闆：直升機一下有一下沒有 → 遠方彎曲讓畫面上的位置比實際低，鏡頭以實際位置判斷「在畫面外」就不畫；直升機零件很小，改成一律畫 */ oh.traverse(o => { if (o.isMesh) { o.frustumCulled = false; o.userData.wyNoMerge = 1 } }) }
   root.children.slice().forEach(o => { if (!o.userData.keep) visit(o) }); return n;
 }

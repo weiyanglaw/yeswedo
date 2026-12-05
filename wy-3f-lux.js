@@ -141,6 +141,15 @@ export function apply3FLux(T, ctx) {
     const tbl = (x, z, r, h) => { const tg = new T.Group(); tg.position.set(x, 0, z); LG.add(tg); add(new T.CylinderGeometry(r, r, .1, 40), cream, 0, h, 0, tg); add(new T.TorusGeometry(r, .04, 8, 40), gold, 0, h - .03, 0, tg).rotation.x = Math.PI / 2;
       add(new T.CylinderGeometry(.08, .12, h - .12, 14), gold, 0, (h - .12) / 2 + .08, 0, tg); add(new T.CylinderGeometry(r * .55, r * .6, .08, 28), gold, 0, .1, 0, tg); return tg };
     tbl(7.05, 2.0, .78, .62); tbl(6.1, 3.05, .42, .5);
+    /* v535 法律人格鑑定：茶几上三本發光神祕書（金、寶藍、玫瑰紅），點了開始鑑定（陳老闆 12-01 定） */
+    { const BKS = new T.Group(); BKS.position.set(7.05, .67, 2.0); LG.add(BKS); const cols = ['#C9963C', '#2F4F9E', '#A8323E'];
+      cols.forEach((c, i) => { const b = new T.Group(); b.position.set(-.42 + i * .1, .03 + i * .085, .22 - i * .04); b.rotation.y = .5 - i * .35; BKS.add(b);
+        add(new T.BoxGeometry(.42, .08, .3), M(c, { roughness: .35, metalness: .15, emissive: c, emissiveIntensity: .35 }), 0, 0, 0, b);
+        add(new T.BoxGeometry(.4, .06, .27), M('#FFF6E2', { roughness: .7 }), .012, 0, 0, b);
+        add(new T.TorusGeometry(.06, .012, 8, 24), gold, 0, .042, 0, b).rotation.x = Math.PI / 2; });
+      const glow = new T.Mesh(new T.CircleGeometry(.55, 32), new T.MeshBasicMaterial({ color: '#FFE7A0', transparent: true, opacity: .28, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.set(-.32, .005, .15); BKS.add(glow);
+      const hit = new T.Mesh(new T.BoxGeometry(.7, .5, .6), new T.MeshBasicMaterial({ visible: false })); hit.position.set(-.32, .15, .15); hit.userData.wy3Action = 'wy260:persona'; BKS.add(hit); if (ctx.targets) ctx.targets.push(hit);
+      try { const t0 = performance.now(); const pulse = () => { if (!BKS.parent) return; glow.material.opacity = .2 + Math.sin((performance.now() - t0) / 500) * .1; requestAnimationFrame(pulse) }; pulse() } catch (e) { } }
     { const vp = new T.Group(); vp.position.set(7.05, .67, 2.0); LG.add(vp); add(new T.CylinderGeometry(.16, .12, .22, 18), gold, 0, .11, 0, vp);
       const FL = ['#FF7FA8', '#FFC940', '#B784F5', '#FF8F5A', '#6FC8FF'].map(c => M(c, { roughness: .55 })); for (let q = 0; q < 9; q++) { const a = q * 2.4, r = .06 + (q % 3) * .07; add(new T.SphereGeometry(.1, 12, 10), FL[q % 5], Math.cos(a) * r, .3 + (q % 2) * .06, Math.sin(a) * r, vp) } }
     // 點擊範圍與名牌跟著新沙發

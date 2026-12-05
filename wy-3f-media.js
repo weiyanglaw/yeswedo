@@ -15,7 +15,7 @@ function tone(f, t = 0, d = .12, v = .08) { try { ac = ac || new (window.AudioCo
 const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .22, .07));
 const ding = () => { tone(1568, 0, .16, .05); tone(2093, .05, .2, .035) };
 const CSS = `
-#wy3M{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#1f6b4fdd,#0b241bf0);font-family:system-ui,'Noto Sans TC',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#wy3M{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #wy3M .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #wy3M .stars i{position:absolute;top:-20px;width:10px;height:10px;background:#f3d48c;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.75;animation:wyStar linear infinite}
 @keyframes wyStar{to{transform:translateY(110vh) rotate(160deg)}}
@@ -25,12 +25,12 @@ const CSS = `
 #wy3M .c{position:relative;z-index:2;width:min(97vw,440px);max-height:calc(96dvh - 60px);overflow:visible;background:#fff;border:3px solid #d9b25f;border-radius:22px;box-shadow:0 0 0 6px #f3d48c55,0 20px 60px #0009;box-sizing:border-box}
 #wy3M .br{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #ecd3a8}
 #wy3M .br .lg{width:32px;height:32px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
-#wy3M .br div{flex:1;min-width:0;padding-right:84px}#wy3M .br b{display:block;font-size:15.5px;color:#1f3b2f}#wy3M .br small{font-size:10px;color:#a07d45}
+#wy3M .br div{flex:1;min-width:0;padding-right:84px}#wy3M .br b{display:block;font-size:15.5px;color:#1F2E5C}#wy3M .br small{font-size:10px;color:#a07d45}
 #wy3M .peek{position:absolute;right:-6px;top:-74px;width:108px;height:108px;object-fit:contain;z-index:5;transform-origin:50% 95%;transform:translateY(60px) scale(.4);opacity:0;transition:all .6s cubic-bezier(.3,1.6,.5,1) .7s;filter:drop-shadow(0 4px 6px #0005)}
 #wy3M.open .peek{transform:none;opacity:1;animation:wyWave 1s ease 1.4s 2}
 #wy3M .c{margin-top:60px}
 @keyframes wyWave{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-#wy3M .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#1f5a43;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
+#wy3M .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
 #wy3M .bd{padding:8px 10px 10px}
 #wy3M .rib{position:relative;margin:2px 14px 8px;background:linear-gradient(#f8e3a6,#d9a84e);color:#3d2808;text-align:center;font:900 17.5px/1.25 'Noto Serif TC','Songti TC',serif;padding:7px 8px;border-radius:8px;box-shadow:0 3px 0 #a87b2c}
 #wy3M .rib:before,#wy3M .rib:after{content:"";position:absolute;top:8px;width:18px;height:100%;background:#c99436;z-index:-1}
@@ -41,7 +41,7 @@ const CSS = `
 #wy3M .cards{flex:1;display:grid;grid-template-rows:repeat(4,1fr);gap:7px;min-width:0}#wy3M .cd b,#wy3M .cd small{overflow:hidden;text-overflow:clip}
 #wy3M .cd{background:#fff;border:2px solid #e2c27e;border-radius:13px;padding:5px 7px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(16px) scale(.9);transition:all .45s cubic-bezier(.3,1.5,.5,1);box-shadow:0 3px 0 #ecd6a4}
 #wy3M .cd.on{opacity:1;transform:none}
-#wy3M .cd b{white-space:nowrap;font:900 16px/1.28 'Noto Serif TC','Songti TC',serif;color:#1f5a43}
+#wy3M .cd b{white-space:nowrap;font:900 16px/1.28 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3M .cd small{font-size:12.5px;color:#7a6440;margin-top:3px;line-height:1.35;font-weight:700}
 #wy3M .wy{margin-top:9px;background:#FDE3C8;border:1px solid #E9B98A;border-left:6px solid #C6A25D;border-radius:12px;padding:10px 12px;color:#5A3216;font-weight:700;font-size:15.5px;line-height:1.5;transition:box-shadow .6s}
 #wy3M .wy.glow{box-shadow:0 0 0 4px #f3d48c,0 0 22px #f3c64faa}
@@ -49,9 +49,9 @@ const CSS = `
 #wy3M .wy:after{content:"${LINE}";display:block;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font-size:15px;font-weight:800;color:#8A3D10}
 #wy3M .btns{display:flex;gap:8px;margin-top:9px}
 #wy3M .btns button{flex:1;padding:12px 6px;border-radius:12px;font-weight:900;font-size:17px;border:1.5px solid #c6a25d;touch-action:manipulation}
-#wy3M .a{background:#1f6b4f;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3M .b{background:#fff;color:#1f5a43}
+#wy3M .a{background:#5277CC;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3M .b{background:#fff;color:#3E5FAE}
 /* 法庭時裝秀 */
-#wy3M h3{margin:2px 0 2px;text-align:center;font:900 25px 'Noto Serif TC',serif;color:#1f5a43}
+#wy3M h3{margin:2px 0 2px;text-align:center;font:900 25px 'Noto Serif TC',serif;color:#3E5FAE}
 #wy3M .sub{text-align:center;font-size:15px;font-weight:700;color:#4c6a5e;margin:0 0 8px}
 #wy3M .gg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #wy3M .gw{perspective:600px;border:0;background:none;padding:0;touch-action:manipulation}
@@ -60,9 +60,9 @@ const CSS = `
 #wy3M .gw .fa,#wy3M .gw .ba{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid #e2c27e;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #wy3M .gw .fa{background:linear-gradient(#f4fbf7,#e3f3ea)}
 #wy3M .gw .fa svg{width:76px;height:84px}
-#wy3M .gw .fa span{font:900 15px system-ui;color:#2e8a62;margin-top:2px}
+#wy3M .gw .fa span{font:900 15px system-ui;color:#5277CC;margin-top:2px}
 #wy3M .gw .ba{transform:rotateY(180deg);background:#fff;padding:6px;text-align:center}
-#wy3M .gw .ba b{font:900 20px 'Noto Serif TC',serif;color:#1f3b2f}
+#wy3M .gw .ba b{font:900 20px 'Noto Serif TC',serif;color:#1F2E5C}
 #wy3M .gw .ba i{font-style:normal;font:900 14px system-ui;margin:2px 0 3px;padding:1px 8px;border-radius:999px;color:#fff}
 #wy3M .gw .ba small{font-size:13px;font-weight:700;line-height:1.35;color:#4c5a54}
 #wy3M .gw.me .ba{border-color:#d9a84e;box-shadow:0 0 0 3px #f3d48c}
@@ -103,7 +103,7 @@ export function openGowns() {
   ensure(); flipped = new Set();
   frame(`<h3>法庭時裝秀</h3><p class="sub">法袍都是黑色，看鑲邊就知道是誰。點點看！</p>
   <div class="gg">${GOWNS.map((g, i) => `<button class="gw${g[0] === '律師' ? ' me' : ''}" data-a="gown" data-i="${i}"><div class="in"><div class="fa">${gownSvg(g[2])}<span>${g[1]}</span></div><div class="ba"><b>${g[0]}</b><i style="background:${g[2] === '#ffffff' ? '#9aa5ad' : g[2]}">${g[1]}</i><small>${g[3]}</small></div></div></button>`).join('')}</div>
-  <div class="say"><div><b style="display:block;font-size:13px;color:#2e8a62">林律師</b><span id="wy3Msay">六件法袍裡，有一件是我每次出庭都會穿的，猜猜看是哪一件？</span></div></div>
+  <div class="say"><div><b style="display:block;font-size:13px;color:#5277CC">林律師</b><span id="wy3Msay">六件法袍裡，有一件是我每次出庭都會穿的，猜猜看是哪一件？</span></div></div>
   <p class="fun">律師界流傳律師袍不能洗，怕把好運洗掉。這只是趣味習俗，林律師的律師袍會定期清潔。</p>
   <div class="wy"><b>德威陽怎麼幫您？</b>${esc(HELP_G[lastG = pickH(HELP_G, lastG)])}</div>
   <div class="btns"><button class="b" data-a="close">回到辦公室</button></div>`);

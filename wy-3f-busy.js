@@ -29,30 +29,30 @@ const HELP = [
 let lastH = -1;
 
 const CSS = `
-#wy3B{position:fixed;inset:0;z-index:133;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#1f6b4fdd,#0b241bf0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#wy3B{position:fixed;inset:0;z-index:133;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #wy3B .c{position:relative;width:min(97vw,440px);margin-top:56px;background:#fff;border:3px solid #d9b25f;border-radius:22px;box-shadow:0 0 0 6px #f3d48c55,0 20px 60px #0009;box-sizing:border-box;max-height:calc(100vh - 70px);overflow:auto}
 #wy3B .br{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #ecd3a8}
 #wy3B .br img{width:32px;height:32px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
-#wy3B .br div{flex:1;min-width:0;padding-right:84px}#wy3B .br b{display:block;font-size:15.5px;color:#1f3b2f}#wy3B .br small{font-size:10px;color:#a07d45}
+#wy3B .br div{flex:1;min-width:0;padding-right:84px}#wy3B .br b{display:block;font-size:15.5px;color:#1F2E5C}#wy3B .br small{font-size:10px;color:#a07d45}
 #wy3B .peek{position:fixed;width:108px;height:108px;object-fit:contain;z-index:5;transform-origin:50% 95%;filter:drop-shadow(0 4px 6px #0005);transition:transform .3s;pointer-events:none}
 #wy3B .peek.nod{animation:bNod .45s ease}#wy3B .peek.shake{animation:bShake .4s ease}#wy3B .peek.yay{animation:bYay .8s ease 2}
 @keyframes bNod{40%{transform:translateY(-12px)}}@keyframes bShake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes bYay{30%{transform:translateY(-20px) rotate(-8deg)}60%{transform:translateY(0) rotate(8deg)}}
-#wy3B .x{position:fixed;border:0;background:#e9f3ee;color:#1f5a43;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700;box-shadow:0 2px 6px #0004;z-index:6}
+#wy3B .x{position:fixed;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700;box-shadow:0 2px 6px #0004;z-index:6}
 #wy3B .bd{padding:8px 11px 11px}
-#wy3B h3{margin:2px 0 6px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#1f5a43}
+#wy3B h3{margin:2px 0 6px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3B .say{background:#eef7f2;border:2px solid #9fd2b9;border-radius:14px;padding:7px 11px;font-size:16px;font-weight:700;color:#17402f;line-height:1.45;margin:8px 0 0;min-height:46px;box-sizing:border-box}
-#wy3B .say b{display:block;font-size:12.5px;color:#2e8a62}
+#wy3B .say b{display:block;font-size:12.5px;color:#5277CC}
 #wy3B .say.pop{animation:bPop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes bPop{0%{transform:scale(.9);opacity:.3}100%{transform:none;opacity:1}}
 #wy3B .wy{margin-top:9px;background:#FDE3C8;border:2px solid #E9B98A;border-left:6px solid #C6A25D;border-radius:12px;padding:10px 12px;color:#5A3216;font-weight:700;font-size:15.5px;line-height:1.5}
 #wy3B .wy>b{display:block;font-size:19px;font-weight:900;margin-bottom:3px;color:#8A3D10}
 #wy3B .wy:after{content:"${LINE}";display:block;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font-size:15px;font-weight:800;color:#8A3D10}
-#wy3B .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#1f6b4f;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
-#wy3B .row3{display:flex;gap:8px;margin-top:8px}#wy3B .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#1f5a43}
+#wy3B .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#5277CC;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
+#wy3B .row3{display:flex;gap:8px;margin-top:8px}#wy3B .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#3E5FAE}
 #wy3B .end{text-align:center;background:linear-gradient(#fff8e1,#fff);border:2px solid #f0c95a;border-radius:14px;padding:8px 10px}
 #wy3B .end b{display:block;font:900 26px 'Noto Serif TC',serif;color:#b0782a;margin-bottom:2px}
 #wy3B .end p{margin:0;font-size:15.5px;line-height:1.55;color:#3a3a2c;font-weight:700}
 #wy3B .start{text-align:center;padding:6px 4px}#wy3B .start p{font-size:16.5px;font-weight:700;color:#2c4a3e;line-height:1.6;margin:6px 0}
-#wy3B .plate{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:32px;padding:0 14px;white-space:nowrap;border-radius:9px;background:linear-gradient(#fff3c8,#e0b64e 55%,#c9963c);border:2px solid #8a5a14;box-shadow:0 3px 0 #0003,inset 0 1px 0 #fff;z-index:20;display:flex;align-items:center;font:900 18px 'Noto Serif TC',serif;color:#1f3b2f;pointer-events:none;overflow:hidden}
+#wy3B .plate{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:32px;padding:0 14px;white-space:nowrap;border-radius:9px;background:linear-gradient(#fff3c8,#e0b64e 55%,#c9963c);border:2px solid #8a5a14;box-shadow:0 3px 0 #0003,inset 0 1px 0 #fff;z-index:20;display:flex;align-items:center;font:900 18px 'Noto Serif TC',serif;color:#1F2E5C;pointer-events:none;overflow:hidden}
 #wy3B .plate span.in{animation:plIn .35s cubic-bezier(.3,1.4,.5,1)}@keyframes plIn{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
 #wy3B .tbar{position:absolute;left:12px;right:12px;bottom:8px;height:8px;border-radius:5px;background:#fff5;overflow:hidden;z-index:20}#wy3B .tbar u{display:block;height:100%;background:linear-gradient(90deg,#f3c64f,#e8913a);width:100%}
 
@@ -72,7 +72,7 @@ const CSS = `
 #wy3B .dark{position:absolute;inset:0;z-index:10;pointer-events:none}
 #wy3B .scope{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:5px solid #e0b64e;box-shadow:0 0 0 3px #8a5a14,0 0 22px #f3c64f88;z-index:11;pointer-events:none}
 #wy3B .scope:before,#wy3B .scope:after{content:"";position:absolute;background:#e0b64e88}#wy3B .scope:before{left:50%;top:8px;bottom:8px;width:2px}#wy3B .scope:after{top:50%;left:8px;right:8px;height:2px}
-#wy3B .tag{position:absolute;z-index:15;transform:translate(-50%,-100%);padding:4px 10px;border-radius:9px;background:linear-gradient(#fff3c8,#e0b64e);border:2px solid #8a5a14;font:900 16px 'Noto Serif TC',serif;color:#1f3b2f;white-space:nowrap;pointer-events:none;animation:tg 1.3s ease forwards}
+#wy3B .tag{position:absolute;z-index:15;transform:translate(-50%,-100%);padding:4px 10px;border-radius:9px;background:linear-gradient(#fff3c8,#e0b64e);border:2px solid #8a5a14;font:900 16px 'Noto Serif TC',serif;color:#1F2E5C;white-space:nowrap;pointer-events:none;animation:tg 1.3s ease forwards}
 #wy3B .tag small{display:block;font:800 11px system-ui;color:#6a4a10;text-align:center}
 @keyframes tg{0%{opacity:0;transform:translate(-50%,-60%) scale(.6)}15%{opacity:1;transform:translate(-50%,-100%) scale(1.08)}25%{transform:translate(-50%,-100%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-140%)}}
 #wy3B .fin{position:absolute;inset:0;z-index:30;background:#070d1cf2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:bPop .5s ease}
@@ -96,23 +96,23 @@ const CSS = `
 #wy3B .cup .liq{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:0 0 14px 14px;background:linear-gradient(#a0643a,#5a3216)}
 #wy3B .cup .gl{position:absolute;left:-12px;right:-12px;height:4px;background:#f3c64f;box-shadow:0 0 8px #f3c64f;border-radius:2px}
 #wy3B .cup .gl:after{content:"金線";position:absolute;right:-34px;top:-9px;font:900 12px system-ui;color:#b0782a}
-#wy3B .cup .slv{position:absolute;left:-8px;right:-8px;top:28%;padding:3px 2px;line-height:1.2;background:linear-gradient(#1f6b4f,#17533b);border:2px solid #e0b64e;color:#fff3d6;font:900 14px 'Noto Serif TC',serif;text-align:center;z-index:2;border-radius:4px}
+#wy3B .cup .slv{position:absolute;left:-8px;right:-8px;top:28%;padding:3px 2px;line-height:1.2;background:linear-gradient(#5277CC,#3E5FAE);border:2px solid #e0b64e;color:#fff3d6;font:900 14px 'Noto Serif TC',serif;text-align:center;z-index:2;border-radius:4px}
 #wy3B .cup .hd{position:absolute;right:-26px;top:22%;width:20px;height:34%;border:4px solid #fff;border-left:0;border-radius:0 14px 14px 0}
 #wy3B .cup.spill .liq{animation:sp .6s ease}@keyframes sp{50%{transform:translateY(-4px)}}
 #wy3B .drip{position:absolute;z-index:5;width:10px;height:14px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#6b3d1f;animation:dr .7s ease-in forwards}
 @keyframes dr{to{transform:translate(var(--dx),70px);opacity:0}}
 #wy3B .order{position:absolute;left:8px;top:52px;width:112px;padding:6px 6px;border-radius:6px;background:#fff;border:2px dashed #c9963c;box-shadow:0 3px 0 #0002;z-index:6;text-align:center;transform:rotate(-4deg)}
-#wy3B .order b{display:block;font:900 20px system-ui;color:#c43a5c}#wy3B .order span{display:block;font:900 14px/1.35 'Noto Serif TC',serif;color:#1f3b2f}#wy3B .order small{display:block;margin-top:2px;font:800 12px system-ui;color:#8a5a14}
+#wy3B .order b{display:block;font:900 20px system-ui;color:#c43a5c}#wy3B .order span{display:block;font:900 14px/1.35 'Noto Serif TC',serif;color:#1F2E5C}#wy3B .order small{display:block;margin-top:2px;font:800 12px system-ui;color:#8a5a14}
 #wy3B .order.pop{animation:oIn .4s cubic-bezier(.3,1.5,.5,1)}@keyframes oIn{0%{transform:rotate(-4deg) translateY(-60px);opacity:0}100%{transform:rotate(-4deg)}}
 #wy3B .bub{position:absolute;right:10px;top:52px;max-width:118px;padding:6px 9px;border-radius:12px;background:#fff;border:2px solid #9fd2b9;font:900 14px/1.4 system-ui;color:#17402f;z-index:6;animation:bPop .35s cubic-bezier(.3,1.5,.5,1)}
-#wy3B .bub small{display:block;font:800 11px system-ui;color:#2e8a62}
+#wy3B .bub small{display:block;font:800 11px system-ui;color:#5277CC}
 #wy3B .judge{position:absolute;left:24%;top:300px;transform:translateX(-50%);z-index:8;font:900 30px 'Noto Serif TC',serif;color:#d2443f;text-shadow:0 2px 0 #fff,0 0 10px #fff;pointer-events:none;white-space:nowrap;animation:jd .8s ease forwards}
 @keyframes jd{0%{opacity:0;transform:translateX(-50%) scale(.5)}20%{opacity:1;transform:translateX(-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-20px)}}
 #wy3B .hint{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:900 16px system-ui;color:#fff3d6;z-index:6;pointer-events:none;text-shadow:0 1px 2px #0006}
 #wy3B .lot{margin-top:7px;background:linear-gradient(#fff6dc,#f6dc9a);border:3px solid #d9a84e;border-radius:14px;padding:9px 12px;box-shadow:0 0 18px #f3d48c88}
 #wy3B .lot>b{display:block;text-align:center;font:900 17px 'Noto Serif TC',serif;color:#8a5a14;margin-bottom:5px}
-#wy3B .lot p{margin:3px 0;font:800 16px/1.5 system-ui;color:#3a2a10}#wy3B .lot p small{color:#2e8a62;font-weight:900;margin-right:4px}
-#wy3B .lot .ft{margin-top:6px;padding-top:5px;border-top:1px dashed #b0782a;text-align:center;font:900 13px system-ui;color:#1f5a43}
+#wy3B .lot p{margin:3px 0;font:800 16px/1.5 system-ui;color:#3a2a10}#wy3B .lot p small{color:#5277CC;font-weight:900;margin-right:4px}
+#wy3B .lot .ft{margin-top:6px;padding-top:5px;border-top:1px dashed #b0782a;text-align:center;font:900 13px system-ui;color:#3E5FAE}
 #wy3B .lives{position:absolute;right:12px;top:48px;z-index:20;display:flex;gap:4px;pointer-events:none}
 #wy3B .lives i{width:20px;height:14px;border-radius:3px;background:linear-gradient(#ffe9a6,#d9a84e);border:2px solid #8a5a14;transition:filter .3s,opacity .3s}#wy3B .lives i.off{filter:grayscale(1);opacity:.35}
 #wy3B .plane{position:absolute;top:56px;left:-120px;z-index:16;padding:6px 12px 6px 10px;border-radius:20px 40px 40px 20px;background:linear-gradient(#ffffff,#dfe8f2);border:2px solid #e0b64e;box-shadow:0 0 14px #f3c64f;animation:pl 3s linear forwards;cursor:pointer}
@@ -125,7 +125,7 @@ const CSS = `
 #wy3B .mach.hot{animation:hot .18s linear infinite}@keyframes hot{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
 #wy3B .mach.dead{animation:none;filter:grayscale(.6) brightness(.7)}#wy3B .mach.dead:after{content:"";position:absolute;left:30%;top:-40px;width:50px;height:50px;border-radius:50%;background:#ddd9;filter:blur(6px);animation:smk 1s ease-out infinite}
 @keyframes smk{from{transform:translateY(10px) scale(.6);opacity:.9}to{transform:translateY(-30px) scale(1.4);opacity:0}}
-#wy3B .order .pt{margin-top:4px;height:6px;border-radius:3px;background:#eee;overflow:hidden}#wy3B .order .pt u{display:block;height:100%;width:100%;background:#2e8a62}
+#wy3B .order .pt{margin-top:4px;height:6px;border-radius:3px;background:#eee;overflow:hidden}#wy3B .order .pt u{display:block;height:100%;width:100%;background:#5277CC}
 #wy3B .order.sp{border-color:#c43a5c;background:#fff4f0}
 #wy3B .cup.gold{border-color:#f3c64f;box-shadow:0 0 18px #f3c64f}
 `;
@@ -171,7 +171,7 @@ const isNight = m => { const h = (m / 60) % 24; return h >= 19 || h < 6 };
 let W = null, WR = null;
 export function openWindow() {
   ensure(); stopAll(); const B = getN(WKEY);
-  shell('律師今天又去哪了？', `<div class="start"><img src="${LIN}" alt="林律師" style="width:110px;height:110px;object-fit:contain"><p>林律師從早忙到半夜，<br>台北開完庭，又要跟紐約開會。</p><p>拖著望遠鏡，<b style="color:#b0782a">點到提金色公事包的林律師</b>，<br>追得上就一直追，跟丟三次就結束！</p>${B ? `<p style="color:#1f6b4f">你最遠追到：${hmLong(B)}</p>` : ''}<button class="big" data-a="go-win">拿起望遠鏡</button></div>
+  shell('律師今天又去哪了？', `<div class="start"><img src="${LIN}" alt="林律師" style="width:110px;height:110px;object-fit:contain"><p>林律師從早忙到半夜，<br>台北開完庭，又要跟紐約開會。</p><p>拖著望遠鏡，<b style="color:#b0782a">點到提金色公事包的林律師</b>，<br>追得上就一直追，跟丟三次就結束！</p>${B ? `<p style="color:#5277CC">你最遠追到：${hmLong(B)}</p>` : ''}<button class="big" data-a="go-win">拿起望遠鏡</button></div>
   <div class="say" id="bSay"><b>夢奇奇</b>他越晚越有精神，看你能追到幾點！</div>`);
 }
 function playWindow() {
@@ -256,7 +256,7 @@ function wFinish() {
     const h = (reach / 60);
     const title = h >= 24 ? '跨時區追蹤王' : h >= 19 ? '夜間行程高手' : h >= 15 ? '行程小幫手' : '今天跟丟了';
     const msg = reach ? `你一路追到 <b style="color:#b0782a">${hmLong(reach)}</b><br>林律師還在繼續忙。` : '林律師跑太快了，再來一次一定追得上！';
-    const rec = !reach ? '' : isRec ? '<span class="rec">新紀錄！</span>' : `<span class="rec" style="background:#1f6b4f">最遠紀錄 ${hmLong(B)}</span>`;
+    const rec = !reach ? '' : isRec ? '<span class="rec">新紀錄！</span>' : `<span class="rec" style="background:#5277CC">最遠紀錄 ${hmLong(B)}</span>`;
     shell('律師今天又去哪了？', `<div class="end"><b>${title}</b><p>${msg}</p>${rec}${WR.eggs ? '<p style="color:#c43a5c;margin-top:4px">彩蛋：抓到林律師邊吃邊看文件！</p>' : ''}</div>
     <div class="plan">${WR.log.map(s => `<div class="${s.ok ? '' : 'no'}"><small>${hm(s.m)}　${esc(s.place)}</small><b>${esc(s.tag)}</b></div>`).join('')}</div>
     <button class="big" data-a="cof">下一站：咖啡機</button>
@@ -290,12 +290,12 @@ const LOT = [
 let C = null, CR = null;
 export function openCoffee() {
   ensure(); stopAll(); const B = getN(CKEY);
-  shell('老闆今天第幾杯？', `<div class="start"><img src="${LIN}" alt="林律師" style="width:110px;height:110px;object-fit:contain"><p>林律師越晚越有精神，<br>台北的案子做完，紐約的又來了。</p><p><b style="color:#b0782a">按住倒咖啡，倒到金線就放開</b>。<br>三關九杯，台北、紐約、東京一路倒，<br>陪林律師撐到天亮！</p>${B ? `<p style="color:#1f6b4f">咖啡機最久撐到：${hmLong(B)}</p>` : ''}<button class="big" data-a="go-cof">開始倒咖啡</button></div>
+  shell('林律師今天第幾杯？', `<div class="start"><img src="${LIN}" alt="林律師" style="width:110px;height:110px;object-fit:contain"><p>林律師越晚越有精神，<br>台北的案子做完，紐約的又來了。</p><p><b style="color:#b0782a">按住倒咖啡，倒到金線就放開</b>。<br>三關九杯，台北、紐約、東京一路倒，<br>陪林律師撐到天亮！</p>${B ? `<p style="color:#5277CC">咖啡機最久撐到：${hmLong(B)}</p>` : ''}<button class="big" data-a="go-cof">開始倒咖啡</button></div>
   <div class="say" id="bSay"><b>哈姆太郎</b>看看咖啡機跟不跟得上林律師！</div>`);
 }
 function playCoffee() {
   stopAll();
-  shell('老闆今天第幾杯？', `<div class="bar" id="bb"><div class="plate" id="bpl"><span>台北 18:00 ｜ 紐約 05:00</span></div><div class="mach" id="bmc"><b>德威陽</b><div class="heat"><u id="bht"></u></div><i></i></div><div class="stream" id="bst"></div><div id="bcup"></div><div class="hint" id="bh">按住畫面倒咖啡</div></div>
+  shell('林律師今天第幾杯？', `<div class="bar" id="bb"><div class="plate" id="bpl"><span>台北 18:00 ｜ 紐約 05:00</span></div><div class="mach" id="bmc"><b>德威陽</b><div class="heat"><u id="bht"></u></div><i></i></div><div class="stream" id="bst"></div><div id="bcup"></div><div class="hint" id="bh">按住畫面倒咖啡</div></div>
   <div class="say" id="bSay"><b>林律師</b>晚上才正要開始，來一杯！</div>`);
   C = { m: 18 * 60, heat: 0, fill: 0, hold: false, started: false, end: false, n: 0, busy: false, served: 0, cnt: 0, stg: 1 };
   const bar = box.querySelector('#bb');
@@ -326,7 +326,7 @@ function cNext() {
   box.querySelector('#bpl').innerHTML = `<span class="in">台北 ${hm(C.m)} ｜ 紐約 ${hm(C.m + 11 * 60)}</span>`;{let sg=box.querySelector('#bstg');if(!sg){sg=document.createElement('div');sg.id='bstg';sg.style.cssText='position:absolute;right:8px;bottom:8px;z-index:4;padding:4px 10px;border-radius:999px;background:#1A2C66;color:#FFE7B0;font:800 12px sans-serif;letter-spacing:.5px;box-shadow:0 2px 4px #0003';box.querySelector('#bb').append(sg)}sg.textContent=STG[C.stg][0]}
   if (C.kind === 'ny') { say('林律師', '紐約來電！這杯要大的！'); lin('nod') }
 }
-function bubble(who, t) { const b = box.querySelector('#bb'); if (!b) return; b.querySelectorAll('.bub').forEach(e => e.remove()); const e = document.createElement('div'); e.className = 'bub'; e.innerHTML = `<small>${esc(who)}</small>${esc(t)}`; b.append(e); T(() => e.remove(), 1400) }
+function bubble(who, t) { const b = box.querySelector('#bb'); if (!b) return; try { if (/哈姆/.test(who)) window.wySpeak && window.wySpeak(who, t) } catch (e) { } b.querySelectorAll('.bub').forEach(e => e.remove()); const e = document.createElement('div'); e.className = 'bub'; e.innerHTML = `<small>${esc(who)}</small>${esc(t)}`; b.append(e); T(() => e.remove(), 1400) }
 function judge(t, col) { const b = box.querySelector('#bb'); const j = document.createElement('div'); j.className = 'judge'; j.textContent = t; j.style.color = col; b.append(j); T(() => j.remove(), 820) }
 /* v515 陳老闆：三關、每關 3 杯，共 9 杯，大約 1 分鐘；撐完就是台北早上 9 點 */
 const STG = [null, ['第一關　台北晚上', '前上市公司法務長，合約逐條看'], ['第二關　紐約上班', '台美雙律師，台北紐約兩地執業'], ['第三關　東京早上', '中文、English、日本語，三語服務']];
@@ -334,7 +334,7 @@ const TIMES = [18 * 60, 19 * 60 + 30, 21 * 60, 23 * 60, 24 * 60 + 30, 26 * 60, 3
 function cAdvance() { C.cnt++; if (C.cnt >= 9) { T(() => cFinish(true), 700); return }
   C.m = TIMES[C.cnt];
   if (C.cnt % 3 === 0) { const prev = STG[C.stg]; C.stg++; const nx = STG[C.stg];
-    T(() => { if (C.end) return; judge('過關！', '#1f6b4f'); bubble('林律師', prev[1]); say('夢奇奇', nx[0] + '開始！') }, 500);
+    T(() => { if (C.end) return; judge('過關！', '#5277CC'); bubble('林律師', prev[1]); say('夢奇奇', nx[0] + '開始！') }, 500);
     T(() => { if (!C.end) cNext() }, 1900); return }
   T(() => { if (!C.end) cNext() }, 650) }
 function cLate() { C.busy = true; C.hold = false; C.heat += .25; judge('來不及！', '#d2443f'); say('薪水掌門人', '律師等不及，自己去倒了！'); note(200, 0, .2, .05, 'sawtooth'); cAdvance() }
@@ -346,8 +346,8 @@ function cJudge() {
     const cup = box.querySelector('.cup'); cup.classList.add('spill'); const cr = cup.getBoundingClientRect(), br = box.querySelector('#bb').getBoundingClientRect();
     for (let k = 0; k < 6; k++) { const dp = document.createElement('div'); dp.className = 'drip'; dp.style.left = (cr.left - br.left + (k % 2 ? cr.width : -8)) + 'px'; dp.style.top = (cr.top - br.top + 4) + 'px'; dp.style.setProperty('--dx', (k % 2 ? 1 : -1) * (10 + k * 6) + 'px'); box.querySelector('#bb').append(dp); T(() => dp.remove(), 720) }
   } else { C.served++; const pf = Math.abs(d) <= .05;
-    if (C.kind === 'gold' && pf) { C.heat = 0; judge('咖啡機降溫！', '#1f6b4f'); bubble('哈姆太郎', '咖啡機又活過來了！') }
-    else { C.heat -= pf ? .12 : .04; judge(pf ? '剛剛好！' : '可以！', pf ? '#1f6b4f' : '#b0782a'); if (C.kind === 'ny') bubble('林律師', '紐約會議，剛好夠。'); else { const g = GAG[C.n % GAG.length]; bubble(g[0], g[1]) } }
+    if (C.kind === 'gold' && pf) { C.heat = 0; judge('咖啡機降溫！', '#5277CC'); bubble('哈姆太郎', '咖啡機又活過來了！') }
+    else { C.heat -= pf ? .12 : .04; judge(pf ? '剛剛好！' : '可以！', pf ? '#5277CC' : '#b0782a'); if (C.kind === 'ny') bubble('林律師', '紐約會議，剛好夠。'); else { const g = GAG[C.n % GAG.length]; bubble(g[0], g[1]) } }
     chime(); lin('yay'); say('林律師', pf ? '剛剛好，下一件案子！' : '可以，繼續工作！') }
   cAdvance();
 }
@@ -359,8 +359,8 @@ function cFinish(win) {
   const L = LOT[dayKey() % LOT.length]; CR = { reach, L, isRec, B }; SHARE = 'cof';
   T(() => {
     const h = reach / 60; const title = win ? '德威陽，24 小時都在工作' : h >= 30 ? '咖啡機好夥伴' : h >= 23 ? '咖啡機見習生' : '咖啡機剛暖機';
-    const rec = isRec ? '<span class="rec">新紀錄！</span>' : `<span class="rec" style="background:#1f6b4f">最久紀錄 ${hmLong(B)}</span>`;
-    shell('老闆今天第幾杯？', `<div class="end"><b>${title}</b>${win ? `<p>九杯全部倒完，撐到<b style="color:#b0782a">台北早上 9 點</b>。<br>台北、紐約、東京，今天都顧到了。</p>` : `<p>咖啡機撐到 <b style="color:#b0782a">${hmLong(reach)}</b> 就罷工了，<br>林律師還在處理紐約的案子。</p>`}${rec}</div>
+    const rec = isRec ? '<span class="rec">新紀錄！</span>' : `<span class="rec" style="background:#5277CC">最久紀錄 ${hmLong(B)}</span>`;
+    shell('林律師今天第幾杯？', `<div class="end"><b>${title}</b>${win ? `<p>九杯全部倒完，撐到<b style="color:#b0782a">台北早上 9 點</b>。<br>台北、紐約、東京，今天都顧到了。</p>` : `<p>咖啡機撐到 <b style="color:#b0782a">${hmLong(reach)}</b> 就罷工了，<br>林律師還在處理紐約的案子。</p>`}${rec}</div>
     <div class="lot"><b>今日咖啡籤</b><p><small>${esc(L[0])}</small>${esc(L[1])}</p><p><small>${esc(L[2])}</small>${esc(L[3])}</p><div class="ft">德威陽 24 小時都在｜林柏均律師 台美雙執照</div></div>
     <button class="big" data-a="go-cof">再倒一次</button>
     ${brand()}

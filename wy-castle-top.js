@@ -1,3 +1,5 @@
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { wyFixZ } from './wy-zfix.js?v=522';
 // 新城堡外型（依使用者參考圖）：中央圓頂＋皇冠、三角門楣、雙大柱夾 Logo 布幔、深藏青金框大門、象牙白石塊牆、金框拱窗＋花箱陽台、四座尖頂塔樓、盆栽、白色大理石廣場
 export function setupCastleTop(T,R,api={}){
  const g=new T.Group();g.name='wyCastleTop';R.add(g);let RG=null;
@@ -16,7 +18,7 @@ export function setupCastleTop(T,R,api={}){
  // 原本的城堡（含之前加的裝飾）：預覽時切換
  const Y0=GY;const orig=R.children.filter(c=>c!==g);
  const isProtected=o=>{for(let a=o;a;a=a.parent){if(a===g||(a.userData&&(a.userData.wyMainFountain||a.userData.chibi||a.userData.wyActor))||a.name==='wyFest2')return true}return false};
- const hideOld=()=>{orig.forEach(o=>o.visible=false);top.updateMatrixWorld(true);top.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||!o.visible||isProtected(o))return;let a=o;while(a){if(a===R)return;a=a.parent}const bb=new T.Box3().setFromObject(o);if(bb.isEmpty())return;const c=bb.getCenter(new T.Vector3()).applyMatrix4(inv);const sz=bb.getSize(new T.Vector3());if(Math.abs(c.x)<10.5&&c.z>-6.4&&c.z<4.8&&c.y>Y0+.8&&Math.max(sz.x,sz.y,sz.z)<14)o.visible=false})};
+ const hideOld=()=>{orig.forEach(o=>{o.visible=false;o.userData.wyPurge=1});top.updateMatrixWorld(true);top.traverse(o=>{if(!(o.isMesh||o.isInstancedMesh)||!o.visible||isProtected(o))return;let a=o;while(a){if(a===R)return;a=a.parent}const bb=new T.Box3().setFromObject(o);if(bb.isEmpty())return;const c=bb.getCenter(new T.Vector3()).applyMatrix4(inv);const sz=bb.getSize(new T.Vector3());if(Math.abs(c.x)<10.5&&c.z>-6.4&&c.z<4.8&&c.y>Y0+.8&&Math.max(sz.x,sz.y,sz.z)<14){o.visible=false;o.userData.wyPurge=1}})};
  window.__ctopMeasure={GY,n:0};
  // 貼圖
  const stone=(rx,ry)=>{const t=ctex(512,512,(c)=>{c.fillStyle='#EED5A8';c.fillRect(0,0,512,512);const bh=64,cols=['#F5DDB0','#EDCF9C','#F2D6A6','#E6C48E','#F7E2BA'];for(let r=0;r<8;r++)for(let k=-1;k<5;k++){const x=k*128+(r%2)*64;c.fillStyle=cols[(r*3+k+5)%5];c.fillRect(x+3,r*bh+3,122,bh-6);const gr=c.createLinearGradient(0,r*bh,0,r*bh+bh);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(160,120,70,.12)');c.fillStyle=gr;c.fillRect(x+3,r*bh+3,122,bh-6)}c.strokeStyle='#B98E52';c.lineWidth=6;for(let r=0;r<8;r++){const y=r*bh;c.beginPath();c.moveTo(0,y);c.lineTo(512,y);c.stroke();for(let k=0;k<5;k++){const x=(k*128+(r%2)*64)%512;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+bh);c.stroke()}}});t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return new T.MeshStandardMaterial({map:t,roughness:.75})};
@@ -111,24 +113,28 @@ export function setupCastleTop(T,R,api={}){
  for(const sx of[-1,1]){const x=sx*3.3,z=ZF+1.3;box(.9,.7,.9,IVORY,x,Y0+.35,z);box(.95,.06,.95,GOLD,x,Y0+.72,z);sph(.68,M('#5DA567',{roughness:.8}),x,Y0+1.35,z,g,16);
   const cx=sx*9.6,cz=ZF+1.1;box(.8,.55,.8,IVORY,cx,Y0+.28,cz);add(new T.ConeGeometry(.6,1.9,16),M('#4E9A5C',{roughness:.8}),cx,Y0+1.5,cz)}
  // v503 白色拋光石材廣場（比照醫療島：不畫細紋與格線，手機上不會像髒污）；高級感改由大面積拼花：噴水池外圈淡灰藍星形花瓣＋香檳金環帶、廣場外緣灰藍石材邊帶
- {const FX=.5,FZ=(api.fountainZ||16.2)-(ZF+9),PR=12.6,S=2048,K=S/(PR*2);
+ {const FX=.5,FZ=(api.fountainZ||16.2)-(ZF+9),PR=12.6,S=256,K=S/(PR*2),Q=S/2048;
+  /* v545 陳老闆 12-05：廣場拼花改用形狀畫（原本 2048 大圖約 8MB）；大圖只留極淡的石材雲霧（本來就是柔和漸層，小圖放大看起來一樣） */
   const t=ctex(S,S,(c)=>{const cx=S/2,cy=S/2,P=(x,z)=>[cx+x*K,cy+z*K],arc=(x,z,r)=>{const[a,b]=P(x,z);c.beginPath();c.arc(a,b,r*K,0,Math.PI*2)};
    c.fillStyle='#FFFEFB';c.fillRect(0,0,S,S);
-   // 極淡的石材雲霧（只有深淺，沒有線條）
    let sd=503;const rr=()=>((sd=Math.imul(sd^sd>>>15,1|sd)+0x6D2B79F5|0,((sd^sd>>>14)>>>0)/4294967296));
-   for(let i=0;i<40;i++){const x=rr()*S,y=rr()*S,r=120+rr()*320,gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rr()<.5?'rgba(236,238,242,.35)':'rgba(246,240,230,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
-   // 外緣：淡灰藍石材邊帶＋內側香檳金細環
-   const BL='#AFC3DC',BL2='#D5E0EE',CH='#E2C489';
-   arc(0,0,12.45);c.fillStyle=BL2;c.fill();arc(0,0,11.5);c.fillStyle='#FFFEFB';c.fill();
-   arc(0,0,11.5);c.save();c.clip();for(let i=0;i<30;i++){const x=rr()*S,y=rr()*S,r=120+rr()*320,gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rr()<.5?'rgba(236,238,242,.32)':'rgba(246,240,230,.32)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}c.restore();
-   c.lineWidth=.14*K;c.strokeStyle=CH;arc(0,0,11.2);c.stroke();
-   // 噴水池拼花：灰藍十六瓣星＋香檳金環帶
-   const[fx,fy]=P(FX,FZ);const star=(n,ri,ro,rot,col)=>{c.beginPath();for(let i=0;i<n*2;i++){const r=(i%2?ri:ro)*K,a=rot+i*Math.PI/n;const x=fx+Math.cos(a)*r,y=fy+Math.sin(a)*r;i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.fillStyle=col;c.fill()};
-   c.lineWidth=.2*K;c.strokeStyle=CH;arc(FX,FZ,6.75);c.stroke();
-   star(16,4.9,6.4,-Math.PI/2+Math.PI/16,BL2);star(16,4.9,6.4,-Math.PI/2,BL);
-   c.fillStyle=CH;arc(FX,FZ,5.05);c.fill();c.fillStyle='#F8F0DE';arc(FX,FZ,4.75);c.fill();
+   for(let i=0;i<40;i++){const x=rr()*S,y=rr()*S,r=(120+rr()*320)*Q,gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rr()<.5?'rgba(236,238,242,.35)':'rgba(246,240,230,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
+   arc(0,0,11.5);c.save();c.clip();for(let i=0;i<30;i++){const x=rr()*S,y=rr()*S,r=(120+rr()*320)*Q,gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rr()<.5?'rgba(236,238,242,.32)':'rgba(246,240,230,.32)');gr.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}c.restore();
   });
   t.anisotropy=8;const pl=add(new T.CircleGeometry(PR,96),new T.MeshPhysicalMaterial({map:t,roughness:.3,metalness:0,clearcoat:.5,clearcoatRoughness:.2,emissive:'#FFF6EC',emissiveMap:t,emissiveIntensity:.03}),0,Y0+.015,ZF+9);pl.rotation.x=-Math.PI/2;
+  {const BL='#AFC3DC',BL2='#D5E0EE',CH='#E2C489';const pos=[],col=[],idx=[];
+   const put=(shape,hex)=>{const gg=new T.ShapeGeometry(shape,64);const pa=gg.attributes.position,b=pos.length/3,cc=new T.Color(hex);for(let k=0;k<pa.count;k++){pos.push(pa.getX(k),pa.getY(k),0);col.push(cc.r,cc.g,cc.b)}const ix=gg.index;for(let k=0;k<ix.count;k++)idx.push(b+ix.getX(k));gg.dispose()};
+   const circ=(x,z,r,n=160)=>{const sh=new T.Shape();for(let k=0;k<=n;k++){const a=k/n*Math.PI*2;const px=x+Math.cos(a)*r,py=-(z+Math.sin(a)*r);k?sh.lineTo(px,py):sh.moveTo(px,py)}return sh};
+   const hole=(x,z,r,n=160)=>{const h=new T.Path();for(let k=0;k<=n;k++){const a=-k/n*Math.PI*2;const px=x+Math.cos(a)*r,py=-(z+Math.sin(a)*r);k?h.lineTo(px,py):h.moveTo(px,py)}return h};
+   const band=(x,z,r0,r1,hex)=>{const sh=circ(x,z,r1);sh.holes.push(hole(x,z,r0));put(sh,hex)};
+   band(0,0,11.5,12.45,BL2);band(0,0,11.2-.07,11.2+.07,CH);band(FX,FZ,6.75-.1,6.75+.1,CH);
+   const star=(n,ri,ro,rot,hex)=>{const sh=new T.Shape();for(let k=0;k<n*2;k++){const r=k%2?ri:ro,a=rot+k*Math.PI/n;const px=FX+Math.cos(a)*r,py=-(FZ+Math.sin(a)*r);k?sh.lineTo(px,py):sh.moveTo(px,py)}sh.closePath();put(sh,hex)};
+   star(16,4.9,6.4,-Math.PI/2+Math.PI/16,BL2);
+   {const sh=new T.Shape();for(let k=0;k<32;k++){const r=k%2?4.9:6.4,a=-Math.PI/2+k*Math.PI/16;const px=FX+Math.cos(a)*r,py=-(FZ+Math.sin(a)*r);k?sh.lineTo(px,py):sh.moveTo(px,py)}sh.closePath();const gg=new T.ShapeGeometry(sh);const pa=gg.attributes.position,b=pos.length/3,cc=new T.Color(BL);for(let k=0;k<pa.count;k++){pos.push(pa.getX(k),pa.getY(k),.0004);col.push(cc.r,cc.g,cc.b)}const ix=gg.index;for(let k=0;k<ix.count;k++)idx.push(b+ix.getX(k));gg.dispose()}
+   {const b0=pos.length;put(circ(FX,FZ,5.05),CH);for(let k=b0+2;k<pos.length;k+=3)pos[k]=.0008}
+   {const b0=pos.length;put(circ(FX,FZ,4.75),'#F8F0DE');for(let k=b0+2;k<pos.length;k+=3)pos[k]=.0012}
+   const og=new T.BufferGeometry();og.setAttribute('position',new T.Float32BufferAttribute(pos,3));og.setAttribute('color',new T.Float32BufferAttribute(col,3));og.setIndex(idx);og.computeVertexNormals();og.computeBoundingSphere();
+   const om=new T.Mesh(og,new T.MeshPhysicalMaterial({vertexColors:true,roughness:.3,metalness:0,clearcoat:.5,clearcoatRoughness:.2,emissive:'#FFF6EC',emissiveIntensity:.03,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));om.rotation.x=-Math.PI/2;om.position.set(0,Y0+.018,ZF+9);g.add(om)}
   RG=new T.MeshStandardMaterial({color:'#F3C45E',emissive:'#FFC85A',emissiveIntensity:.7,metalness:.5,roughness:.25});const ring=(r,w,x,z,p=g)=>{const m=new T.Mesh(new T.RingGeometry(r-w,r,96),RG);const gl=new T.Mesh(new T.RingGeometry(r-w-.25,r+.25,96),new T.MeshBasicMaterial({color:'#FFD98A',transparent:true,opacity:.22,depthWrite:false,blending:T.AdditiveBlending}));gl.rotation.x=-Math.PI/2;gl.position.set(x,Y0+.025,z);p.add(gl);m.rotation.x=-Math.PI/2;m.position.set(x,Y0+.03,z);p.add(m);return m};
   ring(12.6,.22,0,ZF+9);
   const fr=new T.Group();g.add(fr);fr.position.set(.5,0,api.fountainZ||16.2);ring(4.6,.2,0,0,fr);}
@@ -137,7 +143,19 @@ export function setupCastleTop(T,R,api={}){
  const SC={x:0,z:BZ-.05+.25};const STEPS=[[5.6,.24],[4.75,.48],[3.9,.72]];
  if(api.addSurface)api.addSurface((x,z)=>{const p=new T.Vector3(x,0,z).applyMatrix4(inv);if(p.z<SC.z-.05)return null;const d=Math.hypot(p.x-SC.x,p.z-SC.z);let h=null;for(const [r,hh] of STEPS)if(d<=r)h=hh;return h==null?null:new T.Vector3(0,Y0+h,0).applyMatrix4(R.matrixWorld).y});
  // 碰撞：新城堡的外框
- if(api.setSolids)api.setSolids([{shape:'box',x:0,z:-.25,hx:6.75,hz:3.35},{shape:'box',x:0,z:3.45,hx:2.75,hz:.5},{shape:'circle',x:-7.7,z:1.8,r:1.75},{shape:'circle',x:7.7,z:1.8,r:1.75},{shape:'circle',x:-5.6,z:-1.6,r:1.3},{shape:'circle',x:5.6,z:-1.6,r:1.3},{shape:'circle',x:-3.3,z:4.3,r:.6},{shape:'circle',x:3.3,z:4.3,r:.6},{shape:'circle',x:-9.6,z:4.1,r:.55},{shape:'circle',x:9.6,z:4.1,r:.55},{shape:'circle',x:-5.9,z:7.9,r:.5},{shape:'circle',x:5.9,z:7.9,r:.5},{shape:'circle',x:-7.7,z:4.1,r:.5},{shape:'circle',x:7.7,z:4.1,r:.5},{shape:'box',x:-4.2,z:3.55,hx:1.5,hz:.35},{shape:'box',x:4.2,z:3.55,hx:1.5,hz:.35},{shape:'circle',x:.5,z:api.fountainZ||16.2,r:3.4}/* v510：可以走到池邊（池邊半徑 3.75） *//* v503 新噴水池含四座花台 */]);
+ if(api.setSolids)api.setSolids((()=>{const S=window.WY_CASTLE_S||1;return [{shape:'box',x:0,z:-.25,hx:6.75,hz:3.35},{shape:'box',x:0,z:3.45,hx:2.75,hz:.5},{shape:'circle',x:-7.7,z:1.8,r:1.75},{shape:'circle',x:7.7,z:1.8,r:1.75},{shape:'circle',x:-5.6,z:-1.6,r:1.3},{shape:'circle',x:5.6,z:-1.6,r:1.3},{shape:'circle',x:-3.3,z:4.3,r:.6},{shape:'circle',x:3.3,z:4.3,r:.6},{shape:'circle',x:-9.6,z:4.1,r:.55},{shape:'circle',x:9.6,z:4.1,r:.55},{shape:'circle',x:-5.9,z:7.9,r:.5},{shape:'circle',x:5.9,z:7.9,r:.5},{shape:'circle',x:-7.7,z:4.1,r:.5},{shape:'circle',x:7.7,z:4.1,r:.5},{shape:'box',x:-4.2,z:3.55,hx:1.5,hz:.35},{shape:'box',x:4.2,z:3.55,hx:1.5,hz:.35},{shape:'circle',x:.5,z:api.fountainZ||16.2,r:3.4}/* v510：可以走到池邊（池邊半徑 3.75） *//* v503 新噴水池含四座花台 */].map(o=>o.r===3.4?o:Object.assign(o,{x:o.x*S,z:o.z*S},o.hx?{hx:o.hx*S,hz:o.hz*S}:{},o.r?{r:o.r*S}:{}))})());
+ /* v543 健檢：城堡外觀不變，同一個材質的小零件合成一次畫（約 556 次 → 幾十次）；大門、透明、發光的不合 */
+ try{g.updateMatrixWorld(true);/* 先做防閃（跟原本全場景做的一樣），合併後的大塊不再參與，避免把牆面誤判成要蓋在門上 */wyFixZ(T,g);const inv=new T.Matrix4().copy(g.matrixWorld).invert();const B=new Map();const rm=[];
+  /* 大門附近的零件不合（開門動畫要一片一片拿） */let DB=null;g.traverse(o=>{if(o.userData&&o.userData.wyDoor){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();DB=o.geometry.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld)).expandByVector(new T.Vector3(.7,.7,.7))}});const ob=new T.Box3();
+  g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||!o.geometry||!o.visible)return;const m=o.material;if(m.transparent||m.blending!==T.NormalBlending||o.userData.wyDoor||o.renderOrder)return;
+   if(DB){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();ob.copy(o.geometry.boundingBox).applyMatrix4(new T.Matrix4().multiplyMatrices(inv,o.matrixWorld));if(DB.intersectsBox(ob))return}
+   /* 只合很小的零件（原本就不會擋人、不會擋鏡頭），大一點的照原樣 */if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();{const sc=o.getWorldScale(new T.Vector3());if(o.geometry.boundingSphere.radius*Math.max(sc.x,sc.y,sc.z)>=.45)return}
+   let x=o.parent,ok=true;while(x&&x!==g){if(!x.visible)ok=false;x=x.parent}if(!ok)return;
+   let geo=o.geometry;const keys=Object.keys(geo.attributes).sort().join(',');const k=m.uuid+'|'+(geo.index?'i':'n')+'|'+keys+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0);
+   if(!B.has(k))B.set(k,{m,list:[],cs:o.castShadow,rs:o.receiveShadow});B.get(k).list.push([o,new T.Matrix4().multiplyMatrices(inv,o.matrixWorld)])});
+  for(const {m,list,cs,rs} of B.values()){if(list.length<2)continue;const gs=list.map(([o,mx])=>{const c=o.geometry.clone();c.applyMatrix4(mx);for(const n of Object.keys(c.morphAttributes||{}))delete c.morphAttributes[n];return c});
+   const mg=mergeGeometries(gs,false);gs.forEach(x=>x.dispose());if(!mg)continue;const me=new T.Mesh(mg,m);me.castShadow=cs;me.receiveShadow=rs;me.userData.wyTess=1;me.userData.wyMerged=1;me.userData.wyNoOcc=1;me.userData.wyZfix=1;g.add(me);for(const [o] of list)rm.push(o)}
+  for(const o of rm){o.parent&&o.parent.remove(o)}}catch(e){console.error('castleTop merge',e)}
  // 晚上：窗戶暖光、皇家光暈、地面金環發亮（穩定、不閃）
  const winMats=[...WINC.values()];let lv=-1;
  return function tick(){let ph='day';try{ph=window.wySky.phase()}catch(e){}const t=ph==='night'?1:ph==='dusk'?.6:0;if(Math.abs(t-lv)<.01)return;lv=t;

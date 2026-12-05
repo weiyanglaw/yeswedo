@@ -3,7 +3,7 @@
 export function setupSignCams(T,O){
 const env=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.45,'#FFF2D8');gr.addColorStop(.55,'#D8B57E');gr.addColorStop(1,'#9A7A48');g.fillStyle=gr;g.fillRect(0,0,512,256);g.fillStyle='rgba(255,255,255,.95)';for(let k=0;k<6;k++)g.fillRect(k*86+20,20,26,90);const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;return t})();
 const gold=new T.MeshPhysicalMaterial({color:'#F6D693',metalness:.78,roughness:.14,clearcoat:1,clearcoatRoughness:.05,emissive:'#A27A36',emissiveIntensity:.28,envMap:env,envMapIntensity:1.4});
-const ISL=[['城堡','#1E2A4F','castle'],['訴訟島','#5A3420','scale'],['醫療島','#1F4A33','med'],['家庭島','#7E1E2A','home'],['企業島','#3E2160','biz']];
+const ISL=[['城堡','#1E2A4F','castle'],['訴訟島','#5A3420','scale'],['醫療島','#1F4A33','med'],['家庭島','#7E1E2A','home'],['企業島','#3E2160','biz'],['知識島','#3C93B6','know']];
 const logo=new Image();logo.src='./office-logo-transparent.png';const onLogo=[];logo.onload=()=>onLogo.forEach(f=>f());
 const add=(p,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const RB=(w,h,d,r,bev=.04)=>{const s=new T.Shape(),a=-w/2,b=-h/2;s.moveTo(a+r,b);s.lineTo(-a-r,b);s.quadraticCurveTo(-a,b,-a,b+r);s.lineTo(-a,-b-r);s.quadraticCurveTo(-a,-b,-a-r,-b);s.lineTo(a+r,-b);s.quadraticCurveTo(a,-b,a,-b-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:8});g.translate(0,0,-d/2);return g};
@@ -144,10 +144,10 @@ function bubbleSprite(){const c=document.createElement('canvas');c.width=360;c.h
    let L1=null,R1=null;if(i===0){outerC:for(const r of R0)for(const a of AN){const xl=wp.x-Math.sin(a)*r,xr=wp.x+Math.sin(a)*r,z=wp.z+Math.cos(a)*r;if(ok1(xl,z,-a,r)&&ok1(xr,z,a,r)){L1={x:xl,z,face:0};R1={x:xr,z,face:0};break outerC}}}   // 城堡左右對稱
    if(!L1)L1=spot(-1);if(!R1)R1=spot(1);if(L1)S=L1;else S.face=0;if(i<5){if(R1)Cm=R1;else if(Cm)Cm.face=0}}
   /* v509（陳老闆 20:18 藍圈定案，23:30 換算成座標）：各島立牌左圈、相機右圈，朝正面 */
-  {const OV={'-50,-30':{S:[-58.7,-13.1],C:[-39.2,-14.1]},'-42,-82':{C:[-33.2,-63.9]},'50,-30':{S:[42.5,-11.9],C:[60.5,-12.3]},'42,-82':{S:[36.0,-64.2],C:[56.8,-67.8]}};
+  {const OV={'-50,-30':{S:[-58.7,-13.1],C:[-39.2,-14.1]},'-42,-82':{C:[-33.2,-63.9]},'50,-30':{S:[42.5,-11.9],C:[60.5,-12.3]},'42,-82':{S:[36.0,-64.2],C:[56.8,-67.8]},'0,-114':{S:[-10.8,-100.8]}};
    const o=OV[Math.round(wp.x)+','+Math.round(wp.z)];
    const inward=(p)=>{let x=p[0],z=p[1];for(let k=0;k<12;k++){const ok=Math.abs(gyOf(x,z)-gyOf(wp.x,wp.z+9))<.5;if(ok)break;const dx=wp.x-x,dz=wp.z-z,l=Math.hypot(dx,dz)||1;x+=dx/l*.4;z+=dz/l*.4}return {x,z,face:0}};
-   if(o){if(o.S)S=inward(o.S);if(o.C&&i<5)Cm=inward(o.C)}}
+   if(o){if(o.S)S=inward(o.S);if(o.C&&i<5)Cm=inward(o.C)}/* v528 知識島相機：右前方，跟立牌左右對稱（孔雀藍＋金） */if(i===5&&S)Cm=inward([2*wp.x-S.x,S.z+.6])}
   // 箭頭方向：相機在立牌的哪一邊（從立牌正面看）
   let dir=1;if(Cm){const dx=Cm.x-S.x,dz=Cm.z-S.z;const lx=dx*Math.cos(S.face)-dz*Math.sin(S.face);dir=lx>=0?1:-1}
   const sg=buildSign(NAMES[i],COLS[i],Cm?dir:0,SIGNCOL[i]);sg.scale.setScalar(1.15);place(sg,S.x,S.z,S.face);

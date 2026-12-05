@@ -1,0 +1,144 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1A2750}#cv{width:100%!important;height:100%!important;display:block;object-fit:contain}@font-face{font-family:WYRound;src:url(wy-round-500M.woff);font-weight:100 649}@font-face{font-family:WYRound;src:url(wy-round-800EB.woff);font-weight:650 1000}@font-face{font-family:WYMing;src:url(wy-ming-B.woff)}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#1A2750}canvas{display:block}</style></head><body>
+<canvas id="cv"></canvas>
+<script type="module">
+const __ART=new URLSearchParams(location.search).get('art')||undefined;
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {assets,build,PW,PH} from './wy-cert-paper.js';
+import {buildStamp} from './wy-stamp.js?v=541';
+await assets(__ART);
+const R=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true,preserveDrawingBuffer:true});R.capabilities.maxTextureSize=Math.min(R.capabilities.maxTextureSize,window.__wyTexCap||1024);/* 記憶體：貼圖最大 1024 */
+R.setPixelRatio(2);R.setSize(540,960);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.NeutralToneMapping;R.toneMappingExposure=.92;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();const pm=new THREE.PMREMGenerator(R);const ENV=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose();/* v536 用完釋放暫存，畫面不變 */S.environment=ENV;
+S.background=new THREE.Color(0x0B1330);S.fog=new THREE.Fog(0x0B1330,22,40);
+const cam=new THREE.PerspectiveCamera(32,540/960,.1,100);
+// desk: navy velvet with radial vignette
+{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');const rg=g.createRadialGradient(512,470,40,512,512,620);rg.addColorStop(0,'#2A3C7E');rg.addColorStop(.55,'#16224C');rg.addColorStop(1,'#070B1C');g.fillStyle=rg;g.fillRect(0,0,1024,1024);let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;g.globalAlpha=.05;for(let i=0;i<9000;i++){g.fillStyle=r()<.5?'#fff':'#000';g.fillRect(r()*1024,r()*1024,1.5,1.5)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const d=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({map:t,roughness:.95}));d.rotation.x=-Math.PI/2;d.receiveShadow=true;S.add(d)}
+// paper layers
+const PWu=6.2,PHu=PWu*PH/PW;
+const T=(c,srgb)=>{const t=new THREE.CanvasTexture(c);t.anisotropy=16;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t};
+const __q=new URLSearchParams(location.search);const opt={name:__q.get('n')||'合約顯微鏡',desc:__q.get('d')||'重視文字細節與權利義務。',quote:__q.get('q')||'這個『得』字是誰加的？'};
+const L0=build({...opt,e:0,text:false,seal:false}),L1=build({...opt,e:1,text:false,seal:false}),L2=build({...opt,e:1,text:true,seal:false});
+/* 記憶體：金屬、凹凸、外形三張只管光影，用一半大小；外形三層共用一張 */const HALF=c=>{const h=document.createElement('canvas');h.width=c.width>>1;h.height=c.height>>1;h.getContext('2d').drawImage(c,0,0,h.width,h.height);return h};let __A=null;
+function paperMesh(Lx,y){if(!__A)__A=T(HALF(Lx.alpha));const m=new THREE.MeshStandardMaterial({map:T(Lx.color,1),metalnessMap:T(HALF(Lx.metal)),metalness:.75,roughness:.3,envMapIntensity:1.3,bumpMap:T(HALF(Lx.bump)),bumpScale:0,alphaMap:__A,transparent:true,envMapIntensity:1});
+ // metalness map uses B channel; paper area black => 0 metal
+ const me=new THREE.Mesh(new THREE.PlaneGeometry(PWu,PHu),m);me.rotation.x=-Math.PI/2;me.position.y=y;me.receiveShadow=true;S.add(me);return me}
+const P0=paperMesh(L0,.002),P1=paperMesh(L1,.004),P2=paperMesh(L2,.006);
+// thickness/shadow under paper
+{const sh=new THREE.Mesh(new THREE.PlaneGeometry(PWu+.12,PHu+.12),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.set(.06,.001,.08);S.add(sh)}
+// red seal plane
+let SEAL;{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const {ring}=await assets();g.translate(256,256);g.rotate(-8*Math.PI/180);g.globalAlpha=1;g.fillStyle='#B8281F';const sc=2.3;g.drawImage(ring,-104*sc,-104*sc,208*sc,208*sc);g.textAlign='center';g.textBaseline='middle';const fit=(t,f,w,y)=>{g.font=f;const m=g.measureText(t).width||w;g.save();g.translate(0,y);g.scale(w/m,1);g.fillText(t,0,0);g.restore()};fit('有法度','900 '+(34*sc)+'px WYMing',96*sc,-15*sc);fit('YES, WE DO!','700 '+(13.5*sc)+'px Arial,sans-serif',81*sc,14*sc);
+ SEAL=new THREE.Mesh(new THREE.PlaneGeometry(1.23,1.23),new THREE.MeshBasicMaterial({map:T(c,1),transparent:true,toneMapped:false,depthWrite:false}));SEAL.rotation.x=-Math.PI/2;
+ SEAL.position.set((1150/PW-.5)*PWu,.01,(1395/PH-.5)*PHu);S.add(SEAL)}
+// ---------- embosser ----------
+const gold=new THREE.MeshPhysicalMaterial({color:0xF7D27A,metalness:.82,roughness:.22,emissive:0x3A2806,envMapIntensity:2.4,clearcoat:.6,clearcoatRoughness:.12});
+const goldD=new THREE.MeshPhysicalMaterial({color:0xD9A84E,metalness:.82,roughness:.28,emissive:0x2A1C04});
+const ruby=new THREE.MeshPhysicalMaterial({color:0xD0142C,roughness:.04,metalness:0,clearcoat:1,clearcoatRoughness:.03,emissive:0x3A0008,ior:1.76});/* 記憶體：紅寶石不用透光計算，省一整張全螢幕緩衝 */
+const pearl=new THREE.MeshPhysicalMaterial({color:0xFFF6EA,roughness:.18,sheen:1,sheenColor:new THREE.Color(0xFFE0C0),clearcoat:1});
+// body profile (side view), units
+const sh=new THREE.Shape();
+sh.moveTo(-1.35,0);sh.lineTo(1.05,0);sh.quadraticCurveTo(1.25,0,1.25,.2);sh.lineTo(1.25,.42);sh.quadraticCurveTo(1.25,.6,1.05,.6);
+sh.lineTo(-.45,.6);sh.quadraticCurveTo(-.7,.6,-.7,.9);sh.lineTo(-.7,1.35);sh.quadraticCurveTo(-.7,1.6,-.45,1.6);
+sh.lineTo(1.05,1.6);sh.quadraticCurveTo(1.25,1.6,1.25,1.8);sh.lineTo(1.25,1.98);sh.quadraticCurveTo(1.25,2.18,1.05,2.18);
+sh.lineTo(-.9,2.18);sh.quadraticCurveTo(-1.35,2.18,-1.45,1.75);sh.lineTo(-1.55,.5);sh.quadraticCurveTo(-1.6,0,-1.35,0);
+const box=new THREE.Box2();sh.getPoints(64).forEach(p=>box.expandByPoint(p));
+// cap texture: navy enamel + gold inset outline + filigree + logo
+function capTex(){const N=1024,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d');const w=box.max.x-box.min.x,h=box.max.y-box.min.y,sc=N/Math.max(w,h);
+ const tx=x=>(x-box.min.x)*sc,ty=y=>N-(y-box.min.y)*sc;
+ const lg=g.createLinearGradient(0,0,N,N);lg.addColorStop(0,'#2E4590');lg.addColorStop(.5,'#1B2A62');lg.addColorStop(1,'#101A44');g.fillStyle=lg;g.fillRect(0,0,N,N);
+ const path=()=>{g.beginPath();sh.getPoints(96).forEach((p,i)=>i?g.lineTo(tx(p.x),ty(p.y)):g.moveTo(tx(p.x),ty(p.y)));g.closePath()};
+ g.save();path();g.clip();g.strokeStyle='#E9C06A';g.lineWidth=26;path();g.stroke();
+ g.restore();
+ // filigree on spine & arms
+ g.strokeStyle='#E9C06A';g.fillStyle='#E9C06A';g.lineCap='round';
+ const scroll=(x,y,s,flip)=>{g.save();g.translate(x,y);g.scale(flip?-s:s,s);g.lineWidth=3/s*1.6;g.beginPath();g.moveTo(0,0);g.bezierCurveTo(30,-30,70,-10,60,20);g.bezierCurveTo(52,40,30,30,36,16);g.stroke();g.beginPath();g.moveTo(0,0);g.bezierCurveTo(30,30,70,10,60,-20);g.bezierCurveTo(52,-40,30,-30,36,-16);g.stroke();g.beginPath();g.arc(0,0,6,0,7);g.fill();g.restore()};
+ scroll(tx(.1),ty(.3),1.3,false);scroll(tx(.1),ty(1.9),1.3,false);scroll(tx(-1.1),ty(.35),1,true);
+ // logo medallion on spine
+ const mx=tx(-1.05),my=ty(1.08),mr=.36*sc;g.beginPath();g.arc(mx,my,mr,0,7);g.fillStyle='#F3D58F';g.fill();g.beginPath();g.arc(mx,my,mr*.86,0,7);g.fillStyle='#1A2750';g.fill();
+ const lc=document.createElement('canvas');lc.width=lc.height=256;const q=lc.getContext('2d');q.drawImage(A_logo,0,0,256,256);q.globalCompositeOperation='source-in';q.fillStyle='#F6DDA2';q.fillRect(0,0,256,256);g.drawImage(lc,mx-mr*.8,my-mr*.8,mr*1.6,mr*1.6);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.repeat.set(sc/N,sc/N);t.offset.set(-box.min.x*sc/N,-box.min.y*sc/N);return t}
+const A_logo=(await assets()).logo;
+const capMat=new THREE.MeshPhysicalMaterial({map:capTex(),roughness:.22,clearcoat:1,clearcoatRoughness:.06,metalness:.15});
+const body=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.62,bevelEnabled:true,bevelThickness:.08,bevelSize:.07,bevelSegments:6,curveSegments:32}),[capMat,gold]);
+body.position.z=-.31;body.castShadow=true;
+const EMB=new THREE.Group();EMB.add(body);
+// base plinth
+const marble=(()=>{const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d');g.fillStyle='#F7F3EA';g.fillRect(0,0,1024,1024);let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<9;i++){g.strokeStyle=i%3?'rgba(120,110,100,.45)':'rgba(190,140,50,1)';g.lineWidth=i%3?3:7;g.beginPath();let x=r()*1024,y=0;g.moveTo(x,y);while(y<1024){x+=(r()-.5)*70;y+=30+r()*40;g.lineTo(x,y)}g.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const base=new THREE.Mesh(new RoundedBoxGeometry(3.3,.34,1.7,6,.12),new THREE.MeshPhysicalMaterial({map:marble,roughness:.12,clearcoat:1,clearcoatRoughness:.05}));base.position.set(-.1,-.15,0);base.castShadow=true;EMB.add(base);
+const trim=new THREE.Mesh(new RoundedBoxGeometry(3.46,.09,1.86,4,.04),gold);trim.position.set(-.1,-.31,0);EMB.add(trim);
+
+// dies
+const dieL=new THREE.Mesh(new THREE.CylinderGeometry(.46,.5,.16,64),goldD);dieL.position.set(.72,.68,0);EMB.add(dieL);
+const dieU=new THREE.Mesh(new THREE.CylinderGeometry(.5,.46,.22,64),gold);dieU.position.set(.72,1.5,0);EMB.add(dieU);
+const ringU=new THREE.Mesh(new THREE.TorusGeometry(.5,.035,12,64),ruby);ringU.rotation.x=Math.PI/2;ringU.position.set(.72,1.4,0);EMB.add(ringU);
+// spine crown ruby
+{const CR=new THREE.Group();CR.position.set(-1.0,2.3,0);EMB.add(CR);const band=new THREE.Mesh(new THREE.CylinderGeometry(.26,.22,.16,40,1,true),gold);band.material.side=THREE.DoubleSide;CR.add(band);const bt=new THREE.Mesh(new THREE.TorusGeometry(.23,.035,12,40),gold);bt.rotation.x=Math.PI/2;bt.position.y=-.08;CR.add(bt);
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const sp=new THREE.Mesh(new THREE.ConeGeometry(.07,.26,12),gold);sp.position.set(Math.cos(a)*.24,.2,Math.sin(a)*.24);CR.add(sp);const pl=new THREE.Mesh(new THREE.SphereGeometry(.05,16,12),pearl);pl.position.set(Math.cos(a)*.24,.35,Math.sin(a)*.24);CR.add(pl)}
+ const rb=new THREE.Mesh(new THREE.SphereGeometry(.07,20,14),ruby);rb.position.set(0,0,.25);CR.add(rb);const cap=new THREE.Mesh(new THREE.SphereGeometry(.16,24,14,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:0x8E1424,roughness:.4,sheen:1,sheenColor:new THREE.Color(0xFF8080)}));cap.position.y=.06;CR.add(cap);const top=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),gold);top.position.y=.26;CR.add(top)}
+// baroque gold scroll appliques on both side faces
+for(const zs of[-1,1]){const zz=zs*(.31+.09);const mk=(pts)=>{const c=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],zz)));const m=new THREE.Mesh(new THREE.TubeGeometry(c,80,.035,10,false),gold);EMB.add(m)};
+ const spiral=(cx,cy,r0,turn,dir)=>{const p=[];for(let i=0;i<=40;i++){const a=dir*(i/40*turn*Math.PI*2),r=r0*(1-i/48);p.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return p};
+ mk([[-.2,.3],[.2,.42],[.6,.3],...spiral(.8,.3,.12,1.2,1)]);
+ mk([[-.2,1.9],[.2,2.02],[.6,1.9],...spiral(.8,1.9,.12,1.2,-1)]);
+ mk([[-1.3,.5],[-1.42,.9],[-1.34,1.3],...spiral(-1.2,1.55,.1,1.1,1)]);
+ for(const [x,y] of[[.5,.36],[.5,1.96],[-1.36,.95]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.055,16,12),pearl);b.position.set(x,y,zz+zs*.02);EMB.add(b)}}
+// lever
+const LEV=new THREE.Group();LEV.position.set(-.85,2.0,0);EMB.add(LEV);
+{const piv=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.98,40),gold);piv.rotation.x=Math.PI/2;LEV.add(piv);
+ for(const z of[-.5,.5]){const cap=new THREE.Mesh(new THREE.SphereGeometry(.16,24,16),pearl);cap.position.z=z;LEV.add(cap)}
+ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,0,0),new THREE.Vector3(.9,.45,0),new THREE.Vector3(1.9,.95,0),new THREE.Vector3(2.9,1.25,0)]);
+ const arm=new THREE.Mesh(new THREE.TubeGeometry(curve,64,.11,20,false),gold);arm.castShadow=true;LEV.add(arm);
+ const grip=new THREE.Mesh(new THREE.CapsuleGeometry(.17,.8,12,24),new THREE.MeshPhysicalMaterial({color:0x1B2C6A,roughness:.15,clearcoat:1}));grip.position.set(2.55,1.16,0);grip.rotation.z=Math.PI/2+.28;LEV.add(grip);
+ const ferr=new THREE.Mesh(new THREE.TorusGeometry(.17,.045,12,32),gold);ferr.position.set(2.12,1.03,0);ferr.rotation.y=Math.PI/2;ferr.rotation.x=.28;LEV.add(ferr);
+ const knobCup=new THREE.Mesh(new THREE.SphereGeometry(.2,32,16,0,Math.PI*2,0,Math.PI/2),gold);knobCup.position.set(3.05,1.3,0);knobCup.rotation.z=-Math.PI/2+.28;LEV.add(knobCup);
+ const knob=new THREE.Mesh(new THREE.SphereGeometry(.17,32,24),ruby);knob.position.set(3.12,1.32,0);LEV.add(knob);
+ for(const u of[.25,.5,.75]){const p=new THREE.Vector3(2.12+(2.98-2.12)*u,1.03+(1.29-1.03)*u,0);const rg=new THREE.Mesh(new THREE.TorusGeometry(.18,.03,10,32),gold);rg.position.copy(p);rg.rotation.y=Math.PI/2;rg.rotation.x=.28;LEV.add(rg)}
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const pp=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),pearl);pp.position.set(3.05+Math.cos(a)*.02,1.3+Math.sin(a)*.2,Math.cos(a)*.2);LEV.add(pp)}
+ // link to upper die
+}
+S.add(EMB);
+const STP=new THREE.Group();S.add(STP);
+{const ST=await buildStamp();ST.scale.setScalar(.6);STP.add(ST);
+ STP.traverse(o=>{if(o.isMesh)o.castShadow=true});STP.scale.setScalar(1.0)}EMB.scale.setScalar(1.15);EMB.traverse(o=>{if(o.isMesh)o.castShadow=true});
+// lights
+const key=new THREE.DirectionalLight(0xFFF1D8,3.2);key.position.set(-4,9,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8});key.shadow.bias=-.0005;S.add(key);
+const rim=new THREE.DirectionalLight(0xB8CCFF,.8);rim.position.set(6,4,-6);S.add(rim);
+const sweep=new THREE.PointLight(0xFFF2D6,0,6,1.5);S.add(sweep);
+S.add(new THREE.AmbientLight(0xffffff,.25));
+// seal center on paper
+const EC=new THREE.Vector3(0,0,(975/PH-.5)*PHu);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+// place embosser: upper die above EC. die local x=.72 (scaled)
+const dieOff=.72*1.15;
+window.setT=t=>{
+ // camera: top-down tilt, slow push
+ const c=eio(seg(t,1.45,2.5)),k=eo(seg(t,2.5,5));const A0=[0,11.2,14.6,-.15,.9,-.4],A1=[0,19.5-1.1*k,9.6-.55*k,0,0,.35];const v=A0.map((a,i)=>a+(A1[i]-a)*c);cam.position.set(v[0],v[1],v[2]);cam.lookAt(v[3],v[4],v[5]);
+ // embosser path: enter 0-0.7, press .8-1.05, hold, release 1.25-1.45, exit 1.5-2.2
+ const inn=eo(seg(t,0,.7)),out=eio(seg(t,1.5,2.2));
+ EMB.rotation.y=-Math.PI/2*0+0; // side faces the camera-ish
+ EMB.rotation.set(0,.0,0);
+ const yLift=(1-inn)*3.2+out*4.5;
+ EMB.position.set(EC.x-dieOff+out*9+(1-inn)*3,.03+yLift,EC.z);
+ EMB.rotation.y=-.55+out*.4;
+ // rotate around die point so die stays over EC when rotY changes
+ const dx=dieOff*Math.cos(EMB.rotation.y),dz=-dieOff*Math.sin(EMB.rotation.y);EMB.position.x=EC.x-dx+out*9+(1-inn)*3;EMB.position.z=EC.z-dz;
+ const press=t<1.25?eio(seg(t,.8,1.0)):1-eio(seg(t,1.25,1.45));LEV.rotation.z=-.42*press;dieU.position.y=1.5-.12*press;ringU.position.y=1.4-.12*press;
+ // emboss reveal
+ const r1=eo(seg(t,1.55,2.3));P1.material.opacity=r1;P1.material.bumpScale=2.2*r1;P0.material.opacity=1;
+ const r2=eo(seg(t,2.4,2.9));P2.material.opacity=r2;P2.material.bumpScale=2.2;
+ // sweep light across gold
+ const g=seg(t,1.9,2.9);sweep.intensity=g>0&&g<1?7*Math.sin(g*Math.PI):0;sweep.position.set(-3+6*g,1.4,EC.z-1.5+2.5*g);
+ // seal stamp
+ const SP=SEAL.position;const dn=eio(seg(t,2.85,3.15)),up=eio(seg(t,3.3,3.85));STP.visible=t>2.8&&t<3.9;
+ STP.position.set(SP.x+up*2.5,.01+(1-dn)*4+up*3,SP.z-up*.5);STP.rotation.z=-.15*(1-dn)+.25*up;STP.rotation.x=.1*(1-dn);
+ const s=t>=3.15?1:0;SEAL.visible=s>0;SEAL.scale.setScalar(1);SEAL.material.opacity=s*.97;
+ const shk=t>3.15&&t<3.35?Math.sin((t-3.15)*90)*(1-seg(t,3.15,3.35))*.05:0;cam.position.x+=shk;
+ R.render(S,cam)};
+window.ready=true;setT(0);
+/* v535 網站播放：自動播 5 秒，播完通知外層 */if(new URLSearchParams(location.search).get('play')){const t0=performance.now();const au=new Audio('wy-cert-sfx.mp3');au.volume=.8;try{au.play().catch(()=>{})}catch(e){}const go=()=>{const t=(performance.now()-t0)/1000;setT(Math.min(5,t));if(t<5.05)requestAnimationFrame(go);else{try{parent.postMessage({wyCert:'done'},'*')}catch(e){}}};requestAnimationFrame(go)}
+</script></body></html>

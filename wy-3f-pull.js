@@ -1,5 +1,5 @@
 // 3F 卷宗櫃「用力拉開抽屜」三關闖關（20 秒，計時不中斷）：一關狂點、二關左右交替、三關畫圈轉開金色保險櫃
-// 宣傳不再一閃即逝：抽屜正面直接寫服務名稱；過關的服務卡收進畫面上方「已解鎖」列一直留著；結算整理全部卡片＋榮譽卡
+// 宣傳不再一閃即逝：抽屜正面直接寫服務名稱；過關的服務卡收進畫面上方「已收集」列一直留著；結算整理全部卡片＋榮譽卡
 // 花招：狂熱時間、林律師飛過來幫忙、轉盤停手會回彈、最佳紀錄、分享成績卡
 // 用法：import {openPull} from './wy-3f-pull.js';
 const LINE = 'LINE @wylaw ｜ weiandyang.com';
@@ -18,27 +18,27 @@ function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioC
 function note(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 const best = () => { try { return parseFloat(localStorage.getItem(KEY)) || 0 } catch (e) { return 0 } };
 const CSS = `
-#wy3U{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#1f6b4fdd,#0b241bf0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#wy3U{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #wy3U .c{position:relative;width:min(97vw,440px);margin-top:56px;background:#fff;border:3px solid #d9b25f;border-radius:22px;box-shadow:0 0 0 6px #f3d48c55,0 20px 60px #0009;box-sizing:border-box}
 #wy3U .br{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #ecd3a8}
 #wy3U .br img{width:32px;height:32px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
-#wy3U .br div{flex:1;min-width:0;padding-right:84px}#wy3U .br b{display:block;font-size:15.5px;color:#1f3b2f}#wy3U .br small{font-size:10px;color:#a07d45}
+#wy3U .br div{flex:1;min-width:0;padding-right:84px}#wy3U .br b{display:block;font-size:15.5px;color:#1F2E5C}#wy3U .br small{font-size:10px;color:#a07d45}
 #wy3U .peek{position:absolute;right:-6px;top:-74px;width:108px;height:108px;object-fit:contain;z-index:5;transform-origin:50% 95%;filter:drop-shadow(0 4px 6px #0005);transition:transform .3s}
 #wy3U .peek.nod{animation:pNod .45s ease}#wy3U .peek.shake{animation:pShake .4s ease}#wy3U .peek.yay{animation:pYay .8s ease 2}
 @keyframes pNod{40%{transform:translateY(-12px)}}@keyframes pShake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes pYay{30%{transform:translateY(-20px) rotate(-8deg)}60%{transform:translateY(0) rotate(8deg)}}
-#wy3U .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#1f5a43;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
+#wy3U .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
 #wy3U .bd{padding:8px 11px 11px}
-#wy3U h3{margin:2px 0 2px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#1f5a43}
+#wy3U h3{margin:2px 0 2px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3U .sub{text-align:center;font-size:15px;font-weight:700;color:#4c6a5e;margin:0 0 8px;line-height:1.5}
 #wy3U .say{background:#eef7f2;border:2px solid #9fd2b9;border-radius:14px;padding:7px 11px;font-size:16px;font-weight:700;color:#17402f;line-height:1.45;margin:8px 0 0;min-height:24px}
-#wy3U .say b{display:block;font-size:12.5px;color:#2e8a62}
+#wy3U .say b{display:block;font-size:12.5px;color:#5277CC}
 #wy3U .say.pop{animation:pPop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes pPop{0%{transform:scale(.9);opacity:.3}100%{transform:none;opacity:1}}
 #wy3U .wy{margin-top:9px;background:#FDE3C8;border:2px solid #E9B98A;border-left:6px solid #C6A25D;border-radius:12px;padding:10px 12px;color:#5A3216;font-weight:700;font-size:15.5px;line-height:1.5}
 #wy3U .wy>b{display:block;font-size:19px;font-weight:900;margin-bottom:3px;color:#8A3D10}
 #wy3U .wy:after{content:"${LINE}";display:block;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font-size:15px;font-weight:800;color:#8A3D10}
 #wy3U .btns{display:flex;gap:8px;margin-top:9px}
 #wy3U .btns button,#wy3U .go{flex:1;padding:12px 6px;border-radius:12px;font-weight:900;font-size:17px;border:1.5px solid #c6a25d;touch-action:manipulation}
-#wy3U .a,#wy3U .go{background:#1f6b4f;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3U .b{background:#fff;color:#1f5a43}
+#wy3U .a,#wy3U .go{background:#5277CC;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3U .b{background:#fff;color:#3E5FAE}
 #wy3U .go{width:100%;font-size:19px;padding:15px}
 #wy3U .end{text-align:center;background:linear-gradient(#fff8e1,#fff);border:2px solid #f0c95a;border-radius:14px;padding:12px;margin:2px 0 0}
 #wy3U .end b{display:block;font:900 26px 'Noto Serif TC',serif;color:#b0782a;margin-bottom:4px}
@@ -49,29 +49,29 @@ const CSS = `
 #wy3U .meter{position:absolute;left:12px;right:12px;top:10px;height:14px;border-radius:8px;background:#fffa;overflow:hidden;border:2px solid #e0b64e;z-index:5}
 #wy3U .meter u{display:block;height:100%;width:0;background:linear-gradient(90deg,#f3c64f,#e8913a)}
 #wy3U .tm{position:absolute;right:12px;top:30px;font:900 20px system-ui;color:#5a3a10;z-index:5}
-#wy3U .lv{position:absolute;left:12px;top:32px;font:900 15px system-ui;color:#1f5a43;z-index:5}
+#wy3U .lv{position:absolute;left:12px;top:32px;font:900 15px system-ui;color:#3E5FAE;z-index:5}
 #wy3U .tray{position:absolute;left:10px;right:10px;top:58px;height:30px;display:flex;gap:5px;align-items:center;z-index:5}
 #wy3U .tray em{font:800 12px system-ui;color:#6a5a3a;font-style:normal;white-space:nowrap}
 #wy3U .tray i{font-style:normal;padding:4px 9px;border-radius:999px;color:#fff;font:900 14px 'Noto Serif TC',serif;box-shadow:0 2px 0 #0002;animation:uIn .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes uIn{0%{transform:scale(.3) translateY(80px);opacity:0}100%{transform:none;opacity:1}}
 #wy3U .fv{position:absolute;left:12px;top:31px;font:900 15px 'Noto Serif TC',serif;color:#d2443f;z-index:6;opacity:0;transition:opacity .2s;white-space:nowrap;text-shadow:0 2px 0 #fff}
 #wy3U .stage.fever .fv{opacity:1}#wy3U .stage.fever .lv{opacity:0}
-#wy3U .cab{position:absolute;left:50%;bottom:22px;width:220px;height:250px;margin-left:-110px;background:#1f6b4f;border:5px solid #e0b64e;border-radius:16px;box-shadow:0 10px 0 #0002}
-#wy3U .slot{position:absolute;left:10px;right:10px;height:64px;background:#17533b;border:3px solid #2a8a63;border-radius:9px}
+#wy3U .cab{position:absolute;left:50%;bottom:22px;width:220px;height:250px;margin-left:-110px;background:#5277CC;border:5px solid #e0b64e;border-radius:16px;box-shadow:0 10px 0 #0002}
+#wy3U .slot{position:absolute;left:10px;right:10px;height:64px;background:#3E5FAE;border:3px solid #2a8a63;border-radius:9px}
 #wy3U .dr{position:absolute;border:4px solid #e0b64e;border-radius:10px;transform-origin:50% 100%;z-index:3;display:flex;align-items:center;justify-content:center;box-sizing:border-box;color:#fff;font:900 30px 'Noto Serif TC',serif;text-shadow:0 2px 0 #0003}
 #wy3U .dr.gold{background:linear-gradient(#f8e3a6,#d9a84e);color:#5a3a10;border-color:#fff3c8;box-shadow:0 0 18px #f3c64f;font-size:22px;text-shadow:none}
 #wy3U .dial{position:absolute;left:50%;top:290px;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:radial-gradient(circle,#fff6dc 0 40%,#f3d48c 41% 60%,#d9a84e 61%);border:6px solid #fff3c8;box-shadow:0 0 30px #f3c64f,inset 0 -6px 0 #0002;z-index:7}
-#wy3U .dial i{position:absolute;left:50%;top:5px;width:16px;height:30px;margin-left:-8px;background:#1f6b4f;border-radius:8px}
+#wy3U .dial i{position:absolute;left:50%;top:5px;width:16px;height:30px;margin-left:-8px;background:#5277CC;border-radius:8px}
 #wy3U .dial b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:900 20px 'Noto Serif TC',serif;color:#5a3a10}
 #wy3U .plate{position:absolute;left:50%;top:92px;transform:translateX(-50%);min-width:220px;height:32px;padding:0 14px;box-sizing:border-box;border-radius:9px;background:linear-gradient(#fff3c8,#e0b64e 55%,#c9963c);border:2px solid #8a5a14;box-shadow:0 3px 0 #0003,inset 0 1px 0 #fff;z-index:10;overflow:hidden;pointer-events:none;perspective:300px}
-#wy3U .plate span{display:flex;height:100%;align-items:center;justify-content:center;font:900 19px 'Noto Serif TC',serif;color:#1f3b2f;white-space:nowrap;letter-spacing:1px}
+#wy3U .plate span{display:flex;height:100%;align-items:center;justify-content:center;font:900 19px 'Noto Serif TC',serif;color:#1F2E5C;white-space:nowrap;letter-spacing:1px}
 #wy3U .plate span.in{animation:plIn .35s cubic-bezier(.3,1.4,.5,1)}@keyframes plIn{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
 #wy3U .plate:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(90deg,#fff0,#fffc,#fff0);transform:skewX(-20deg)}
 #wy3U .plate.sh:after{animation:plSh .7s ease .1s}@keyframes plSh{to{left:130%}}
 #wy3U .dr{flex-direction:column;line-height:1.05}#wy3U .dr small{display:block;font:900 14px system-ui;margin-top:4px;opacity:.95;letter-spacing:.5px}
 #wy3U .lr{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;z-index:8;pointer-events:none}
-#wy3U .lr span{width:88px;height:88px;border-radius:50%;background:#1f6b4fdd;border:4px solid #e0b64e;color:#fff3d6;font:900 26px system-ui;display:flex;align-items:center;justify-content:center;transition:transform .08s,background .1s}
-#wy3U .lr span.on{transform:scale(.88);background:#e0b64e;color:#1f3b2f}
+#wy3U .lr span{width:88px;height:88px;border-radius:50%;background:#5277CCdd;border:4px solid #e0b64e;color:#fff3d6;font:900 26px system-ui;display:flex;align-items:center;justify-content:center;transition:transform .08s,background .1s}
+#wy3U .lr span.on{transform:scale(.88);background:#e0b64e;color:#1F2E5C}
 #wy3U .lr span.next{box-shadow:0 0 0 5px #f3c64f88}
 #wy3U .hint{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:900 15px system-ui;color:#5a3a10;z-index:6;pointer-events:none}
 #wy3U .fly{position:absolute;z-index:9;padding:4px 7px;border-radius:5px;color:#fff;font:900 13px 'Noto Serif TC',serif;white-space:nowrap;pointer-events:none;box-shadow:0 3px 0 #0003;animation:uFly 1s cubic-bezier(.2,.8,.3,1) forwards}
@@ -87,8 +87,8 @@ const CSS = `
 #wy3U .svcs div.no{filter:grayscale(1) opacity(.45)}
 #wy3U .goldcard{margin-top:6px;background:linear-gradient(#fff6dc,#f6dc9a);border:3px solid #d9a84e;border-radius:14px;padding:6px 10px;text-align:center;box-shadow:0 0 18px #f3d48c88}
 #wy3U .goldcard b{display:block;font:900 16px 'Noto Serif TC',serif;color:#8a5a14}#wy3U .goldcard p{margin:2px 0 0;font:800 13px/1.45 system-ui;color:#4a3410}
-#wy3U .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#1f6b4f;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
-#wy3U .row3{display:flex;gap:8px;margin-top:8px}#wy3U .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#1f5a43}
+#wy3U .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#5277CC;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
+#wy3U .row3{display:flex;gap:8px;margin-top:8px}#wy3U .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#3E5FAE}
 `;
 function ensure() {
   if (box) return; const st = document.createElement('style'); st.textContent = CSS; document.head.append(st);
@@ -107,7 +107,7 @@ let S = null, R = null;
 const LV = ['', '第一關　狂點拉開', '第二關　左右交替', '第三關　畫圈轉開'];
 export function openPull() {
   ensure(); stopAll(); const B = best();
-  shell('用力拉開抽屜', `<div class="stage" id="ust"><div class="meter"><u id="um"></u></div><div class="lv" id="ulv"></div><div class="tm" id="ut">${LIMIT.toFixed(1)}</div><div class="tray" id="utr"><em>已解鎖</em></div><div class="fv">狂熱時間！力道加倍</div><div class="plate" id="upl"><span>台美雙律師</span></div><div id="uscene"></div><div class="hint" id="uh"></div></div>
+  shell('用力拉開抽屜', `<div class="stage" id="ust"><div class="meter"><u id="um"></u></div><div class="lv" id="ulv"></div><div class="tm" id="ut">${LIMIT.toFixed(1)}</div><div class="tray" id="utr"><em>已收集</em></div><div class="fv">狂熱時間！力道加倍</div><div class="plate" id="upl"><span>台美雙律師</span></div><div id="uscene"></div><div class="hint" id="uh"></div></div>
   <div class="say pop" id="uSay"><b>林律師</b>卷宗櫃有三層卡住了，${LIMIT} 秒內全部幫我打開！${B ? '（你的最佳 ' + B.toFixed(2) + ' 秒）' : ''}</div>`);
   S = { lv: 1, p: 0, started: false, t0: 0, done: false, taps: [], fever: false, boost: 0, side: '', ang: null, rot: 0, lastTurn: 0, bossShown: { 1: false, 2: false }, busy: false, got: [], first: Math.random() < .5 ? '民事' : '刑事' };
   scene(); const stage = box.querySelector('#ust'); let pi = 0;
@@ -184,7 +184,7 @@ function finish(ok) {
   S.done = true; cancelAnimationFrame(raf); const el = S.started ? (performance.now() - S.t0) / 1000 : LIMIT; box.querySelector('#ust').classList.remove('fever');
   if (ok) { say('保險櫃打開了！'); lin('yay'); for (let i = 0; i < 14; i++) timers.push(setTimeout(() => { const c = ['民事', '刑事', '家事', '企業'][i % 4]; flyOne(FILES[c][i % 4], SVC[c][0]) }, i * 45)) } else { say('時間到！差一點點。'); lin('shake'); note(220, 0, .2, .05, 'sine') }
   const B = best(); let rec = '';
-  if (ok) { if (!B || el < B) { try { localStorage.setItem(KEY, el.toFixed(2)) } catch (e) { } rec = '<span class="rec">新紀錄！</span>' } else rec = `<span class="rec" style="background:#1f6b4f">離最佳只差 ${(el - B).toFixed(2)} 秒</span>` }
+  if (ok) { if (!B || el < B) { try { localStorage.setItem(KEY, el.toFixed(2)) } catch (e) { } rec = '<span class="rec">新紀錄！</span>' } else rec = `<span class="rec" style="background:#5277CC">離最佳只差 ${(el - B).toFixed(2)} 秒</span>` }
   R = { ok, el, lv: S.lv, got: S.got.slice(), honor: ok ? HONOR[Math.floor(Math.random() * HONOR.length)] : null };
   timers.push(setTimeout(() => {
     const title = !ok ? (S.lv === 3 ? '只差保險櫃' : S.lv === 2 ? '卡在第二關' : '再用力一點') : el <= 10 ? '怪力神助手' : el <= 14 ? '拉抽屜高手' : '順利全開';

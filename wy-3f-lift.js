@@ -9,7 +9,7 @@ let ac = null;
 function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
 function note(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 
-const PLATES = [['台美雙律師', '#1f3b57'], ['前上市公司法務長', '#7a1f2b'], ['中英日三語', '#1f6b4f'], ['優秀公益律師', '#b0782a'], ['政府法律顧問', '#3a3f8a'], ['美國法律碩士', '#5a2d6e'], ['企業法律講師', '#2b5f7a'], ['24小時都在工作', '#8a3d10']];
+const PLATES = [['台美雙律師', '#1f3b57'], ['前上市公司法務長', '#7a1f2b'], ['中英日三語', '#5277CC'], ['優秀公益律師', '#b0782a'], ['政府法律顧問', '#3a3f8a'], ['美國法律碩士', '#5a2d6e'], ['企業法律講師', '#2b5f7a'], ['24小時都在工作', '#8a3d10']];
 const PLATE_INFO = { '台美雙律師': '台灣與美國紐約州律師資格', '前上市公司法務長': '曾任上市公司法務長', '中英日三語': '中文、英文、日文溝通', '優秀公益律師': '2026 台北律師公會優秀公益律師', '政府法律顧問': '政府機關與工會法律顧問', '美國法律碩士': '美國法律、管理會計雙碩士', '企業法律講師': '企業與職訓機構法律講師', '24小時都在工作': '台北、紐約時差都顧到' };
 const CHEER = [['夢奇奇', '又加一片！'], ['哈姆太郎', '好重的資歷！'], ['薪水掌門人', '這些都是真的經歷！'], ['夢奇奇', '槓鈴快放不下了！'], ['哈姆太郎', '專業的重量！'], ['薪水掌門人', '槓片預算我來出！']];
 const HELP = [
@@ -28,25 +28,25 @@ const arw = d => `<svg viewBox="0 0 24 24" width="24" height="24" style="transfo
 const LIMIT = 15, KEY = 'wy3LiftBest';
 
 const CSS = `
-#wy3L{position:fixed;inset:0;z-index:134;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#1f6b4fdd,#0b241bf0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#wy3L{position:fixed;inset:0;z-index:134;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #wy3L .c{position:relative;width:min(97vw,440px);margin-top:56px;background:#fff;border:3px solid #d9b25f;border-radius:22px;box-shadow:0 0 0 6px #f3d48c55,0 20px 60px #0009;box-sizing:border-box;max-height:calc(100vh - 70px);overflow:auto}
 #wy3L .br{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #ecd3a8}
 #wy3L .br img{width:32px;height:32px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
-#wy3L .br div{flex:1;min-width:0;padding-right:84px}#wy3L .br b{display:block;font-size:15.5px;color:#1f3b2f}#wy3L .br small{font-size:10px;color:#a07d45}
+#wy3L .br div{flex:1;min-width:0;padding-right:84px}#wy3L .br b{display:block;font-size:15.5px;color:#1F2E5C}#wy3L .br small{font-size:10px;color:#a07d45}
 #wy3L .peek{position:fixed;width:108px;height:108px;object-fit:contain;z-index:5;transform-origin:50% 95%;filter:drop-shadow(0 4px 6px #0005);transition:transform .3s;pointer-events:none}
 #wy3L .peek.nod{animation:lNod .45s ease}#wy3L .peek.shake{animation:lShake .4s ease}#wy3L .peek.yay{animation:lYay .8s ease 2}
 @keyframes lNod{40%{transform:translateY(-12px)}}@keyframes lShake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes lYay{30%{transform:translateY(-20px) rotate(-8deg)}60%{transform:translateY(0) rotate(8deg)}}
-#wy3L .x{position:fixed;border:0;background:#e9f3ee;color:#1f5a43;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700;box-shadow:0 2px 6px #0004;z-index:6}
+#wy3L .x{position:fixed;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700;box-shadow:0 2px 6px #0004;z-index:6}
 #wy3L .bd{padding:8px 11px 11px}
-#wy3L h3{margin:2px 0 6px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#1f5a43}
+#wy3L h3{margin:2px 0 6px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3L .say{background:#eef7f2;border:2px solid #9fd2b9;border-radius:14px;padding:7px 11px;font-size:16px;font-weight:700;color:#17402f;line-height:1.45;margin:8px 0 0;min-height:46px;box-sizing:border-box}
-#wy3L .say b{display:block;font-size:12.5px;color:#2e8a62}
+#wy3L .say b{display:block;font-size:12.5px;color:#5277CC}
 #wy3L .say.pop{animation:lPop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes lPop{0%{transform:scale(.9);opacity:.3}100%{transform:none;opacity:1}}
 #wy3L .wy{margin-top:9px;background:#FDE3C8;border:2px solid #E9B98A;border-left:6px solid #C6A25D;border-radius:12px;padding:10px 12px;color:#5A3216;font-weight:700;font-size:15.5px;line-height:1.5}
 #wy3L .wy>b{display:block;font-size:19px;font-weight:900;margin-bottom:3px;color:#8A3D10}
 #wy3L .wy:after{content:"${LINE}";display:block;margin-top:4px;padding-top:4px;border-top:1px dashed currentColor;font-size:15px;font-weight:800;color:#8A3D10}
-#wy3L .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#1f6b4f;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
-#wy3L .row3{display:flex;gap:8px;margin-top:8px}#wy3L .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#1f5a43}
+#wy3L .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#5277CC;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
+#wy3L .row3{display:flex;gap:8px;margin-top:8px}#wy3L .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#3E5FAE}
 #wy3L .end{text-align:center;background:linear-gradient(#fff8e1,#fff);border:2px solid #f0c95a;border-radius:14px;padding:8px 10px}
 #wy3L .end b{display:block;font:900 26px 'Noto Serif TC',serif;color:#b0782a;margin-bottom:2px}
 #wy3L .end p{margin:0;font-size:15.5px;line-height:1.55;color:#3a3a2c;font-weight:700}
@@ -57,15 +57,15 @@ const CSS = `
 #wy3L .gym{position:relative;height:400px;border-radius:16px;overflow:hidden;border:3px solid #c9963c;background:linear-gradient(#e9eef2 0 64%,#b98a5c 64% 100%);touch-action:none;cursor:grab}
 #wy3L .gym:before{content:"";position:absolute;left:8%;right:8%;top:70px;height:150px;border-radius:8px;background:linear-gradient(120deg,#ffffff88,#cfd9e388 40%,#ffffff55);border:4px solid #c9963c55}
 #wy3L .gym .floor{position:absolute;left:0;right:0;bottom:0;height:36%;background:repeating-linear-gradient(90deg,#b98a5c 0 46px,#a97a4e 46px 48px)}
-#wy3L .mat{position:absolute;left:50%;bottom:22px;width:240px;height:30px;margin-left:-120px;border-radius:50%;background:#1f3b2f55}
+#wy3L .mat{position:absolute;left:50%;bottom:22px;width:240px;height:30px;margin-left:-120px;border-radius:50%;background:#1F2E5C55}
 #wy3L .plate{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:52px;padding:0 10px;min-width:200px;box-sizing:border-box;white-space:nowrap;border-radius:12px;background:linear-gradient(#fff3c8,#e0b64e 55%,#c9963c);border:2px solid #8a5a14;box-shadow:0 3px 0 #0003,inset 0 1px 0 #fff;z-index:20;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
 #wy3L .plate.gold{background:linear-gradient(#fff,#ffe48a 50%,#f3c64f);box-shadow:0 0 22px #f3c64f,0 3px 0 #0003}
 #wy3L .plate i{width:38px;height:38px;border-radius:9px;background:#1f3b57;color:#f6dc9a;font:900 26px system-ui;font-style:normal;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
-#wy3L .plate i.ok{background:#2e8a62;color:#fff;transform:scale(.88)}
+#wy3L .plate i.ok{background:#5277CC;color:#fff;transform:scale(.88)}
 #wy3L .plate i.cur{box-shadow:0 0 0 3px #fff,0 0 10px #f3c64f}
 #wy3L .plate.bad{animation:bad .35s ease}@keyframes bad{25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}
 #wy3L .tm{position:absolute;left:12px;top:70px;font:900 18px system-ui;color:#5a3a10;z-index:6}
-#wy3L .kg{position:absolute;right:12px;top:70px;font:900 16px 'Noto Serif TC',serif;color:#1f3b2f;z-index:6;background:#fffc;padding:2px 8px;border-radius:8px;border:2px solid #e0b64e}
+#wy3L .kg{position:absolute;right:12px;top:70px;font:900 16px 'Noto Serif TC',serif;color:#1F2E5C;z-index:6;background:#fffc;padding:2px 8px;border-radius:8px;border:2px solid #e0b64e}
 #wy3L .lin{position:absolute;left:50%;bottom:22px;width:150px;height:150px;margin-left:-75px;object-fit:contain;z-index:3;transform-origin:50% 100%;transition:transform .2s}
 #wy3L .lin.strain{animation:strain .2s linear infinite}@keyframes strain{50%{transform:translateX(2px)}}
 #wy3L .lin.wob{animation:wob .4s ease}@keyframes wob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
@@ -81,9 +81,9 @@ const CSS = `
 #wy3L .spk{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffe48a;box-shadow:0 0 8px #f3c64f;z-index:7;pointer-events:none;animation:spk .7s ease-out forwards}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
 #wy3L .bub{position:absolute;right:10px;top:150px;max-width:126px;padding:6px 9px;border-radius:12px;background:#fff;border:2px solid #9fd2b9;font:900 14px/1.4 system-ui;color:#17402f;z-index:9;animation:lPop .35s cubic-bezier(.3,1.5,.5,1)}
-#wy3L .bub small{display:block;font:800 11px system-ui;color:#2e8a62}
+#wy3L .bub small{display:block;font:800 11px system-ui;color:#5277CC}
 #wy3L .tbar{position:absolute;left:12px;right:12px;bottom:8px;height:8px;border-radius:5px;background:#fff5;overflow:hidden;z-index:20}#wy3L .tbar u{display:block;height:100%;background:linear-gradient(90deg,#f3c64f,#e8913a);width:100%}
-#wy3L .hint{position:absolute;left:0;right:0;top:104px;text-align:center;font:900 16px system-ui;color:#1f3b2f;z-index:6;pointer-events:none}
+#wy3L .hint{position:absolute;left:0;right:0;top:104px;text-align:center;font:900 16px system-ui;color:#1F2E5C;z-index:6;pointer-events:none}
 #wy3L .plate i.cur{animation:cur .8s ease-in-out infinite}@keyframes cur{50%{transform:scale(1.15)}}
 #wy3L .word{position:absolute;left:50%;top:102px;transform:translateX(-50%);white-space:nowrap;text-align:center;z-index:21;pointer-events:none;font:900 20px 'Noto Serif TC',serif;color:#c43a5c;background:#fffe;border:2px solid #f0b5c4;border-radius:12px;padding:3px 12px}#wy3L .word:empty{display:none}#wy3L .word small{display:block;font:800 12px system-ui;color:#6a5a3a}
 #wy3L .hand{position:absolute;left:50%;top:230px;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;border:4px solid #e0b64e;box-shadow:0 0 16px #f3c64f;z-index:22;pointer-events:none;animation:hand 1.1s ease-in-out infinite}
@@ -116,7 +116,7 @@ const best = () => { try { return +localStorage.getItem(KEY) || 0 } catch (e) { 
 let S = null, R = null;
 export function openLift() {
   ensure(); stopAll(); const B = best();
-  shell('專業的重量', `<div class="start"><img src="${LIN}" alt="林律師" style="width:110px;height:110px;object-fit:contain"><p>林律師的每一項資歷，<br>都是一片實打實的槓片。</p><p><b style="color:#b0782a">照箭頭的方向快速滑動</b>，<br>全部滑對就舉起來，再加一片！</p><div class="demo"><i>${arw('U')}</i><i>${arw('L')}</i><i>${arw('U')}</i></div>${B ? `<p style="color:#1f6b4f">你的最佳紀錄：${B} 公斤</p>` : ''}<button class="big" data-a="go">開始舉重</button></div>
+  shell('專業的重量', `<div class="start"><img src="${LIN}" alt="林律師" style="width:110px;height:110px;object-fit:contain"><p>林律師的每一項資歷，<br>都是一片實打實的槓片。</p><p><b style="color:#b0782a">照箭頭的方向快速滑動</b>，<br>全部滑對就舉起來，再加一片！</p><div class="demo"><i>${arw('U')}</i><i>${arw('L')}</i><i>${arw('U')}</i></div>${B ? `<p style="color:#5277CC">你的最佳紀錄：${B} 公斤</p>` : ''}<button class="big" data-a="go">開始舉重</button></div>
   <div class="say" id="lSay"><b>哈姆太郎</b>15 秒內，看你能幫林律師疊上多少資歷！</div>`);
 }
 function play() {
@@ -174,7 +174,7 @@ function finish() {
   say('林律師', '每一片都是實打實的經歷。'); lin('nod');
   T(() => {
     const n = S.plates.length; const title = n >= 8 ? '專業重量級' : n >= 5 ? '資歷舉重手' : n >= 2 ? '熱身完成' : '先從空槓開始';
-    const rec = !n ? '' : isRec ? '<span class="rec">新紀錄！</span>' : `<span class="rec" style="background:#1f6b4f">最佳紀錄 ${B} 公斤</span>`;
+    const rec = !n ? '' : isRec ? '<span class="rec">新紀錄！</span>' : `<span class="rec" style="background:#5277CC">最佳紀錄 ${B} 公斤</span>`;
     shell('專業的重量', `<div class="end"><b>${title}</b><p>林律師舉起了 <b style="color:#b0782a;display:inline;font-size:20px">${w} 公斤</b> 的專業</p>${rec}</div>
     <div class="cards">${PLATES.map(p => `<div class="${R.plates.includes(p[0]) ? '' : 'no'}" style="background:${p[1]}"><b>${esc(p[0])}</b><small>${esc(PLATE_INFO[p[0]])}</small></div>`).join('')}</div>
     <button class="big" data-a="again">再舉一次</button>

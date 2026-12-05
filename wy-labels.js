@@ -87,18 +87,17 @@ ${sun(x + w - 2, y + h + 1)}
 <g filter="url(#sh)"><circle cx="${x + 6}" cy="${y + h / 2}" r="45" fill="url(#gB)"/></g><circle cx="${x + 6}" cy="${y + h / 2}" r="42" fill="url(#gA)"/><circle cx="${x + 6}" cy="${y + h / 2}" r="36" fill="#8A6424"/><circle cx="${x + 6}" cy="${y + h / 2}" r="34.5" fill="url(#iv)"/>
 ${logo ? `<image href="${logo}" x="${x + 6 - 27}" y="${y + h / 2 - 27}" width="54" height="54" filter="url(#dk)"/>` : ''}<ellipse cx="${x - 6}" cy="${y + h / 2 - 18}" rx="12" ry="5" fill="#fff" opacity=".7"/></svg>`;
 }
-// 互動標示（viewBox 300x125 → 畫布 576x240）
+// 互動標示 v524（陳老闆 11-24 定稿「波浪花邊・變瘦」）：字大小不變、右邊一株小麥穗、細金邊、各島底色；不放 Logo、不加尖角（viewBox 300x96）
 function actionSVG(text, place) {
   const [c1, c2] = PLACE[place] || PLACE.castle;
-  const x = 30, y = 26, w = 230, h = 60;
+  const x = 22, y = 24, w = 234, h = 46;
   const fs = fitSize(text, 196, 26);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W * 125 / 300}" viewBox="0 0 300 125">${DEFS}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.round(W * 96 / 300)}" viewBox="0 0 300 96">${DEFS}
 <linearGradient id="pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
-<g filter="url(#sh)"><path d="${scalP(x - 7, y - 7, w + 14, h + 14)}" fill="url(#gB)" stroke="url(#gB)" stroke-width="2" stroke-linejoin="round"/></g>
-<path d="${scalP(x - 4, y - 4, w + 8, h + 8)}" fill="url(#gA)"/><path d="${scalP(x, y, w, h)}" fill="#8A6424"/><path d="${scalP(x + 2, y + 2, w - 4, h - 4)}" fill="url(#pc)"/>
-<path d="${pillP(x + 14, y + 5, w - 28, h * .38)}" fill="url(#hl)" opacity=".5"/>
-<text x="${x + w / 2 - 6}" y="${y + h / 2 + fs * .36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" letter-spacing="1" fill="#FFF3D6" font-family='${FAM}'>${esc(text)}</text>
-${sprig(x + w - 8, y + h + 8, 38, 46, 1.3)}</svg>`;
+<g filter="url(#sh)"><path d="${scalP(x - 3, y - 3, w + 6, h + 6)}" fill="url(#gA)"/></g><path d="${scalP(x, y, w, h)}" fill="url(#pc)"/>
+<path d="${pillP(x + 14, y + 4, w - 28, h * .36)}" fill="url(#hl)" opacity=".45"/>
+<text x="${x + w / 2 - 8}" y="${y + h / 2 + fs * .36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" letter-spacing="1" fill="#FFF8E6" font-family='${FAM}' stroke="${c2}" stroke-width=".6" paint-order="stroke">${esc(text)}</text>
+${sprig(x + w - 4, y + h + 6, 34, 40, 1.05)}</svg>`;
 }
 function paint(canvas, svg, tex) {
   const img = new Image();
@@ -111,7 +110,7 @@ export function personCanvas(name, w = W) {
   return { canvas: c, aspect: c.width / c.height, bind(tex) { needLogo(l => paint(c, personSVG(name, l), tex)); } };
 }
 export function actionCanvas(text, place, w = W) {
-  const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 125 / 300);
+  const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 96 / 300);
   return { canvas: c, aspect: c.width / c.height, bind(tex) { paint(c, actionSVG(text, place), tex); } };
 }
 // 直接做好 three.js 貼圖
@@ -139,6 +138,24 @@ function compose(target, src, aspectSrc) {
   if (aspectSrc > ta) { w = target.width; h = w / aspectSrc; } else { h = target.height; w = h * aspectSrc; }
   g.drawImage(src, (target.width - w) / 2, (target.height - h) / 2, w, h);
 }
+
+/* v524 互動標示固定螢幕大小後，彼此重疊的自動上下錯開（不擋主要裝潢、不疊在一起） */
+const FIXED = new Set(), PSET = new Set(); let _dcF = -1, _dcS = null; const _pv = { a: null, b: null };
+function declutter(r, sc, cam, px) {
+  const f = r.info.render.frame; if (f === _dcF && sc === _dcS) return; _dcF = f; _dcS = sc;
+  const W = r.domElement.clientWidth || innerWidth, H = r.domElement.clientHeight || innerHeight; const list = [];
+  for (const o of FIXED) { if (!o.parent || !o.visible) { if (!o.parent) FIXED.delete(o); continue } let p = o; while (p.parent) p = p.parent; if (p !== sc) continue;
+    const v = o.getWorldPosition(o.userData.wyV || (o.userData.wyV = o.position.clone())).project(cam); if (v.z > 1 || v.z < -1) continue;
+    const w = px * o.userData.wyAsp * .86, h = px * .7; list.push({ o, x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H, w, h }) }
+  const placed = [];
+  for (const o of PSET) { if (!o.parent || !o.visible) { if (!o.parent) PSET.delete(o); continue } let p = o; while (p.parent) p = p.parent; if (p !== sc) continue;
+    const c = o.getWorldPosition(o.userData.wyV || (o.userData.wyV = o.position.clone())); const sy = o.getWorldScale(o.userData.wyS || (o.userData.wyS = o.scale.clone())).y;
+    const a = c.clone().project(cam), b = c.clone().add({ x: 0, y: sy / 2, z: 0 }).project(cam); if (a.z > 1 || a.z < -1) continue;
+    const hh = Math.abs(b.y - a.y) * H; placed.push({ x: (a.x + 1) / 2 * W, y: (1 - a.y) / 2 * H, w: hh * 2 * (o.userData.wyAsp || 2.2) * .8, h: hh * 2 * .55 }) }
+  list.sort((a, b) => a.y - b.y);
+  for (const L of list) { let dy = 0; for (let t = 0; t < 4; t++) { const y = L.y + dy; const hit = placed.find(P => Math.abs(P.x - L.x) < (P.w + L.w) / 2 && Math.abs(P.y - y) < (P.h + L.h) / 2); if (!hit) break; dy = hit.y + (hit.h + L.h) / 2 + 2 - L.y }
+    L.o.center.y = .5 + dy / px; placed.push({ x: L.x, y: L.y + dy, w: L.w, h: L.h }) }
+}
 export function applyLabels(T, scene, place, opt = {}) {
   const done = new Set(); let n = 0, before = 0, after = 0;
   scene.traverse(o => {
@@ -150,12 +167,13 @@ export function applyLabels(T, scene, place, opt = {}) {
     if (c.type === 'person' && (!o.isSprite || o.userData.officeZone != null)) c.type = 'action';
     if (done.has(t)) { if (o.isSprite && t.userData.aspect) o.scale.y = o.scale.x / t.userData.aspect; return; }
     done.add(t); n++; before += i.width * i.height * 4 * 1.33;
-    const asp0 = c.type === 'person' ? 330 / 150 : 300 / 125; const cw = Math.round(Math.max(256, Math.min(W, i.width, Math.sqrt(i.width * i.height * asp0))));/* 新圖不超過原本的像素量 */
+    const asp0 = c.type === 'person' ? 330 / 150 : 300 / 96; const cw = Math.round(Math.max(256, Math.min(W, i.width, Math.sqrt(i.width * i.height * asp0))));/* 新圖不超過原本的像素量 */
     const made = c.type === 'person' ? personCanvas(c.text, cw) : actionCanvas(c.text, place, cw);
     const canvas = made.canvas, aspect = made.aspect;
     if (o.isSprite) {
       // 新標示比較高（有 Logo 金章、麥穗），整體縮一點，避免互相擋住
       const k = c.type === 'person' ? .8 : .84; o.scale.x *= k; o.scale.y = o.scale.x / aspect;
+      /* v524 互動標示固定顯示：鏡頭遠近都維持清楚的螢幕大小 */if (c.type === 'action' && opt.fixed !== false) { m.sizeAttenuation = false; m.needsUpdate = true; o.userData.wyFixedLabel = true; const px = opt.fixedPx || 50; o.userData.wyAsp = aspect; FIXED.add(o); o.onBeforeRender = (r, sc, cam) => { const h = (r.domElement && r.domElement.clientHeight) || innerHeight; const k = 2 * Math.tan((cam.fov || 50) * Math.PI / 360) * px / h; o.scale.y = k; o.scale.x = k * aspect; declutter(r, sc, cam, px); }; o.scale.y = .05; o.scale.x = .05 * aspect; }
     } else {
       // 牆上平面：寬度不變，高度照新標示比例（字一樣大、不會變小）
       o.scale.y *= ar / aspect; m.transparent = true; m.alphaTest = .02; m.needsUpdate = true;
@@ -163,7 +181,7 @@ export function applyLabels(T, scene, place, opt = {}) {
     t.dispose(); t.source = new T.Source(canvas); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter;
     t.userData = Object.assign(t.userData || {}, { aspect, wyLabel: c.type, wyText: c.text });
     made.bind(t); after += canvas.width * canvas.height * 4 * 1.33;
-    if (c.type === 'person') o.userData.wyPersonLabel = true;
+    if (c.type === 'person') { o.userData.wyPersonLabel = true; o.userData.wyAsp = aspect; if (o.isSprite) PSET.add(o) }
   });
   return { n, beforeMB: +(before / 1048576).toFixed(1), afterMB: +(after / 1048576).toFixed(1) };
 }
@@ -191,7 +209,7 @@ export function addNameTags(T, models) {
     const topLocal = (bb.max.y - root.getWorldPosition(new T.Vector3()).y) / s;
     const spr = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
     const w = 2.9 / s; spr.scale.set(w, w / tex.userData.aspect, 1); spr.position.set(0, topLocal + .62 / s, 0); spr.renderOrder = 3;
-    spr.userData.wyPersonLabel = true; spr.raycast = () => {};
+    spr.userData.wyPersonLabel = true; spr.userData.wyAsp = tex.userData.aspect; PSET.add(spr); spr.raycast = () => {};
     root.add(spr); root.userData.wyNameTag = true; n++;
   }
   return n;

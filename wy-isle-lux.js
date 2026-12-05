@@ -61,7 +61,7 @@ export function setupIsleLux(T, c){
   // 39 紫旗移到主塔後方另一角，讓停機坪完整露出
   g.traverse(o=>{if(!o.isMesh)return;const b=new T.Box3().setFromObject(o);if(b.min.y>19.4&&b.max.x<46.5&&b.min.x>40.3&&b.max.z>-84.5){const p=o.parent;const v=new T.Vector3(4.6,0,-6.0);const inv=new T.Matrix4().copy(p.matrixWorld).invert();const a=o.getWorldPosition(new T.Vector3());const tgt=a.clone().add(v);p.worldToLocal(tgt);o.position.copy(tgt)}})}
 
- // ================= v500 企業島夜景：探照燈＋整點燈光秀（全部緩慢變化，不閃、不變色） =================
+ // ================= v500 企業島夜景：探照燈＋每晚 21:00 燈光秀（不閃；顏色可慢慢變） =================
  {const beamTex=ctex(8,256,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(255,246,220,.85)');g.addColorStop(.35,'rgba(255,246,220,.35)');g.addColorStop(1,'rgba(255,246,220,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
   const BL=70;const beams=[];for(const [bx,bz,ph0] of[[36.6,-91.5,0],[47.4,-91.5,Math.PI]]){const piv=new T.Group();piv.position.set(bx,.6,bz);root.add(piv);
    const base=cyl(.55,.7,.6,NAVY,16);piv.add(base);const lamp=cyl(.42,.42,.5,GOLD,16);lamp.position.y=.55;piv.add(lamp);
@@ -71,14 +71,20 @@ export function setupIsleLux(T, c){
   // 整點燈光秀：大樓正面與兩側的金色燈帶，晚上每到整點慢慢亮起、停留、再慢慢暗掉（平常就是金色飾條）
   const showM=new T.MeshStandardMaterial({color:'#F4C552',metalness:.4,roughness:.35,emissive:'#FFD46A',emissiveIntensity:0});const strips=new T.Group();root.add(strips);
   for(let y=6;y<=17.5;y+=2.3){const f=box(8.3,.16,.12,showM);f.position.set(42,y,-83.5);strips.add(f);for(const e of[-1,1]){const sd=box(.12,.16,6.5,showM);sd.position.set(42+e*4.08,y,-86.8);strips.add(sd)}}
-  let showT=-1,lastHour=-1;window.__wyLightShow=()=>{showT=0};
-  /* v501：選單加「燈光秀」，隨時可以看企業島大樓的燈光秀 */
-  {let tries=0;const addBtn=()=>{const card=document.querySelector('.guMenu .guCard');if(!card){if(tries++<120)setTimeout(addBtn,1000);return}if(card.querySelector('[data-m="lightshow"]'))return;const it=document.createElement('div');it.className='guMi';it.dataset.m='lightshow';it.innerHTML='<b>燈光秀</b><small>企業商務島大樓，晚上更漂亮</small>';
-   it.onclick=e=>{e.stopPropagation();showT=0;try{const m=document.querySelector('.guMenu');m&&m.classList.remove('on')}catch(err){}let d=document.getElementById('wyLsToast');if(!d){d=document.createElement('div');d.id='wyLsToast';d.style.cssText='position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:80;background:rgba(31,52,96,.9);color:#FFE7A8;border:1px solid #F0C75E;border-radius:14px;padding:8px 14px;font:600 13px "Noto Sans TC",sans-serif;transition:opacity .4s;pointer-events:none';document.body.appendChild(d)}d.textContent='燈光秀開始了：請看企業商務島大樓';d.style.opacity=1;clearTimeout(d._t);d._t=setTimeout(()=>d.style.opacity=0,3500)};
-   card.appendChild(it)};setTimeout(addBtn,1500)}
-  movers.push((t,dt)=>{const ph=phase();let hr=-1,mi=0;try{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));hr=d.getHours();mi=d.getMinutes()}catch(e){}
-   if(ph==='night'&&mi===0&&hr!==lastHour&&showT<0){lastHour=hr;showT=0}
-   let k=0;if(showT>=0){showT+=dt||.016;const D=45;k=showT<3?showT/3:showT<D-3?1:Math.max(0,(D-showT)/3);k=k*k*(3-2*k);if(showT>=D)showT=-1}
-   showM.emissiveIntensity=k*2.4})}
+  let showT=-1;window.__wyLightShow=()=>{showT=0};
+  /* v543：選單「燈光秀」按鈕拿掉（陳老闆 12-04：錯過就等明天，不重播） */
+  /* v543 燈光秀每晚 21:00 只演一場（45 秒，照台北時間；那 45 秒內走到外面還看得到，過了不重播）；跨年不加場 */
+  const CITY=['雪梨','紐約','東京','倫敦','巴黎','首爾','新加坡'];/* 星期日～六 */
+  let marqDay='';const marquee=city=>{try{if(document.getElementById('wyMarq'))return;const d=document.createElement('div');d.id='wyMarq';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 118px);transform:translateX(-50%);z-index:9300;width:min(360px,86vw);overflow:hidden;border-radius:999px;background:rgba(26,43,76,.92);border:2px solid #E6C27A;box-shadow:0 4px 0 #C99A45;pointer-events:none';
+   const sp=document.createElement('span');sp.textContent='德威陽快訊｜今晚9點企業島燈光秀：'+city+'！明晚下一站。本所不打烊。';sp.style.cssText='display:inline-block;white-space:nowrap;padding:7px 0;color:#FFE7B0;font:800 15px WYRound,"Noto Sans TC",sans-serif;padding-left:100%;animation:wyMarq 14s linear 2';
+   if(!document.getElementById('wyMarqCss')){const st=document.createElement('style');st.id='wyMarqCss';st.textContent='@keyframes wyMarq{from{transform:translateX(0)}to{transform:translateX(-100%)}}';document.head.appendChild(st)}
+   d.appendChild(sp);document.body.appendChild(d);sp.addEventListener('animationend',()=>d.remove())}catch(e){}};
+  movers.push((t,dt)=>{let hr=-1,mi=0,se=0,wd=0,day='';try{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));hr=d.getHours();mi=d.getMinutes();se=d.getSeconds();wd=d.getDay();day=d.toDateString()}catch(e){}
+   const sec=hr===21&&mi===0?se:-1; /* 21:00:00～21:00:59 */
+   if(sec>=0&&marqDay!==day){marqDay=day;/* 訪客沒在企業島外面、或正在玩別的 → 跑馬燈提示 */let here=false;try{/* v545：用人物位置判斷是不是在企業島外面（原本的判斷只認得館內） */const G=window.__wyGame,a=G&&G.actor();here=!!a&&!(c.inside&&c.inside())&&Math.hypot(a.position.x-42,a.position.z+82)<34&&!(window.wyIsPlaying&&window.wyIsPlaying())}catch(e){}if(!here)marquee(CITY[wd])}
+   /* v545 德威陽環球之夜 v2（12-04 定稿）：21:00 起約 50 秒，大樓正面的城市燈光畫面（另一個檔，演出時才載入、演完放掉）；原本的金色燈帶不再整段亮 */
+   const gsec=()=>{if(window.__wyGlobeAt)return (performance.now()-window.__wyGlobeAt)/1000;let s=-1;try{const d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Taipei'}));if(d.getHours()===21&&d.getMinutes()===0)s=d.getSeconds()+d.getMilliseconds()/1000}catch(e){}return s};
+   const gs=gsec();if(gs>=0&&gs<49&&!window.__wyGlobeRun&&!(c.inside&&c.inside())){window.__wyGlobeRun=1;import('./wy-globe-night.js?v=545').then(m=>{try{m.start({scene:root.parent,sec:gsec,inside:()=>!!(c.inside&&c.inside()),isle:()=>window.__wyIsleOf?window.__wyIsleOf():''})}catch(e){console.error('globe night',e)}}).catch(e=>console.error('globe night',e)).finally(()=>setTimeout(()=>{window.__wyGlobeRun=0},52000))}
+   showM.emissiveIntensity=0})}
  let tt=0;return function tick(dt){tt+=dt;const ins=c.inside&&c.inside();root.visible=!ins;if(ins)return;const ph=phase();const n=ph==='night'?1:ph==='dusk'?.5:0;for(const m of glow)m.emissiveIntensity=(m.userData.wyGlowMax||.9)*n+(m.userData.wyGlowMax?0:.15);for(const f of movers){try{f(tt,dt)}catch(e){}}};
 }

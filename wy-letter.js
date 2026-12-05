@@ -4,10 +4,10 @@
 const GOLD = 'linear-gradient(#FFEFB8,#E9C46A 35%,#C08A2E 70%,#F3D27A)';
 const ISLE = {
   lit: ['訴訟島', '#EF9B6B', '#B85733'], med: ['醫療島', '#5CBF9B', '#25725A'], fam: ['家庭島', '#D46F84', '#8A2C46'],
-  biz: ['企業島', '#9A80D0', '#563C8C'], know: ['知識島', '#3C93B6', '#1F5F78'], castle: ['事務所', '#3F63B5', '#1A2C66'],
+  biz: ['企業島', '#9A80D0', '#563C8C'], know: ['知識島', '#3C93B6', '#1F5F78'], castle: ['事務所', '#5277CC', '#1A2C66'],
 };
 // 視窗外層 id → 島
-const MAP = { wyBench: 'lit', wyJusticeLink: 'lit', wyJustice: 'lit', 'wy-lit-games': 'lit', wyLitigationInfo433: 'lit', wyFee: 'lit', wyFiling: 'lit', wyMediation: 'lit', wyMedicalExperience: 'med', wyMedRecords: 'med', wyFamPlay: 'fam', wyFamilyExperience: 'fam', wy410BusinessPanel: 'biz', wyRC: null, wy3MovieModal: 'castle', wy317Overlay: 'castle', wyLF: 'castle', wy3M: 'castle', wy3P: 'castle', wy3U: 'castle', wy3B: 'castle', wy3L: 'castle', wy3F: 'castle', wyLobbyDialog: 'castle', wyInfo: null };
+const MAP = { wyBench: 'lit', wyJusticeLink: 'lit', wyJustice: 'lit', 'wy-lit-games': 'lit', wyLitigationInfo433: 'lit', wyFee: 'lit', wyFiling: 'lit', wyMediation: 'lit', wyMedicalExperience: 'med', wyMedRecords: 'med', wyFamPlay: 'fam', wyBizPlay: 'biz', wyFamilyExperience: 'fam', wy410BusinessPanel: 'biz', wyRC: null, wy3MovieModal: 'castle', wy317Overlay: 'castle', wyLF: 'castle', wy3M: 'castle', wy3P: 'castle', wy3U: 'castle', wy3B: 'castle', wy3L: 'castle', wy3F: 'castle', wyLobbyDialog: 'castle', wyInfo: null, wy3Intro: 'castle', wy345Intro: 'castle', wyTerms: 'castle', wyWX: 'castle' };
 const SKIP = new Set([]); /* v515 陳老闆：訴訟島全部用信紙外框，大法官席、正義女神也一樣 */
 const GR = 'M0,-8 C3.4,-5 3.6,2.5 0,6.5 C-3.6,2.5 -3.4,-5 0,-8Z';
 function wheatSVG() {
@@ -33,89 +33,125 @@ function closeBtnOf(panel) {
   const bs = [...panel.querySelectorAll('button')];
   return bs.find(b => /^[×✕x✖]$|關閉|✕/.test(b.textContent.trim()) && b.textContent.trim().length <= 6) || bs.find(b => /(^|[\s_-])(close|x)(\s|$)|Close/.test(b.className + '') && b.textContent.trim().length <= 6);
 }
+const SUN = '<svg viewBox="0 0 24 24" width="22" height="22" style="flex:none"><g fill="#F6B92B"><circle cx="12" cy="12" r="5.6" fill="#FFD24D" stroke="#F0A81E" stroke-width="1"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 1.2 L13.6 4.6 L10.4 4.6Z" transform="rotate(${a} 12 12)"/>`).join('') + '</g></svg>';
+const mix = (h, w, t) => { const c = parseInt(h.slice(1), 16), r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255, W = parseInt(w.slice(1), 16), R = (W >> 16) & 255, G = (W >> 8) & 255, B = W & 255; const f = x => Math.round(x).toString(16).padStart(2, '0'); return '#' + f(r + (R - r) * t) + f(g + (G - g) * t) + f(b + (B - b) * t); };
+const lum = c => { const m = String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if (!m) return 1; if (m[4] !== undefined && +m[4] < .3) return 1; return (.299 * m[1] + .587 * m[2] + .114 * m[3]) / 255; };
+/* v524 陳老闆 11-24 定稿「信紙動森花邊v2」：全站信紙同一款，只換島色、標題、郵票 */
+function scal(top) { const L = 'var(--wyL)', S = 'var(--wyL2)';
+  return top ? `linear-gradient(${L},${L}) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 3px/100% 2px no-repeat,radial-gradient(circle at 10px 0,${L} 9.5px,transparent 10px) 0 6px/20px 12px repeat-x,radial-gradient(circle at 10px 0,${S} 9.5px,transparent 10px) 0 9px/20px 12px repeat-x`
+    : `linear-gradient(${L},${L}) 0 100%/100% 7px no-repeat,repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 calc(100% - 3px)/100% 2px no-repeat,radial-gradient(circle at 10px 12px,${L} 9.5px,transparent 10px) 0 calc(100% - 6px)/20px 12px repeat-x,radial-gradient(circle at 10px 12px,${S} 9.5px,transparent 10px) 0 calc(100% - 9px)/20px 12px repeat-x`; }
+function styleBtns(panel) {
+  for (const b of panel.querySelectorAll('button')) {
+    if (b.dataset.wylB || b.closest('.wyl-foot') || b.dataset.wylBody) continue;
+    const r = b.getBoundingClientRect(); if (!r.width) continue; b.dataset.wylB = '1';
+    if (r.width < 64 || r.height < 26 || b.closest('canvas,.jl-row,.wyl-keep') || /^[×✕x✖]$/.test(b.textContent.trim())) continue;
+    const cs = getComputedStyle(b); const dark = cs.backgroundImage !== 'none' ? true : lum(cs.backgroundColor) < .72;
+    b.classList.add(dark ? 'wyl-b1' : 'wyl-b2');
+    const f = b.firstElementChild; if (!dark && f && f.tagName === 'B' && /^[A-D]$/.test(f.textContent.trim())) f.classList.add('wyl-abc');
+  }
+}
 function dress(shell, key) {
-  // 照 11-21 定案 E 稿：厚金漸層外框（8px）＋內圈咖啡細線、奶油橫線信紙、信紙內右上大郵票、
-  // 信頭＝Logo＋小字事務所名＋島色大標題＋金線、底部署名條、右上框外金圈關閉鈕、右側框外一株麥穗
   const panel = panelOf(shell); if (!panel) return;
-  // v511：視窗內容整個重畫時（例如電梯選樓層），信頭和郵票會被清掉，要重新放上
   if (panel.dataset.wyLetter && panel.querySelector(':scope > .wyl-stamp')) {
-    /* v515：同一個視窗在不同島重複使用（接待櫃檯），郵票與標題顏色要換成目前這座島 */
-    if (!key && shell.dataset.isle && panel.dataset.wylIsle !== shell.dataset.isle) { const I = ISLE[shell.dataset.isle] || ISLE.castle; panel.dataset.wylIsle = shell.dataset.isle; const st = panel.querySelector(':scope > .wyl-stamp'); st.style.background = I[1]; st.style.outlineColor = I[1]; const sp = st.querySelector('span'); if (sp) sp.textContent = I[0]; const hh = panel.querySelector('.wyl-ht h1,.wyl-ht h2,.wyl-ht h3,.wyl-ht h4'); if (hh) hh.style.setProperty('color', I[2], 'important'); }
+    if (!key && shell.dataset.isle && panel.dataset.wylIsle !== shell.dataset.isle) { const I = ISLE[shell.dataset.isle] || ISLE.castle; panel.dataset.wylIsle = shell.dataset.isle; setVars(panel, I); const sp = panel.querySelector(':scope > .wyl-stamp span'); if (sp) sp.textContent = I[0]; const hh = panel.querySelector('.wyl-title'); if (hh) hh.style.setProperty('color', I[2], 'important'); }
     return; }
   panel.dataset.wyLetter = '1';
   const isle = ISLE[key || shell.dataset.isle || islandNow()] || ISLE.castle; panel.dataset.wylIsle = shell.dataset.isle || '';
+  setVars(panel, isle);
   const wasPos = getComputedStyle(panel).position;
+  const pcs = getComputedStyle(panel); const padL = parseFloat(pcs.paddingLeft) || 0, padR = parseFloat(pcs.paddingRight) || 0, padT = parseFloat(pcs.paddingTop) || 0, padB = parseFloat(pcs.paddingBottom) || 0;
   imp(panel, {
-    border: '8px solid transparent', 'border-radius': '30px',
-    background: `repeating-linear-gradient(transparent 0 27px,#EAD9B4 27px 28px) padding-box,linear-gradient(#FFFBF2,#FFFBF2) padding-box,${GOLD} border-box`,
-    'box-shadow': 'inset 0 0 0 1.5px #8A6424,0 8px 20px rgba(20,12,0,.4)', color: '#4A3420',
+    border: '8px solid transparent', 'border-radius': '34px',
+    background: `${scal(true)} padding-box,${scal(false)} padding-box,linear-gradient(#FFFBF2,#FFFBF2) padding-box,${GOLD} border-box`,
+    'box-shadow': 'inset 0 0 0 1.5px #8A6424,0 7px 0 #C99A45,0 14px 22px rgba(20,12,0,.35)', color: '#4A3420',
+    'padding-top': (padT + 24) + 'px', 'padding-bottom': (padB + 22) + 'px',
     ...(wasPos === 'static' ? { position: 'relative' } : {}),
   });
-  // 郵票：信紙裡面右上角
+  panel.classList.add('wyl-pop');
+  // 郵票：鋸齒花邊做在島色郵票本身、內側細奶油框、微斜、陰影
   const stamp = document.createElement('div'); stamp.className = 'wyl-stamp';
-  stamp.innerHTML = `<img src="office-logo-transparent.png" alt="" style="width:46px;height:46px;margin:-6px 0 -5px;object-fit:contain;filter:brightness(1.6) saturate(.6)"><span>${isle[0]}</span>`;
-  stamp.style.cssText = `position:absolute;right:16px;top:12px;width:60px;height:70px;background:${isle[1]};border:3.5px dotted #FFF8EA;outline:2px solid ${isle[1]};display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF3D6;font:900 ${isle[0].length > 3 ? 12 : 14}px/1.15 'PingFang TC','Noto Sans TC',system-ui;transform:rotate(6deg);pointer-events:none;z-index:3;box-shadow:0 2px 4px rgba(0,0,0,.25);text-align:center`;
-  // 信頭：Logo＋小字事務所名＋（原本標題改成島色大字）＋金線
-  // 面板原本自帶的 Logo 名稱條（Logo＋德威陽國際法律事務所）跟新信頭重複，藏起來
+  stamp.innerHTML = `<div class="wyl-si"><img src="office-logo-transparent.png" alt=""><span>${isle[0]}</span></div>`;
   for (const im of panel.querySelectorAll('img[src*="logo"]')) { let p = im.parentElement; for (let k = 0; k < 3 && p && p !== panel && !/德威陽/.test(p.textContent || ''); k++) p = p.parentElement; if (!p || p === panel || im.closest('.wyl-keep')) continue; const t = (p.textContent || '').trim(); if (!/德威陽/.test(t) || t.length >= 90 || p.querySelectorAll('h1,h2,h3,h4').length) continue;
     if (!p.querySelector('button')) { imp(p, { display: 'none' }); continue; }
-    // 名稱條裡放著關閉鈕：只藏 Logo 和字，關閉鈕留著（它會被移到框外）
     for (const c of [...p.children]) if (!c.matches('button') && !c.querySelector('button')) imp(c, { display: 'none' });
     imp(p, { height: '0', 'min-height': '0', padding: '0', margin: '0', border: '0', overflow: 'visible', background: 'none', 'box-shadow': 'none' }); }
   let heading = [...panel.querySelectorAll('h1,h2,h3,h4')].find(h => h.offsetParent && h.textContent.trim().length <= 24);
-  if (!heading) { // 沒有標題標籤：找最前面一個粗大短字當標題
-    heading = [...panel.querySelectorAll('[id*="Title"],[class*="Title"],[class*="title"]')].find(n => n.offsetParent && !n.closest('button') && n.textContent.trim().length <= 24) || [...panel.querySelectorAll('div,p,strong,b,span')].find(n => { if (!n.offsetParent || n.closest('button,.rib') || n.children.length > 2) return false; const t = n.textContent.trim(); if (!t || t.length > 24 || /德威陽國際法律事務所/.test(t)) return false; const cs = getComputedStyle(n); return parseFloat(cs.fontSize) >= 14 && (parseInt(cs.fontWeight) || 400) >= 700; });
+  if (!heading) {
+    heading = [...panel.querySelectorAll('[id*="Title"],[class*="Title"],[class*="title"]')].find(n => n.offsetParent && !n.closest('button') && n.textContent.trim().length <= 24 && !n.querySelector('p,div')) || [...panel.querySelectorAll('div,p,strong,b,span')].find(n => { if (!n.offsetParent || n.closest('button,.rib') || n.children.length > 2) return false; const t = n.textContent.trim(); if (!t || t.length > 24 || /德威陽國際法律事務所/.test(t)) return false; const cs = getComputedStyle(n); return parseFloat(cs.fontSize) >= 14 && (parseInt(cs.fontWeight) || 400) >= 700; });
   }
-  const head = document.createElement('div'); head.className = 'wyl-head';
-  head.style.cssText = 'display:flex;align-items:center;gap:8px;padding-right:88px;text-align:left';
-  head.innerHTML = `<img src="office-logo-transparent.png" alt="" style="width:68px;height:68px;margin:-14px;object-fit:contain;flex:none;filter:brightness(.72) saturate(1.2)"><div class="wyl-ht" style="min-width:0;flex:1"><div style="font:800 12px/1.3 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424">德威陽國際法律事務所</div></div>`;
-  if (heading) { let anc = heading; while (anc.parentElement && anc.parentElement !== panel) anc = anc.parentElement; anc.before(head); head.querySelector('.wyl-ht').append(heading); imp(heading, { margin: '0', color: isle[2], 'font-size': heading.textContent.trim().length > 10 ? '17px' : '20px', width: 'auto', 'max-width': 'none', display: 'block', 'font-weight': '900', 'line-height': '1.25', 'text-align': 'left', 'font-family': "'PingFang TC','Noto Sans TC',system-ui", padding: '0', 'letter-spacing': '0', 'text-shadow': 'none', background: 'none' }); }
-  else { const first = [...panel.children].find(n => n.nodeType === 1 && !n.matches('button,style,script')); first ? first.before(head) : panel.prepend(head); }
-  const rule = document.createElement('div'); rule.className = 'wyl-rule';
-  rule.style.cssText = `height:3px;background:${GOLD};margin:12px 88px 12px 0;border-radius:2px`;
-  head.after(rule); panel.append(stamp);
-  // 1F／3F 定稿視窗右上有林律師 Q 版頭探出來：郵票往左讓位、關閉鈕改到左上框外（內容與排版不動）
   const peek = shell.querySelector('img.peek,[id$="Lin"]'); const peekMode = !!peek;
-  // 卡片本身沒有左右內距時（1F／3F 定稿卡片），信頭、金線、標題自己留 14px 邊
-  const padL = parseFloat(getComputedStyle(panel).paddingLeft) || 0;
-  if (padL < 8) { head.style.marginLeft = '14px'; head.style.marginTop = '12px'; rule.style.marginLeft = '14px'; if (heading && !(heading.parentElement && heading.parentElement.classList.contains('wyl-ht'))) imp(heading, { 'padding-left': '14px', 'padding-right': '14px' }); }
-  if (peekMode) { stamp.style.right = '96px'; head.style.paddingRight = '170px'; rule.style.marginRight = '0';
-    // 標題移到信頭下一行、整行寬，才不會被郵票和 Q 版頭擠到換行
-    if (heading && heading.parentElement && heading.parentElement.classList.contains('wyl-ht')) { head.after(heading); imp(heading, { margin: '8px 0 0', 'text-align': 'left', ...(padL < 8 ? { 'padding-left': '14px', 'padding-right': '14px' } : {}) }); } }
-  /* v515 陳老闆：標題太長（例如「接待櫃檯｜事務所今天又怎麼了？」）時，標題移到金線下面整行寬，不擠成三行、不被郵票蓋到 */
-  if (!peekMode && heading && heading.parentElement && heading.parentElement.classList.contains('wyl-ht') && heading.textContent.trim().length > 6) { rule.after(heading); imp(heading, { margin: '2px 0 10px', 'text-align': 'left', 'font-size': heading.textContent.trim().length > 13 ? '15.5px' : '18px', 'line-height': '1.35', ...(padL < 8 ? { 'padding-left': '14px', 'padding-right': '14px' } : {}) }); const hh = heading; const fixTop = () => { if (!hh.isConnected || !panel.getClientRects().length) return; const pr = panel.getBoundingClientRect(), sr = stamp.getBoundingClientRect(), hr = hh.getBoundingClientRect(); if (sr.height && hr.top < sr.bottom + 4 && hr.right > sr.left - 4) { const cur = parseFloat(hh.style.marginTop) || 2; hh.style.setProperty('margin-top', (cur + sr.bottom + 6 - hr.top) + 'px', 'important'); } }; panel.__wylFix = fixTop; }
-  /* v515 陳老闆：郵票不要離標題太近：標題若在郵票旁邊，往下推到郵票下面（包含林律師探頭的 3 樓視窗） */
-  if (heading && !panel.__wylFix && !(heading.parentElement && heading.parentElement.classList.contains('wyl-ht'))) { const hh = heading; panel.__wylFix = () => { if (!hh.isConnected || !panel.getClientRects().length) return; const sr = stamp.getBoundingClientRect(), hr = hh.getBoundingClientRect(); if (sr.height && hr.top < sr.bottom + 6 && hr.right > sr.left - 10) { const cur = parseFloat(getComputedStyle(hh).marginTop) || 0; hh.style.setProperty('margin-top', (cur + sr.bottom + 8 - hr.top) + 'px', 'important'); } }; }
-  // 底部署名條
+  const head = document.createElement('div'); head.className = 'wyl-head';
+  head.style.cssText = `display:flex;align-items:center;gap:8px;padding-right:${peekMode ? 150 : 50}px;text-align:left`;
+  head.innerHTML = `<img src="office-logo-transparent.png" alt="" style="width:62px;height:62px;margin:-6px -4px -6px -8px;object-fit:contain;flex:none;filter:brightness(.72) saturate(1.2)"><div class="wyl-ht" style="min-width:0;flex:1"><div class="wyl-firm">德威陽國際法律事務所<small>WEI &amp; YANG INTERNATIONAL LAW FIRM</small></div></div>`;
+  const rule = document.createElement('div'); rule.className = 'wyl-rule';
+  rule.style.cssText = `height:3px;background:${GOLD};margin:8px ${peekMode ? 0 : 84}px 6px 0;border-radius:2px`;
+  if (heading) { let anc = heading; while (anc.parentElement && anc.parentElement !== panel) anc = anc.parentElement; anc.before(head); head.after(rule);
+    const tw = document.createElement('div'); tw.className = 'wyl-tw'; tw.innerHTML = SUN; rule.after(tw); tw.append(heading); heading.classList.add('wyl-title');
+    imp(heading, { margin: '0', color: isle[2], 'font-size': heading.textContent.trim().length > 12 ? '16.5px' : '20px', width: 'auto', 'max-width': 'none', display: 'block', 'font-weight': '900', 'line-height': '1.3', 'text-align': 'left', 'font-family': "'PingFang TC','Noto Sans TC',system-ui", padding: '0', 'letter-spacing': '0', background: 'none' });
+    if (padL < 8) { tw.style.marginLeft = '14px'; }
+    if (peekMode) tw.style.marginRight = '0';
+  } else { const first = [...panel.children].find(n => n.nodeType === 1 && !n.matches('button,style,script')); first ? first.before(head) : panel.prepend(head); head.after(rule); }
+  panel.append(stamp);
+  if (padL < 8) { head.style.marginLeft = '14px'; rule.style.marginLeft = '14px'; }
+  if (peekMode) stamp.classList.add('wyl-peek');
+  // 底部膠囊條＋兩端小太陽＋LINE 果凍鈕
   const foot = document.createElement('div'); foot.className = 'wyl-foot';
-  foot.textContent = '德威陽國際法律事務所 ・ LINE @wylaw';
-  foot.style.cssText = "margin:14px 0 2px;padding:7px 0;border-radius:12px;background:#F3E2B8;text-align:center;font:800 12.5px 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;pointer-events:none";
+  foot.innerHTML = `${SUN}<span>德威陽國際法律事務所</span><a href="https://line.me/R/ti/p/@wylaw" target="_blank" rel="noopener">LINE @wylaw</a>${SUN}`;
+  if (padL < 8) foot.style.margin = '12px 14px 4px';
   panel.append(foot);
-  // 關閉鈕與麥穗在框外：用 fixed 跟著卡片走，卡片可以捲動也不會被切掉
+  // 免責小字移到最下面
+  const note = [...panel.querySelectorAll('div,p,small')].find(n => n.children.length === 0 && /一般法律資訊，個案仍須/.test(n.textContent) && n.textContent.length < 60);
+  if (note) { foot.after(note); note.classList.add('wyl-note'); }
   const cb = closeBtnOf(panel) || closeBtnOf(shell);
   if (cb) {
-    imp(cb, { position: 'fixed', width: '38px', height: '38px', padding: '0', 'border-radius': '50%', background: GOLD, border: '0', 'box-shadow': '0 3px 6px rgba(42,26,5,.35)', color: 'transparent', 'font-size': '0', 'z-index': '2147483000', overflow: 'hidden', margin: '0', 'min-width': '0', 'min-height': '0' });
+    imp(cb, { position: 'fixed', width: '40px', height: '40px', padding: '0', 'border-radius': '50%', background: '#fff', border: '3.5px solid #F0C96A', 'box-shadow': '0 4px 0 #E0A94A,0 6px 8px rgba(42,26,5,.25)', color: 'transparent', 'font-size': '0', 'z-index': '2147483000', overflow: 'hidden', margin: '0', 'min-width': '0', 'min-height': '0', 'box-sizing': 'border-box' });
     const x = document.createElement('span'); x.textContent = '×';
-    x.style.cssText = "position:absolute;left:4px;top:4px;width:30px;height:30px;border-radius:50%;background:#FFF8EA;color:#8A6424;font:900 20px/30px 'PingFang TC','Noto Sans TC',system-ui;text-align:center;pointer-events:none";
+    x.style.cssText = "position:absolute;inset:0;color:#8A6424;font:900 22px/33px 'PingFang TC','Noto Sans TC',system-ui;text-align:center;pointer-events:none";
     cb.append(x);
   }
-  const wheat = document.createElement('div'); wheat.className = 'wyl-wheat'; wheat.innerHTML = wheatSVG();
-  wheat.style.cssText = 'position:fixed;width:30px;height:80px;transform:rotate(18deg);pointer-events:none;z-index:2147482999';
-  document.body.append(wheat);
-  let px = null; /* v515：關閉鈕用「替身」放在最上層，按下去轉給原本的關閉鈕，原本的事件都照常運作 */
+  let px = null, n = 0, placed = false;
   const follow = () => {
-    if (!panel.isConnected) { wheat.remove(); if (px) px.remove(); return; }
+    if (!panel.isConnected) { if (px) px.remove(); return; }
     const hidden = getComputedStyle(shell).display === 'none' || panel.getClientRects().length === 0;
-    wheat.style.display = hidden ? 'none' : 'block'; if (px) px.style.setProperty('visibility', hidden ? 'hidden' : 'visible', 'important');
-    if (!hidden) { if (panel.__wylFix) { const f = panel.__wylFix; panel.__wylFix = null; requestAnimationFrame(() => requestAnimationFrame(f)); setTimeout(f, 500); } window.__wylT = performance.now(); document.body.classList.add('wyl-open'); const r = panel.getBoundingClientRect(); /* v522 麥穗收進信紙框內右下角（署名條右端），不被螢幕切掉、不壓按鈕；內容需要捲動時先收起 */wheat.style.left = Math.min(r.right - 48, innerWidth - 48) + 'px'; wheat.style.top = (r.bottom - 92) + 'px'; { let sc = false; for (const e of [panel, shell]) { if (e && e.scrollHeight > e.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(e).overflowY)) sc = true } if (sc) wheat.style.display = 'none'; }
-      /* v515 陳老闆：關閉鈕一律放在信紙右上角「框內」、最上層，郵票往左讓位，不再被郵票蓋住或被外層切掉 */
-      if (cb) { if (!px) { px = cb.cloneNode(true); px.removeAttribute('id'); px.removeAttribute('onclick'); px.dataset.wylBody = '1'; px.onclick = e => { e.preventDefault(); e.stopPropagation(); const cur = cb.isConnected ? cb : (closeBtnOf(panel) || closeBtnOf(shell)); if (cur) cur.click(); }; document.body.append(px); cb.style.setProperty('display', 'none', 'important'); if (!peekMode) { stamp.style.right = '58px'; const hd = panel.querySelector('.wyl-head'), rl = panel.querySelector('.wyl-rule'); if (hd) hd.style.paddingRight = '138px'; if (rl) rl.style.marginRight = '138px'; } else { head.style.paddingLeft = '44px'; } }
-        px.style.setProperty('left', (peekMode ? Math.max(4, r.left + 12) : Math.min(innerWidth - 46, r.right - 52)) + 'px', 'important'); px.style.setProperty('top', Math.max(4, r.top + 12) + 'px', 'important'); } }
+    if (px) px.style.setProperty('visibility', hidden ? 'hidden' : 'visible', 'important');
+    if (!hidden) {
+      window.__wylT = performance.now(); document.body.classList.add('wyl-open'); const r = panel.getBoundingClientRect(); const z = parseFloat(panel.style.zoom) || 1;
+      if ((n++ % 20) === 0) { styleBtns(panel);  }
+      if (cb) { if (!px) { px = cb.cloneNode(true); px.removeAttribute('id'); px.removeAttribute('onclick'); px.dataset.wylBody = '1'; px.onclick = e => { e.preventDefault(); e.stopPropagation(); const cur = cb && cb.isConnected ? cb : (closeBtnOf(panel) || closeBtnOf(shell)); if (cur) cur.click(); }; document.body.append(px); cb.style.setProperty('display', 'none', 'important'); if (peekMode) head.style.paddingLeft = '44px'; }
+        px.style.setProperty('left', (peekMode ? Math.max(4, r.left + 14) : Math.min(innerWidth - 48, r.right - 58)) + 'px', 'important'); px.style.setProperty('top', Math.max(4, r.top + 30 * z) + 'px', 'important'); } }
     requestAnimationFrame(follow);
   };
   follow();
 }
-const LCSS = `#wy317Box[data-wy-letter]{width:min(92vw,460px)!important;max-width:none!important}
+function setVars(panel, isle) { panel.style.setProperty('--wyM', isle[1]); panel.style.setProperty('--wyD', isle[2]); panel.style.setProperty('--wyL', mix(isle[1], '#ffffff', .55)); panel.style.setProperty('--wyL2', mix(isle[1], '#ffffff', .78)); panel.style.setProperty('--wyH', mix(isle[1], '#ffffff', .4)); }
+const LCSS0 = `@keyframes wylPop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:none}}
+@keyframes wylSt{0%{transform:scale(1.9) rotate(-12deg);opacity:0}70%{transform:scale(.94) rotate(6deg);opacity:1}100%{transform:rotate(5deg)}}
+.wyl-pop{animation:wylPop .38s cubic-bezier(.3,1.4,.5,1)}
+[data-wy-letter] .wyl-firm{font:900 17px/1.15 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;white-space:nowrap}
+[data-wy-letter] .wyl-firm small{display:block;font:800 7.6px/1.3 system-ui,sans-serif;color:#B08A4A;letter-spacing:.4px;margin-top:2px;white-space:nowrap}
+[data-wy-letter] .wyl-tw{display:flex;align-items:center;gap:6px;margin:4px 82px 8px 0}
+[data-wy-letter] .wyl-title{text-shadow:2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 4px 0 var(--wyL2)!important}
+.wyl-stamp{position:absolute;right:16px;top:60px;width:56px;height:64px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(138,100,36,.45)) drop-shadow(0 3px 4px rgba(0,0,0,.25));animation:wylSt .45s .25s both cubic-bezier(.3,1.3,.5,1);transform:rotate(5deg)}
+.wyl-stamp.wyl-peek{right:96px;top:14px!important}
+.wyl-si{--r:4px;width:100%;height:100%;background:var(--wyM);box-shadow:inset 0 0 0 5px var(--wyM),inset 0 0 0 6.5px #FFF3D6;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF3D6;font:900 13px/1.1 'PingFang TC','Noto Sans TC',system-ui;text-align:center;-webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.wyl-si img{width:32px;height:32px;object-fit:contain;filter:brightness(1.7) saturate(.5);margin:-2px 0 0}
+[data-wy-letter] .wyl-foot{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;margin:12px 3px 6px;padding:5px 6px;border-radius:999px;background:linear-gradient(#FFF3D2,#F6E2B0);border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #D2A955;font:800 12.5px 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.3px}
+[data-wy-letter] .wyl-foot svg{width:18px!important;height:18px!important;position:static!important;flex:none}
+[data-wy-letter] .wyl-tw>svg{width:22px!important;height:22px!important;position:static!important;flex:none;inset:auto!important}
+[data-wy-letter] .wyl-foot a{white-space:nowrap;background:radial-gradient(circle at 50% 30%,#8BE08E,#33B54A 60%,#1E9437);color:#fff!important;text-decoration:none;border-radius:999px;padding:2px 9px;border:2px solid #fff;box-shadow:0 0 0 2px #E6C27A;font:900 12px system-ui,sans-serif;pointer-events:auto}
+[data-wy-letter] .wyl-note{font-size:10.5px!important;color:#8a7a5c!important;text-align:center!important;margin:2px 0 0!important;padding:0!important;background:none!important;border:0!important}
+[data-wy-letter] button.wyl-b1{background:radial-gradient(circle at 50% 28%,var(--wyH),var(--wyM) 55%,var(--wyD))!important;color:#fff!important;border:3px solid #fff!important;border-radius:999px!important;box-shadow:0 0 0 3px #E6C27A,0 5px 0 3px #C99A45!important;font-weight:900!important;text-shadow:0 1px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
+[data-wy-letter] button.wyl-b2{background:#fff!important;border:3px solid #fff!important;border-radius:20px!important;box-shadow:0 0 0 2.5px var(--wyL),0 4px 0 2.5px var(--wyM)!important;transition:transform .08s,box-shadow .08s}
+[data-wy-letter] button.wyl-b1:active{transform:translateY(4px);box-shadow:0 0 0 3px #E6C27A,0 1px 0 3px #C99A45!important}
+[data-wy-letter] button.wyl-b2:active{transform:translateY(3px);box-shadow:0 0 0 2.5px var(--wyL),0 1px 0 2.5px var(--wyM)!important}
+[data-wy-letter] .wyl-abc{display:inline-flex!important;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;margin-right:8px!important;color:#fff!important;font-size:14px;background:radial-gradient(circle at 50% 32%,var(--wyH),var(--wyM) 55%,var(--wyD));border:2px solid #fff;box-shadow:0 0 0 2px #E6C27A,0 3px 0 2px #C99A45;vertical-align:middle}
+[data-wy-letter] .md-info{position:relative;background:#fff!important;border:2.5px solid var(--wyL)!important;border-radius:20px!important;box-shadow:0 4px 0 var(--wyL2)!important;margin-bottom:14px!important}
+[data-wy-letter] .md-info:after{content:"";position:absolute;left:30px;bottom:-11px;width:16px;height:16px;background:#fff;border-right:2.5px solid var(--wyL);border-bottom:2.5px solid var(--wyL);transform:rotate(45deg);border-bottom-right-radius:5px}
+[data-wy-letter].wy3Card small,[data-wy-letter].wy3Card .wy3Edge{display:none!important}
+[data-wy-letter].wy3Card p,[data-wy-letter].wy3Card>div:not(.wyl-head):not(.wyl-tw):not(.wyl-foot){color:#4A3420!important;text-shadow:none!important}
+[data-wy-letter] .mr-wyh{border:2px solid #fff!important;box-shadow:0 0 0 2px #E6C27A!important;border-radius:999px!important;padding:1px 10px!important}
+`;
+const LCSS = LCSS0 + `#wy317Box[data-wy-letter]{width:min(92vw,460px)!important;max-width:none!important}
 #wy317Box[data-wy-letter] #wy394VideoNote,#wy317Box[data-wy-letter] #wy319VideoError{color:#8A6424!important;background:none!important;border:0!important;box-shadow:none!important}
 #wy317Box[data-wy-letter] #wy317End h2{color:#1A2C66!important}#wy317Box[data-wy-letter] #wy317End p{color:#8A6424!important}
 #wy317Box[data-wy-letter] video{width:100%!important;max-height:40dvh!important;object-fit:contain;border:3px solid #d4b26f!important;border-radius:10px!important;background:#000!important;box-sizing:border-box}
@@ -130,6 +166,7 @@ const LCSS = `#wy317Box[data-wy-letter]{width:min(92vw,460px)!important;max-widt
 #wy317Tabs .wy317Tab{flex:1;min-height:46px;border-radius:23px;font:900 15px/1.2 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;background:#FFF8EA;border:2px solid #E2C88C;cursor:pointer}
 #wy317Tabs .wy317Tab.on{background:linear-gradient(#FFEFB8,#E9C46A 50%,#C9963C);color:#4A3420;border-color:#C08A2E;box-shadow:0 4px 0 #A47729}`;
 export function setupLetters() {
+  window.wyLetterDress = (el, key) => { try { dress(el, key) } catch (e) { console.error('letter', e) } };
   try { const st = document.createElement('style'); st.textContent = LCSS; document.head.appendChild(st); } catch (e) { }
   const tick = () => {
     for (const id in MAP) {

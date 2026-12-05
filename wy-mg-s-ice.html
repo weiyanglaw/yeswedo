@@ -1,0 +1,247 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=540","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px "Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
+#q{position:absolute;left:5%;right:5%;bottom:4%;background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:20px 22px;box-shadow:0 6px 0 #8A6424}
+#nm{position:absolute;top:-30px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:30px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
+#q .t{font-size:33px;line-height:1.5;color:#4A3420;font-weight:800;margin:10px 0 12px}#q .o{font-size:30px;color:#1E5A62;font-weight:800;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:16px;padding:8px 14px;margin-top:8px}
+</style></head><body>
+
+<div id="ov"><div id="tag">冰晶城堡</div><div id="q"><div id="nm">哈姆太郎</div><div class="t">冷氣壞了房東一直不修，可以自己找人修再扣房租嗎？</div><div class="o">A　可以，先催告房東再自己修</div><div class="o">B　不行，一定要房東同意才能修</div><div class="o">C　只能提前解約搬走</div></div></div>
+<script>
+/* 魔法律有法度：場景頁共用執行器（由主網站控制；一次只開一頁） */
+window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1080),H=+(Q.get('h')||1350);
+ const a0=1080/1350,a=W/H;if(a<a0-1e-3){cam.fov=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*a0/a)*180/Math.PI;cam.aspect=a;cam.updateProjectionMatrix()}
+ /* 會動的東西：浮在空中的小物件輕輕上下飄、慢慢轉；哈姆太郎呼吸 */
+ const T=r.domElement&&window.__THREE_||null;const F=[];const box=new (sc.position.constructor===undefined?Object:Object)();
+ sc.updateMatrixWorld(true);
+ const bb=(o)=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];o.traverse(m=>{if(m.isMesh&&m.geometry){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const e=m.matrixWorld.elements;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];mn=[Math.min(mn[0],X),Math.min(mn[1],Y),Math.min(mn[2],Z)];mx=[Math.max(mx[0],X),Math.max(mx[1],Y),Math.max(mx[2],Z)]}}});return [mn,mx]};
+ let hm=null;sc.traverse(o=>{if(!hm&&o.name==='wyHam')hm=o});
+ for(const o of sc.children){if(o.isLight||o===hm||!(o.isGroup||o.isMesh))continue;if(o.isMesh&&o.geometry&&o.geometry.type==='SphereGeometry'&&o.geometry.parameters.radius>50)continue;const [mn,mx]=bb(o);const sz=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);if(!(sz>0&&sz<6))continue;if(mn[1]<1.2)continue;F.push([o,o.position.y,o.rotation.y,Math.random()*6.28,.6+Math.random()*.6,sz])}
+ const AN=window.__mgAnims||[];F.length=0;/* 11-27：不再原地上下抖動，動態一律由場景指定（飛、飄、落） */
+ if(hm&&!hm.userData.big){hm.scale.multiplyScalar(1.5);hm.userData.big=1}
+ /* 11-28 晚：哈姆太郎頭放平；鏡頭最後降到他視線高度平視，用平移鏡頭讓他在畫面上半 */
+ if(hm&&hm.userData.big&&!window.__mgLevel){window.__mgLevel=1;const V0=cam.position.constructor;hm.updateMatrixWorld(true);let mnY=1e9,mxY=-1e9;hm.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const v=new V0(x,y,z).applyMatrix4(o.matrixWorld);mnY=Math.min(mnY,v.y);mxY=Math.max(mxY,v.y)}}});
+  const hh=mxY-mnY;const eye=new V0(hm.position.x,mnY+hh*.62,hm.position.z);const d=new V0(cam.position.x-eye.x,0,cam.position.z-eye.z).normalize();const D=hh/(.52*Math.tan(cam.fov*Math.PI/360));cam.position.copy(eye).addScaledVector(d,D);cam.position.y=eye.y+hh*.06;const tg=eye.clone().addScaledVector(d,-2);tg.y=cam.position.y;cam.userData.look=tg.toArray();cam.lookAt(tg);cam.setViewOffset(W,H,0,Math.round(H*.2),W,H);cam.updateProjectionMatrix()}
+ const PT=window.__mgPath;let CP=null,CL=null,PD=0;
+ if(PT){const V=cam.position.constructor;const C3=window.__C3;const fl=cam.userData.look||[0,0,-10];const ks=PT.keys.concat([[cam.position.toArray(),fl]]);CP=new C3(ks.map(k=>new V(...k[0])));CL=new C3(ks.map(k=>new V(...k[1])));PD=PT.dur;window.__mgIntro=PD}
+ const ease=u=>.5-.5*Math.cos(Math.PI*u);let skip=false;addEventListener('pointerdown',()=>{skip=true});window.__mgSkipIntro=()=>{skip=true};
+ if(hm&&!hm.userData.big){hm.scale.multiplyScalar(1.5);hm.userData.big=1}const hb=hm?hm.scale.y:1;
+ /* 11-27 哈姆太郎：身體站直面向最後鏡頭；鏡頭到定位後約半秒轉頭抬頭看鏡頭 */
+ let hmHead=null,hmYaw=0,hmPitch=0,hmEnd=null;
+ if(hm){const V0=cam.position.constructor;const fp=cam.position.clone();hm.rotation.order='YXZ';hm.rotation.x=0;hm.rotation.z=0;
+  const ch=hm.userData.chibi;if(ch)ch.traverse(o=>{if(!hmHead&&o.isGroup&&Math.abs(o.position.y-1.12)<1e-3&&Math.abs(o.position.x)<1e-3&&Math.abs(o.position.z)<1e-3&&o.children.length>4)hmHead=o});
+  const yaw=Math.atan2(fp.x-hm.position.x,fp.z-hm.position.z);
+  if(hmHead){hm.rotation.y=yaw;hm.updateMatrixWorld(true);for(const c of [...hm.children]){if(c!==ch&&c.isGroup&&c.position.y>1.3)hmHead.attach(c)}
+   const hp=new V0();hmHead.getWorldPosition(hp);const dy=fp.y-hp.y,dh=Math.hypot(fp.x-hp.x,fp.z-hp.z);hmPitch=Math.min(.5,Math.max(0,Math.atan2(dy,dh)));
+   /* 走路時身體略轉、轉頭時頭再補到正對鏡頭 */
+   hmYaw=0;hm.rotation.y=yaw}
+  else{hm.rotation.y=yaw}}
+ const hmLook=(t)=>{if(!hmHead)return;hmHead.rotation.y=0;hmHead.rotation.x=0};const t0=performance.now();let first=true;
+ const NOW=()=>window.__mgFixedT!=null?window.__mgFixedT*1000:performance.now();const loop=()=>{if(window.__mgStop)return;const t=window.__mgFixedT!=null?window.__mgFixedT:(performance.now()-t0)/1000;
+  for(const [o,y,ry,ph,sp,sz] of F){o.position.y=y+Math.sin(t*sp+ph)*Math.min(.22,sz*.08);o.rotation.y=ry+Math.sin(t*.25*sp+ph)*.12}
+  if(hm){hm.scale.y=hb*(1+Math.sin(t*2.2)*.012)}if(hmEnd==null&&(!PT||window.__mgIntroDone))hmEnd=PT?t:.4;hmLook(t);
+  for(const f of AN)f(t);
+  if(CP&&window.__mgT0==null&&!first)window.__mgT0=window.__mgFixedT!=null?0:performance.now();if(CP&&window.__mgT0!=null){const u=skip?1:Math.min(1,(NOW()-window.__mgT0)/1000/PD);const e=ease(u);const p=CP.getPoint(e),l=CL.getPoint(e);/* 11-27 晚：路徑中段離哈姆太郎保持適當距離 */if(hm&&window.__mgHC===undefined){const H=new p.constructor();(hmHead||hm).getWorldPosition(H);window.__mgHC=H;window.__mgDMIN=Math.max(4.5,Math.min(window.__mgDCap||1e9,H.distanceTo(CP.getPoint(1))*.95))}if(hm&&window.__mgHC){const H=window.__mgHC,DM=window.__mgDMIN,d=p.distanceTo(H),k=1.2,sm=(d+DM+Math.sqrt((d-DM)*(d-DM)+k*k))/2,x=Math.min(1,Math.max(0,(e-.82)/.18)),w=1-x*x*(3-2*x),nd=d+(sm-d)*w;p.sub(H).multiplyScalar(nd/Math.max(d,1e-3)).add(H)}cam.position.copy(p);cam.lookAt(l);if(PT.roll)cam.rotateZ(PT.roll*Math.pow(1-e,2));if(u>=1){CP=null;window.__mgIntroDone=true}}else if(CP){const p=CP.getPoint(0),l=CL.getPoint(0);cam.position.copy(p);cam.lookAt(l);if(PT.roll)cam.rotateZ(PT.roll)}
+  window.__tick&&window.__tick(t);r.render(sc,cam);if(first){first=false;window.__done=true}if(false){window.__logoTop=(window.__logoTop||0)+1;/* 11-30 陳老闆：所有 Logo 一律不被線、桿、雲等擋住 */sc.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||!m.map)return;const im=m.map.image;const src=im&&(im.currentSrc||im.src||'');if((String(src).indexOf('official-logo')>=0||m.userData&&m.userData.logo)&&!(m.userData&&m.userData.noTop)&&!o.userData.noTop){m.depthTest=false;o.renderOrder=30;(window.__logoList=window.__logoList||[]).includes(o)||window.__logoList.push(o)}})}
+/* 11-30：Logo 在哈姆太郎後面、會跟他重疊時，維持正常遮擋，避免 Logo 蓋到哈姆太郎 */if(false){const V3=cam.position.constructor;if(!window.__hmBox){hm.updateMatrixWorld(true);const mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);hm.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const v=new V3(x,y,z).applyMatrix4(o.matrixWorld);mn.min(v);mx.max(v)}}});window.__hmBox={min:mn,max:mx,getCenter:t=>t.copy(mn).add(mx).multiplyScalar(.5)}}const B=window.__hmBox;const cs=[];for(const x of[B.min.x,B.max.x])for(const y of[B.min.y,B.max.y])for(const z of[B.min.z,B.max.z])cs.push(new V3(x,y,z).project(cam));const x0=Math.min(...cs.map(c=>c.x)),x1=Math.max(...cs.map(c=>c.x)),y0=Math.min(...cs.map(c=>c.y)),y1=Math.max(...cs.map(c=>c.y));const hc=B.getCenter(new V3());const hd=cam.position.distanceTo(hc);
+ for(const o of window.__logoList){const wp=o.getWorldPosition(new V3());const p=wp.clone().project(cam);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const ws=o.getWorldScale(new V3());const r=o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z);const pr=wp.clone().add(cam.up.clone().multiplyScalar(r)).project(cam);const rr=Math.abs(pr.y-p.y)+.02;const behind=cam.position.distanceTo(wp)>hd-.5;const ov=p.x+rr>x0&&p.x-rr<x1&&p.y+rr>y0&&p.y-rr<y1;o.material.depthTest=behind&&ov}}requestAnimationFrame(loop)};loop()};
+window.__mgDispose=function(){window.__mgStop=true};
+</script>
+<style>#ov{font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
+<script type="module">await (window.wyFontsReady||0);
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=532';import {fx as __FX} from './wy-mg-fx.js';
+const __Q=new URLSearchParams(location.search);const W=+(__Q.get('w')||1080),H=+(__Q.get('h')||1350);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,logarithmicDepthBuffer:true});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;document.body.prepend(r.domElement);
+const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */sc.environmentIntensity=.8;
+const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const add=L.add,GOLD=L.GOLD;let rs=313;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
+// dusk sky: lilac-rose with soft stars
+const sky=T(cvs(512,1024,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4A5AB8');gr.addColorStop(.35,'#8A88D8');gr.addColorStop(.6,'#D8A8D8');gr.addColorStop(.8,'#FFD0D8');gr.addColorStop(1,'#FFE8E0');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.9)';for(let i=0;i<120;i++){g.beginPath();g.arc(rn()*w,rn()*h*.35,rn()*1.4+.3,0,7);g.fill()}}));
+add(new THREE.SphereGeometry(240,32,16),new THREE.MeshBasicMaterial({map:sky,side:THREE.BackSide,fog:false}),0,0,0);
+sc.fog=new THREE.Fog('#E8D0E8',70,200);
+sc.add(new THREE.HemisphereLight('#E8F0FF','#B8A8D8',1.2));{const k=new THREE.DirectionalLight('#FFF0F0',1.6);k.position.set(-14,24,16);sc.add(k);const k2=new THREE.DirectionalLight('#B8D8FF',.8);k2.position.set(16,10,-10);sc.add(k2)}
+// materials
+const frost=(base,line)=>{const t=T(cvs(512,512,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);/* 11-29 冰磚：一塊塊錯縫冰磚，每塊有亮面與冰紋 */const BH=32,BW=64;for(let r=0;r<h/BH;r++){for(let c=-1;c<w/BW+1;c++){const x=c*BW+(r%2?BW/2:0),y=r*BH;const gr=g.createLinearGradient(x,y,x+BW,y+BH);gr.addColorStop(0,'rgba(255,255,255,.55)');gr.addColorStop(.5,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(120,160,220,.18)');g.fillStyle=gr;g.fillRect(x+3,y+3,BW-6,BH-6);g.strokeStyle='rgba(255,255,255,.35)';g.lineWidth=1;g.beginPath();g.moveTo(x+8+((r*7+c*13)%30),y+6);g.lineTo(x+20+((r*5+c*11)%30),y+BH-8);g.stroke()}}g.strokeStyle='rgba(110,150,215,.85)';g.lineWidth=4;for(let r=0;r<=h/BH;r++){g.beginPath();g.moveTo(0,r*BH);g.lineTo(w,r*BH);g.stroke();for(let c=0;c<=w/BW;c++){const x=c*BW+(r%2?BW/2:0);g.beginPath();g.moveTo(x,r*BH);g.lineTo(x,r*BH+BH);g.stroke()}}g.strokeStyle='#E8C26A';g.lineWidth=4;g.strokeRect(2,2,w-4,h-4)}));t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,3);return t};
+const ICE=new THREE.MeshPhysicalMaterial({map:frost('#CDEBFF','rgba(255,255,255,.7)'),color:'#FFFFFF',roughness:.05,clearcoat:1,iridescence:.7,iridescenceIOR:1.3,flatShading:true,emissive:new THREE.Color('#6AA8E0'),emissiveIntensity:.18});
+const ICE2=new THREE.MeshPhysicalMaterial({color:'#E6F4FF',roughness:.12,clearcoat:1,flatShading:true,emissive:new THREE.Color('#8AB8F0'),emissiveIntensity:.12});
+const LIL=new THREE.MeshPhysicalMaterial({map:frost('#C0B0F4','rgba(255,240,255,.7)'),color:'#FFFFFF',roughness:.08,clearcoat:1,iridescence:.8,flatShading:true,emissive:new THREE.Color('#8A70E0'),emissiveIntensity:.2});
+const WIN=new THREE.MeshBasicMaterial({color:'#FFE8B0'});
+const SNOW=new THREE.MeshStandardMaterial({color:'#FFFFFF',roughness:.9,emissive:new THREE.Color('#E8F0FF'),emissiveIntensity:.25});
+// ground snow
+{const g=new THREE.PlaneGeometry(300,300,80,80);const P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),y=P.getY(i);P.setZ(i,Math.sin(x*.08)*.6+Math.cos(y*.06)*.5)}g.computeVertexNormals();add(g,SNOW,0,-.6,-40).rotation.x=-Math.PI/2}
+// crystal tower builder: faceted prism with stacked tiers, spire, gold crown band, lit windows
+function tower(x,z,h,rr,mat,spH){const g=new THREE.Group();g.position.set(x,0,z);sc.add(g);
+ add(new THREE.CylinderGeometry(rr,rr*1.08,h,8),mat,0,h/2,0,g);
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;add(new THREE.BoxGeometry(.09,h,.09),GOLD,Math.cos(a)*rr*1.04,h/2,Math.sin(a)*rr*1.04,g)}
+ add(new THREE.CylinderGeometry(rr*1.25,rr*1.3,.8,8),ICE2,0,.4,0,g);add(new THREE.TorusGeometry(rr*1.27,.07,6,8),GOLD,0,.82,0,g).rotation.x=Math.PI/2;
+ for(let t=1;t<=Math.floor(h/5);t++){add(new THREE.CylinderGeometry(rr*1.1,rr*1.1,.3,8),ICE2,0,t*5,0,g);add(new THREE.TorusGeometry(rr*1.12,.06,6,8),GOLD,0,t*5+.16,0,g).rotation.x=Math.PI/2}
+ // windows: arched lit panels on 3 front facets
+ for(let t=0;t<Math.floor(h/5);t++)for(const a of[-.39,0,.39]){const w=add(new THREE.PlaneGeometry(rr*.28,rr*.55),WIN,Math.sin(a)*rr*.94,2.5+t*5,Math.cos(a)*rr*.94,g);w.rotation.y=a;add(new THREE.TorusGeometry(rr*.14,.035,6,16,Math.PI),GOLD,Math.sin(a)*rr*.95,2.5+t*5+rr*.27,Math.cos(a)*rr*.95,g).rotation.y=a}
+ // crown balcony
+ add(new THREE.CylinderGeometry(rr*1.35,rr*1.1,.6,8),ICE2,0,h+.3,0,g);for(let k=0;k<8;k++){const a=k/8*Math.PI*2+Math.PI/8;const c=add(new THREE.ConeGeometry(.22,.9,6),ICE,Math.cos(a)*rr*1.3,h+1,Math.sin(a)*rr*1.3,g);add(new THREE.SphereGeometry(.08,8,6),GOLD,Math.cos(a)*rr*1.3,h+1.5,Math.sin(a)*rr*1.3,g)}
+ add(new THREE.TorusGeometry(rr*1.36,.07,6,8),GOLD,0,h+.6,0,g).rotation.x=Math.PI/2;
+ // spire with gold rings and star gem
+ add(new THREE.ConeGeometry(rr*.95,spH,8),mat,0,h+.6+spH/2,0,g);for(const f of[.2,.45])add(new THREE.TorusGeometry(rr*.95*(1-f),.06,6,8),GOLD,0,h+.6+spH*f,0,g).rotation.x=Math.PI/2;
+ for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const cp=add(new THREE.ConeGeometry(.08,rr*.5,6),GOLD,Math.cos(a)*rr*.62,h+.6+spH*.45+rr*.2,Math.sin(a)*rr*.62,g)}
+ const gm=add(new THREE.OctahedronGeometry(rr*.28),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,clearcoat:1,iridescence:1,emissive:new THREE.Color('#BFE8FF'),emissiveIntensity:.5}),0,h+.6+spH+rr*.35,0,g);gm.scale.y=1.7;
+ // icicle fringe under balcony
+ for(let k=0;k<16;k++){const a=k/16*Math.PI*2;add(new THREE.ConeGeometry(.07,.4+rn()*.4,5),ICE2,Math.cos(a)*rr*1.3,h-.2,Math.sin(a)*rr*1.3,g).rotation.x=Math.PI}
+ return g}
+const CZ=-46;
+tower(0,CZ-6,25,3.4,ICE,11);
+tower(-7,CZ-2,22,2.4,LIL,10);tower(7,CZ-2,22,2.4,LIL,10);
+tower(-13,CZ+2,16,2.0,ICE,8);tower(13,CZ+2,16,2.0,ICE,8);
+tower(-4,CZ+3,18,1.6,ICE,8);tower(4,CZ+3,18,1.6,ICE,8);
+tower(-19,CZ+6,11,1.6,LIL,6);tower(19,CZ+6,11,1.6,LIL,6);
+// main hall facade with grand arched door & rose window
+{const g=new THREE.Group();g.position.set(0,0,CZ+5);sc.add(g);add(new THREE.BoxGeometry(18,10,4),ICE2,0,5,0,g);add(new THREE.BoxGeometry(18.6,.4,4.4),ICE,0,10.2,0,g);add(new THREE.BoxGeometry(18.8,.12,4.5),GOLD,0,10.45,0,g);
+ // gable
+ const sh=new THREE.Shape();sh.moveTo(-6,0);sh.lineTo(0,5);sh.lineTo(6,0);sh.closePath();add(new THREE.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false}),ICE,0,10.4,1.5,g);
+ // rose window snowflake
+ const rw=T(cvs(512,512,(q,w,h)=>{q.fillStyle='#BFE0FF';q.beginPath();q.arc(w/2,h/2,250,0,7);q.fill();q.translate(w/2,h/2);for(let k=0;k<6;k++){q.save();q.rotate(k*Math.PI/3);q.strokeStyle='#C9963C';q.lineWidth=14;q.beginPath();q.moveTo(0,0);q.lineTo(0,-230);q.stroke();for(const d of[80,150]){q.lineWidth=9;q.beginPath();q.moveTo(0,-d);q.lineTo(-50,-d-50);q.moveTo(0,-d);q.lineTo(50,-d-50);q.stroke()}q.fillStyle=['#FFB8D8','#B8E8FF','#D8C8FF'][k%3];q.beginPath();q.arc(0,-190,26,0,7);q.fill();q.restore()}q.strokeStyle='#C9963C';q.lineWidth=16;q.beginPath();q.arc(0,0,244,0,7);q.stroke();q.fillStyle='#FFE8B0';q.beginPath();q.arc(0,0,40,0,7);q.fill()}));
+ add(new THREE.CircleGeometry(2.0,64),new THREE.MeshBasicMaterial({map:rw}),0,12.2,2.6,g);add(new THREE.TorusGeometry(2.05,.16,10,64),GOLD,0,12.2,2.62,g);
+ // grand door
+ const ds=new THREE.Shape();ds.moveTo(-2.2,0);ds.lineTo(-2.2,4);ds.absarc(0,4,2.2,Math.PI,0,true);ds.lineTo(2.2,0);ds.closePath();add(new THREE.ShapeGeometry(ds,32),new THREE.MeshBasicMaterial({color:'#FFE2A8'}),0,0,2.02,g);
+ const dp=[];for(let i=0;i<=30;i++){const a=Math.PI*i/30;dp.push(new THREE.Vector3(-Math.cos(a)*2.4,4+Math.sin(a)*2.4,2.1))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-2.4,0,2.1),...dp,new THREE.Vector3(2.4,0,2.1)]),80,.14,8),GOLD,0,0,0,g);
+ // arched windows row
+ for(const sx of[-6.5,-4,4,6.5]){add(new THREE.PlaneGeometry(1.2,2.6),WIN,sx,5.5,2.02,g);add(new THREE.TorusGeometry(.6,.07,6,20,Math.PI),GOLD,sx,6.8,2.05,g)}
+ // spiral twisted ice columns
+ for(const sx of[-8.6,-3,3,8.6]){const cg=new THREE.CylinderGeometry(.42,.42,9.6,8,48);const P=cg.attributes.position;for(let i=0;i<P.count;i++){const y=P.getY(i),a=Math.atan2(P.getZ(i),P.getX(i));const rr=.36+.08*Math.cos(a*4+y*2.4);P.setX(i,Math.cos(a)*rr);P.setZ(i,Math.sin(a)*rr)}cg.computeVertexNormals();add(cg,ICE,sx,4.8,2.3,g);add(new THREE.CylinderGeometry(.6,.5,.4,8),GOLD,sx,9.8,2.3,g)}
+ // icicles along roofline
+ for(let k=0;k<44;k++)add(new THREE.ConeGeometry(.09,.5+rn()*.9,5),ICE2,-9+k*.42,9.6,2.25,g).rotation.x=Math.PI}
+// arched ice bridges with balustrades between towers
+for(const [x1,x2,z,y] of[[-7,-13,CZ,14],[7,13,CZ,14],[-4,4,CZ+3,15.5],[-7,0,CZ-4,20],[7,0,CZ-4,20]]){const g=new THREE.Group();sc.add(g);const L2=Math.abs(x2-x1);const cx=(x1+x2)/2;g.position.set(cx,y,z);const ar=new THREE.Shape();ar.moveTo(-L2/2,0);ar.lineTo(L2/2,0);ar.lineTo(L2/2,-1.4);ar.absarc(0,-1.4,L2/2-.6,0,Math.PI,true);ar.lineTo(-L2/2,-1.4);ar.closePath();add(new THREE.ExtrudeGeometry(ar,{depth:1,bevelEnabled:false,curveSegments:24}),ICE2,0,0,-.5,g);add(new THREE.BoxGeometry(L2,.1,1.1),GOLD,0,.05,0,g);for(let i=0;i<=Math.floor(L2/.5);i++){add(new THREE.CylinderGeometry(.07,.09,.6,6),ICE,-L2/2+i*.5,.35,.45,g)}add(new THREE.BoxGeometry(L2,.1,.12),GOLD,0,.7,.45,g);for(let i=0;i<Math.floor(L2/.5);i++)add(new THREE.ConeGeometry(.05,.3+rn()*.3,5),ICE2,-L2/2+.25+i*.5,-1.5,.5,g).rotation.x=Math.PI}
+// giant crown snowflake medallion above gate gable
+{const sf=new THREE.Group();sf.position.set(0,17.2,CZ+7.2);sc.add(sf);add(new THREE.TorusGeometry(1.6,.12,10,64),GOLD,0,0,0,sf);add(new THREE.CircleGeometry(1.5,64),new THREE.MeshPhysicalMaterial({color:'#E8F6FF',roughness:0,clearcoat:1,iridescence:1,emissive:new THREE.Color('#BFE8FF'),emissiveIntensity:.4}),0,0,-.05,sf);const SM=new THREE.MeshPhysicalMaterial({color:'#FFE6A8',roughness:.2,metalness:.6,emissive:new THREE.Color('#E8B860'),emissiveIntensity:.5});for(let a=0;a<6;a++){const arm=new THREE.Group();arm.rotation.z=a*Math.PI/3;sf.add(arm);add(new THREE.BoxGeometry(.1,1.3,.08),SM,0,.65,.05,arm);for(const d of[.45,.85]){const b1=add(new THREE.BoxGeometry(.07,.4,.06),SM,-.13,d+.1,.05,arm);b1.rotation.z=.8;const b2=add(new THREE.BoxGeometry(.07,.4,.06),SM,.13,d+.1,.05,arm);b2.rotation.z=-.8}}
+ for(let k=0;k<12;k++){const a=k/12*Math.PI*2;add(new THREE.SphereGeometry(.09,10,8),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:.05,clearcoat:1,iridescence:1}),Math.cos(a)*1.6,Math.sin(a)*1.6,.1,sf)}}
+// crystal chandelier glowing in the grand door
+{const ch=L.ornateCrystal(.6);ch.position.set(0,6.4,CZ+7.4);sc.add(ch);const pl=new THREE.PointLight('#FFE6B0',60,30,1.5);pl.position.set(0,5,CZ+9);sc.add(pl)}
+// ice obelisk lamp posts with crystal orbs lining the plaza
+for(const sx of[-1,1])for(let i=0;i<3;i++){const x=sx*(6+i*1.2),z=-10-i*6;add(new THREE.CylinderGeometry(.25,.35,3.4,8),ICE,x,1.7,z);add(new THREE.TorusGeometry(.3,.05,6,8),GOLD,x,3.4,z).rotation.x=Math.PI/2;add(new THREE.SphereGeometry(.45,24,18),new THREE.MeshPhysicalMaterial({color:'#E8F6FF',roughness:0,clearcoat:1,iridescence:1,emissive:new THREE.Color('#BFE8FF'),emissiveIntensity:.6}),x,3.9,z);add(new THREE.ConeGeometry(.12,.5,6),GOLD,x,4.55,z)}
+// diamond dust glitter
+for(let k=0;k<120;k++){const m=add(new THREE.OctahedronGeometry(.05+rn()*.06),new THREE.MeshBasicMaterial({color:['#FFFFFF','#FFF0C0','#D8F0FF'][k%3]}),(rn()-.5)*36,1+rn()*24,-4-rn()*40);m.scale.y=2}
+// grand curving ice staircase toward camera
+for(let i=0;i<14;i++){const w=10+i*.9;add(new THREE.BoxGeometry(w,.36,1.4),ICE2,0,i<1?.18:.18,CZ+8+i*1.4).position.y=Math.max(.1,4.6-i*.34);}
+for(const sx of[-1,1])for(let i=0;i<14;i+=2){const x=sx*(5.4+i*.45),z=CZ+8+i*1.4,y=Math.max(.1,4.6-i*.34)+.2;add(new THREE.CylinderGeometry(.2,.25,1.6,8),ICE,x,y+.8,z);add(new THREE.SphereGeometry(.22,12,10),GOLD,x,y+1.7,z);const lt=L.crystalLantern('#BFE8FF');lt.position.set(x,y+2.3,z);lt.scale.setScalar(.8);sc.add(lt)}
+// frozen tiered fountain mid-ground
+{const g=new THREE.Group();g.position.set(-4.5,0,-14);sc.add(g);add(new THREE.CylinderGeometry(3.2,3.4,.8,12),ICE2,0,.4,0,g);add(new THREE.TorusGeometry(3.25,.08,6,12),GOLD,0,.82,0,g).rotation.x=Math.PI/2;
+ add(new THREE.CylinderGeometry(.3,.5,3,8),ICE,0,2,0,g);add(new THREE.CylinderGeometry(1.8,.6,.5,12),ICE2,0,3.4,0,g);add(new THREE.TorusGeometry(1.8,.07,6,12),GOLD,0,3.66,0,g).rotation.x=Math.PI/2;
+ for(let k=0;k<12;k++){const a=k/12*Math.PI*2;add(new THREE.ConeGeometry(.12,1.2+rn()*.8,5),ICE,Math.cos(a)*1.7,2.7,Math.sin(a)*1.7,g).rotation.x=Math.PI}
+ add(new THREE.CylinderGeometry(.2,.3,1.6,8),ICE,0,4.4,0,g);add(new THREE.CylinderGeometry(.9,.3,.35,12),ICE2,0,5.2,0,g);
+ const SFM=new THREE.MeshPhysicalMaterial({color:'#FFE6A8',roughness:.2,metalness:.6,emissive:new THREE.Color('#E8B860'),emissiveIntensity:.5});const sf=new THREE.Group();sf.position.set(0,6.8,0);g.add(sf);for(let k=0;k<6;k++){const arm=new THREE.Group();arm.rotation.z=k*Math.PI/3;sf.add(arm);add(new THREE.BoxGeometry(.12,1.3,.12),SFM,0,.65,0,arm);for(const d of[.45,.85]){const b1=add(new THREE.BoxGeometry(.08,.42,.08),SFM,-.14,d+.1,0,arm);b1.rotation.z=.8;const b2=add(new THREE.BoxGeometry(.08,.42,.08),SFM,.14,d+.1,0,arm);b2.rotation.z=-.8}add(new THREE.OctahedronGeometry(.1),new THREE.MeshPhysicalMaterial({color:'#BFE8FF',roughness:0,clearcoat:1,emissive:new THREE.Color('#9FD8FF'),emissiveIntensity:.5}),0,1.35,0,arm)}}
+// snowy pines with gold ornaments
+for(const [x,z,s] of[[-15,-18,1.2],[-19,-26,1.5],[15,-20,1.3],[20,-28,1.6],[-24,-34,1.6],[24,-36,1.7],[-11,-26,1.0],[11,-27,1.0]]){const g=new THREE.Group();g.position.set(x,-.4,z);g.scale.setScalar(s);sc.add(g);add(new THREE.CylinderGeometry(.18,.24,1,8),new THREE.MeshStandardMaterial({color:'#6A4A3A'}),0,.5,0,g);for(let t=0;t<4;t++){add(new THREE.ConeGeometry(1.7-t*.35,1.7,10),new THREE.MeshStandardMaterial({color:'#3A6A7A',roughness:.8}),0,1.4+t*1.0,0,g);add(new THREE.ConeGeometry(1.6-t*.35,.9,10),SNOW,0,1.75+t*1.0,0,g)}for(let k=0;k<6;k++){const a=rn()*6.28,y=1+rn()*3;add(new THREE.SphereGeometry(.09,8,6),k%2?GOLD:new THREE.MeshPhysicalMaterial({color:'#9FD8FF',roughness:0,clearcoat:1}),Math.cos(a)*(1.5-y*.3),y+.4,Math.sin(a)*(1.5-y*.3),g)}add(new THREE.OctahedronGeometry(.2),GOLD,0,5.4,0,g).scale.y=1.6}
+// foreground ice-crystal clusters
+for(const [x,z,c] of[[-9,-4,ICE],[9.5,-5,LIL],[-11,-9,LIL],[11,-11,ICE]]){const g=new THREE.Group();g.position.set(x,-.3,z);sc.add(g);for(let k=0;k<7;k++){const h=1.2+rn()*2.6;const m=add(new THREE.CylinderGeometry(0,.3+rn()*.25,h,6),c,(rn()-.5)*1.6,h/2,(rn()-.5)*1.2,g);m.rotation.set((rn()-.5)*.6,rn()*3,(rn()-.5)*.6)}}
+// floating snowflake ornaments (gold & crystal)
+for(let k=0;k<9;k++){const sf=new THREE.Group();{const sd=rn()<.5?-1:1;sf.position.set(sd*(9+rn()*8),8+rn()*14,-12-rn()*14)};sf.scale.setScalar(.5+rn()*.5);sf.rotation.y=(rn()-.5)*.8;sc.add(sf);const m=new THREE.MeshPhysicalMaterial({color:k%2?'#FFE8F4':'#E8F6FF',roughness:0,clearcoat:1,emissive:new THREE.Color('#BFE8FF'),emissiveIntensity:.4});for(let a=0;a<6;a++){const arm=new THREE.Group();arm.rotation.z=a*Math.PI/3;sf.add(arm);add(new THREE.BoxGeometry(.12,1.2,.06),m,0,.6,0,arm);const b1=add(new THREE.BoxGeometry(.07,.4,.05),m,-.13,.75,0,arm);b1.rotation.z=.8;const b2=add(new THREE.BoxGeometry(.07,.4,.05),m,.13,.75,0,arm);b2.rotation.z=-.8}}
+// falling snow (crisp)
+for(let k=0;k<160;k++)add(new THREE.SphereGeometry(.05+rn()*.05,6,4),new THREE.MeshBasicMaterial({color:'#FFFFFF'}),(rn()-.5)*40,rn()*22,-rn()*40+4);
+// Hamtaro on ice pedestal with gold
+{add(new THREE.CylinderGeometry(1.3,1.6,5.0,8),ICE2,3.4,2.2,-2.4);add(new THREE.TorusGeometry(1.32,.08,6,8),GOLD,3.4,4.72,-2.4).rotation.x=Math.PI/2;add(new THREE.TorusGeometry(1.62,.08,6,8),GOLD,3.4,-.2,-2.4).rotation.x=Math.PI/2}
+/* 11-30 陳老闆：冰晶台座正面嵌一個凍在冰裡、會發光的 Logo */
+{const C=new THREE.Vector3(3.4,4.12,-2.4);const d=new THREE.Vector3(0-3.4,0,12+2.4).normalize();const g=new THREE.Group();g.position.copy(C).addScaledVector(d,1.5);g.lookAt(C.clone().addScaledVector(d,10));sc.add(g);
+ const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;
+ const lg=new THREE.Mesh(new THREE.CircleGeometry(.5,64),new THREE.MeshBasicMaterial({map:lt,transparent:true,opacity:.92}));g.add(lg);
+ const gc=document.createElement('canvas');gc.width=gc.height=128;const q=gc.getContext('2d');const gr=q.createRadialGradient(64,64,30,64,64,64);gr.addColorStop(0,'rgba(200,235,255,.9)');gr.addColorStop(.6,'rgba(170,220,255,.45)');gr.addColorStop(1,'rgba(170,220,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);
+ const halo=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.z=-.03;g.add(halo);
+ const ice=new THREE.Mesh(new THREE.CircleGeometry(.62,6),new THREE.MeshPhysicalMaterial({color:'#E8F6FF',roughness:.05,transmission:.6,transparent:true,opacity:.35,clearcoat:1,iridescence:.6,depthWrite:false}));ice.position.z=.06;ice.rotation.z=Math.PI/6;g.add(ice);
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2+Math.PI/6;const c=new THREE.Mesh(new THREE.OctahedronGeometry(.09,0),new THREE.MeshBasicMaterial({color:'#FFFFFF'}));c.position.set(Math.cos(a)*.68,Math.sin(a)*.68,.08);g.add(c)}
+ const pl=new THREE.PointLight('#CFEFFF',8,5,1.6);pl.position.z=1;g.add(pl);
+ const prev=window.__tick;window.__tick=t=>{prev&&prev(t);halo.material.opacity=.6+.3*Math.sin(t*2);lg.material.opacity=.85+.1*Math.sin(t*2)}}
+const HM=L.hamtaro();HM.name='wyHam';HM.position.set(3.6,4.72,-2.4);HM.scale.setScalar(1.15);sc.add(HM);
+const cam=new THREE.PerspectiveCamera(56,W/H,.3,600);cam.position.set(0,6.0,12);cam.lookAt(0,10.5,-40);
+HM.rotation.order='YXZ';HM.rotation.y=Math.atan2(cam.position.x-3.4,cam.position.z+2.4);{const dy=cam.position.y-(4.72+1.6*1.15),hz=Math.hypot(cam.position.x-3.4,cam.position.z+2.4);HM.rotation.x=-Math.min(.42,Math.atan2(dy,hz))}
+/* 11-27 進場鏡頭與自然動態 */const F=__FX(sc);F.fallSparkle(40,[-12,12],[-20,8],[1,14],'#FFFFFF',12);F.birds(4,0,18,-24,16,6,'#FFFFFF',1.3,30);
+window.__mgAnims=window.__mgAnims||[];
+const UA=(g,m,x,y,z,p=sc)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o};
+const UT=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
+let urs=11;const URN=()=>(urs=(urs*16807)%2147483647)/2147483647;
+const UGLOW=UT(128,128,(g,w,h)=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.3,'rgba(255,255,255,.55)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,w,h)});
+const UADD=(c,o=1)=>new THREE.MeshBasicMaterial({color:c,map:UGLOW,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
+const USPR=(c,s,x,y,z,o=1)=>{const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:UGLOW,color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.position.set(x,y,z);sp.scale.set(s,s,1);sc.add(sp);return sp};
+const UPTS=(pos,col,size,op=1)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));const m=new THREE.PointsMaterial({size,map:UGLOW,vertexColors:true,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,sizeAttenuation:true});const p=new THREE.Points(g,m);sc.add(p);return p};
+
+/* ===== 11-29 冰晶城堡加強：鑲鑽樓梯（每階前緣一排彩光鑽石）、城門冰徽換成德威陽標誌、奇幻亮點：空中雪花結晶慢慢綻放再化成光點 ===== */
+{const AN=window.__mgAnims;
+ // 鑲鑽樓梯
+ {const dg=new THREE.OctahedronGeometry(.16,0);const dm=new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,metalness:.1,clearcoat:1,iridescence:1,iridescenceIOR:1.8,emissive:new THREE.Color('#BFE8FF'),emissiveIntensity:.35});let n=0;const pts=[];for(let i=0;i<14;i++){const w=10+i*.9,y=Math.max(.1,4.6-i*.34)+.18,z=CZ+8+i*1.4+.72;for(let x=-w/2+.4;x<w/2-.3;x+=.7){if(Math.abs(x)<1.9)continue;pts.push([x,y,z])}}const im=new THREE.InstancedMesh(dg,dm,pts.length);const o=new THREE.Object3D();pts.forEach((p,i)=>{o.position.set(p[0],p[1],p[2]);o.rotation.set(0,i*.7,0);o.scale.set(1,1.3,1);o.updateMatrix();im.setMatrixAt(i,o.matrix)});sc.add(im)}
+ // 城門冰徽：德威陽標誌
+ {const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;const d=new THREE.Mesh(new THREE.CircleGeometry(1.15,64),new THREE.MeshBasicMaterial({map:lt,transparent:true}));d.position.set(0,12.2,CZ+5+2.66);sc.add(d);const r=new THREE.Mesh(new THREE.TorusGeometry(1.19,.08,8,64),L.GOLD);r.position.copy(d.position);sc.add(r)}
+ // 空中雪花結晶綻放 → 化成光點
+ {const crys=new THREE.MeshPhysicalMaterial({color:'#F2FAFF',roughness:0,metalness:.2,clearcoat:1,iridescence:.8,emissive:new THREE.Color('#9AD8FF'),emissiveIntensity:.5,transparent:true});
+  const flake=()=>{const g=new THREE.Group();for(let k=0;k<6;k++){const arm=new THREE.Group();arm.rotation.z=k/6*Math.PI*2;g.add(arm);UA(new THREE.BoxGeometry(.09,1.2,.04),crys,0,.6,0,arm);for(const y of[.4,.75,1.0])for(const sx of[-1,1]){const b=UA(new THREE.BoxGeometry(.06,.38-y*.16,.04),crys,sx*.1,y,0,arm);b.rotation.z=-sx*.8}UA(new THREE.OctahedronGeometry(.1),crys,0,1.25,0,arm)}UA(new THREE.CylinderGeometry(.18,.18,.06,6),crys,0,0,0,g).rotation.x=Math.PI/2;return g};
+  const FL=[];for(const [x,y,z] of[[-7,9,CZ+20],[6.5,11,CZ+22],[-3,13,CZ+16],[4,8,CZ+28],[-9,12,CZ+12],[9,14,CZ+14],[0,10.5,CZ+24]]){const f=flake();f.position.set(x,y,z);sc.add(f);const N=30;const g=new THREE.BufferGeometry();const pos=new Float32Array(N*3);g.setAttribute('position',new THREE.BufferAttribute(pos,3));const pm=new THREE.PointsMaterial({size:.25,map:UGLOW,color:'#FFF2C0',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});const pt=new THREE.Points(g,pm);pt.position.copy(f.position);sc.add(pt);const dir=[];for(let i=0;i<N;i++)dir.push(new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize());FL.push({f,pt,pos,dir,ph:Math.random()*7})}
+  AN.push(t=>FL.forEach(o=>{const c=(t*.14+o.ph/7)%1;let s=0,po=0,pr=0;if(c<.45)s=Math.sin(c/.45*Math.PI/2);else if(c<.7)s=1;else if(c<.78){s=1-(c-.7)/.08;po=(c-.7)/.08;pr=(c-.7)/.08*.4}else{s=0;const u=(c-.78)/.22;po=1-u;pr=.4+u*1.6}o.f.scale.setScalar(Math.max(.001,s*2.2));o.f.rotation.z=t*.4+o.ph;o.f.rotation.y=Math.sin(t*.5+o.ph)*.4;o.pt.material.opacity=po;for(let i=0;i<o.dir.length;i++){o.pos[i*3]=o.dir[i].x*pr*2;o.pos[i*3+1]=o.dir[i].y*pr*2-pr*pr*.5;o.pos[i*3+2]=o.dir[i].z*pr*2}o.pt.geometry.attributes.position.needsUpdate=true}))}}
+// ===== 11-28 升級：極光、巨型水晶柱、紅毯、水晶欄杆、水晶吊燈、金色拱門 =====
+{const ICEM=new THREE.MeshPhysicalMaterial({color:'#D8F4FF',roughness:.04,metalness:.05,clearcoat:1,transparent:true,opacity:.88,emissive:new THREE.Color('#9AD8FF'),emissiveIntensity:.18,flatShading:true});
+ const ICEP=new THREE.MeshPhysicalMaterial({color:'#E8D8FF',roughness:.04,clearcoat:1,transparent:true,opacity:.9,emissive:new THREE.Color('#C8A8FF'),emissiveIntensity:.2,flatShading:true});
+ // night-dusk sky dome for contrast
+ const sk=UT(64,512,(g,w,h)=>{const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'#0A0A30');r.addColorStop(.3,'#26246A');r.addColorStop(.46,'#6A5AB0');r.addColorStop(.5,'#C8A8E0');r.addColorStop(1,'#C8B8E8');g.fillStyle=r;g.fillRect(0,0,w,h)});
+ sc.add(new THREE.Mesh(new THREE.SphereGeometry(280,32,16),new THREE.MeshBasicMaterial({map:sk,side:THREE.BackSide,fog:false})));
+ // aurora curtains
+ const AT=UT(512,256,(g,w,h)=>{for(let x=0;x<w;x+=2){const k=.5+.5*Math.sin(x*.05)*Math.sin(x*.013);const r=g.createLinearGradient(0,0,0,h);r.addColorStop(0,'rgba(180,120,255,0)');r.addColorStop(.35,`rgba(150,110,255,${.35*k})`);r.addColorStop(.7,`rgba(90,255,200,${.8*k})`);r.addColorStop(1,'rgba(90,255,200,0)');g.fillStyle=r;g.fillRect(x,0,2,h)}});
+ AT.wrapS=THREE.RepeatWrapping;const AUR=[];
+ for(let i=0;i<3;i++){const geo=new THREE.PlaneGeometry(170,38,80,1);const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:AT.clone(),transparent:true,opacity:.75-i*.15,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.material.map.wrapS=THREE.RepeatWrapping;m.material.map.needsUpdate=true;m.position.set(-10+i*12,48+i*9,-120-i*20);sc.add(m);AUR.push([m,geo.attributes.position.array.slice()])}
+ window.__mgAnims.push(t=>{AUR.forEach(([m,b],i)=>{const a=m.geometry.attributes.position;for(let j=0;j<a.count;j++){const x=b[j*3];a.array[j*3+2]=Math.sin(x*.05+t*.8+i)*9;a.array[j*3+1]=b[j*3+1]+Math.sin(x*.03+t*.5)*3}a.needsUpdate=true;m.material.map.offset.x=t*.02*(i+1)})});
+ // giant faceted crystal formations flanking the castle
+ const crys=(x,y,z,h,r,m)=>{const g=new THREE.Group();g.position.set(x,y,z);sc.add(g);const n=5+Math.floor(URN()*4);for(let i=0;i<n;i++){const hh=h*(.45+URN()*.6),rr=r*(.5+URN()*.6);const o=UA(new THREE.OctahedronGeometry(1,0),m,(URN()-.5)*r*1.6,hh*.45,(URN()-.5)*r*1.6,g);o.scale.set(rr,hh,rr);o.rotation.set((URN()-.5)*.5,URN()*3,(URN()-.5)*.5)}return g};
+ for(const sx of[-1,1]){crys(sx*16,0,CZ+2,16,2.2,sx<0?ICEM:ICEP);crys(sx*22,0,CZ-6,22,2.8,ICEM);crys(sx*12.5,0,-22,7,1.3,ICEP);crys(sx*9.5,0,-8,4,1,ICEM)}
+ for(let i=0;i<10;i++){const sx=i%2?1:-1;crys(sx*(26+URN()*12),0,CZ-10-URN()*25,10+URN()*14,2,i%3?ICEM:ICEP)}
+ // royal carpet down the grand staircase (deep blue velvet with gold trim)
+ const VEL=new THREE.MeshPhysicalMaterial({color:'#A08CF0',roughness:.55,sheen:1,sheenColor:new THREE.Color('#E8DCFF'),emissive:new THREE.Color('#6A50C8'),emissiveIntensity:.18});
+ for(let i=0;i<14;i++){const z=CZ+8+i*1.4,y=Math.max(.1,4.6-i*.34);UA(new THREE.BoxGeometry(3.4,.04,1.42),VEL,0,y+.2,z);for(const sx of[-1,1])UA(new THREE.BoxGeometry(.14,.05,1.42),L.GOLD,sx*1.75,y+.21,z)}
+ {const z0=CZ+8+13*1.4;for(let k=1;k<10;k++)UA(new THREE.BoxGeometry(3.4,.04,1.6),VEL,0,.12,z0+k*1.6);for(const sx of[-1,1])UA(new THREE.BoxGeometry(.14,.05,15),L.GOLD,sx*1.75,.13,z0+8)}
+ // crystal balustrades along both stair edges
+ for(const sx of[-1,1])for(let i=0;i<14;i++){const w=10+i*.9;const x=sx*(w/2-.3),z=CZ+8+i*1.4,y=Math.max(.1,4.6-i*.34)+.2;for(const dz of[-.45,0,.45]){const b=UA(new THREE.OctahedronGeometry(.16,0),ICEM,x,y+.42,z+dz);b.scale.set(1,2.6,1)}UA(new THREE.BoxGeometry(.22,.12,1.45),L.GOLD,x,y+.95,z)}
+ // floating crystal chandeliers over the plaza
+ for(const [x,y,z,s] of[[0,15,-26,1.3],[-7,12,-18,.9],[7,12,-18,.9]]){const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);sc.add(g);UA(new THREE.TorusGeometry(1.6,.07,8,40),L.GOLD,0,0,0,g).rotation.x=Math.PI/2;UA(new THREE.TorusGeometry(1.0,.06,8,32),L.GOLD,0,.5,0,g).rotation.x=Math.PI/2;UA(new THREE.CylinderGeometry(.05,.05,4,6),L.GOLD,0,2.2,0,g);
+  for(let k=0;k<16;k++){const a=k/16*6.28;const d=UA(new THREE.OctahedronGeometry(.16,0),ICEM,Math.cos(a)*1.6,-.45-(k%2)*.3,Math.sin(a)*1.6,g);d.scale.y=2.2;if(k%2===0){const c=new THREE.Sprite(new THREE.SpriteMaterial({map:UGLOW,color:'#FFE9B0',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));c.position.set(Math.cos(a)*1.6,.25,Math.sin(a)*1.6);c.scale.set(.9,.9,1);g.add(c)}}
+  const big=UA(new THREE.OctahedronGeometry(.45,0),ICEP,0,-1.2,0,g);big.scale.y=2;USPR('#FFE0A0',7*s,x,y,z,.35);
+  window.__mgAnims.push(t=>{g.rotation.y=t*.25})}
+ // gold filigree arches over the staircase
+ for(const z of[-30,-22]){const a=UA(new THREE.TorusGeometry(6.2,.14,10,48,Math.PI),L.GOLD,0,z===-30?2.4:.2,z);for(let k=0;k<9;k++){const an=k/8*Math.PI;const c=new THREE.Sprite(new THREE.SpriteMaterial({map:UGLOW,color:'#BFE8FF',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));c.position.set(Math.cos(an)*6.2,(z===-30?2.4:.2)+Math.sin(an)*6.2,z);c.scale.set(.9,.9,1);sc.add(c)}}
+ // warm glow at the grand door + floating light motes
+ USPR('#FFD890',16,0,6,CZ+4,.45);
+ {const P=[],C=[];for(let i=0;i<500;i++){P.push((URN()-.5)*40,URN()*20,CZ+30-URN()*45);const k=URN();C.push(1,k<.5?.9:1,k<.5?.7:1)}const mp=UPTS(P,C,.35,.9);window.__mgAnims.push(t=>{mp.rotation.y=Math.sin(t*.2)*.05;mp.position.y=Math.sin(t*.6)*.3})}
+}
+
+/* ===== 11-30 陳老闆：城堡兩側寶石森林（水晶樹掛寶石葉、寶石花、大顆原石）；樓梯鑲大顆彩色珠寶（金爪鑲座）＋扶手寶石球 ===== */
+{const GC=['#7FD8FF','#C8A8FF','#FF9AD0','#9AF0D8','#FFE08A','#A8C8FF','#FFFFFF'];
+ const gem=(c,e=.35)=>new THREE.MeshPhysicalMaterial({color:c,roughness:0,metalness:.05,clearcoat:1,transmission:.35,thickness:.6,ior:2,iridescence:.6,emissive:new THREE.Color(c),emissiveIntensity:e});
+ const GMS=GC.map(c=>gem(c));const ICET=new THREE.MeshPhysicalMaterial({color:'#E8F6FF',roughness:.05,clearcoat:1,flatShading:true,iridescence:.5,emissive:new THREE.Color('#9AC8F0'),emissiveIntensity:.25});
+ let rs2=91;const rr=()=>(rs2=(rs2*16807)%2147483647)/2147483647;const AN2=[];
+ const tree=(x,z,s)=>{const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);sc.add(g);const tr=new THREE.Mesh(new THREE.CylinderGeometry(.22,.4,4,6),ICET);tr.position.y=2;g.add(tr);
+  for(let k=0;k<6;k++){const a=k/6*Math.PI*2+rr();const b=new THREE.Mesh(new THREE.CylinderGeometry(.06,.14,2.2,5),ICET);b.position.set(Math.cos(a)*.6,3.6+k*.25,Math.sin(a)*.6);b.rotation.set(Math.sin(a)*.8,0,-Math.cos(a)*.8);g.add(b)}
+  for(let k=0;k<34;k++){const a=rr()*Math.PI*2,r=.6+rr()*1.6,y=3.8+rr()*2.6;const m=new THREE.Mesh(new THREE.OctahedronGeometry(.14+rr()*.16,0),GMS[k%GMS.length]);m.position.set(Math.cos(a)*r,y,Math.sin(a)*r);m.scale.y=1.5;m.rotation.y=rr()*3;g.add(m)}
+  const top=new THREE.Mesh(new THREE.OctahedronGeometry(.5,0),GMS[(x*7|0+7)%GMS.length]);top.position.y=7;top.scale.y=1.6;g.add(top);AN2.push(t=>{top.rotation.y=t*.6})};
+ const flower=(x,z,c)=>{const g=new THREE.Group();g.position.set(x,0,z);sc.add(g);const st=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.9,5),ICET);st.position.y=.45;g.add(st);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const p=new THREE.Mesh(new THREE.OctahedronGeometry(.18,0),gem(c,.5));p.position.set(Math.cos(a)*.2,.95,Math.sin(a)*.2);p.scale.set(.6,.3,1.4);p.rotation.y=-a;g.add(p)}const cn=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),gem('#FFE08A',.8));cn.position.y=.98;g.add(cn)};
+ const crystal=(x,z,s,c)=>{const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);sc.add(g);for(let k=0;k<5;k++){const h=1+rr()*1.6;const m=new THREE.Mesh(new THREE.CylinderGeometry(0,.28,h,6),gem(c,.45));m.position.set((rr()-.5)*.7,h/2,(rr()-.5)*.7);m.rotation.set((rr()-.5)*.7,rr()*3,(rr()-.5)*.7);g.add(m)}};
+ for(const sx of[-1,1]){for(let k=0;k<9;k++){const z=-56+k*5.2+rr()*2,x=sx*(13+rr()*9);tree(x,z,.9+rr()*.6)}
+  for(let k=0;k<26;k++)flower(sx*(10+rr()*12),-54+rr()*44,GC[k%GC.length]);for(let k=0;k<10;k++)crystal(sx*(11+rr()*12),-56+rr()*46,.8+rr()*.9,GC[(k+2)%GC.length])}
+ // 樓梯：每階立面鑲大顆彩色寶石（金爪鑲座），扶手頂端寶石球
+ const GD2=new THREE.MeshPhysicalMaterial({color:'#F6CC66',metalness:1,roughness:.18});
+ for(let i=0;i<14;i++){const w=10+i*.9,y=Math.max(.1,4.6-i*.34),z=CZ+8+i*1.4+.71;for(let x=-w/2+.9;x<w/2-.5;x+=1.6){if(Math.abs(x)<2.1)continue;const c=GMS[(i+Math.round(x))%GMS.length&7%GMS.length]||GMS[0];
+   const set=new THREE.Mesh(new THREE.TorusGeometry(.25,.045,8,24),GD2);set.position.set(x,y,z+.01);sc.add(set);const j=new THREE.Mesh(new THREE.SphereGeometry(.23,18,14),GMS[(i*3+Math.abs(Math.round(x*2)))%GMS.length]);j.position.set(x,y,z+.04);j.scale.z=.6;sc.add(j)}}
+ for(const sx of[-1,1])for(let i=1;i<14;i+=2){const x=sx*(5.4+i*.45),z=CZ+8+i*1.4,y=Math.max(.1,4.6-i*.34)+.2;const b=new THREE.Mesh(new THREE.OctahedronGeometry(.32,1),GMS[(i+ (sx>0?2:5))%GMS.length]);b.position.set(x,y+1.95,z);sc.add(b);AN2.push(t=>{b.rotation.y=t*.8+i})}
+ const tk=window.__tick;window.__tick=t=>{if(tk)tk(t);AN2.forEach(f=>f(t))}}
+
+/* 11-30 陳老闆：城堡最頂端上 Logo，Logo 旁邊鑲鑽石 */
+{const g=new THREE.Group();g.position.set(0,41.2,CZ-6+.2);sc.add(g);const GD=new THREE.MeshPhysicalMaterial({color:'#F2C860',metalness:1,roughness:.16});
+ const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
+ add(new THREE.CylinderGeometry(2.05,2.05,.25,64),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:.2,clearcoat:1}),0,0,-.05,g).rotation.x=Math.PI/2;
+ for(const sz of[1,-1]){const d=new THREE.Mesh(new THREE.CircleGeometry(1.9,64),new THREE.MeshBasicMaterial({map:lt}));d.position.z=sz*.09;if(sz<0)d.rotation.y=Math.PI;g.add(d)}
+ add(new THREE.TorusGeometry(2.1,.14,12,72),GD,0,0,0,g);add(new THREE.TorusGeometry(2.75,.08,10,72),GD,0,0,0,g);
+ const DM=new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,metalness:0,clearcoat:1,iridescence:1,iridescenceIOR:1.8,emissive:new THREE.Color('#CFEFFF'),emissiveIntensity:.35});
+ const CG=['#BFE8FF','#FFC8E8','#D8C8FF','#FFFFFF'];const dia=[];
+ for(let k=0;k<20;k++){const a=k/20*Math.PI*2;const big=k%2===0;const m=new THREE.Mesh(new THREE.OctahedronGeometry(big?.32:.2,0),big?DM:new THREE.MeshPhysicalMaterial({color:CG[k%4],roughness:0,clearcoat:1,iridescence:.8,emissive:new THREE.Color(CG[k%4]),emissiveIntensity:.3}));m.position.set(Math.cos(a)*2.43,Math.sin(a)*2.43,.12);m.scale.z=.6;g.add(m);dia.push(m);if(big){for(let j=0;j<4;j++){const pa=j/4*Math.PI*2+Math.PI/4;add(new THREE.ConeGeometry(.04,.16,5),GD,Math.cos(a)*2.43+Math.cos(pa)*.3,Math.sin(a)*2.43+Math.sin(pa)*.3,.12,g)}}}
+ /* 頂端大鑽石＋兩側鑽石 */
+ const crown=new THREE.Mesh(new THREE.OctahedronGeometry(.75,0),DM);crown.scale.y=1.5;crown.position.set(0,3.7,0);g.add(crown);for(const sx of[-1,1]){const s2=new THREE.Mesh(new THREE.OctahedronGeometry(.45,0),DM);s2.scale.y=1.4;s2.position.set(sx*2.2,2.55,0);g.add(s2);dia.push(s2)}
+ for(let k=0;k<3;k++)add(new THREE.ConeGeometry(.06,.5,6),GD,(k-1)*.35,2.95,0,g);
+ /* 閃光 */
+ const sc2=document.createElement('canvas');sc2.width=sc2.height=64;const q=sc2.getContext('2d');q.translate(32,32);const gr=q.createRadialGradient(0,0,0,0,0,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(220,240,255,.7)');gr.addColorStop(1,'rgba(220,240,255,0)');q.fillStyle=gr;q.fillRect(-32,-32,64,64);q.fillStyle='#fff';q.fillRect(-30,-1.5,60,3);q.fillRect(-1.5,-30,3,60);const spT=new THREE.CanvasTexture(sc2);
+ const sps=[];for(let k=0;k<16;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:spT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));const a=Math.random()*6.28,r=2+Math.random()*1.6;sp.position.set(Math.cos(a)*r,Math.sin(a)*r+.4,.4);g.add(sp);sps.push([sp,Math.random()*6])}
+ const hal=new THREE.Sprite(new THREE.SpriteMaterial({map:spT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.5}));hal.scale.setScalar(9);hal.position.z=-.3;g.add(hal);
+ const pl=new THREE.PointLight('#E8F6FF',30,14,1.6);pl.position.set(0,0,3);g.add(pl);
+ const prev=window.__tick;window.__tick=t=>{prev&&prev(t);crown.rotation.y=t*.8;dia.forEach((m,i)=>{m.rotation.z=t*.5+i});sps.forEach(([sp,p])=>{const w=Math.max(0,Math.sin(t*2.2+p));sp.scale.setScalar(.25+w*.9);sp.material.opacity=w});hal.material.opacity=.4+.15*Math.sin(t*1.6)}}
+window.__C3=THREE.CatmullRomCurve3;cam.userData.look=[0,10.5,-40];window.__mgPath={keys:[[[1.5,41.6,-38],[0,46.6,-51.8]],[[1,41,-37],[0,45.6,-51.8]],[[0,31,-28],[0,25,-48]],[[-20,19,-6],[0,10,-40]],[[-4,9.5,-10],[0,4,-27]],[[-2.5,11.5,8],[2,5,-10]]],dur:13.5};window.__mgRun(r,sc,cam);
+</script></body></html>

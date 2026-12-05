@@ -126,16 +126,16 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  cloud.querySelector('.x').onclick=hide;
  function say(room,text,ms){const R=ROOM[room];if(!R)return;init();clear();
   if(cur!==R.host){if(ch)sc.remove(ch.group);ch=buildChibi(THREE,{...STAFF[R.host]});sc.add(ch.group);cur=R.host}
-  cloud.querySelector('small').textContent=NAMES[R.host];cloud.querySelector('small').style.color=NAMEC[R.host];cloud.querySelector('span').textContent=text;
+  cloud.querySelector('small').textContent=NAMES[R.host];cloud.querySelector('small').style.color=NAMEC[R.host];cloud.querySelector('span').textContent=text;try{if(/哈姆/.test(NAMES[cur]))window.wySpeak&&window.wySpeak(NAMES[cur],text)}catch(e){}
   host.className='wyCH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');if(!run){run=true;requestAnimationFrame(loop)}
   const at=(t,f)=>timers.push(setTimeout(f,t));at(60,()=>host.classList.add('peek'));at(450,()=>{host.classList.remove('peek');host.classList.add('up');ch.wave()});at(750,()=>cloud.classList.add('on'));if(ms)at(ms,hide);}
  function sayHost(hostIdx,text,ms){init();clear();if(cur!==hostIdx){if(ch)sc.remove(ch.group);ch=buildChibi(THREE,{...STAFF[hostIdx]});sc.add(ch.group);cur=hostIdx}
-  cloud.querySelector('small').textContent=NAMES[hostIdx];cloud.querySelector('small').style.color=NAMEC[hostIdx];cloud.querySelector('span').textContent=text;
+  cloud.querySelector('small').textContent=NAMES[hostIdx];cloud.querySelector('small').style.color=NAMEC[hostIdx];cloud.querySelector('span').textContent=text;try{if(/哈姆/.test(NAMES[cur]))window.wySpeak&&window.wySpeak(NAMES[cur],text)}catch(e){}
   host.className='wyCH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');if(!run){run=true;requestAnimationFrame(loop)}
   const at=(t,f)=>timers.push(setTimeout(f,t));at(60,()=>host.classList.add('peek'));at(450,()=>{host.classList.remove('peek');host.classList.add('up');ch.wave()});at(750,()=>cloud.classList.add('on'));if(ms)at(ms,hide)}
  window.wyCornerSay=(hostIdx,text,ms)=>sayHost(hostIdx,text,ms);
  window.wyCornerRemind=room=>{const R=ROOM[room];if(R)say(room,wyPick(WY_REMIND[R.key]),0)};
- window.wyCornerLeave=room=>{const R=ROOM[room];if(R)say(room,wyPick(WY_LEAVE[R.key]),3200)};
+ window.wyCornerLeave=room=>{const R=ROOM[room];if(!R)return;/* v545 陳老闆：離開館時，推薦還沒去過的島 */let v=[];try{v=JSON.parse(localStorage.getItem('wyVisited')||'[]')}catch(e){}const N=['德威陽城堡','訴訟法律島','醫療法律島','家庭生活島','企業商務島','法律知識島'];const nx=[1,2,3,4,5,0].find(i=>i!==room&&!v.includes(i));say(room,nx!==undefined?N[nx]+'還沒去過，去逛逛吧！':wyPick(WY_LEAVE[R.key]),3200)};
  window.wyCornerHide=hide;
  // v484：不出雲朵的短暫探頭（「德威陽怎麼幫您？」框、結尾慶祝），動作輪流：揮手、點頭、歪頭
  let pk=0,busy=0;
@@ -148,7 +148,7 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  window.wyCornerPeek=room=>peek(room,'point',1500);
  window.wyCornerCheer=room=>peek(room,'cheer',1900);
  const WY_OUT={1:'逛了好幾座島，打官司的事歡迎 LINE 聯繫我們。',2:'逛了好幾座島，醫療爭議歡迎 LINE 聯繫我們。',3:'逛了好幾座島，家裡的事歡迎 LINE 聯繫我們。',4:'逛了好幾座島，公司的事歡迎 LINE 聯繫我們。'};
- window.wyCornerOutdoor=room=>{if(ROOM[room])say(room,WY_OUT[room],0)};
+ window.wyCornerOutdoor=room=>{if(ROOM[room])say(room,WY_OUT[room],7000)};/* v545：7 秒後自己收起，走到別的島不會還掛著這座島的話 */
  // 同一次進館玩到第三個互動、關掉之後，主動提醒一次。
  const IDS=['wyMediation','wyFee','wyFiling','wyBench','wyJusticeLink','wyJustice','wyRC','wyMedicalExperience','wyFamilyExperience','wy410BusinessPanel'];
  let count=0,shown=false,lastRoom=0,openNow=new Set();

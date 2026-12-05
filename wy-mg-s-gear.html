@@ -1,0 +1,226 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=540","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px "Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
+#q{position:absolute;left:5%;right:5%;bottom:4%;background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:20px 22px;box-shadow:0 6px 0 #8A6424}
+#nm{position:absolute;top:-30px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:30px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
+#q .t{font-size:33px;line-height:1.5;color:#4A3420;font-weight:800;margin:10px 0 12px}#q .o{font-size:30px;color:#1E5A62;font-weight:800;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:16px;padding:8px 14px;margin-top:8px}
+</style></head><body>
+
+<div id="ov"><div id="tag">齒輪鐘塔</div><div id="q"><div id="nm">哈姆太郎</div><div class="t">朋友十年前跟你借錢一直沒還，現在去討還來得及嗎？</div><div class="o">A　來得及，借款請求權有十五年</div><div class="o">B　來不及，超過十年就過期了</div><div class="o">C　要看當初有沒有寫借據</div></div></div>
+<script>
+/* 魔法律有法度：場景頁共用執行器（由主網站控制；一次只開一頁） */
+window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1080),H=+(Q.get('h')||1350);
+ const a0=1080/1350,a=W/H;if(a<a0-1e-3){cam.fov=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*a0/a)*180/Math.PI;cam.aspect=a;cam.updateProjectionMatrix()}
+ /* 會動的東西：浮在空中的小物件輕輕上下飄、慢慢轉；哈姆太郎呼吸 */
+ const T=r.domElement&&window.__THREE_||null;const F=[];const box=new (sc.position.constructor===undefined?Object:Object)();
+ sc.updateMatrixWorld(true);
+ const bb=(o)=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];o.traverse(m=>{if(m.isMesh&&m.geometry){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const e=m.matrixWorld.elements;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];mn=[Math.min(mn[0],X),Math.min(mn[1],Y),Math.min(mn[2],Z)];mx=[Math.max(mx[0],X),Math.max(mx[1],Y),Math.max(mx[2],Z)]}}});return [mn,mx]};
+ let hm=null;sc.traverse(o=>{if(!hm&&o.name==='wyHam')hm=o});
+ for(const o of sc.children){if(o.isLight||o===hm||!(o.isGroup||o.isMesh))continue;if(o.isMesh&&o.geometry&&o.geometry.type==='SphereGeometry'&&o.geometry.parameters.radius>50)continue;const [mn,mx]=bb(o);const sz=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);if(!(sz>0&&sz<6))continue;if(mn[1]<1.2)continue;F.push([o,o.position.y,o.rotation.y,Math.random()*6.28,.6+Math.random()*.6,sz])}
+ const AN=window.__mgAnims||[];F.length=0;/* 11-27：不再原地上下抖動，動態一律由場景指定（飛、飄、落） */
+ if(hm&&!hm.userData.big){hm.scale.multiplyScalar(1.5);hm.userData.big=1}
+ /* 11-28 晚：哈姆太郎頭放平；鏡頭最後降到他視線高度平視，用平移鏡頭讓他在畫面上半 */
+ if(hm&&hm.userData.big&&!window.__mgLevel){window.__mgLevel=1;const V0=cam.position.constructor;hm.updateMatrixWorld(true);let mnY=1e9,mxY=-1e9;hm.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const v=new V0(x,y,z).applyMatrix4(o.matrixWorld);mnY=Math.min(mnY,v.y);mxY=Math.max(mxY,v.y)}}});
+  const hh=mxY-mnY;const eye=new V0(hm.position.x,mnY+hh*.62,hm.position.z);const d=new V0(cam.position.x-eye.x,0,cam.position.z-eye.z).normalize();const D=hh/(.52*Math.tan(cam.fov*Math.PI/360));cam.position.copy(eye).addScaledVector(d,D);cam.position.y=eye.y+hh*.06;const tg=eye.clone().addScaledVector(d,-2);tg.y=cam.position.y;cam.userData.look=tg.toArray();cam.lookAt(tg);cam.setViewOffset(W,H,0,Math.round(H*.2),W,H);cam.updateProjectionMatrix()}
+ const PT=window.__mgPath;let CP=null,CL=null,PD=0;
+ if(PT){const V=cam.position.constructor;const C3=window.__C3;const fl=cam.userData.look||[0,0,-10];const ks=PT.keys.concat([[cam.position.toArray(),fl]]);CP=new C3(ks.map(k=>new V(...k[0])));CL=new C3(ks.map(k=>new V(...k[1])));PD=PT.dur;window.__mgIntro=PD}
+ const ease=u=>.5-.5*Math.cos(Math.PI*u);let skip=false;addEventListener('pointerdown',()=>{skip=true});window.__mgSkipIntro=()=>{skip=true};
+ const hb=hm?hm.scale.y:1;
+ /* 11-27 哈姆太郎：身體站直面向最後鏡頭；鏡頭到定位後約半秒轉頭抬頭看鏡頭 */
+ let hmHead=null,hmYaw=0,hmPitch=0,hmEnd=null;
+ if(hm){const V0=cam.position.constructor;const fp=cam.position.clone();hm.rotation.order='YXZ';hm.rotation.x=0;hm.rotation.z=0;
+  const ch=hm.userData.chibi;if(ch)ch.traverse(o=>{if(!hmHead&&o.isGroup&&Math.abs(o.position.y-1.12)<1e-3&&Math.abs(o.position.x)<1e-3&&Math.abs(o.position.z)<1e-3&&o.children.length>4)hmHead=o});
+  const yaw=Math.atan2(fp.x-hm.position.x,fp.z-hm.position.z);
+  if(hmHead){hm.rotation.y=yaw;hm.updateMatrixWorld(true);for(const c of [...hm.children]){if(c!==ch&&c.isGroup&&c.position.y>1.3)hmHead.attach(c)}
+   const hp=new V0();hmHead.getWorldPosition(hp);const dy=fp.y-hp.y,dh=Math.hypot(fp.x-hp.x,fp.z-hp.z);hmPitch=Math.min(.5,Math.max(0,Math.atan2(dy,dh)));
+   /* 走路時身體略轉、轉頭時頭再補到正對鏡頭 */
+   hmYaw=0;hm.rotation.y=yaw}
+  else{hm.rotation.y=yaw}}
+ const hmLook=(t)=>{if(!hmHead)return;hmHead.rotation.y=0;hmHead.rotation.x=0};const t0=performance.now();let first=true;
+ const NOW=()=>window.__mgFixedT!=null?window.__mgFixedT*1000:performance.now();const loop=()=>{if(window.__mgStop)return;const t=window.__mgFixedT!=null?window.__mgFixedT:(performance.now()-t0)/1000;
+  for(const [o,y,ry,ph,sp,sz] of F){o.position.y=y+Math.sin(t*sp+ph)*Math.min(.22,sz*.08);o.rotation.y=ry+Math.sin(t*.25*sp+ph)*.12}
+  if(hm){hm.scale.y=hb*(1+Math.sin(t*2.2)*.012)}if(hmEnd==null&&(!PT||window.__mgIntroDone))hmEnd=PT?t:.4;hmLook(t);
+  for(const f of AN)f(t);
+  if(CP&&window.__mgT0==null&&!first)window.__mgT0=window.__mgFixedT!=null?0:performance.now();if(CP&&window.__mgT0!=null){const u=skip?1:Math.min(1,(NOW()-window.__mgT0)/1000/PD);const e=ease(u);const p=CP.getPoint(e),l=CL.getPoint(e);/* 11-27 晚：路徑中段離哈姆太郎保持適當距離 */if(hm&&window.__mgHC===undefined){const H=new p.constructor();(hmHead||hm).getWorldPosition(H);window.__mgHC=H;window.__mgDMIN=Math.max(4.5,Math.min(window.__mgDCap||1e9,H.distanceTo(CP.getPoint(1))*.95))}if(hm&&window.__mgHC){const H=window.__mgHC,DM=window.__mgDMIN,d=p.distanceTo(H),k=1.2,sm=(d+DM+Math.sqrt((d-DM)*(d-DM)+k*k))/2,x=Math.min(1,Math.max(0,(e-.82)/.18)),w=1-x*x*(3-2*x),nd=d+(sm-d)*w;p.sub(H).multiplyScalar(nd/Math.max(d,1e-3)).add(H)}cam.position.copy(p);cam.lookAt(l);if(PT.roll)cam.rotateZ(PT.roll*Math.pow(1-e,2));if(u>=1){CP=null;window.__mgIntroDone=true}}else if(CP){const p=CP.getPoint(0),l=CL.getPoint(0);cam.position.copy(p);cam.lookAt(l);if(PT.roll)cam.rotateZ(PT.roll)}
+  window.__tick&&window.__tick(t);r.render(sc,cam);if(first){first=false;window.__done=true}if(false){window.__logoTop=(window.__logoTop||0)+1;/* 11-30 陳老闆：所有 Logo 一律不被線、桿、雲等擋住 */sc.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||!m.map)return;const im=m.map.image;const src=im&&(im.currentSrc||im.src||'');if((String(src).indexOf('official-logo')>=0||m.userData&&m.userData.logo)&&!(m.userData&&m.userData.noTop)&&!o.userData.noTop){m.depthTest=false;o.renderOrder=30;(window.__logoList=window.__logoList||[]).includes(o)||window.__logoList.push(o)}})}
+/* 11-30：Logo 在哈姆太郎後面、會跟他重疊時，維持正常遮擋，避免 Logo 蓋到哈姆太郎 */if(false){const V3=cam.position.constructor;if(!window.__hmBox){hm.updateMatrixWorld(true);const mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);hm.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const v=new V3(x,y,z).applyMatrix4(o.matrixWorld);mn.min(v);mx.max(v)}}});window.__hmBox={min:mn,max:mx,getCenter:t=>t.copy(mn).add(mx).multiplyScalar(.5)}}const B=window.__hmBox;const cs=[];for(const x of[B.min.x,B.max.x])for(const y of[B.min.y,B.max.y])for(const z of[B.min.z,B.max.z])cs.push(new V3(x,y,z).project(cam));const x0=Math.min(...cs.map(c=>c.x)),x1=Math.max(...cs.map(c=>c.x)),y0=Math.min(...cs.map(c=>c.y)),y1=Math.max(...cs.map(c=>c.y));const hc=B.getCenter(new V3());const hd=cam.position.distanceTo(hc);
+ for(const o of window.__logoList){const wp=o.getWorldPosition(new V3());const p=wp.clone().project(cam);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const ws=o.getWorldScale(new V3());const r=o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z);const pr=wp.clone().add(cam.up.clone().multiplyScalar(r)).project(cam);const rr=Math.abs(pr.y-p.y)+.02;const behind=cam.position.distanceTo(wp)>hd-.5;const ov=p.x+rr>x0&&p.x-rr<x1&&p.y+rr>y0&&p.y-rr<y1;o.material.depthTest=behind&&ov}}requestAnimationFrame(loop)};loop()};
+window.__mgDispose=function(){window.__mgStop=true};
+</script>
+<style>#ov{font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
+<script type="module">await (window.wyFontsReady||0);
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=532';import {fx as __FX} from './wy-mg-fx.js';
+const __Q=new URLSearchParams(location.search);const W=+(__Q.get('w')||1080),H=+(__Q.get('h')||1350);const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,logarithmicDepthBuffer:true});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;document.body.prepend(r.domElement);
+const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */sc.environmentIntensity=.85;sc.background=new THREE.Color('#1A1020');
+const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const add=L.add,M=L.M,GOLD=L.GOLD;let rs=3;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
+sc.add(new THREE.HemisphereLight('#E8DCF8','#3A2A40',.8));{const k=new THREE.DirectionalLight('#FFD9A0',1.4);k.position.set(-6,14,10);sc.add(k)}
+/* 11-29：哈姆太郎臉部不要反光（只壓他身上的鏡面反射，不動場景燈） */{let done=0;(window.__mgAnims=window.__mgAnims||[]).push(()=>{if(done)return;const h=sc.getObjectByName('wyHam');if(!h)return;done=1;h.traverse(o=>{if(!o.isMesh)return;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(!m)return;m.envMapIntensity=.25;if('clearcoat' in m)m.clearcoat*=.2;if('roughness' in m)m.roughness=Math.max(m.roughness,.55);if('specularIntensity' in m)m.specularIntensity=.3;m.needsUpdate=true})})})}
+for(const [x,y,z,c,i] of[[0,9,2,'#FFC870',42],[-6,4,0,'#FFB060',18],[6,5,-2,'#9FD8FF',32],[0,13,-12,'#FFE6B0',45]]){const p=new THREE.PointLight(c,i,30,1.6);p.position.set(x,y,z);sc.add(p)}
+// tower walls: curved brick/wood with brass ribs
+const wallT=T(cvs(1024,1024,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#2A1712');gr.addColorStop(.5,'#3A2018');gr.addColorStop(1,'#2A1712');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.strokeStyle=`rgba(${90+rn()*40},${50+rn()*20},${30},${.08+rn()*.12})`;g.lineWidth=2.5+rn()*2;g.beginPath();const x=rn()*w;g.moveTo(x,0);g.bezierCurveTo(x+rn()*30-15,h*.3,x+rn()*30-15,h*.7,x+rn()*20-10,h);g.stroke()}g.strokeStyle='#D9AE5A';g.lineWidth=16;for(let x=0;x<w;x+=256){g.strokeRect(x+30,40,196,h*.55);g.strokeRect(x+30,h*.62,196,h*.32)}g.lineWidth=7;for(let x=0;x<w;x+=256){g.strokeRect(x+48,58,160,h*.55-36);g.beginPath();g.arc(x+128,h*.28,46,0,7);g.stroke();g.beginPath();g.arc(x+128,h*.28,30,0,7);g.stroke()}}));wallT.wrapS=wallT.wrapT=THREE.RepeatWrapping;wallT.repeat.set(8,2); /* 12-02 牆上金線加粗，遠看不再一閃一閃 */
+add(new THREE.CylinderGeometry(16,16,40,64,1,true),new THREE.MeshPhysicalMaterial({map:wallT,roughness:.35,clearcoat:.6,side:THREE.BackSide}),0,14,-4);
+for(let k=0;k<16;k++){const a=k/16*Math.PI*2;add(new THREE.BoxGeometry(.4,40,.4),new THREE.MeshStandardMaterial({color:'#B8863A',metalness:.9,roughness:.35}),Math.sin(a)*15.6,14,-4+Math.cos(a)*15.6)}
+for(const y of[2,9,16,23])add(new THREE.TorusGeometry(15.6,.18,8,128),GOLD,0,y,-4).rotation.x=Math.PI/2;
+const panM=L.goldMat(512,1024,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3A1A2A');gr.addColorStop(1,'#5A2A3A');g.fillStyle=gr;g.fillRect(0,0,w,h)},(g,w,h,c)=>{g.strokeStyle=c;g.fillStyle=c;g.lineCap='round';g.lineWidth=10;g.strokeRect(20,20,w-40,h-40);g.lineWidth=4;g.strokeRect(44,44,w-88,h-88);L.vine(g,w/2,80,h-80,6);for(const y of[120,h-120]){g.beginPath();g.arc(w/2,y,60,0,7);g.stroke();L.star4(g,w/2,y,30)}},{mat:{sheen:.5,sheenColor:new THREE.Color('#FF9AC8')}});
+for(let k=0;k<10;k++){const a=-1.0+k*.22;const p=add(new THREE.PlaneGeometry(2.6,6.4),panM,Math.sin(a)*15.4,5.6,-4-Math.cos(a)*15.4);p.lookAt(0,5.6,-4)}
+// floor: brass disc with compass inlay
+const flT=T(cvs(1024,1024,(g,w,h)=>{{const mb=g.createLinearGradient(0,0,w,h);mb.addColorStop(0,'#F2EAE0');mb.addColorStop(1,'#D8CCBC');g.fillStyle=mb;g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.strokeStyle=`rgba(150,130,110,${Math.random()*.3})`;g.lineWidth=1+Math.random()*2;g.beginPath();let x=Math.random()*w,y=Math.random()*h;g.moveTo(x,y);for(let k=0;k<6;k++){x+=(Math.random()-.5)*160;y+=(Math.random()-.5)*160;g.lineTo(x,y)}g.stroke()}}g.translate(w/2,h/2);g.strokeStyle='#C9963C';for(const [rr,lw] of[[500,10],[460,3],[340,5],[200,3]]){g.lineWidth=lw;g.beginPath();g.arc(0,0,rr,0,7);g.stroke()}for(let k=0;k<60;k++){g.save();g.rotate(k*Math.PI/30);g.lineWidth=k%5?2:5;g.beginPath();g.moveTo(0,-460);g.lineTo(0,k%5?-430:-400);g.stroke();g.restore()}const RN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];g.fillStyle='#E9C062';g.font='700 40px serif';g.textAlign='center';RN.forEach((s,k)=>{g.save();g.rotate(k*Math.PI/6);g.fillText(s,0,-365);g.restore()})}));
+add(new THREE.CircleGeometry(15.5,96),new THREE.MeshPhysicalMaterial({map:flT,roughness:.45,metalness:.1,clearcoat:.35,clearcoatRoughness:.35}),0,0,-4).rotation.x=-Math.PI/2;
+// gear builder
+const brass=L.goldMat(512,512,(g,w,h)=>{g.fillStyle='#C9963C';g.fillRect(0,0,w,h)},(g,w,h,c)=>{g.strokeStyle='#7A5418';g.fillStyle='#7A5418';g.lineCap='round';for(let y=40;y<h;y+=90)for(let x=40;x<w;x+=110){L.scroll(g,x,y,.6,5,(y/90)%2?1:-1)}},{mat:{sheen:0,metalness:1,roughness:.3}});const copper=new THREE.MeshStandardMaterial({color:'#B8683A',metalness:1,roughness:.35});const steel=new THREE.MeshStandardMaterial({color:'#8A8AA0',metalness:1,roughness:.3});
+function gear(R,teeth,th,mat){const s=new THREE.Shape();const n=teeth*4;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const ph=i%4;const rr=(ph===1||ph===2)?R:R*.86;s[i?'lineTo':'moveTo'](Math.cos(a)*rr,Math.sin(a)*rr)}
+ const hole=new THREE.Path();hole.absarc(0,0,R*.62,0,Math.PI*2,true);s.holes.push(hole);const G=new THREE.Group();G.add(new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:th,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2,curveSegments:8}),mat));
+ for(let k=0;k<6;k++){const sp=new THREE.Mesh(new THREE.BoxGeometry(R*1.24,R*.08,th*.8),mat);sp.rotation.z=k*Math.PI/6;sp.position.z=th/2;G.add(sp)}
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(R*.18,R*.18,th*1.6,24),GOLD);hub.rotation.x=Math.PI/2;hub.position.z=th/2;G.add(hub);const gm=new THREE.Mesh(new THREE.OctahedronGeometry(R*.1),new THREE.MeshPhysicalMaterial({color:['#FF5A6A','#4AE6A0','#5AA8FF'][Math.floor(R*7)%3],roughness:0,clearcoat:1,emissive:new THREE.Color(['#C02A3A','#2AA870','#2A68C0'][Math.floor(R*7)%3]),emissiveIntensity:.4}));gm.position.z=th*1.4;G.add(gm);const rim=new THREE.Mesh(new THREE.TorusGeometry(R*.62,R*.03,8,48),GOLD);rim.position.z=th+.05;G.add(rim);return G}
+const GEARS=[[0,11.6,-18.5,6,40,brass,0],[-9.5,10,-15,4,28,copper,.1],[9,8,-15.5,3.5,24,brass,-.15],[-12,21,-12,3,20,steel,.2],[11.5,19,-11.5,3.8,26,copper,-.2],[-6,22,-17,2.2,16,brass,0],[5,24,-17,2.6,18,steel,0],[-13.5,4,-8,2.4,16,brass,.6],[13.5,3.5,-8,2.0,14,steel,-.6]];
+const __AN=(window.__mgAnims=window.__mgAnims||[]);GEARS.forEach(([x,y,z,R,t,m,ry],i)=>{const g=gear(R,t,.5,m);g.position.set(x,y,z);g.rotation.set(0,ry,i*.3);sc.add(g);const z0=i*.3,sp=(i%2?1:-1)*.9/R;__AN.push(tt=>{g.rotation.z=z0+tt*sp})});
+// luxury astronomical clock
+{const cw=new THREE.Group();cw.position.set(0,11.0,-17.6);sc.add(cw);
+ const ct=T(cvs(2048,2048,(g,w,h)=>{g.translate(w/2,h/2);
+  // outer enamel zodiac band
+  g.fillStyle='#0B1440';g.beginPath();g.arc(0,0,1020,0,7);g.fill();
+  const gr=g.createRadialGradient(0,0,0,0,0,780);gr.addColorStop(0,'#2E3E9A');gr.addColorStop(1,'#101A5A');g.fillStyle=gr;g.beginPath();g.arc(0,0,780,0,7);g.fill();
+  // guilloché sunburst
+  g.strokeStyle='rgba(160,180,255,.18)';g.lineWidth=2;for(let k=0;k<360;k++){const a=k/360*Math.PI*2;g.beginPath();g.moveTo(Math.cos(a)*200,Math.sin(a)*200);g.lineTo(Math.cos(a+.15)*760,Math.sin(a+.15)*760);g.stroke()}
+  for(let k=0;k<12;k++){g.strokeStyle='rgba(200,210,255,.12)';g.beginPath();g.arc(0,0,220+k*45,0,7);g.stroke()}
+  // stars
+  for(let i=0;i<500;i++){const a=rn()*7,rr=rn()*760;g.fillStyle=`rgba(255,244,210,${.3+rn()*.7})`;g.beginPath();g.arc(Math.cos(a)*rr,Math.sin(a)*rr,1+rn()*2.4,0,7);g.fill()}
+  // gold rings
+  g.strokeStyle='#F0C46A';for(const [rr,lw] of[[1010,14],[960,4],[800,10],[780,3],[640,4],[600,8]]){g.lineWidth=lw;g.beginPath();g.arc(0,0,rr,0,7);g.stroke()}
+  // zodiac band star glyphs
+  for(let k=0;k<12;k++){g.save();g.rotate(k*Math.PI/6+Math.PI/12);g.fillStyle='#F0C46A';g.translate(0,-880);for(let s=0;s<4;s++){const x=(s-1.5)*34,y=(s%2)*18-8;g.beginPath();for(let q=0;q<8;q++){const a=q*Math.PI/4,r2=q%2?4:12;g.lineTo(x+Math.cos(a)*r2,y+Math.sin(a)*r2)}g.fill()}g.strokeStyle='#F0C46A';g.lineWidth=2;g.beginPath();g.moveTo(-51,-8);g.lineTo(-17,10);g.lineTo(17,-8);g.lineTo(51,10);g.stroke();g.restore();g.save();g.rotate(k*Math.PI/6);g.lineWidth=4;g.strokeStyle='#F0C46A';g.beginPath();g.moveTo(0,-800);g.lineTo(0,-960);g.stroke();g.restore()}
+  // minute track
+  for(let k=0;k<60;k++){g.save();g.rotate(k*Math.PI/30);g.fillStyle='#F0C46A';g.fillRect(-3,-778,6,k%5?24:44);g.restore()}
+  // roman numerals
+  const RN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];g.fillStyle='#FFE08A';g.font='900 104px serif';g.textAlign='center';g.textBaseline='middle';RN.forEach((s,k)=>{const a=k*Math.PI/6;g.save();g.translate(Math.sin(a)*690,-Math.cos(a)*690);g.rotate(a);g.fillText(s,0,0);g.restore()});
+  // moon phase window
+  g.fillStyle='#08102E';g.beginPath();g.arc(0,330,150,Math.PI,0);g.closePath();g.fill();g.fillStyle='#FFF4D0';g.beginPath();g.arc(-55,300,58,0,7);g.fill();g.fillStyle='#08102E';g.beginPath();g.arc(-30,290,52,0,7);g.fill();g.fillStyle='#FFF4D0';g.beginPath();g.arc(70,290,46,0,7);g.fill();g.strokeStyle='#F0C46A';g.lineWidth=8;g.beginPath();g.arc(0,330,150,Math.PI,0);g.closePath();g.stroke();
+  // centre rosette
+  for(let k=0;k<16;k++){g.save();g.rotate(k*Math.PI/8);g.fillStyle=k%2?'#D9A84A':'#F6D88A';g.beginPath();g.ellipse(0,-120,30,90,0,0,7);g.fill();g.restore()}g.fillStyle='#F6D88A';g.beginPath();g.arc(0,0,70,0,7);g.fill()}));
+ add(new THREE.CircleGeometry(5.0,128),new THREE.MeshPhysicalMaterial({map:ct,roughness:.25,clearcoat:1,emissive:new THREE.Color('#FFFFFF'),emissiveMap:ct,emissiveIntensity:.55}),0,0,0,cw);
+ // layered bezel
+ add(new THREE.TorusGeometry(5.05,.3,16,160),GOLD,0,0,.12,cw);add(new THREE.TorusGeometry(5.5,.14,10,160),brass,0,0,.1,cw);add(new THREE.TorusGeometry(5.85,.22,14,160),GOLD,0,0,.08,cw);
+ for(let k=0;k<48;k++){const a=k/48*Math.PI*2;add(new THREE.SphereGeometry(k%4?.09:.14,12,10),k%4?new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:.05,clearcoat:1,iridescence:1}):GOLD,Math.cos(a)*5.5,Math.sin(a)*5.5,.26,cw)}
+ const gemC=['#E8364E','#2A8AE8','#2AC88A','#B06AFF'];for(let k=0;k<12;k++){const a=k/12*Math.PI*2+Math.PI/2;const gm=add(new THREE.OctahedronGeometry(.24),new THREE.MeshPhysicalMaterial({color:gemC[k%4],roughness:0,clearcoat:1,emissive:new THREE.Color(gemC[k%4]),emissiveIntensity:.35}),Math.cos(a)*5.85,Math.sin(a)*5.85,.36,cw);gm.scale.set(1,1.3,.6);add(new THREE.TorusGeometry(.28,.05,8,24),GOLD,Math.cos(a)*5.85,Math.sin(a)*5.85,.32,cw)}
+ // ornate hands (extruded with openwork)
+ const hand=(len,wid)=>{const sh=new THREE.Shape();sh.moveTo(-wid*.35,-len*.18);sh.lineTo(wid*.35,-len*.18);sh.lineTo(wid*.25,len*.45);sh.quadraticCurveTo(wid*.9,len*.62,0,len*.8);sh.quadraticCurveTo(-wid*.9,len*.62,-wid*.25,len*.45);sh.closePath();const ho=new THREE.Path();ho.absarc(0,len*.62,wid*.22,0,Math.PI*2,true);sh.holes.push(ho);const tip=new THREE.Shape();tip.moveTo(-wid*.12,len*.78);tip.lineTo(wid*.12,len*.78);tip.lineTo(0,len);tip.closePath();return [new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:true,bevelSize:.02,bevelThickness:.02}),new THREE.ExtrudeGeometry(tip,{depth:.06,bevelEnabled:true,bevelSize:.02,bevelThickness:.02})]};
+ const [h1,h1t]=hand(3.0,.6);const hh=new THREE.Group();hh.position.z=.3;hh.rotation.z=-1.05;cw.add(hh);add(h1,GOLD,0,0,0,hh);add(h1t,GOLD,0,0,0,hh);
+ const [h2,h2t]=hand(4.3,.45);const mh=new THREE.Group();mh.position.z=.42;mh.rotation.z=.42;cw.add(mh);add(h2,GOLD,0,0,0,mh);add(h2t,GOLD,0,0,0,mh);
+ add(new THREE.CylinderGeometry(.36,.36,.2,32),GOLD,0,0,.55,cw).rotation.x=Math.PI/2;add(new THREE.OctahedronGeometry(.16),new THREE.MeshPhysicalMaterial({color:'#E8364E',roughness:0,clearcoat:1}),0,0,.7,cw)}
+// pendulum
+{const pd=new THREE.Group();pd.position.set(0,11,-17.2);/* 11-30：鐘擺上端對準大鐘正中心 */sc.add(pd);/* 11-30 陳老闆：鐘擺會擺但幅度小、垂直正擺；圓盤與 Logo 放大更明顯；不擋哈姆太郎，定位畫面內擺動 */
+ add(new THREE.CylinderGeometry(.07,.07,8.3,8),GOLD,0,-4.15,.05,pd);const BY=-8.45,BR=1.75;const bob=add(new THREE.CylinderGeometry(BR,BR,.25,48),brass,0,BY,0,pd);bob.rotation.x=Math.PI/2;add(new THREE.TorusGeometry(BR,.09,10,48),GOLD,0,BY,.15,pd);
+ {const lt2=new THREE.TextureLoader().load('official-logo.png');lt2.colorSpace=THREE.SRGBColorSpace;lt2.anisotropy=8;
+  add(new THREE.CircleGeometry(BR*.9,64),new THREE.MeshStandardMaterial({color:'#F2E4C4',metalness:.35,roughness:.35}),0,BY,.135,pd);
+  add(new THREE.CircleGeometry(BR*.82,64),new THREE.MeshBasicMaterial({map:lt2,transparent:true}),0,BY,.14,pd);
+  add(new THREE.TorusGeometry(BR*.92,.07,10,48),GOLD,0,BY,.16,pd);
+  const GC=['#FF4A7A','#4AB8FF','#7AE08A','#FFD24A','#C88AFF','#FFFFFF'];const gs=[];for(let k=0;k<14;k++){const a=k/14*Math.PI*2;const m=add(new THREE.OctahedronGeometry(.11,0),new THREE.MeshPhysicalMaterial({color:GC[k%6],roughness:0,clearcoat:1,emissive:new THREE.Color(GC[k%6]),emissiveIntensity:.3}),Math.cos(a)*BR*1.04,BY+Math.sin(a)*BR*1.04,.18,pd);m.scale.z=.6;gs.push(m)}
+  const pv=window.__tick;window.__tick=t=>{pv&&pv(t);pd.rotation.z=Math.sin(t*1.7)*.045;gs.forEach((m,k)=>{m.material.emissiveIntensity=.25+.5*Math.max(0,Math.sin(t*2.2+k*.9))})}}}
+// crystal chandelier
+{const ch=new THREE.Group();ch.position.set(-6.4,12.2,-5);sc.add(ch);for(const [r2,y] of[[2.4,0],[1.6,-.9],[.9,-1.7]]){add(new THREE.TorusGeometry(r2,.06,8,64),GOLD,0,y,0,ch).rotation.x=Math.PI/2;const n=Math.round(r2*8);for(let k=0;k<n;k++){const a=k/n*Math.PI*2;const d=add(new THREE.OctahedronGeometry(.11),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,clearcoat:1,iridescence:.8}),Math.cos(a)*r2,y-.3,Math.sin(a)*r2,ch);d.scale.y=2;add(new THREE.CylinderGeometry(.05,.05,.25,8),new THREE.MeshStandardMaterial({color:'#FFF4D0',emissive:new THREE.Color('#FFD27A'),emissiveIntensity:1.2}),Math.cos(a)*r2,y+.15,Math.sin(a)*r2,ch)}}
+ for(let k=0;k<20;k++)add(new THREE.TorusGeometry(.08,.025,6,10),GOLD,0,.4+k*.2,0,ch).rotation.y=k%2*Math.PI/2;const pl=new THREE.PointLight('#FFE6B0',40,25,1.6);pl.position.y=-1;ch.add(pl)}
+// brass armillary sphere on pedestal (left)
+{const ar=new THREE.Group();ar.position.set(-5.6,0,-4);sc.add(ar);add(new THREE.CylinderGeometry(.8,1.1,2.4,24),new THREE.MeshPhysicalMaterial({color:'#F2EAE0',roughness:.2,clearcoat:1}),0,1.2,0,ar);add(new THREE.TorusGeometry(.82,.06,8,32),GOLD,0,2.4,0,ar).rotation.x=Math.PI/2;
+ for(const [r2,rx,rz] of[[1.4,0,0],[1.4,Math.PI/2,0],[1.25,.6,.9],[1.1,-.4,-.6]]){const t=add(new THREE.TorusGeometry(r2,.045,8,64),GOLD,0,3.9,0,ar);t.rotation.set(rx,0,rz)}add(new THREE.SphereGeometry(.35,24,16),new THREE.MeshPhysicalMaterial({color:'#5AA8FF',roughness:.1,clearcoat:1,emissive:new THREE.Color('#2A68C0'),emissiveIntensity:.4}),0,3.9,0,ar)}
+// floating hourglasses
+for(const [x,y,z,s] of[[-4.6,5.2,-3,1],[5.4,6.4,-4,.8]]){const hg=new THREE.Group();hg.position.set(x,y,z);hg.rotation.z=(rn()-.5)*.4;hg.scale.setScalar(s);sc.add(hg);const pr=[[0,-1],[.5,-1],[.55,-.85],[.3,-.3],[.08,0],[.3,.3],[.55,.85],[.5,1],[0,1]].map(([a,b])=>new THREE.Vector2(a,b));add(new THREE.LatheGeometry(pr,32),new THREE.MeshPhysicalMaterial({color:'#E6F6FF',roughness:0,transmission:.85,thickness:.2,clearcoat:1}),0,0,0,hg);
+ add(new THREE.ConeGeometry(.38,.5,24),new THREE.MeshStandardMaterial({color:'#FFD27A',emissive:new THREE.Color('#C9963C'),emissiveIntensity:.4}),0,.42,0,hg).rotation.x=Math.PI;add(new THREE.ConeGeometry(.42,.4,24),new THREE.MeshStandardMaterial({color:'#FFD27A',emissive:new THREE.Color('#C9963C'),emissiveIntensity:.4}),0,-.78,0,hg);
+ for(const yy of[-1.05,1.05])add(new THREE.CylinderGeometry(.66,.66,.12,24),GOLD,0,yy,0,hg);for(let k=0;k<3;k++){const a=k/3*Math.PI*2;add(new THREE.CylinderGeometry(.035,.035,2.1,8),GOLD,Math.cos(a)*.6,0,Math.sin(a)*.6,hg)}}
+// chains
+for(const x of[-7,7]){for(let k=0;k<30;k++){add(new THREE.TorusGeometry(.12,.035,6,12),steel,x,26-k*.38,-10).rotation.y=k%2*Math.PI/2}}
+// sparks / dust
+
+// MYSTERY + LUXURY: rune rings orbiting the clock
+{const rt=T(cvs(1024,1024,(g,w,h)=>{g.translate(w/2,h/2);g.strokeStyle='#FFE08A';g.fillStyle='#FFE08A';g.lineWidth=6;g.beginPath();g.arc(0,0,500,0,7);g.stroke();g.lineWidth=2;g.beginPath();g.arc(0,0,470,0,7);g.stroke();g.lineWidth=4;for(let k=0;k<36;k++){g.save();g.rotate(k*Math.PI/18);g.translate(0,-485);g.beginPath();const t=k%4;if(t==0)g.arc(0,0,8,0,7);else if(t==1){g.moveTo(-7,7);g.lineTo(0,-9);g.lineTo(7,7);g.closePath()}else if(t==2){g.moveTo(0,-10);g.lineTo(0,10);g.moveTo(-8,0);g.lineTo(8,0)}else g.rect(-6,-6,12,12);g.stroke();g.restore()}}));
+ for(const [r2,rx,ry,c] of[[6.2,.25,.1,'#FFE08A'],[6.9,-.2,.35,'#B8A0FF']]){const m=new THREE.Mesh(new THREE.PlaneGeometry(r2*2,r2*2),new THREE.MeshBasicMaterial({map:rt,color:c,transparent:true,depthWrite:false,side:THREE.DoubleSide}));m.position.set(0,11.6,-17.2);m.rotation.set(rx,ry,0);sc.add(m)}}
+// gothic arched windows with starry night & moon beams (crisp)
+for(const sx of[-1,1]){const x=sx*10.5,z=-9;const wt=T(cvs(256,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0A1040');gr.addColorStop(1,'#3A2A8A');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let i=0;i<120;i++){g.fillStyle=`rgba(255,244,210,${.4+rn()*.6})`;g.beginPath();g.arc(rn()*w,rn()*h,.6+rn()*1.8,0,7);g.fill()}g.fillStyle='#FFF4D0';g.beginPath();g.arc(w*.6,h*.25,26,0,7);g.fill();g.strokeStyle='#C9963C';g.lineWidth=6;g.beginPath();g.moveTo(w/2,0);g.lineTo(w/2,h);g.moveTo(0,h*.55);g.lineTo(w,h*.55);g.stroke()}));
+ const sh=new THREE.Shape();sh.moveTo(-1.4,0);sh.lineTo(-1.4,3.6);sh.quadraticCurveTo(-1.4,5.4,0,6.2);sh.quadraticCurveTo(1.4,5.4,1.4,3.6);sh.lineTo(1.4,0);sh.closePath();const gg=new THREE.ShapeGeometry(sh,16);const U=gg.attributes.uv,Q=gg.attributes.position;for(let i=0;i<Q.count;i++)U.setXY(i,(Q.getX(i)+1.4)/2.8,Q.getY(i)/6.2);const m=add(gg,new THREE.MeshBasicMaterial({map:wt}),x,6,z);m.rotation.y=-sx*.9;const fr=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sh.getPoints(40).map(p=>new THREE.Vector3(p.x,p.y,0))),80,.1,8,true),GOLD);fr.position.set(x,6,z);fr.rotation.y=-sx*.9;sc.add(fr);
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.6,1.8,12,16,1,true),new THREE.MeshBasicMaterial({color:'#C8D8FF',transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));beam.position.set(x*.55,4,z+3);beam.rotation.z=sx*.9;beam.rotation.x=.3;sc.add(beam)}
+// levitating crystal orbs in gold cages
+for(const [x,y,z,c] of[[-4.6,9.6,-6,'#B8A0FF'],[5.2,10.4,-7,'#9FE8FF'],[-1.6,13.6,-10,'#FFB8E0']]){add(new THREE.SphereGeometry(.42,24,18),new THREE.MeshPhysicalMaterial({color:c,roughness:0,clearcoat:1,emissive:new THREE.Color(c),emissiveIntensity:.8}),x,y,z);for(let k=0;k<4;k++){const r=add(new THREE.TorusGeometry(.62,.035,8,40),GOLD,x,y,z);r.rotation.set(Math.PI/2,0,k*Math.PI/4)}add(new THREE.TorusGeometry(.62,.035,8,40),GOLD,x,y,z).rotation.x=Math.PI/2;const pl=new THREE.PointLight(c,10,8,1.6);pl.position.set(x,y,z);sc.add(pl)}
+// glowing constellation lines drifting in the air
+{const pts=[[-7,13,-12],[-5,15,-13],[-2.6,14.2,-13],[-1,16,-14]];sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color:'#FFE6A0'})));for(const p of pts)add(new THREE.OctahedronGeometry(.16),new THREE.MeshBasicMaterial({color:'#FFF6D0'}),...p).scale.y=1.6;
+ const p2=[[3,15.6,-13],[5.4,14,-12],[7,15.8,-12],[8.4,13.6,-11]];sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(p2.map(p=>new THREE.Vector3(...p))),new THREE.LineBasicMaterial({color:'#C8B8FF'})));for(const p of p2)add(new THREE.OctahedronGeometry(.16),new THREE.MeshBasicMaterial({color:'#FFFFFF'}),...p).scale.y=1.6}
+
+/* 11-28 晚 陳老闆：齒輪鐘塔周圍升級（胡桃木金框牆、黃銅管風琴、水晶吊燈、玻璃星空穹頂、會轉的齒輪） */
+{const AN=(window.__mgAnims=window.__mgAnims||[]);
+ const pipeM=new THREE.MeshPhysicalMaterial({color:'#D8AE5A',metalness:1,roughness:.22,clearcoat:.6});
+ for(const sx of[-1,1]){const g=new THREE.Group();const a=sx*.62;g.position.set(Math.sin(a)*14.2,0,-4-Math.cos(a)*14.2);g.lookAt(0,0,-4);sc.add(g);
+  add(new THREE.BoxGeometry(6.4,2.2,1.4),new THREE.MeshPhysicalMaterial({color:'#3A2018',roughness:.35,clearcoat:.8}),0,1.1,0,g);add(new THREE.BoxGeometry(6.6,.16,1.6),GOLD,0,2.25,0,g);
+  for(let i=0;i<15;i++){const h=3+Math.sin(i/14*Math.PI)*5.5;const x=-3+i*.43;add(new THREE.CylinderGeometry(.17,.17,h,18),pipeM,x,2.3+h/2,.2,g);add(new THREE.ConeGeometry(.17,.3,18),pipeM,x,2.3+h+.15,.2,g);add(new THREE.BoxGeometry(.2,.06,.04),new THREE.MeshBasicMaterial({color:'#1A0C08'}),x,2.9,.38,g)}
+  add(new THREE.TorusGeometry(1.0,.08,10,48),GOLD,0,9.6,.3,g);add(new THREE.CircleGeometry(.95,48),new THREE.MeshPhysicalMaterial({color:'#0E1A4A',roughness:.2,clearcoat:1,emissive:new THREE.Color('#1A2A7A'),emissiveIntensity:.5}),0,9.6,.28,g);
+  const hd=add(new THREE.BoxGeometry(.06,.75,.04),GOLD,0,9.6,.34,g);hd.geometry.translate(0,.32,0);AN.push(t=>{hd.rotation.z=-t*.6*sx})}
+ /* 玻璃星空穹頂 */
+ {const dt=T(cvs(1024,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0A0E30');gr.addColorStop(1,'#2A1E5A');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.fillStyle=`rgba(255,244,210,${.3+rn()*.7})`;g.beginPath();g.arc(rn()*w,rn()*h,.5+rn()*1.6,0,7);g.fill()}}));
+  add(new THREE.SphereGeometry(15.9,64,24,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({map:dt,side:THREE.BackSide}),0,26,-4);
+  for(let k=0;k<16;k++){const rib=add(new THREE.TorusGeometry(15.85,.12,6,48,Math.PI/2),GOLD,0,26,-4);rib.rotation.set(0,k/16*Math.PI*2,Math.PI/2)}}
+ /* 兩盞大型水晶吊燈 */
+ for(const [x,y,z] of[[6.4,13.4,-6],[0,17,-9]]){const ch=new THREE.Group();ch.position.set(x,y,z);sc.add(ch);for(const [r2,yy] of[[2.2,0],[1.5,-.8],[.8,-1.5]]){add(new THREE.TorusGeometry(r2,.06,8,64),GOLD,0,yy,0,ch).rotation.x=Math.PI/2;const n=Math.round(r2*8);for(let k=0;k<n;k++){const a=k/n*Math.PI*2;add(new THREE.OctahedronGeometry(.11),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,transmission:.6,clearcoat:1,emissive:new THREE.Color('#FFE6B0'),emissiveIntensity:.5}),Math.cos(a)*r2,yy-.25,Math.sin(a)*r2,ch).scale.y=1.8;add(new THREE.CylinderGeometry(.04,.04,.22,8),new THREE.MeshBasicMaterial({color:'#FFF6E0'}),Math.cos(a)*r2,yy+.15,Math.sin(a)*r2,ch)}}for(let k=0;k<16;k++)add(new THREE.TorusGeometry(.08,.025,6,10),GOLD,0,.4+k*.2,0,ch).rotation.y=k%2*Math.PI/2;const pl=new THREE.PointLight('#FFE6B0',30,22,1.6);pl.position.y=-1;ch.add(pl)}
+ /* 地面金色星座圈（細線，貼地不閃） */
+ {const rm=new THREE.MeshStandardMaterial({color:'#D8B060',metalness:.9,roughness:.25,polygonOffset:true,polygonOffsetFactor:-2});for(const r2 of[6,6.15,10,10.12]){const m=add(new THREE.RingGeometry(r2,r2+.08,128),rm,0,.01,-4);m.rotation.x=-Math.PI/2}}
+}
+/* ===== 11-29 齒輪鐘塔加強：大鐘中央德威陽 Logo、鐘頂金色皇冠飾、鐘框一圈金色卷草；奇幻亮點：鐘頂機關小門打開，金色機械小鳥飛出繞一圈再回去 ===== */
+{const AN=(window.__mgAnims=window.__mgAnims||[]);const cw=new THREE.Group();cw.position.set(0,11.0,-17.6);sc.add(cw);
+ const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;const lg=new THREE.Mesh(new THREE.CircleGeometry(1.35,64),new THREE.MeshBasicMaterial({map:lt}));lg.position.z=.18;lg.visible=false;/* 11-30：大鐘中央 Logo 會被指針擋，移到鐘擺 */
+ for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const sc2=add(new THREE.TorusGeometry(.32,.06,8,16,Math.PI*1.3),GOLD,Math.cos(a)*6.25,Math.sin(a)*6.25,.05,cw);sc2.rotation.z=a+Math.PI/2}
+ const cr=new THREE.Group();cr.position.set(0,6.4,.1);cw.add(cr);add(new THREE.CylinderGeometry(1.6,1.9,.4,32,1,false,0,Math.PI),GOLD,0,0,0,cr).rotation.set(Math.PI/2,0,Math.PI/2);
+ for(let k=0;k<5;k++){const x=(k-2)*.7;add(new THREE.ConeGeometry(.16,.7+(k===2?.5:0),12),GOLD,x,.55+(k===2?.25:0),0,cr);add(new THREE.OctahedronGeometry(.13),new THREE.MeshPhysicalMaterial({color:['#E8364E','#2A8AE8','#2AC88A','#2A8AE8','#E8364E'][k],roughness:0,clearcoat:1}),x,1.0+(k===2?.5:0),.05,cr)}
+ add(new THREE.TorusGeometry(.62,.07,8,24,Math.PI),GOLD,0,-.2,.25,cr);const dL=new THREE.Group(),dR=new THREE.Group();dL.position.set(-.55,-.2,.24);dR.position.set(.55,-.2,.24);cr.add(dL,dR);
+ const dm=new THREE.MeshPhysicalMaterial({color:'#F6DFA0',metalness:.8,roughness:.25});const dpL=new THREE.Mesh(new THREE.BoxGeometry(.55,.62,.05),dm);dpL.position.set(.275,.31,0);dL.add(dpL);const dpR=new THREE.Mesh(new THREE.BoxGeometry(.55,.62,.05),dm);dpR.position.set(-.275,.31,0);dR.add(dpR);
+ const bird=new THREE.Group();bird.scale.setScalar(1.4);sc.add(bird);const bm=new THREE.MeshPhysicalMaterial({color:'#F2C860',metalness:1,roughness:.18,clearcoat:.8});
+ const bb=new THREE.Mesh(new THREE.SphereGeometry(.32,20,14),bm);bb.scale.set(1.4,.9,.9);bird.add(bb);const bh=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),bm);bh.position.set(.42,.18,0);bird.add(bh);const bk=new THREE.Mesh(new THREE.ConeGeometry(.07,.22,8),new THREE.MeshPhysicalMaterial({color:'#E8364E',roughness:.2}));bk.position.set(.66,.16,0);bk.rotation.z=-Math.PI/2;bird.add(bk);
+ for(const sz of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),new THREE.MeshPhysicalMaterial({color:'#2A8AE8',roughness:0,clearcoat:1}));e.position.set(.55,.24,sz*.14);bird.add(e)}
+ const gt=new THREE.Mesh(new THREE.TorusGeometry(.12,.035,6,12),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',metalness:1,roughness:.2}));gt.position.set(0,.05,.3);bird.add(gt);
+ const tail=new THREE.Group();tail.position.set(-.42,.05,0);bird.add(tail);for(let k=0;k<5;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.5,.03,.12),bm);f.position.set(-.25,0,0);f.rotation.y=(k-2)*.25;tail.add(f)}
+ const wings=[];for(const sz of[-1,1]){const w=new THREE.Group();w.position.set(0,.15,sz*.2);bird.add(w);for(let k=0;k<4;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.18,.03,.7-k*.12),bm);f.position.set(-.08*k,0,sz*(.35-k*.06));w.add(f)}wings.push([w,sz])}
+ const home=new THREE.Vector3(0,17.2,-17.2);const P2=k=>{const a=k*Math.PI*2;return new THREE.Vector3(Math.sin(a)*5.2,15.2+Math.sin(a*2)*1.2,-15.5+(1-Math.cos(a))*3.2)};
+ AN.push(t=>{const CY=12,u=(t%CY)/CY;let open=0,p=home.clone(),yaw=0,fl=0;
+  if(u<.1){open=u/.1}else if(u<.85){open=1;const k=(u-.1)/.75;p=P2(k);const q=P2(k+.01);yaw=Math.atan2(-(q.z-p.z),q.x-p.x);fl=1;const e=Math.max(0,Math.min(1,k/.08,(1-k)/.08));p.lerp(home,1-e)}else{open=Math.max(0,1-(u-.85)/.1)}
+  dL.rotation.y=-open*1.5;dR.rotation.y=open*1.5;bird.position.copy(p);bird.rotation.y=yaw;bird.visible=u>.06&&u<.9;wings.forEach(([w,sz])=>{w.rotation.x=sz*Math.sin(t*14)*.6*fl});tail.rotation.z=Math.sin(t*3)*.15})}
+
+/* ===== 11-29 晚 陳老闆：地板 A 巨型鐘面＋B 透明地窗（看得到下面金色齒輪在轉） ===== */
+{const AN2=(window.__mgAnims=window.__mgAnims||[]);const HX=3.4,HZ=-3,CR=7.2;
+ const ft=T(cvs(2048,2048,(g,w,h)=>{g.translate(w/2,h/2);const S=w/2;const bg=g.createRadialGradient(0,0,S*.1,0,0,S);bg.addColorStop(0,'#FFFBF2');bg.addColorStop(.75,'#F6EAD6');bg.addColorStop(1,'#E8D2AE');g.fillStyle=bg;g.beginPath();g.arc(0,0,S,0,7);g.fill();
+  const ring=(r,lw,c)=>{g.strokeStyle=c;g.lineWidth=lw;g.beginPath();g.arc(0,0,r,0,7);g.stroke()};
+  // 外圈深藍琺瑯帶
+  g.fillStyle='#1E2E6A';g.beginPath();g.arc(0,0,S*.97,0,7);g.arc(0,0,S*.78,0,7,true);g.fill();
+  ring(S*.985,16,'#D9AE5A');ring(S*.965,4,'#F2D488');ring(S*.785,8,'#D9AE5A');ring(S*.765,3,'#F2D488');ring(S*.42,5,'#D9AE5A');ring(S*.4,2,'#E8C878');
+  // 刻度
+  for(let k=0;k<60;k++){const a=k/60*Math.PI*2;const big=k%5===0;g.save();g.rotate(a);g.fillStyle=big?'#F2D488':'#C8B07A';if(big)g.fillRect(-6,-S*.96,12,S*.06);else g.fillRect(-2.5,-S*.95,5,S*.03);g.restore()}
+  // 羅馬數字
+  const RN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];g.fillStyle='#F2D488';g.font='700 118px "Noto Serif CJK TC","Noto Serif",serif';g.textAlign='center';g.textBaseline='middle';
+  RN.forEach((t,k)=>{const a=k/12*Math.PI*2;g.save();g.rotate(a);g.translate(0,-S*.875);g.fillText(t,0,0);g.restore()});
+  // 內圈太陽紋
+  for(let k=0;k<72;k++){const a=k/72*Math.PI*2;g.strokeStyle=k%2?'rgba(201,150,60,.28)':'rgba(201,150,60,.14)';g.lineWidth=k%2?3:6;g.beginPath();g.moveTo(Math.cos(a)*S*.43,Math.sin(a)*S*.43);g.lineTo(Math.cos(a)*S*.74,Math.sin(a)*S*.74);g.stroke()}
+  // 四方位金色星芒
+  g.fillStyle='#D9AE5A';for(let k=0;k<12;k++){const a=k/12*Math.PI*2;g.save();g.rotate(a);g.translate(0,-S*.6);g.beginPath();for(let j=0;j<8;j++){const b=j*Math.PI/4,r=j%2?7:22;g.lineTo(Math.cos(b)*r,Math.sin(b)*r)}g.fill();g.restore()}
+ }));
+ const fg=new THREE.CircleGeometry(CR,128);fg.rotateX(-Math.PI/2);const face=new THREE.Mesh(fg,new THREE.MeshPhysicalMaterial({map:ft,roughness:.3,metalness:.05,clearcoat:.7,clearcoatRoughness:.2}));face.position.set(HX,.02,HZ);sc.add(face);
+ const rim=add(new THREE.TorusGeometry(CR+.05,.09,10,160),GOLD,HX,.05,HZ);rim.rotation.x=Math.PI/2;
+ // 兩根鏤空金指針（平躺在地板上慢慢轉）
+ const hand=(len,wid)=>{const sh=new THREE.Shape();sh.moveTo(-wid*.35,-len*.12);sh.lineTo(-wid,len*.1);sh.lineTo(-wid*.35,len*.55);sh.lineTo(-wid*.9,len*.72);sh.lineTo(0,len);sh.lineTo(wid*.9,len*.72);sh.lineTo(wid*.35,len*.55);sh.lineTo(wid,len*.1);sh.lineTo(wid*.35,-len*.12);sh.lineTo(-wid*.35,-len*.12);
+  const hl=new THREE.Path();hl.absellipse(0,len*.3,wid*.42,len*.12,0,Math.PI*2,true);sh.holes.push(hl);const gg=new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelSize:.015,bevelThickness:.015,bevelSegments:1});gg.rotateX(-Math.PI/2);const m=new THREE.Mesh(gg,GOLD);const p=new THREE.Group();p.position.set(HX,.06,HZ);p.add(m);sc.add(p);return p};
+ const hh=hand(CR*.55,.5),mh=hand(CR*.8,.34);AN2.push(t=>{mh.rotation.y=-t*.12-1.1;hh.rotation.y=-t*.01-2.4});
+ // 透明地窗：深色機芯井＋層層金色齒輪在轉＋玻璃＋黃銅框
+ const WIN=[[-6.2,-1.2,1.7],[-3.4,4.6,1.4],[9.6,4.8,1.5],[-7.6,-8.6,1.5]];
+ const glass=new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,metalness:0,transmission:.92,thickness:.2,clearcoat:1,transparent:true,opacity:.35,envMapIntensity:1.4});
+ WIN.forEach(([x,z,R],i)=>{const well=add(new THREE.CircleGeometry(R,64),new THREE.MeshStandardMaterial({color:'#1A1210',roughness:.8}),x,.015,z);well.rotation.x=-Math.PI/2;
+  const lit=new THREE.PointLight('#FFC870',2.2,R*2.2,1.6);lit.position.set(x,.5,z);sc.add(lit);
+  const GS=[[0,0,R*.55,16,brass],[R*.55,R*.32,R*.36,12,copper],[-R*.5,-R*.3,R*.32,10,brass],[R*.1,-R*.62,R*.24,9,steel]];
+  GS.forEach(([gx,gz,gr,tt,mm],j)=>{const g=gear(gr,tt,.08,mm);g.rotation.x=-Math.PI/2;g.position.set(x+gx,.03+j*.012,z+gz);g.scale.z=.6;sc.add(g);const sp=(j%2?1:-1)*.6/gr;AN2.push(t=>{g.rotation.z=t*sp+i})});
+  const gl=add(new THREE.CircleGeometry(R,64),glass,x,.16,z);gl.rotation.x=-Math.PI/2;
+  const fr=add(new THREE.TorusGeometry(R,.11,10,72),GOLD,x,.13,z);fr.rotation.x=Math.PI/2;
+  for(let k=0;k<12;k++){const a=k/12*Math.PI*2;add(new THREE.SphereGeometry(.05,8,6),GOLD,x+Math.cos(a)*R,.22,z+Math.sin(a)*R)}
+ });
+}
+// velvet drapes with gold tassels at sides
+for(const sx of[-1,1]){const cg=new THREE.PlaneGeometry(2.4,12,20,1);const Q=cg.attributes.position;for(let i=0;i<Q.count;i++)Q.setZ(i,Math.sin(Q.getX(i)*7)*.18);cg.computeVertexNormals();const c=add(cg,new THREE.MeshPhysicalMaterial({color:'#6A1E28',roughness:.6,sheen:1,sheenColor:new THREE.Color('#E8A870'),side:THREE.DoubleSide}),sx*8.2,8,-12.5);c.rotation.y=-sx*.5;add(new THREE.TorusGeometry(.4,.08,8,20),GOLD,sx*7.8,6,-12.2);add(new THREE.ConeGeometry(.18,.6,12),GOLD,sx*7.8,5.3,-12.1)}
+// platform gear under Hamtaro
+{const pg=gear(1.6,18,.3,brass);pg.rotation.x=-Math.PI/2;pg.position.set(3.4,3.0,-3);sc.add(pg);const top=add(new THREE.CylinderGeometry(1.15,1.15,.08,40),new THREE.MeshStandardMaterial({color:'#2A1A12',roughness:.6}),3.4,3.35,-3);for(let k=0;k<3;k++){const a=k/3*Math.PI*2+.5;for(let j=0;j<14;j++)add(new THREE.TorusGeometry(.08,.025,6,10),steel,3.4+Math.cos(a)*1.3,3.45+j*.25,-3+Math.sin(a)*1.3).rotation.y=j%2*Math.PI/2}}
+const HM=L.hamtaro();HM.name='wyHam';HM.position.set(3.4,3.38,-3);HM.scale.setScalar(1.2);sc.add(HM);
+const cam=new THREE.PerspectiveCamera(56,W/H,.3,200);cam.position.set(0,4.6,10.5);cam.lookAt(0,5.2,-10);
+HM.rotation.order='YXZ';HM.rotation.y=Math.atan2(cam.position.x-3.4,cam.position.z+3);HM.rotation.x=-.18;
+/* 11-27 進場鏡頭與自然動態 */const F=__FX(sc);F.fallSparkle(22,[-6,6],[-8,6],[1,10],'#FFE8A0',13);window.__C3=THREE.CatmullRomCurve3;cam.userData.look=[0,5.2,-10];window.__mgPath={keys:[[[-1.5,4.4,-5.5],[0,4.9,-17.2]],[[-1.4,4.2,-7],[0,4.7,-17.2]],[[-1,3.6,-10.8],[0,3.6,-17.2]],[[-6.5,7,-6],[0,4,-13]],[[-3.5,8.5,8],[1,4.5,-10]]],dur:11};window.__mgRun(r,sc,cam);
+</script></body></html>

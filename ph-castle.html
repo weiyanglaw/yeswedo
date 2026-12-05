@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>德威陽城堡｜飛艇登船證</title>
 <style>
@@ -48,7 +48,7 @@
   <div class="hud"><img src="ph-castle-logo.png" alt=""><div><div style="font-weight:700">德威陽城堡</div><div style="font-size:12px;opacity:.85">飛艇登船證</div></div></div>
   <div class="hint" id="hint">點一下相機就拍照</div>
   <button class="btn" id="shoot">拍照</button>
-  <div id="pick"><p>飛艇到了！要飛去哪裡？<br><small style="font-size:13px;color:#5a5040">選一個城市，就會拍成你的登船紀念照</small></p><div class="row"><button class="btn" data-c="TPE">台北</button><button class="btn" data-c="NYC">紐約</button><button class="btn" data-c="TYO">東京</button></div></div>
+  <div id="pick"><p>德威陽號到了！要飛去哪裡？<br><small style="font-size:13px;color:#5a5040">選一個城市，就會拍成你的登船紀念照</small></p><div class="row"><button class="btn" data-c="TPE">台北</button><button class="btn" data-c="NYC">紐約</button><button class="btn" data-c="TYO">東京</button></div></div>
   <div id="flash"></div>
 </div>
 <div id="card"><img id="pass" alt="登船證"><small>手機長按圖片即可儲存或分享</small><button class="btn" id="closeCard">收下登船證</button></div>
@@ -60,17 +60,9 @@ const NAMES=['收據比錢還多','合約看三遍的人','截圖存證大魔王
 const logo=new Image();logo.src='ph-castle-logo.png';const bg=$('#bg');const me=$('#me');
 // 飛艇（深藍艇身、金色環帶、Logo、吊艙）
 const sc=$('#ship'),sg=sc.getContext('2d');
-function drawShip(){sg.clearRect(0,0,560,300);
-  const gr=sg.createLinearGradient(0,30,0,210);gr.addColorStop(0,'#3B53A0');gr.addColorStop(1,'#1F2E5C');
-  sg.fillStyle=gr;sg.beginPath();sg.ellipse(280,120,240,92,0,0,Math.PI*2);sg.fill();
-  sg.fillStyle='rgba(255,255,255,.18)';sg.beginPath();sg.ellipse(250,82,170,26,0,0,Math.PI*2);sg.fill();
-  sg.strokeStyle='#E6C27A';sg.lineWidth=7;for(const x of[150,410]){sg.beginPath();sg.ellipse(x,120,14,88,0,0,Math.PI*2);sg.stroke()}
-  sg.fillStyle='#1F2E5C';sg.beginPath();sg.moveTo(42,120);sg.lineTo(0,62);sg.lineTo(14,120);sg.lineTo(0,178);sg.closePath();sg.fill();sg.strokeStyle='#E6C27A';sg.lineWidth=4;sg.stroke();
-  sg.fillStyle='#F6DC9A';sg.beginPath();sg.arc(280,120,58,0,7);sg.fill();sg.fillStyle='#1F2E5C';sg.beginPath();sg.arc(280,120,52,0,7);sg.fill();
-  if(logo.complete&&logo.naturalWidth){const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.drawImage(logo,0,0,96,96);g.globalCompositeOperation='source-in';g.fillStyle='#F6DC9A';g.fillRect(0,0,96,96);sg.drawImage(c,232,72)}
-  sg.fillStyle='#F6DC9A';sg.beginPath();sg.roundRect(220,214,120,40,14);sg.fill();sg.fillStyle='#1F2E5C';sg.beginPath();sg.roundRect(228,220,104,28,10);sg.fill();
-  sg.fillStyle='#FFE6A8';for(let k=0;k<4;k++){sg.beginPath();sg.roundRect(236+k*25,226,17,16,4);sg.fill()}
-  sg.strokeStyle='#B98C3A';sg.lineWidth=3;sg.beginPath();sg.moveTo(240,206);sg.lineTo(244,216);sg.moveTo(320,206);sg.lineTo(316,216);sg.stroke()}
+const shipImg=new Image();shipImg.src='ph-blimp.webp?v=542';/* v542 德威陽號新外型（跟島上飛艇同一個模型） */
+function drawShip(){sg.clearRect(0,0,560,300);if(shipImg.complete&&shipImg.naturalWidth)sg.drawImage(shipImg,0,0,560,300)}
+shipImg.onload=drawShip;
 logo.onload=()=>{drawShip();drawCam()};drawShip();
 // 動森風金色相機腳架（拍照點）
 function drawCam(){const c=$('#cam'),g=c.getContext('2d');g.clearRect(0,0,200,260);g.strokeStyle='#B98C3A';g.lineWidth=10;g.lineCap='round';
@@ -90,7 +82,7 @@ const DOCK=[28,9.5];
 // 走到拍照點
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='喀嚓！';setTimeout(shoot,550)};
-function shoot(){$('#bub').classList.remove('on');idle=false;$('#hint').textContent='飛艇正在停靠城堡…';
+function shoot(){$('#bub').classList.remove('on');idle=false;$('#hint').textContent='德威陽號正在停靠城堡…';
   const cur=[parseFloat(sc.style.left)||110,parseFloat(sc.style.top)||4];
   flyShip(cur,DOCK,1300,()=>{$('#mast').style.opacity=1;$('#hint').style.display='none';$('#pick').style.display='block'})}
 const CITY={TPE:['台北','TAIPEI'],NYC:['紐約','NEW YORK'],TYO:['東京','TOKYO']};
@@ -151,23 +143,23 @@ function cityScene(g,code,x,y,w,h){const sky={TPE:['#FF9FB0','#FFD3A0','#FFF0D0'
     for(const [tx,r] of [[x+w*.08,46],[x+w*.42,36]]){g.fillStyle='#8A5A44';g.fillRect(tx-3,base-h*.12,6,h*.12);g.fillStyle='#F7B7C9';for(const [a,b,c] of [[0,0,1],[-.6,.3,.75],[.6,.25,.8],[0,-.5,.7]]){g.beginPath();g.arc(tx+a*r,base-h*.16+b*r,r*c*.7,0,7);g.fill()}}
     g.fillStyle='#F9C5D5';for(let k=0;k<26;k++){g.beginPath();g.ellipse(x+((k*71)%w),y+((k*113)%(h*.7)),4,2.5,k,0,7);g.fill()}}
   g.fillStyle='rgba(255,255,255,.78)';g.fillRect(x,base,w,h-base+y);}
-function makePass(code){const W=1200,H=620,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+function makePass(code){try{const u=JSON.parse(localStorage.getItem('wyCities')||'[]');if(!u.includes(code)){u.push(code);localStorage.setItem('wyCities',JSON.stringify(u))}}catch(e){}/* v542 登船證選過的城市，解鎖相框城市背景 */const W=1200,H=620,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   // 底卡
   g.fillStyle='#FFFBF2';g.beginPath();g.roundRect(0,0,W,H,36);g.fill();
   g.fillStyle='#1F2E5C';g.beginPath();g.roundRect(0,0,W,110,{upperLeft:36,upperRight:36,lowerLeft:0,lowerRight:0});g.fill();
   g.strokeStyle='#E6C27A';g.lineWidth=6;g.beginPath();g.roundRect(10,10,W-20,H-20,30);g.stroke();
   if(logo.naturalWidth){const lc=document.createElement('canvas');lc.width=lc.height=84;const lg=lc.getContext('2d');lg.drawImage(logo,0,0,84,84);lg.globalCompositeOperation='source-in';lg.fillStyle='#F6DC9A';lg.fillRect(0,0,84,84);g.drawImage(lc,34,14)}
-  g.fillStyle='#F6DC9A';g.font='700 40px "Noto Serif TC","Songti TC",serif';g.textBaseline='middle';g.fillText('德威陽飛艇　登船證',134,46);g.font='600 22px Georgia,serif';g.fillText('WEI & YANG AIRSHIP · BOARDING PASS',136,86);
+  g.fillStyle='#F6DC9A';g.font='700 40px "Noto Serif TC","Songti TC",serif';g.textBaseline='middle';g.fillText('德威陽號　登船證',134,46);g.font='600 22px Georgia,serif';g.fillText('THE WEIYANG · BOARDING PASS',136,86);
   // 照片：目的地的城市風景（每個城市都不一樣）＋飛艇＋人物，左上角小圓圖是出發的德威陽城堡
   const px=40,py=140,pw=420,ph=430;g.save();g.beginPath();g.roundRect(px,py,pw,ph,22);g.clip();cityScene(g,code,px,py,pw,ph);
-  g.drawImage(sc,px+pw*.03,py+ph*.05,pw*.46,pw*.46*300/560);
+  g.drawImage(sc,px+pw*.12,py+ph*.22,pw*.44,pw*.42*300/560);
   const mw=pw*.52;g.drawImage(me,px+pw*.3-mw/2,py+ph-mw*1.0,mw,mw);
   { const r=46,cx=px+pw-r-14,cy=py+r+14;g.save();g.beginPath();g.arc(cx,cy,r,0,7);g.clip();const iw=bg.naturalWidth,ih=bg.naturalHeight;g.drawImage(bg,iw*.05,ih*.08,iw*.9,iw*.9,cx-r,cy-r,r*2,r*2);g.restore();g.strokeStyle='#E6C27A';g.lineWidth=5;g.beginPath();g.arc(cx,cy,r,0,7);g.stroke();g.fillStyle='#1F2E5C';g.beginPath();g.roundRect(cx-44,cy+r-6,88,26,10);g.fill();g.fillStyle='#F6DC9A';g.font='700 15px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText('出發地',cx,cy+r+8);g.textAlign='left' }
   g.restore();
   g.strokeStyle='#E6C27A';g.lineWidth=5;g.beginPath();g.roundRect(px,py,pw,ph,22);g.stroke();
   // 欄位
   const X=500;const lab=(t,x,y)=>{g.fillStyle='#8A7A5C';g.font='500 20px "Noto Sans TC",sans-serif';g.fillText(t,x,y)};const val=(t,x,y,s=40)=>{g.fillStyle='#1F2E5C';g.font=`700 ${s}px "Noto Sans TC",sans-serif`;g.fillText(t,x,y)};
-  lab('旅客 PASSENGER',X,168);val(MYNAME,X,212,36);
+  lab('旅客 PASSENGER',X,168);val(MYNAME,X,212,36);g.fillStyle='#B98C3A';g.font='700 26px "Noto Sans TC",sans-serif';g.fillText('歡迎搭乘德威陽號',X+330,212);
   lab('出發 FROM',X,276);val('德威陽城堡',X,322,38);g.fillStyle='#8A7A5C';g.font='600 20px Georgia,serif';g.fillText('WEIYANG CASTLE',X,356);
   g.fillStyle='#E6C27A';g.font='700 46px Georgia,serif';g.fillText('→',X+262,322);
   lab('目的地 TO',X+330,276);val(CITY[code][0],X+330,322,38);g.fillStyle='#8A7A5C';g.font='600 20px Georgia,serif';g.fillText(CITY[code][1],X+330,356);
@@ -191,13 +183,13 @@ $('#goNext').onclick=()=>{$('#done').style.display='none';$('#hint').textContent
 document.getElementById('wyBack').onclick=()=>post({t:'close'});setTimeout(()=>{const sp=document.getElementById('spot');if(sp)sp.click()},700);
 const pass=document.getElementById('pass');let last='';
 new MutationObserver(()=>{if(pass.src&&pass.src!==last&&pass.src.startsWith('data:')){last=pass.src;post({t:'photo',src:pass.src})}}).observe(pass,{attributes:true,attributeFilter:['src']});
-const card=document.getElementById('card'),cb=document.getElementById('closeCard');const sm=card.querySelector('small');if(sm)sm.textContent='已自動收進選單裡的紀念相簿';
+const card=document.getElementById('card'),cb=document.getElementById('closeCard');const sm=card.querySelector('small');
 const row=document.createElement('div');row.id='wyAct';const sv=document.createElement('button');sv.className='btn';sv.textContent='存到手機';const sh=document.createElement('button');sh.className='btn';sh.textContent='分享';
-cb.textContent='繼續逛';cb.parentNode.insertBefore(row,cb);row.append(sv,sh,cb);
+cb.textContent='繼續逛';cb.parentNode.insertBefore(row,cb);row.append(sv,sh,cb);/* v524：拍完只留「存到手機」「分享」 */if(sm)sm.remove();cb.style.display='none';try{const d=document.getElementById('done');if(d)d.remove()}catch(e){}window.showDone=function(){};
 const blob=async()=>(await fetch(pass.src)).blob();
 sv.onclick=async()=>{const a=document.createElement('a');a.href=pass.src;a.download='德威陽紀念照.jpg';document.body.append(a);a.click();a.remove()};
 sh.onclick=async()=>{try{const b=await blob();const f=new File([b],'德威陽紀念照.jpg',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'德威陽｜有法度',text:'我在德威陽 3D 法律探索島拍了紀念照！https://weiyanglaw.github.io/yeswedo/'});else if(navigator.share)await navigator.share({title:'德威陽｜有法度',url:'https://weiyanglaw.github.io/yeswedo/'});else sv.onclick()}catch(e){}};
 const gn=document.getElementById('goNext');if(gn){gn.textContent='繼續逛';gn.onclick=()=>{document.getElementById('done').style.display='none';post({t:'close'})}}
 })();
-</script></body>
+</script><script src="wy-linelink.js?v=542"></script></body>
 </html>
