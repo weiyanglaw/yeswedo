@@ -256,7 +256,7 @@ el.querySelector('#wyFamilyClose').onclick=()=>el.style.display='none';
   button('B｜'+compactChoice(s.choiceB),()=>outcome(s.b,s,k,1));
  }
  function outcome(result,s,k,opt){title.textContent=s.title;body.textContent='結果｜'+compactResult(result);choices.replaceChildren();wySvc((WY_FAM_OPT[s.title]||[])[opt||0]||WY_FAM_SVC[k]);button('↩ 回上一題，改選另一個',()=>quiz(k));button('下一題 →',()=>{scenarioPosition[k]=(scenarioPosition[k]+1)%scenarios[k].length;quiz(k)});button('返回家事館',()=>el.style.display='none');}
- function contact(){title.textContent='德威陽｜聯絡資訊';body.textContent='點擊即可複製聯絡資料。';choices.replaceChildren();[['LINE','@wylaw'],['官網','weiandyang.com'],['Facebook','weiandyang'],['Instagram','weiyang_ceo']].forEach(([k,v])=>button(k+'｜'+v,()=>{navigator.clipboard?.writeText(v);body.textContent='已選取：'+v+'（可複製使用）';}));button('返回家庭會議沙發',desk);}
+ function contact(){title.textContent='德威陽｜聯絡資訊';body.textContent='點擊即可複製聯絡資料。';choices.replaceChildren();[['LINE','@wylaw'],['官網','weiandyang.com'],['Facebook','weiandyang'],['Instagram','weiyang_ceo']].forEach(([k,v])=>button(k+'｜'+v,()=>{if(k==='LINE'){try{window.wyTrack&&window.wyTrack('line_click',{where:'family-interior'})}catch(e){}window.open('https://line.me/R/ti/p/@wylaw','_blank','noopener,noreferrer');return}navigator.clipboard?.writeText(v);body.textContent='已選取：'+v+'（可複製使用）';}));button('返回家庭會議沙發',desk);}
   // v467 家庭會議沙發：一家人坐下來決定一件事（取代原本的「德威陽諮詢」說明）
  const SOFA=[
   ['房子要留給誰','爸媽想把住了三十年的房子留給你，兄弟姊妹也在場。',[
