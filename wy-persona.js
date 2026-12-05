@@ -39,7 +39,7 @@ const track=(e,p)=>{try{window.wyTrack&&window.wyTrack(e,p)}catch(err){}};
 // 分享：有小雲端就帶分享碼（朋友測完會出現在分享夾）；臉書、LINE 會抓 p/<人格>.html 的預覽圖
 async function shareMine(btn){
  let st=null;try{st=JSON.parse(localStorage.getItem('wyPersona')||'null')}catch(e){}if(!st)return;
- const k=st.k|0,main=st.main??(k<6?k:0);let url=SITE+'p/'+k+'.html';
+ const k=st.k|0,main=st.main??(k<6?k:0);let url=SITE+k+'.html';
  try{if(window.wyCloud&&window.wyCloud.on){btn&&(btn.textContent='準備中…');const code=await window.wyCloud.shareCode(myName()||'島民',main,st.name);url+='?c='+code}}catch(e){}
  const text='我是「'+st.name+'」，你是哪一種法律人格？8 個生活情境，來測測我們合不合';
  track('persona_share',{persona:st.name});try{(window.wyShareFolder||(()=>{}))('persona',{})}catch(e){}

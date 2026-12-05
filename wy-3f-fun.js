@@ -102,7 +102,7 @@ function ensure(){
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
   if(a==='close'){stopBooks();stopStack();box.style.display='none'}
   else if(a==='raise')openRaise();else if(a==='sgo')sgo();
-  else if(a==='books')openBooks();else if(a==='go')startBooks();else if(a==='persona'){stopBooks();box.style.display='none';import('./wy-persona.js?v=541').then(m=>m.openPersona()).catch(err=>console.error(err))}else if(a==='bk')bookTap(+b.dataset.i,b);});
+  else if(a==='books')openBooks();else if(a==='go')startBooks();else if(a==='persona'){stopBooks();box.style.display='none';import('./wy-persona.js?v=546').then(m=>m.openPersona()).catch(err=>console.error(err))}else if(a==='bk')bookTap(+b.dataset.i,b);});
 }
 function shell(title,sub,inner,foot=''){
  box.innerHTML=`<div class="c"><div class="br"><img alt="德威陽國際法律事務所" src="${LOGO}"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="x" data-a="close" aria-label="關閉">×</button></div><div class="bd"><h3>${title}</h3>${sub?`<p class="sub">${sub}</p>`:''}${inner}${foot}</div></div>`;

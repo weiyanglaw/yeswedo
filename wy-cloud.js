@@ -109,7 +109,7 @@ async function checkInbox() {
   if (window.wyOpeningOn || !ls.get('wy-opened') || document.getElementById('creator')?.offsetParent) { setTimeout(checkInbox, 8000); return }
   const j = await inbox(false); if (!j.unseen) return; sessionStorage.setItem('wyInboxShown', '1');
   let me = null; try { me = JSON.parse(ls.get('wyPersona') || 'null') } catch (e) { }
-  let combo = () => ''; try { combo = (await import('./wy-persona.js?v=541')).combo } catch (e) { }
+  let combo = () => ''; try { combo = (await import('./wy-persona.js?v=546')).combo } catch (e) { }
   const V = j.visits.slice(0, 6); const best = me ? V.find(v => v.ptype === me.main) || V[0] : V[0];
   const row = v => `<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:9px 10px;box-shadow:0 0 0 2px #EADDC2;margin-top:8px;text-align:left"><b style="flex:none;width:38px;height:38px;border-radius:50%;background:#1A2750;color:#F2D488;display:flex;align-items:center;justify-content:center">${esc((v.name || '友').slice(0, 1))}</b><div><b style="font-size:15px">${esc(v.name)}・${esc(v.pname)}</b>${me ? `<div style="font-size:12.5px;color:#6B5A3A;line-height:1.45">${esc(combo(me.main, v.ptype))}</div>` : ''}</div></div>`;
   dlg(`<h3>分享夾</h3><p>有 ${j.unseen} 位朋友來鑑定了</p>${best && me ? `<div style="background:#1A2750;color:#F5E7CA;border-radius:16px;padding:10px 12px;text-align:left;box-shadow:0 0 0 3px #C9A66B inset"><small style="color:#D9BE7C;margin:0">跟您最合</small><b style="display:block;color:#F2D488;font-size:17px">${esc(best.name)}・${esc(best.pname)}</b><span style="font-size:13.5px">${esc(combo(me.main, best.ptype))}</span></div>` : ''}${V.filter(v => v !== best || !me).map(row).join('')}<button class="b g" data-a="x">好</button>`);
