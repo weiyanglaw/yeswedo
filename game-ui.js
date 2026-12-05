@@ -5,7 +5,7 @@
  const $=id=>document.getElementById(id);
  const F='"Huninn","PingFang TC","Noto Sans TC",sans-serif';
  const THEME={0:['#2E4A7A','#1A2B4C','#0E1A31'],1:['#E07A3A','#B4511C','#7A3410'],2:['#2F8A6A','#1B6149','#0C3A2B'],3:['#B44A6A','#85304B','#5A1C30'],4:['#7A55A8','#553878','#2E1D45'],5:['#3E9A8A','#2A7468','#164840']};
- const OUT_HINT={0:'往大門走就能進入',1:'往大門走就能進入',2:'往大門走就能進入',3:'往大門走就能進入',4:'往大門走就能進入',5:'島上走走看看'};
+ const OUT_HINT={0:'往大門走就能進入',1:'往大門走就能進入',2:'往大門走就能進入',3:'往大門走就能進入',4:'往大門走就能進入',5:'往大門走就能進入'};
  const SLOGAN={1:'打官司也要有法度',2:'病歷在手有法度',3:'家和萬事有法度',4:'生意做大有法度'};
  const IC={
   menu:'<svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M5 7h14M5 12h14M5 17h14"/></svg>',
@@ -112,7 +112,7 @@
  .guBack:active i{transform:scale(.9) translateY(2px)}
  .guBack i svg{width:20px;height:20px}
  .guBack span{margin-top:6px;font-size:10px;line-height:1.5;padding:0 6px;border-radius:99px;background:#1A2B4Cd9;border:1px solid #D9B56A;color:#FFE7B0;letter-spacing:1px;white-space:nowrap}
- .guTiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:2px 0 8px}
+ .guTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
  .guTile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:14px;background:#F4ECDD;box-shadow:0 3px 0 #D9C9A8;cursor:pointer;font-size:11.5px;color:#4A3420;letter-spacing:.5px}
  .guTile i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 0 0 1.5px #D9B56A}
  .guTile i svg{width:18px;height:18px}
@@ -120,8 +120,8 @@
  .guTile:active{transform:translateY(2px);box-shadow:0 1px 0 #D9C9A8}
  .guStamps{display:flex;align-items:center;gap:6px;padding:8px 10px;margin:0 0 6px;border-radius:13px;background:#FFF3D6;border:1.5px dashed #D9B56A;font-size:12.5px;color:#6B4A1E}
  .guStamps b{flex:1;font-weight:700;letter-spacing:1px}
- .guStamps em{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;border:2px dashed #CBB89A;background:transparent;color:#B9A787}
- .guStamps em.on{border:2px solid #fff;box-shadow:0 0 0 1.5px #D9B56A;color:#fff}
+ .guStamps em{font-style:normal;width:21px;height:21px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:10px;color:#fff;border:2px dashed #CBB89A;background:transparent;color:#B9A787}
+ .guStamps em.on{border:2px solid #fff;box-shadow:0 0 0 1.5px #D9B56A;color:#fff}.guStamps em i{width:15px;height:15px;background:#CBB89A;-webkit-mask:url(wy-logo-mask.png) center/contain no-repeat;mask:url(wy-logo-mask.png) center/contain no-repeat}.guStamps em.on i{background:#fff}.guStamps em.gold{border-color:#E9C46A}.guStamps em.gold.on{background:linear-gradient(135deg,#8A5A1C,#F2D488 35%,#FFF6D6 50%,#D9AE55 70%,#A87528)}.guStamps em.gold.on i{background:#5A3A0C}.guStamps{gap:4px;flex-wrap:wrap;justify-content:center}.guStamps b{flex:0 0 100%;text-align:center;white-space:nowrap}
  .guCard>.guMi[data-m="sound"],.guCard>.guMi[data-m="photo"],.guCard>.guMi[data-m="letter"]{display:none!important}
 `;document.head.appendChild(css);
 
@@ -148,7 +148,7 @@
   #guSplash .hd span{display:block;margin-top:5px;font-size:10px;color:#FFE7B0;white-space:nowrap;letter-spacing:.5px}
   #guSplash .bar{width:min(230px,62vw);height:10px;border-radius:99px;background:#ffffff1f;border:1.5px solid #D9B56A88;overflow:hidden;margin-top:6px}
   #guSplash .bar b{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#D9A84E,#FFE7A8);transition:width .4s}
-  #guSplash .tip{font-size:11.5px;color:#C9D4EA;letter-spacing:1px}
+  #guSplash .tip{font-size:11.5px;color:#C9D4EA;letter-spacing:1px}#guSplash .dev{position:absolute;left:18px;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font-size:10px;line-height:1.55;color:#AFBCD6}#guSplash .dev b{display:block;color:#FFE7B0;font-weight:700;margin-bottom:4px}
   #guSplash .hd div{transition:filter .3s}#guSplash .hd div.on i{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
   #guSplash .hd.talking div.on:not(.talk){filter:brightness(.62) saturate(.8)}
   #guSplash .hd div.talk i{transform:translateY(-6px) scale(1.14)}
@@ -181,7 +181,7 @@
   const sp=document.createElement('div');sp.id='guSplash';
   let stars='';for(let i=0;i<22;i++)stars+='<i class="sp" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></i>';
   const NM=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'],KEY=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'];
-  sp.innerHTML=stars+'<div class="lg"><img src="office-logo-transparent.png" alt="德威陽"></div><div class="fm">德威陽國際法律事務所</div><div class="tt">YES, WE DO! 有法度</div><div class="hd">'+NM.map(n=>'<div><i></i><span>'+n+'</span></div>').join('')+'</div><div class="say"><b></b></div><div class="bar"><b></b></div><div class="tip">準備法律探索島中…</div>';
+  sp.innerHTML=stars+'<div class="lg"><img src="office-logo-transparent.png" alt="德威陽"></div><div class="fm">德威陽國際法律事務所</div><div class="tt">YES, WE DO! 有法度</div><div class="hd">'+NM.map(n=>'<div><i></i><span>'+n+'</span></div>').join('')+'</div><div class="say"><b></b></div><div class="bar"><b></b></div><div class="tip">準備法律探索島中…</div><div class="dev">'+((navigator.deviceMemory&&navigator.deviceMemory<4)?'<b>手機記憶體較小可能較慢，可先關掉其他 App，或看<a href="guide.html" style="color:#FFE7B0">文字版導覽</a></b>':'')+'建議 iPhone 11 以上，或 Android 11 以上、記憶體 6GB 以上，用最新版 Safari／Chrome。<br>以上為本站推估，實際以各手機狀況為準。</div>';
   document.body.appendChild(sp);
   /* v490：移除開頁瞬間就顯示的靜態遮罩，改由動畫載入畫面接手 */
   requestAnimationFrame(()=>{const pre=document.getElementById('guPre');if(pre)pre.remove()});
@@ -218,25 +218,26 @@
   '<div class="guHelp">用左下搖桿，或手指點地面，人物就會走過去。<br>一指拖曳旋轉視角，兩指張合縮放。<br>走到大門前，按金色按鈕就能進館。</div>'+
   '<a class="guMi" href="guide.html"><b>文字版導覽</b><small>一頁看懂德威陽</small></a>'+
   '<a class="guMi line" href="https://line.me/R/ti/p/@wylaw" target="_blank" rel="noopener"><b>LINE 諮詢</b><small>@wylaw</small></a>'+
-  '<div class="guMi" data-m="photo" style="background:linear-gradient(180deg,#FFE7A8,#D9A84E);box-shadow:0 3px 0 #8A6224"><b style="color:#4A2E08">跟成員合照</b><small style="color:#6a4a14">存下來分享</small></div>'+
-  '<div class="guMi" data-m="album"><b>紀念相簿</b><small>各島拍過的紀念照</small></div>'+
-  '<div class="guMi" data-m="sound"><b>音效</b><div class="guSeg"><span data-s="on">開</span><span data-s="off">關</span></div></div>'+
-  '<div class="guMi" data-m="home"><b>回城堡</b><small>回到德威陽城堡</small></div></div>';
+  
+  '<div class="guMi" data-m="collection"><b>我的收藏</b><small>玻璃罩小島、存檔碼</small></div>'+
+  '<div class="guMi" data-m="album"><b>存證寫真館</b><small>開箱紀念照、相框照</small></div>'+
+  '<div class="guMi" data-m="sound"><b>音效</b><div class="guSeg"><span data-s="on">開</span><span data-s="off">關</span></div></div>'+'</div>';
  const toast=document.createElement('div');toast.className='gu guToast gone';toast.textContent='搖桿走動　點標示互動';
  const iris=document.createElement('div');iris.className='guIris';iris.innerHTML='<i></i><img src="office-logo-transparent.png" alt="">';
  const back=document.createElement('div');back.className='gu guBack';back.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#FFE7B0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>回島上</span>';
  const ICO={guide:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5C9 18 6 18 4 19z"/><path d="M12 6v13.5"/></svg>',snd:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',sndOff:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l6 6M22 9l-6 6"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3.5L9 6h6l1.5 2H20v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',letter:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>'};
- const tiles=document.createElement('div');tiles.className='guTiles';tiles.innerHTML='<div class="guTile" data-t="guide"><i style="background:#2F8A6A">'+ICO.guide+'</i>指南</div><div class="guTile" data-t="sound"><i style="background:#1A2B4C">'+ICO.snd+'</i>音效</div><div class="guTile" data-t="photo"><i style="background:#D9A84E">'+ICO.cam+'</i>合照</div><div class="guTile" data-t="letter"><i style="background:#C8693A">'+ICO.letter+'</i>律師函</div>';
+ const tiles=document.createElement('div');tiles.className='guTiles';tiles.innerHTML='<div class="guTile" data-t="guide"><i style="background:#2F8A6A">'+ICO.guide+'</i>指南</div><div class="guTile" data-t="sound"><i style="background:#1A2B4C">'+ICO.snd+'</i>音效</div><div class="guTile" data-t="letter"><i style="background:#C8693A">'+ICO.letter+'</i>律師函</div><div class="guTile" data-t="idcard"><i style="background:#3A5BB8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2c.8-1.6 1.9-2.3 3.2-2.3s2.4.7 3.2 2.3M14 10h4M14 13.5h4"/></svg></i>島民證</div>';
  const stamps=document.createElement('div');stamps.className='guStamps';
  const ISL=[[1,'訴','#E8803F'],[2,'醫','#3FA57F'],[3,'家','#D46F84'],[4,'企','#8E72C8']];
  const visited=()=>{try{return JSON.parse(localStorage.getItem('wy-isles')||'[]')}catch(e){return[]}};
- function syncTiles(){const V=visited();const n=ISL.filter(x=>V.includes(x[0])).length;stamps.innerHTML='<b>'+(n>=4?'四島制霸！':'島嶼集章 '+n+'／4')+'</b>'+ISL.map(([k,t,c])=>V.includes(k)?'<em class="on" style="background:'+c+'">'+t+'</em>':'<em>'+t+'</em>').join('');
+ window.wySyncStamps=()=>{try{syncTiles()}catch(e){}};function syncTiles(){const V6=(()=>{try{return JSON.parse(localStorage.getItem('wy-isles6')||'[]')}catch(e){return[]}})();const V=visited();const ICL=['#4A73C9','#E08A34','#2FA866','#C9507A','#8A55C4','#22A8BC'],INM=['城堡','訴訟','醫療','家庭','企業','知識'];const has=k=>V6.includes(k)||(k>=1&&k<=4&&V.includes(k));const n=[0,1,2,3,4,5].filter(has).length;let sh=false;try{const s=JSON.parse(localStorage.getItem('wyShareStamp')||'{}');const d=new Date();sh=s.last===d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}catch(e){}
+  stamps.innerHTML='<b>'+(n>=6?'六島走透透！':'有法度章 '+n+'／6')+'</b>'+ICL.map((c,k)=>'<em title="'+INM[k]+'"'+(has(k)?' class="on" style="background:'+c+'"':'')+'><i></i></em>').join('')+'<em title="今日分享" class="gold'+(sh?' on':'')+'"><i></i></em>';
   tiles.querySelector('[data-t="guide"]').classList.toggle('off',!(curRoom>=1&&curRoom<=4));const st=tiles.querySelector('[data-t="sound"]');st.querySelector('i').innerHTML=soundOn?ICO.snd:ICO.sndOff;st.querySelector('i').style.background=soundOn?'#1A2B4C':'#8A93A6';st.lastChild.textContent=soundOn?'音效 開':'音效 關'}
  {const card=menu.querySelector('.guCard');card.prepend(stamps);card.prepend(tiles)}
  tiles.addEventListener('click',e=>{const t=e.target.closest('.guTile');if(!t)return;e.stopPropagation();press(t);const k=t.dataset.t;
   if(k==='sound'){soundOn=!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncSnd();syncMenu();syncTiles();if(soundOn)window.wySfx('tap');return}
   window.wySfx('tap');menu.classList.remove('on');
-  if(k==='guide'){const g=G();g&&g.openGuide(curRoom)}else if(k==='photo'){takePhoto()}else if(k==='letter'){try{window.wyOpening&&window.wyOpening.openLetter()}catch(err){}}});
+  if(k==='guide'){const g=G();g&&g.openGuide(curRoom)}else if(k==='photo'){takePhoto()}else if(k==='letter'){try{window.wyOpening&&window.wyOpening.openLetter()}catch(err){}}else if(k==='idcard'){try{window.wyIdCard&&window.wyIdCard.open()}catch(err){}}else if(k==='folder'){import('./wy-folder.js?v=545').then(m=>m.openFolder()).catch(err=>console.error(err))}});
  back.addEventListener('click',()=>{window.wySfx('tap');if(back.dataset.act==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}else if(back.dataset.act==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle());else window.wyLeaveCastle()}}});
  document.body.append(badge,tr,snd,menu,toast,iris,back);
  const tab=badge.querySelector('.guTab'),em=badge.querySelector('.guEm');
@@ -288,7 +289,13 @@
   ham:{root:880,vol:.075,len:.32,st:[[1,0],[1.5,.17],[1.26,.27]],q:[[1,0],[1.26,.17],[1.682,.27]],ex:[[1.335,0],[1,.17],[2,.27]]}};
  const whoKey=n=>{n=String(n||'');if(/林|律師/.test(n))return 'lin';if(/夢奇奇|飼養/.test(n))return 'mq';if(/薪水|掌門/.test(n))return 'pay';if(/哈姆/.test(n))return 'ham';return null};
  let lastSpeak=0;
- window.wySpeak=(who,text)=>{if(!soundOn)return;const k=MBV[who]?who:whoKey(who);if(!k)return;const now=performance.now();if(now-lastSpeak<250)return;lastSpeak=now;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const M=MBV[k],t=String(text||''),q=/[？?]\s*$/.test(t),ex=/[！!]/.test(t);M[q?'q':ex?'ex':'st'].forEach(([r,tt])=>mbxDry(M.root*r,tt,M.vol,M.len))}catch(e){}};
+ /* v530 動森式嘰哩咕嚕說話聲（用真人錄音切成音節，依角色調音高） */
+ let VB=null,VBL=0,lastV=0;const VPIT={ham:1.2,mq:1.02,pay:.9,lin:.72};
+ const vbLoad=a=>{if(VBL)return;VBL=1;fetch('wy-babble.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(d=>{VB=d}).catch(()=>{VBL=0})};
+ const vGrain=(a,t,p,vol)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=VB;s.playbackRate.value=p;g.gain.value=vol;s.connect(g).connect(a.destination);s.start(t,Math.floor(Math.random()*40)*.15,.1)};
+ setTimeout(()=>{try{const a=ac();if(a)vbLoad(a)}catch(e){}},1500);
+ window.wyVoice=(who,ch)=>{if(!soundOn)return;if(whoKey(who)!=='ham'&&who!=='ham'){if(window.wySfx)window.wySfx('tap');return}if(ch&&/[\s，。、！？!?,.…：:「」『』（）()～~—-]/.test(ch))return;const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!VB){vbLoad(a);return}const now=performance.now();if(now-lastV<65)return;lastV=now;const k=MBV[who]?who:whoKey(who);const p=(VPIT[k]||1.4)*(.93+Math.random()*.14);try{vGrain(a,a.currentTime,p,.55)}catch(e){}};
+ window.wySpeak=(who,text)=>{if(!soundOn)return;const k=MBV[who]?who:whoKey(who);if(!k)return;const now=performance.now();if(now-lastSpeak<250)return;lastSpeak=now;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(k==='ham'&&!VB)vbLoad(a);if(k==='ham'&&VB){const t=String(text||'').replace(/[\s，。、！？!?,.…：:「」『』（）()～~—-]/g,'');const n=Math.max(3,Math.min(9,Math.round(t.length/2.4)));const T0=String(text||'');const q=/[？?]\s*$/.test(T0),ex=/[！!]/.test(T0);const base=VPIT[k]||1.4;let tt=0;for(let i=0;i<n;i++){const ph=i/(n-1||1);const shape=q?(i>=n-2?1.14:1):ex?(i<2?1.1:1):(i===n-1?.9:1);const r=base*(.9+Math.random()*.18)*shape*(1+.05*Math.sin(ph*3+Math.random()));vGrain(a,a.currentTime+tt,r,(ex&&i<2?.62:.5)*(.85+Math.random()*.3));tt+=.07+Math.random()*.035+(i%4===3?.06:0)}return}const M=MBV[k],t=String(text||''),q=/[？?]\s*$/.test(t),ex=/[！!]/.test(t);M[q?'q':ex?'ex':'st'].forEach(([r,tt])=>mbxDry(M.root*r,tt,M.vol,M.len))}catch(e){}};
 
  /* ---------- 狀態 ---------- */
  const G=()=>window.__wyGame;
@@ -335,7 +342,7 @@
   else if(m==='sound'){const s=e.target.closest('[data-s]');soundOn=s?s.dataset.s==='on':!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncMenu();syncSnd();if(soundOn)window.wySfx('tap')}
   else if(m==='home'){menu.classList.remove('on');const h=$('home');if(h)h.click()}
   else if(m==='photo'){menu.classList.remove('on');takePhoto()}
-  else if(m==='album'){menu.classList.remove('on');try{window.wyOpenAlbum&&window.wyOpenAlbum()}catch(err){}}});
+  else if(m==='album'){menu.classList.remove('on');try{window.wyOpenAlbum&&window.wyOpenAlbum()}catch(err){}}else if(m==='collection'){menu.classList.remove('on');try{window.wyOpenDome?window.wyOpenDome():window.wyGachaOpen('collection')}catch(err){}}else if(m==='wardrobe'){menu.classList.remove('on');try{window.wyGachaOpen&&window.wyGachaOpen(m)}catch(err){}}});
  /* 主按鈕：大門前改為「進入」 */
  document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closest('#interact');if(!it||!playing)return;press(it);window.wySfx('tap');
   if(mode==='out'&&atDoor>=0){e.stopImmediatePropagation();e.preventDefault();const g=G();g&&g.enter(atDoor)}
@@ -404,10 +411,10 @@
   if(!inside){if(mode!=='out'){setOut();area=-1}
    var a=g.actor();if(a){let best=-1,bd=1e9;g.xy.forEach(([x,z],i)=>{const d=Math.hypot(a.position.x-x,a.position.z-z);if(d<(i===0?24:19)&&d<bd){bd=d;best=i}});
     if(best>=0&&best!==area){const firstTime=area===-1&&!firstShown;area=best;
-     if(firstTime){firstShown=true;introUntil=performance.now()+2400;em.classList.remove('guPop');void em.offsetWidth;em.classList.add('guPop');paint(THEME[0],'德威陽｜有法度',window.wyFestGreeting?('YES, WE DO!　'+window.wyFestGreeting):'YES, WE DO!');setTimeout(shine,350);window.wySfx('shine');
+     if(firstTime){firstShown=true;/* v545 陳老闆：第一次落地，同仁提醒一次「為什麼要再來」 */setTimeout(()=>{try{if(!localStorage.getItem('wyTipDaily')&&window.wyCornerSay){localStorage.setItem('wyTipDaily','1');window.wyCornerSay(1,'每天都能來扭蛋，晚上 9 點企業島還有燈光秀喔！',5200)}}catch(_){}},6500);introUntil=performance.now()+2400;em.classList.remove('guPop');void em.offsetWidth;em.classList.add('guPop');paint(THEME[0],'德威陽｜有法度',window.wyFestGreeting?('YES, WE DO!　'+window.wyFestGreeting):'YES, WE DO!');setTimeout(shine,350);window.wySfx('shine');
       setTimeout(()=>{if(mode==='out')flipTo(THEME[area],g.names[area],OUT_HINT[area])},1900)}
      else flipTo(THEME[best],g.names[best],OUT_HINT[best])}}
-   const it=$('interact');atDoor=-1;if(a&&area>=0&&area<=4){const [x,z]=g.xy[area];/* v497：要真的走到大門前約 5 步才切換 */const DZ=area===0?7:8.5;if(Math.hypot(a.position.x-x,a.position.z-(z+DZ))<6)atDoor=area}const dp=$('wyDoorPrompt');if(dp&&dp.style.display!=='none'&&atDoor<0)atDoor=2;
+   const it=$('interact');atDoor=-1;if(a&&area>=0&&area<=5){const [x,z]=g.xy[area];/* v497：要真的走到大門前約 5 步才切換；v545 知識島殿堂大門也能按「進入」玩魔法律有法度 */const DZ=area===0?7*(window.WY_CASTLE_S||1):area===5?8.4:8.5;if(Math.hypot(a.position.x-x,a.position.z-(z+DZ))<6)atDoor=area}const dp=$('wyDoorPrompt');if(dp&&dp.style.display!=='none'&&atDoor<0)atDoor=2;
    const NA=atDoor<0?window.wyNearAction:null;/* v498：節慶互動（例如春節求籤）也用金色按鈕 */
    if(it){const lb=atDoor>=0?'進入':NA?NA.label:'介紹';if(it.textContent!==lb)it.textContent=lb;it.classList.toggle('glow',atDoor>=0||!!NA);it.classList.remove('dim')}
    if(performance.now()<introUntil){}else if(NA&&area>=0){const s=tab.querySelector('span');if(s.textContent!==NA.hint)s.textContent=NA.hint}

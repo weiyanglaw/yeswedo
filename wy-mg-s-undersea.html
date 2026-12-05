@@ -1,0 +1,297 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=540","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px "Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
+#q{position:absolute;left:5%;right:5%;bottom:4%;background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:20px 22px;box-shadow:0 6px 0 #8A6424}
+#nm{position:absolute;top:-30px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:36px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
+#q .t{font-size:44px;line-height:1.45;color:#4A3420;font-weight:800;margin:10px 0 12px}#q .o{font-size:39px;color:#1E5A62;font-weight:800;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:16px;padding:10px 16px;margin-top:10px}
+</style></head><body>
+
+<div id="ov"><div id="tag">海底書庫</div><div id="q"><div id="nm">哈姆太郎</div><div class="t">把網路上別人拍的照片拿來當網拍商品圖，會有問題嗎？</div><div class="o">A　會，可能侵害著作權</div><div class="o">B　不會，網路公開的都能用</div><div class="o">C　有註明出處就沒問題</div></div></div>
+<script>
+/* 魔法律有法度：場景頁共用執行器（由主網站控制；一次只開一頁） */
+window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1080),H=+(Q.get('h')||1350);
+ const a0=1080/1350,a=W/H;if(a<a0-1e-3){cam.fov=2*Math.atan(Math.tan(cam.fov*Math.PI/360)*a0/a)*180/Math.PI;cam.aspect=a;cam.updateProjectionMatrix()}
+ /* 會動的東西：浮在空中的小物件輕輕上下飄、慢慢轉；哈姆太郎呼吸 */
+ const T=r.domElement&&window.__THREE_||null;const F=[];const box=new (sc.position.constructor===undefined?Object:Object)();
+ sc.updateMatrixWorld(true);
+ const bb=(o)=>{let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];o.traverse(m=>{if(m.isMesh&&m.geometry){if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();const b=m.geometry.boundingBox;const e=m.matrixWorld.elements;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];mn=[Math.min(mn[0],X),Math.min(mn[1],Y),Math.min(mn[2],Z)];mx=[Math.max(mx[0],X),Math.max(mx[1],Y),Math.max(mx[2],Z)]}}});return [mn,mx]};
+ let hm=null;sc.traverse(o=>{if(!hm&&o.name==='wyHam')hm=o});
+ for(const o of sc.children){if(o.isLight||o===hm||!(o.isGroup||o.isMesh))continue;if(o.isMesh&&o.geometry&&o.geometry.type==='SphereGeometry'&&o.geometry.parameters.radius>50)continue;const [mn,mx]=bb(o);const sz=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);if(!(sz>0&&sz<6))continue;if(mn[1]<1.2)continue;F.push([o,o.position.y,o.rotation.y,Math.random()*6.28,.6+Math.random()*.6,sz])}
+ const AN=window.__mgAnims||[];F.length=0;/* 11-27：不再原地上下抖動，動態一律由場景指定（飛、飄、落） */
+ if(hm&&!hm.userData.big){hm.scale.multiplyScalar(1.5);hm.userData.big=1}
+ /* 11-28 晚：哈姆太郎頭放平；鏡頭最後降到他視線高度平視，用平移鏡頭讓他在畫面上半 */
+ if(hm&&hm.userData.big&&!window.__mgLevel){window.__mgLevel=1;const V0=cam.position.constructor;hm.updateMatrixWorld(true);let mnY=1e9,mxY=-1e9;hm.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const v=new V0(x,y,z).applyMatrix4(o.matrixWorld);mnY=Math.min(mnY,v.y);mxY=Math.max(mxY,v.y)}}});
+  const hh=mxY-mnY;const eye=new V0(hm.position.x,mnY+hh*.62,hm.position.z);const d=new V0(cam.position.x-eye.x,0,cam.position.z-eye.z).normalize();const D=hh/(.52*Math.tan(cam.fov*Math.PI/360));cam.position.copy(eye).addScaledVector(d,D);cam.position.y=eye.y+hh*.06;const tg=eye.clone().addScaledVector(d,-2);tg.y=cam.position.y;cam.userData.look=tg.toArray();cam.lookAt(tg);cam.setViewOffset(W,H,0,Math.round(H*.2),W,H);cam.updateProjectionMatrix()}
+ const PT=window.__mgPath;let CP=null,CL=null,PD=0;
+ if(PT){const V=cam.position.constructor;const C3=window.__C3;const fl=cam.userData.look||[0,0,-10];const ks=PT.keys.concat([[cam.position.toArray(),fl]]);CP=new C3(ks.map(k=>new V(...k[0])));CL=new C3(ks.map(k=>new V(...k[1])));PD=PT.dur;window.__mgIntro=PD}
+ const __cl=q=>{if(window.__mgRoom){const R=window.__mgRoom;q.x=Math.min(R.x[1],Math.max(R.x[0],q.x));q.y=Math.min(R.y[1],Math.max(R.y[0],q.y));q.z=Math.min(R.z[1],Math.max(R.z[0],q.z))}return q};const ease=u=>.5-.5*Math.cos(Math.PI*u);let skip=false;addEventListener('pointerdown',()=>{skip=true});window.__mgSkipIntro=()=>{skip=true};
+ const hb=hm?hm.scale.y:1;
+ /* 11-27 哈姆太郎：身體站直面向最後鏡頭；鏡頭到定位後約半秒轉頭抬頭看鏡頭 */
+ let hmHead=null,hmYaw=0,hmPitch=0,hmEnd=null;
+ if(hm){const V0=cam.position.constructor;const fp=cam.position.clone();hm.rotation.order='YXZ';hm.rotation.x=0;hm.rotation.z=0;
+  const ch=hm.userData.chibi;if(ch)ch.traverse(o=>{if(!hmHead&&o.isGroup&&Math.abs(o.position.y-1.12)<1e-3&&Math.abs(o.position.x)<1e-3&&Math.abs(o.position.z)<1e-3&&o.children.length>4)hmHead=o});
+  const yaw=Math.atan2(fp.x-hm.position.x,fp.z-hm.position.z);
+  if(hmHead){hm.rotation.y=yaw;hm.updateMatrixWorld(true);for(const c of [...hm.children]){if(c!==ch&&c.isGroup&&c.position.y>1.3)hmHead.attach(c)}
+   const hp=new V0();hmHead.getWorldPosition(hp);const dy=fp.y-hp.y,dh=Math.hypot(fp.x-hp.x,fp.z-hp.z);hmPitch=Math.min(.5,Math.max(0,Math.atan2(dy,dh)));
+   /* 走路時身體略轉、轉頭時頭再補到正對鏡頭 */
+   hmYaw=0;hm.rotation.y=yaw}
+  else{hm.rotation.y=yaw}}
+ const hmLook=(t)=>{if(!hmHead)return;hmHead.rotation.y=0;hmHead.rotation.x=0};const t0=performance.now();let first=true;
+ const NOW=()=>window.__mgFixedT!=null?window.__mgFixedT*1000:performance.now();const loop=()=>{if(window.__mgStop)return;const t=window.__mgFixedT!=null?window.__mgFixedT:(performance.now()-t0)/1000;
+  for(const [o,y,ry,ph,sp,sz] of F){o.position.y=y+Math.sin(t*sp+ph)*Math.min(.22,sz*.08);o.rotation.y=ry+Math.sin(t*.25*sp+ph)*.12}
+  if(hm){hm.scale.y=hb*(1+Math.sin(t*2.2)*.012)}if(hmEnd==null&&(!PT||window.__mgIntroDone))hmEnd=PT?t:.4;hmLook(t);
+  for(const f of AN)f(t);
+  if(CP&&window.__mgT0==null&&!first)window.__mgT0=window.__mgFixedT!=null?0:performance.now();if(CP&&window.__mgT0!=null){const u=skip?1:Math.min(1,(NOW()-window.__mgT0)/1000/PD);const e=ease(u);const p=CP.getPoint(e),l=CL.getPoint(e);/* 11-27 晚：路徑中段離哈姆太郎保持適當距離 */if(hm&&window.__mgHC===undefined){const H=new p.constructor();(hmHead||hm).getWorldPosition(H);window.__mgHC=H;window.__mgDMIN=Math.max(4.5,Math.min(window.__mgDCap||1e9,H.distanceTo(CP.getPoint(1))*.95))}if(hm&&window.__mgHC){const H=window.__mgHC,DM=window.__mgDMIN,d=p.distanceTo(H),k=1.2,sm=(d+DM+Math.sqrt((d-DM)*(d-DM)+k*k))/2,x=Math.min(1,Math.max(0,(e-.82)/.18)),w=1-x*x*(3-2*x),nd=d+(sm-d)*w;p.sub(H).multiplyScalar(nd/Math.max(d,1e-3)).add(H)}cam.position.copy(__cl(p));cam.lookAt(l);if(PT.roll)cam.rotateZ(PT.roll*Math.pow(1-e,2));if(u>=1){CP=null;window.__mgIntroDone=true}}else if(CP){const p=CP.getPoint(0),l=CL.getPoint(0);cam.position.copy(__cl(p));cam.lookAt(l);if(PT.roll)cam.rotateZ(PT.roll)}
+  window.__tick&&window.__tick(t);r.render(sc,cam);if(first){first=false;window.__done=true}if(false){window.__logoTop=(window.__logoTop||0)+1;/* 11-30 陳老闆：所有 Logo 一律不被線、桿、雲等擋住 */sc.traverse(o=>{const m=o.material;if(!m||Array.isArray(m)||!m.map)return;const im=m.map.image;const src=im&&(im.currentSrc||im.src||'');if((String(src).indexOf('official-logo')>=0||m.userData&&m.userData.logo)&&!(m.userData&&m.userData.noTop)&&!o.userData.noTop){m.depthTest=false;o.renderOrder=30;(window.__logoList=window.__logoList||[]).includes(o)||window.__logoList.push(o)}})}
+/* 11-30：Logo 在哈姆太郎後面、會跟他重疊時，維持正常遮擋，避免 Logo 蓋到哈姆太郎 */if(false){const V3=cam.position.constructor;if(!window.__hmBox){hm.updateMatrixWorld(true);const mn=new V3(1e9,1e9,1e9),mx=new V3(-1e9,-1e9,-1e9);hm.traverse(o=>{if(o.isMesh&&o.geometry){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const b=o.geometry.boundingBox;for(const x of[b.min.x,b.max.x])for(const y of[b.min.y,b.max.y])for(const z of[b.min.z,b.max.z]){const v=new V3(x,y,z).applyMatrix4(o.matrixWorld);mn.min(v);mx.max(v)}}});window.__hmBox={min:mn,max:mx,getCenter:t=>t.copy(mn).add(mx).multiplyScalar(.5)}}const B=window.__hmBox;const cs=[];for(const x of[B.min.x,B.max.x])for(const y of[B.min.y,B.max.y])for(const z of[B.min.z,B.max.z])cs.push(new V3(x,y,z).project(cam));const x0=Math.min(...cs.map(c=>c.x)),x1=Math.max(...cs.map(c=>c.x)),y0=Math.min(...cs.map(c=>c.y)),y1=Math.max(...cs.map(c=>c.y));const hc=B.getCenter(new V3());const hd=cam.position.distanceTo(hc);
+ for(const o of window.__logoList){const wp=o.getWorldPosition(new V3());const p=wp.clone().project(cam);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const ws=o.getWorldScale(new V3());const r=o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z);const pr=wp.clone().add(cam.up.clone().multiplyScalar(r)).project(cam);const rr=Math.abs(pr.y-p.y)+.02;const behind=cam.position.distanceTo(wp)>hd-.5;const ov=p.x+rr>x0&&p.x-rr<x1&&p.y+rr>y0&&p.y-rr<y1;o.material.depthTest=behind&&ov}}requestAnimationFrame(loop)};loop()};
+window.__mgDispose=function(){window.__mgStop=true};
+</script>
+<style>#ov{font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
+<script type="module">await (window.wyFontsReady||0);
+import {setup} from './wy-mg-ac.js?v=536';
+const A=setup(71);const {THREE,L,add,S,GL,GEM,PEARL,GOLD,rn,T,cvs,sc}=A;
+{const t=T(cvs(512,1024,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#F4ECDC');gr.addColorStop(.3,'#4AC0E8');gr.addColorStop(.48,'#5A8AE8');gr.addColorStop(.6,'#8A6AD8');gr.addColorStop(1,'#8A6AD8');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.18)';for(let i=0;i<10;i++){const x=rn()*w;g.beginPath();g.moveTo(x,0);g.lineTo(x+30,0);g.lineTo(x+90,h*.5);g.lineTo(x+40,h*.5);g.closePath();g.fill()}}));sc.add(new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide})))}
+A.lights('#DFF4FF','#5A8AB0',1.2,'#E8F8FF',1.1,[-8,24,10]);
+const P=(c,ro=.55)=>new THREE.MeshPhysicalMaterial({color:c,roughness:ro,clearcoat:.4});
+const RW=20,RD=16,WH=17,BZ=-9;
+// floor: sea-blue mosaic with gold compass
+{const t=T(cvs(1024,1024,(g,w,h)=>{g.fillStyle='#EAD6B4';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){g.strokeStyle=`rgba(185,150,105,${.05+rn()*.12})`;g.lineWidth=.6+rn()*2.2;g.beginPath();let x=rn()*w,y=rn()*h;g.moveTo(x,y);for(let k=0;k<7;k++){x+=(rn()-.5)*200;y+=(rn()-.5)*110;g.lineTo(x,y)}g.stroke()}
+ g.translate(w/2,h/2);g.strokeStyle='#E2B866';for(const [r2,lw] of[[470,10],[440,3],[300,6],[120,5]]){g.lineWidth=lw;g.beginPath();g.arc(0,0,r2,0,7);g.stroke()}
+ for(let k=0;k<16;k++){g.save();g.rotate(k*Math.PI/8);g.fillStyle=k%2?'rgba(214,168,82,.95)':'rgba(110,200,214,.75)';g.beginPath();g.moveTo(0,-130);g.lineTo(-18,-290);g.lineTo(0,k%2?-430:-360);g.lineTo(18,-290);g.closePath();g.fill();g.restore()}
+ for(let k=0;k<48;k++){const a=k/48*Math.PI*2;g.fillStyle=k%2?'#6CC8D8':'#D6A852';g.beginPath();g.arc(Math.cos(a)*455,Math.sin(a)*455,6,0,7);g.fill()}}));
+ const fm=new THREE.MeshPhysicalMaterial({map:t,roughness:.5,clearcoat:.2,clearcoatRoughness:.4});add(new THREE.PlaneGeometry(RW,RD),fm,0,0,BZ+RD/2).rotation.x=-Math.PI/2;window.__usFloor=fm}
+// walls: deep teal with gold wainscot
+const wtx=T(cvs(512,512,(g,w,h)=>{g.fillStyle='#EFE6D2';g.fillRect(0,0,w,h);
+ // burgundy damask inset panels with gold boiserie
+ g.fillStyle='#86D3E0';g.fillRect(56,60,400,300);g.fillStyle='rgba(232,184,74,.26)';for(let y=80;y<350;y+=44)for(let x=((y/44)%2)*22+76;x<440;x+=44){g.beginPath();g.ellipse(x,y,7,13,0,0,7);g.fill();g.beginPath();g.arc(x,y-16,4,0,7);g.fill()}
+ g.strokeStyle='#D9A84A';g.lineWidth=10;g.strokeRect(50,54,412,312);g.lineWidth=3;g.strokeRect(64,68,384,284);
+ for(const [x,y] of[[50,54],[462,54],[50,366],[462,366]]){g.fillStyle='#D9A84A';g.beginPath();g.arc(x,y,12,0,7);g.fill()}
+ // lower wainscot
+ g.fillStyle='#EDE0C8';g.fillRect(0,400,w,112);g.strokeStyle='#D9A84A';g.lineWidth=6;g.strokeRect(40,420,432,72);g.fillStyle='#D9A84A';g.fillRect(0,392,w,10);
+ // crown moulding
+ g.fillRect(0,0,w,14);g.fillStyle='#E8C878';g.fillRect(0,14,w,6)}));wtx.wrapS=THREE.RepeatWrapping;wtx.repeat.set(4,1);
+const wallM=new THREE.MeshStandardMaterial({map:wtx,roughness:.8});
+add(new THREE.BoxGeometry(RW,WH,.4),wallM,0,WH/2,BZ-.2);for(const sx of[-1,1])add(new THREE.BoxGeometry(.4,WH,RD),wallM,sx*(RW/2+.2),WH/2,BZ+RD/2);
+for(const sx of[-1,1])add(new THREE.BoxGeometry(.1,.2,RD),GOLD,sx*RW/2,1.2,BZ+RD/2);
+// 封閉房間：牆往前延伸到鏡頭後方、加高、加天花板，鏡頭看不到房間外面
+{const EZ=32,EH=32;const ext=EZ-(BZ+RD);for(const sx of[-1,1]){add(new THREE.BoxGeometry(.4,EH,ext),wallM,sx*(RW/2+.2),EH/2,BZ+RD+ext/2);add(new THREE.BoxGeometry(.4,EH-WH,RD),wallM,sx*(RW/2+.2),WH+(EH-WH)/2,BZ+RD/2)}add(new THREE.BoxGeometry(RW+.8,EH-WH,.4),wallM,0,WH+(EH-WH)/2,BZ-.2);add(new THREE.BoxGeometry(RW+.8,EH,.4),wallM,0,EH/2,EZ);
+ const ct=T(cvs(512,512,(g,w,h)=>{g.fillStyle='#F6EEDC';g.fillRect(0,0,w,h);g.strokeStyle='#D9A84A';g.lineWidth=8;for(let y=0;y<h;y+=128)for(let x=0;x<w;x+=128){g.strokeRect(x+10,y+10,108,108)}g.fillStyle='#3A8AC8';for(let y=64;y<h;y+=128)for(let x=64;x<w;x+=128){g.beginPath();g.arc(x,y,16,0,7);g.fill()}}));ct.wrapS=ct.wrapT=THREE.RepeatWrapping;ct.repeat.set(4,8);const cl=add(new THREE.PlaneGeometry(RW+.8,EZ-BZ+.4),new THREE.MeshStandardMaterial({map:ct,roughness:.7}),0,EH,(EZ+BZ)/2);cl.rotation.x=Math.PI/2;
+ const fl=add(new THREE.PlaneGeometry(RW+.8,ext),new THREE.MeshPhysicalMaterial({color:'#EAD6B4',roughness:.5,clearcoat:.2,clearcoatRoughness:.4}),0,-.01,BZ+RD+ext/2);fl.rotation.x=-Math.PI/2}
+add(new THREE.BoxGeometry(RW,.2,.1),GOLD,0,1.2,BZ+.02);
+// European cornice & fresco frieze above
+{const fr=T(cvs(1024,128,(g,w,h)=>{g.fillStyle='#F4ECDC';g.fillRect(0,0,w,h);g.strokeStyle='#D9A84A';g.lineWidth=4;for(let x=0;x<w;x+=64){g.beginPath();g.moveTo(x,h/2);g.bezierCurveTo(x+16,10,x+48,10,x+64,h/2);g.stroke();g.beginPath();g.moveTo(x,h/2);g.bezierCurveTo(x+16,h-10,x+48,h-10,x+64,h/2);g.stroke();g.fillStyle='#D9A84A';g.beginPath();g.arc(x+32,h/2,6,0,7);g.fill()}}));fr.wrapS=THREE.RepeatWrapping;fr.repeat.set(2,1);
+ add(new THREE.BoxGeometry(RW,1.2,.3),new THREE.MeshStandardMaterial({map:fr,roughness:.6}),0,14,BZ+.1);for(const [y,h2] of[[13.3,.25],[14.75,.3],[15.4,.5]])add(new THREE.BoxGeometry(RW,h2,.6),y==15.4?GOLD:new THREE.MeshStandardMaterial({color:'#F8F0E0',roughness:.5}),0,y,BZ+.2);
+ for(const sx of[-1,1]){add(new THREE.BoxGeometry(.3,1.2,RD),new THREE.MeshStandardMaterial({map:fr,roughness:.6}),sx*(RW/2-.1),14,BZ+RD/2);add(new THREE.BoxGeometry(.6,.5,RD),GOLD,sx*(RW/2-.2),15.4,BZ+RD/2)}
+ // gilded pilasters on back wall
+ for(const x of[-9.2,-5,5,9.2]){add(new THREE.BoxGeometry(.7,13,.3),new THREE.MeshStandardMaterial({color:'#F8F0E0',roughness:.5}),x,6.5,BZ+.15);add(new THREE.BoxGeometry(.9,.5,.45),GOLD,x,13.1,BZ+.2);add(new THREE.BoxGeometry(.9,.4,.45),GOLD,x,.2,BZ+.2);for(let k=0;k<6;k++)add(new THREE.BoxGeometry(.06,12,.06),GOLD,x-.24+k*.096,6.5,BZ+.32)}}
+// GRAND STAINED-GLASS ARCH WINDOW (sea motifs) on back wall
+{const t=T(cvs(1024,1280,(g,w,h)=>{const pal=[['#7A0E22','#9A1A30','#B8283E'],['#14306A','#1E4A8A','#2A5AA8'],['#0E5A3A','#167A4E','#2A8A5A'],['#B8861A','#D4A030','#E8C05A'],['#3E1E6A','#56308A','#6A42A0'],['#B8C8C0','#D0DCD4','#E4ECE6']];
+  const cell=(pts,ci)=>{const c=pal[ci][Math.floor(rn()*3)];g.fillStyle=c;g.beginPath();pts.forEach((p,k)=>k?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();g.fill();
+   // glass texture: streaks & bubbles
+   g.save();g.clip();g.globalAlpha=.18;for(let i=0;i<8;i++){g.strokeStyle=rn()<.5?'#FFFFFF':'#000000';g.lineWidth=1+rn()*3;g.beginPath();const x0=pts[0][0]+(rn()-.5)*60,y0=pts[0][1]+(rn()-.5)*60;g.moveTo(x0,y0);g.bezierCurveTo(x0+rn()*40,y0+rn()*40,x0+rn()*60,y0-rn()*30,x0+rn()*80,y0+rn()*20);g.stroke()}g.globalAlpha=1;g.restore();
+   g.strokeStyle='#1A1410';g.lineWidth=4;g.stroke()};
+  // irregular mosaic background via jittered grid triangles
+  const N=22,M=28,jx=[],jy=[];for(let i=0;i<=N;i++){jx[i]=[];jy[i]=[];for(let j=0;j<=M;j++){jx[i][j]=i*w/N+(i>0&&i<N?(rn()-.5)*24:0);jy[i][j]=j*h/M+(j>0&&j<M?(rn()-.5)*24:0)}}
+  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=[jx[i][j],jy[i][j]],b=[jx[i+1][j],jy[i+1][j]],c=[jx[i+1][j+1],jy[i+1][j+1]],d=[jx[i][j+1],jy[i][j+1]];const base=(Math.abs(i-N/2)<3)?1:(j%5==0?3:1);cell([a,b,c],rn()<.7?base:5);cell([a,c,d],rn()<.7?base:(rn()<.5?4:2))}
+  // central figurative medallions with painted detail (quatrefoil frames)
+  const med=(x,y,r2,ci)=>{g.fillStyle=pal[ci][1];g.beginPath();g.arc(x,y,r2,0,7);g.fill();g.globalAlpha=.25;for(let k=0;k<20;k++){g.fillStyle='#FFFFFF';g.beginPath();g.arc(x+(rn()-.5)*r2*1.4,y+(rn()-.5)*r2*1.4,rn()*6,0,7);g.fill()}g.globalAlpha=1;
+   g.strokeStyle='#C9963C';g.lineWidth=10;for(let k=0;k<4;k++){const a=k*Math.PI/2;g.beginPath();g.arc(x+Math.cos(a)*r2*.55,y+Math.sin(a)*r2*.55,r2*.5,a-Math.PI*.7,a+Math.PI*.7);g.stroke()}g.strokeStyle='#1A1410';g.lineWidth=5;g.beginPath();g.arc(x,y,r2,0,7);g.stroke()};
+  med(w/2,300,170,1);med(w/2,300,70,0);med(w*.22,640,95,2);med(w*.78,640,95,4);med(w/2,860,120,0);med(w*.22,1080,95,4);med(w*.78,1080,95,2);
+  // shell in centre medallion (sea hint, painted style)
+  g.fillStyle='#F2E4D0';g.beginPath();g.arc(w/2,880,58,Math.PI,0);g.fill();g.strokeStyle='#8A6A4A';g.lineWidth=3;for(let k=1;k<8;k++){g.beginPath();g.moveTo(w/2,880);g.lineTo(w/2+Math.cos(Math.PI+k*Math.PI/8)*58,880+Math.sin(Math.PI+k*Math.PI/8)*58);g.stroke()}
+  // stone mullions
+  g.fillStyle='#C8BCA8';for(const x of[w/3,w*2/3]){g.fillRect(x-9,520,18,h-520)}g.fillRect(0,520,w,14)}));
+ const sh=new THREE.Shape();sh.moveTo(-4,0);sh.lineTo(-4,6.5);sh.absarc(0,6.5,4,Math.PI,0,true);sh.lineTo(4,0);sh.closePath();const gg=new THREE.ShapeGeometry(sh,40);const U=gg.attributes.uv,Pp=gg.attributes.position;for(let i=0;i<Pp.count;i++)U.setXY(i,(Pp.getX(i)+4)/8,Pp.getY(i)/10.5);
+ add(gg,new THREE.MeshStandardMaterial({map:t,emissive:new THREE.Color('#FFFFFF'),emissiveMap:t,emissiveIntensity:1.1,roughness:.3}),0,1.4,BZ+.02);
+ const fr=[];for(let i=0;i<=48;i++){const u=i/48;let x,y;if(u<.25){x=-4;y=u/.25*6.5}else if(u<.75){const a=Math.PI-(u-.25)/.5*Math.PI;x=Math.cos(a)*4;y=6.5+Math.sin(a)*4}else{x=4;y=(1-(u-.75)/.25)*6.5}fr.push(new THREE.Vector3(x,y+1.4,BZ+.12))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fr),160,.24,10),GOLD,0,0,0);
+ for(let i=0;i<=24;i++){const p=fr[i*2];add(new THREE.SphereGeometry(.13,10,8),PEARL,p.x,p.y,p.z+.15)}
+ /* 11-29：窗頂寶石改為德威陽徽章 */
+}
+// 11-29：側牆圓窗移除（改成通天書牆）
+// 11-29 雄偉書牆：書櫃從地面到天花板飾帶、書本密密麻麻（燙金書背、高低不一、偶爾斜靠）、中段金色迴廊欄杆、移動書梯
+const spineT=T(cvs(64,256,(g,w,h)=>{g.fillStyle='#FFFFFF';g.fillRect(0,0,w,h);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(0,0,6,h);g.fillRect(w-6,0,6,h);
+ g.fillStyle='#FFE39A';for(const y of[18,30,h-34,h-22])g.fillRect(4,y,w-8,5);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(10,70,w-20,60);g.fillStyle='#FFE7A8';g.fillRect(14,78,w-28,6);g.fillRect(14,96,w-28,4);g.fillRect(14,110,w-28,4)}));
+const bookM=new THREE.MeshPhysicalMaterial({map:spineT,roughness:.55,clearcoat:.35});
+const BOOKC=['#D84A5E','#4A8AD8','#2FB8A8','#F2B84A','#9A6AE0','#4CB878','#F0805A','#6AA8F0','#E8C070','#E870A8','#3AA8D8','#C89060'];
+const caseM=new THREE.MeshPhysicalMaterial({color:'#D8A868',roughness:.3,clearcoat:.8,clearcoatRoughness:.12});
+const bc=(x,z,ry,w=3.6,h=6)=>{const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);
+ add(new THREE.BoxGeometry(w,h,.2),new THREE.MeshStandardMaterial({color:'#C08A58',roughness:.8}),0,h/2,-.4,g);
+ for(const s2 of[-1,1]){add(new THREE.BoxGeometry(.24,h,1),caseM,s2*(w/2-.12),h/2,0,g);add(new THREE.BoxGeometry(.07,h,.07),GOLD,s2*(w/2-.12),h/2,.52,g)}
+ add(new THREE.BoxGeometry(w,.3,1),caseM,0,.15,0,g);add(new THREE.BoxGeometry(w+.2,.35,1.15),caseM,0,h-.1,0,g);add(new THREE.BoxGeometry(w+.24,.08,1.2),GOLD,0,h+.1,0,g);
+ const nS=Math.floor((h-.6)/1.12);const mats=[];
+ for(let r=0;r<nS;r++){const y=.4+r*1.12;add(new THREE.BoxGeometry(w-.4,.07,.8),GOLD,0,y,.1,g);let xx=-w/2+.3;while(xx<w/2-.32){const bw=.11+rn()*.11,bh=.62+rn()*.34;if(xx+bw>w/2-.3)break;const lean=rn()<.06?(rn()-.5)*.5:0;mats.push([xx+bw/2,y+.035+bh/2,.12+rn()*.06,bw,bh,.55+rn()*.12,lean]);xx+=bw+.012+(lean?.12:0)}}
+ const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),bookM,mats.length);const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),c=new THREE.Color();
+ mats.forEach(([bx,by,bz,bw,bh,bd,lean],i)=>{e.set(0,0,lean);q.setFromEuler(e);m4.compose(new THREE.Vector3(bx,by,bz),q,new THREE.Vector3(bw,bh,bd));im.setMatrixAt(i,m4);im.setColorAt(i,c.set(BOOKC[Math.floor(rn()*BOOKC.length)]))});g.add(im);
+ return g};
+// 側牆：三座通天書櫃（高 12.4）＋中段金色迴廊欄杆＋書梯
+for(const sx of[-1,1]){for(const z of[BZ+2.6,BZ+6.6,BZ+10.6,BZ+14.6,BZ+18.6,BZ+22.6,BZ+26.6])bc(sx*(RW/2-.6),z,-sx*Math.PI/2,3.9,12.4);
+ const rx=sx*(RW/2-1.25);add(new THREE.BoxGeometry(.5,.14,28.4),caseM,rx+sx*.05,6.25,BZ+14.6);for(const y of[6.32,7.25])add(new THREE.BoxGeometry(.06,.06,28.4),GOLD,rx-sx*.18,y+(y>7?0:.04),BZ+14.6);for(let k=0;k<=55;k++)add(new THREE.CylinderGeometry(.025,.025,.95,6),GOLD,rx-sx*.18,6.8,BZ+.4+k*.517);
+ const lad=new THREE.Group();lad.position.set(sx*(RW/2-1.55),0,BZ+4.6);lad.rotation.z=-sx*.12;sc.add(lad);for(const dz of[-.32,.32])add(new THREE.BoxGeometry(.09,6.2,.09),P('#8A5A32',.5),0,3.1,dz,lad);for(let k=0;k<12;k++)add(new THREE.CylinderGeometry(.035,.035,.64,8),GOLD,0,.4+k*.5,0,lad).rotation.x=Math.PI/2}
+bc(-7.2,BZ+.6,0,4,12.4);bc(7.2,BZ+.6,0,4,12.4);
+
+// aquarium glass columns with fish
+for(const sx of[-1,1]){const x=sx*5,z=BZ+1.2;add(new THREE.CylinderGeometry(.9,.9,7,32),new THREE.MeshPhysicalMaterial({color:'#BFE8FF',roughness:.02,transmission:.9,thickness:.2,transparent:true,opacity:.5}),x,3.5,z);add(new THREE.CylinderGeometry(1.05,1.1,.4,32),GOLD,x,.2,z);add(new THREE.CylinderGeometry(1.05,1.0,.4,32),GOLD,x,7.1,z);for(let k=0;k<6;k++){const f=new THREE.Group();f.position.set(x+(rn()-.5)*1,1+k*1,z+(rn()-.5)*1);f.rotation.y=rn()*6;sc.add(f);const c=['#FFB04A','#FF7AA8','#FFE04A'][k%3];add(new THREE.SphereGeometry(.17,12,10),P(c,.4),0,0,0,f).scale.set(1.4,.9,.6);add(new THREE.ConeGeometry(.12,.2,4),P(c,.4),-.28,0,0,f).rotation.z=Math.PI/2}}
+// round reading table with pearl lamp + open book; armchairs
+{const x=-2.6,z=BZ+8;add(new THREE.CylinderGeometry(1.5,1.5,.14,40),P('#F8F0E4'),x,1.4,z);add(new THREE.TorusGeometry(1.5,.05,8,48),GOLD,x,1.47,z).rotation.x=Math.PI/2;add(new THREE.CylinderGeometry(.16,.4,1.4,16),GOLD,x,.7,z);
+ add(new THREE.CylinderGeometry(.06,.1,.8,10),GOLD,x+.6,1.9,z-.3);const sh=add(new THREE.SphereGeometry(.42,20,14,0,Math.PI*2,0,Math.PI/2),P('#FFD8E4',.4),x+.6,2.35,z-.3);sh.scale.y=.7;add(new THREE.SphereGeometry(.22,16,12),GL('#FFF4E0',.9),x+.6,2.25,z-.3);const pl=new THREE.PointLight('#FFE6B0',10,7,1.6);pl.position.set(x+.6,2.2,z-.3);sc.add(pl);
+ const bk=L.grimoire('#145059','#062A30','#9FE8FF');bk.scale.setScalar(.16);bk.position.set(x-.4,1.5,z+.2);bk.rotation.set(-Math.PI/2,0,.3);sc.add(bk);bk.updateMatrixWorld(true);{const bb=new THREE.Box3().setFromObject(bk);bk.position.y+=1.475-bb.min.y}
+ for(const [ax,az,ry] of[[x-2.2,z,Math.PI/2],[x,z+2.1,Math.PI]]){const g=new THREE.Group();g.position.set(ax,0,az);g.rotation.y=ry;sc.add(g);add(new THREE.BoxGeometry(1.4,.5,1.3),P('#3A8AC8',.8),0,.55,0,g);add(new THREE.BoxGeometry(1.4,1.2,.3),P('#3A8AC8',.8),0,1.2,-.55,g);for(const s2 of[-1,1])add(new THREE.CapsuleGeometry(.2,.8,4,10),P('#3A8AC8',.8),s2*.7,.85,0,g).rotation.x=Math.PI/2;add(new THREE.BoxGeometry(1.5,.08,1.4),GOLD,0,.28,0,g)}}
+// giant clam with pearl, coral planters, starfish rug
+if(0){const x=6.2,z=BZ+9;const sh=[];for(let i=0;i<=16;i++){const t=i/16;sh.push(new THREE.Vector2(Math.sin(t*Math.PI/2)*1.3,Math.cos(t*Math.PI/2)*.45))}const gg=new THREE.LatheGeometry(sh,32,-Math.PI/2,Math.PI);const Q=gg.attributes.position;for(let i=0;i<Q.count;i++){const a=Math.atan2(Q.getZ(i),Q.getX(i));Q.setY(i,Q.getY(i)+.05*Math.cos(a*14))}gg.computeVertexNormals();const m=new THREE.MeshPhysicalMaterial({color:'#FFD8E8',roughness:.3,clearcoat:1,iridescence:.6,side:THREE.DoubleSide});const lo=add(gg,m,x,.5,z);lo.rotation.x=Math.PI;const up=add(gg.clone(),m,x,.55,z-.2);up.rotation.x=-1.0;add(new THREE.SphereGeometry(.45,24,18),PEARL,x,.85,z+.2);add(new THREE.CylinderGeometry(1.2,1.4,.4,32),GOLD,x,.2,z)}
+for(const [x,z] of[[-8.4,BZ+13.6],[8.4,BZ+13.6],[-1,BZ+1.4],[1,BZ+1.4]]){add(new THREE.CylinderGeometry(.5,.4,.7,20),P('#F8F0E4'),x,.35,z);add(new THREE.TorusGeometry(.5,.04,6,24),GOLD,x,.7,z).rotation.x=Math.PI/2;for(let k=0;k<5;k++){const c=['#FF7A9A','#FFB060','#C88AF0'][k%3];const pts=[new THREE.Vector3(x,.7,z),new THREE.Vector3(x+(rn()-.5)*.6,1.3,z+(rn()-.5)*.6),new THREE.Vector3(x+(rn()-.5)*.9,1.8+rn()*.5,z+(rn()-.5)*.9)];add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.08,8),P(c,.5),0,0,0);add(new THREE.SphereGeometry(.12,10,8),P(c,.5),...pts[2].toArray())}}
+// jellyfish lamps hanging + floating books & bubbles (magic)
+for(const [x,z,c] of[[-4.4,BZ+5,'#9FE8FF'],[0,BZ+6.5,'#FFB8E8'],[4.4,BZ+5,'#C8B8FF']]){const y=9;if(x!==0)add(new THREE.CylinderGeometry(.02,.02,4,6),GOLD,x,y+2.6,z);const b=add(new THREE.SphereGeometry(.75,28,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshPhysicalMaterial({color:c,roughness:.1,clearcoat:1,transparent:true,opacity:.85,emissive:new THREE.Color(c),emissiveIntensity:.5}),x,y,z);add(new THREE.TorusGeometry(.75,.05,8,40),GOLD,x,y,z).rotation.x=Math.PI/2;for(let k=0;k<8;k++){const a=k/8*Math.PI*2;add(new THREE.SphereGeometry(.06,8,6),PEARL,x+Math.cos(a)*.75,y-.05,z+Math.sin(a)*.75);add(new THREE.CapsuleGeometry(.03,.9,2,6),GL(c,.6),x+Math.cos(a)*.45,y-.6,z+Math.sin(a)*.45)}const pl=new THREE.PointLight(c,8,8,1.6);pl.position.set(x,y-.5,z);sc.add(pl)}
+for(let k=0;k<6;k++){const g2=L.grimoire(['#145059','#4A1626','#1F3E6B'][k%3],['#062A30','#22070F','#0B1A33'][k%3],['#9FE8FF','#FFE7A0','#C9B8FF'][k%3]);g2.scale.setScalar(.15);g2.position.set((rn()-.5)*12,5+rn()*4,BZ+2+rn()*8);g2.rotation.set(-Math.PI/2+.5,rn()*6,(rn()-.5)*.4);sc.add(g2)}
+for(let k=0;k<40;k++)add(new THREE.SphereGeometry(.06+rn()*.1,12,8),new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:0,clearcoat:1,transparent:true,opacity:.6,iridescence:1}),(rn()-.5)*16,1+rn()*10,BZ+1+rn()*8);
+
+// v2 游動：三群小魚繞圈、書本慢慢漂、氣泡往上冒
+/* 11-28 晚：魚群自然游動（每條魚沿平滑路線前進、身體朝前、尾巴擺動、魚群前後錯開） */
+{const mkFish=(c1,c2,s2)=>{const f=new THREE.Group();const bm=new THREE.MeshPhysicalMaterial({color:c1,roughness:.3,clearcoat:.8,sheen:.5});const b=add(new THREE.SphereGeometry(.18,16,12),bm,0,0,0,f);b.scale.set(1.7,1,.55);const st=add(new THREE.SphereGeometry(.1,12,8),new THREE.MeshPhysicalMaterial({color:c2,roughness:.3}),-.05,0,0,f);st.scale.set(1.4,1.02,.58);
+  const tp=new THREE.Group();tp.position.x=-.28;f.add(tp);const tl=add(new THREE.ConeGeometry(.15,.26,4),new THREE.MeshPhysicalMaterial({color:c2,roughness:.4,transparent:true,opacity:.92}),-.12,0,0,tp);tl.rotation.z=Math.PI/2;tl.scale.z=.25;
+  const df=add(new THREE.ConeGeometry(.07,.16,3),bm,.02,.16,0,f);df.scale.z=.3;for(const sz of[-1,1])add(new THREE.SphereGeometry(.03,8,6),S('#101820',.2),.2,.04,sz*.08,f);f.scale.setScalar(s2);return [f,tp]};
+ const SCH=[{c:['#FFB84A','#FFFFFF'],n:9,cx:0,cy:7.2,cz:BZ+7,rx:6.2,rz:4.2,sp:.21,ph:0,dir:1,s:1},{c:['#7FE6FF','#2E6AD8'],n:10,cx:.5,cy:9.4,cz:BZ+6.5,rx:5.2,rz:3.6,sp:.17,ph:2.2,dir:-1,s:.9},{c:['#FF9AC0','#FFE07A'],n:8,cx:-.5,cy:5.6,cz:BZ+8,rx:7,rz:3.2,sp:.15,ph:4.1,dir:1,s:1.05}];
+ const pos=(S0,t)=>{const a=S0.dir*t*S0.sp+S0.ph;return new THREE.Vector3(S0.cx+Math.cos(a)*S0.rx,S0.cy+Math.sin(a*2)*.45+Math.sin(t*.37+S0.ph)*.3,S0.cz+Math.sin(a)*S0.rz)};
+ for(const S0 of SCH){for(let k=0;k<S0.n;k++){const [f,tp]=mkFish(S0.c[0],S0.c[1],S0.s*(.85+rn()*.3));sc.add(f);const lag=k*.32+rn()*.15,off=new THREE.Vector3((rn()-.5)*.9,(rn()-.5)*.6,(rn()-.5)*.9),wf=7+rn()*3,ph=rn()*6;
+  A.AN.push(t=>{const tt=t-lag;const p=pos(S0,tt),q=pos(S0,tt+.08);p.add(off);q.add(off);f.position.copy(p);const dx=q.x-p.x,dy=q.y-p.y,dz=q.z-p.z;f.rotation.order='YZX';f.rotation.y=Math.atan2(-dz,dx);f.rotation.z=Math.atan2(dy,Math.hypot(dx,dz))*.8;tp.rotation.y=Math.sin(t*wf+ph)*.55})}}
+ /* 落單的大魚與海龜，慢慢巡游 */
+ for(const [c1,c2,cx,cy,cz,rx,rz,sp,ph,s2] of[['#5AA0E8','#FFE07A',-1,4.2,BZ+9,7.5,4.5,.09,1,2.2],['#FF8A5A','#FFFFFF',1,11.2,BZ+5,6,3,.11,3,1.8]]){const [f,tp]=mkFish(c1,c2,s2);sc.add(f);const P0=t=>new THREE.Vector3(cx+Math.cos(t*sp+ph)*rx,cy+Math.sin(t*.3+ph)*.4,cz+Math.sin(t*sp+ph)*rz);A.AN.push(t=>{const p=P0(t),q=P0(t+.1);f.position.copy(p);f.rotation.y=Math.atan2(-(q.z-p.z),q.x-p.x);tp.rotation.y=Math.sin(t*5+ph)*.45})}}
+sc.children.filter(o=>o.isGroup&&o.scale.x<.2&&o.position.y>4).forEach((o,k)=>{const y=o.position.y,x=o.position.x,ry=o.rotation.y;A.AN.push(t=>{o.position.y=y+Math.sin(t*.6+k)*.35;o.position.x=x+Math.sin(t*.25+k)*.4;o.rotation.y=ry+Math.sin(t*.3+k)*.25})});
+sc.children.filter(o=>o.isMesh&&o.geometry&&o.geometry.type==='SphereGeometry'&&o.material&&o.material.iridescence===1).forEach((o,k)=>{const y0=o.position.y,sp=.4+(k%5)*.12;A.AN.push(t=>{o.position.y=1+((y0-1+t*sp)%10)})});
+// ===== 11-29 雄偉大魚：座頭鯨（真實比例、腹褶、胸鰭瘤狀前緣、尾鰭鋸齒後緣、藤壺、尾巴擺動）＋鬼蝠魟（翅膀拍動） =====
+{const W2=new THREE.Group();sc.add(W2);window.__whale=W2;const WS=1.0;W2.scale.setScalar(WS);
+ // 身體貼圖：背深藍灰→側面灰藍→腹部白；腹褶線；雀斑白點
+ const skin=T(cvs(1024,1024,(g,w,h)=>{const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#8EA9C4');gr.addColorStop(.08,'#D4DCE4');gr.addColorStop(.25,'#F2F5F8');gr.addColorStop(.42,'#D4DCE4');gr.addColorStop(.5,'#8EA9C4');gr.addColorStop(.62,'#6F8FB2');gr.addColorStop(.75,'#6283A8');gr.addColorStop(.88,'#6F8FB2');gr.addColorStop(1,'#8EA9C4');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  for(let i=0;i<700;i++){const u=rn();g.fillStyle=`rgba(${u<.5?'30,40,55':'235,240,245'},${.06+rn()*.12})`;g.beginPath();g.ellipse(rn()*w,rn()*h,1+rn()*5,1+rn()*3,rn()*3,0,7);g.fill()}
+  g.strokeStyle='rgba(95,110,128,.8)';g.lineWidth=2.4;for(let x=w*.1;x<w*.4;x+=12){g.beginPath();g.moveTo(x,h*.5);g.bezierCurveTo(x+3,h*.7,x-3,h*.85,x+1,h);g.stroke()}}));
+ const skinM=new THREE.MeshPhysicalMaterial({map:skin,roughness:.42,clearcoat:.45,clearcoatRoughness:.25,sheen:.4,sheenColor:new THREE.Color('#9FC8E8')});
+ const finM=new THREE.MeshPhysicalMaterial({color:'#E6EAEE',roughness:.45,clearcoat:.4});
+ const darkM=new THREE.MeshPhysicalMaterial({color:'#6585AA',roughness:.45,clearcoat:.4});
+ const barM=new THREE.MeshStandardMaterial({color:'#D8D4CC',roughness:.9});
+ // 外型：沿 x 軸，頭在 +x；長 9.6
+ const LEN=9.6;const rad=t=>{/* t:0 尾→1 頭 */if(t<.06)return .18+t*2;if(t<.62)return .3+Math.pow((t-.06)/.56,1.25)*1.05;if(t<.72)return 1.35;const k=(t-.72)/.28;return 1.35*(1-Math.pow(k,1.6)*.78)*Math.sqrt(Math.max(0,1-Math.pow(Math.max(0,k-.8)/.2,2)))+.06};
+ const mkBody=(t0,t1,seg)=>{const prof=[];for(let i=0;i<=seg;i++){const t=t0+(t1-t0)*i/seg;prof.push(new THREE.Vector2(Math.max(.03,rad(t)),(t-.5)*LEN))}const gg=new THREE.LatheGeometry(prof,48);gg.rotateZ(-Math.PI/2);
+  const P=gg.attributes.position;for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const t=x/LEN+.5;z*=.86;if(y>0)y*=.82;/* 頭頂扁平、下顎飽滿 */if(t>.7){const k=(t-.7)/.3;if(y>0)y*=1-k*.5;else y*=1+k*.18}P.setXYZ(i,x,y,z)}gg.computeVertexNormals();return gg};
+ const X0=(.42-.5)*LEN,XT=-LEN/2,bendU={value:0};const bendAt=x=>x<X0?bendU.value*Math.pow((X0-x)/(X0-XT),2):0;
+ skinM.onBeforeCompile=sh=>{sh.uniforms.uBend=bendU;sh.vertexShader='uniform float uBend;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nif(transformed.x<'+X0.toFixed(3)+'){float k=('+X0.toFixed(3)+'-transformed.x)/'+(X0-XT).toFixed(3)+';transformed.y+=uBend*k*k;}')};skinM.customProgramCacheKey=()=>'wyWhaleBend';
+ const body=new THREE.Mesh(mkBody(0,1,110),skinM);W2.add(body);
+ const tailG=new THREE.Group();tailG.position.x=XT+.05;W2.add(tailG);
+ // 尾鰭：一整片蝴蝶形（中央小凹口、後緣柔和波浪），上深下白、輪廓一致
+ {const fs=new THREE.Shape();const SP=2.7;fs.moveTo(.35,0);
+  fs.bezierCurveTo(.3,.6,.0,1.8,-.55,SP);fs.quadraticCurveTo(-.95,SP+.05,-1.05,SP-.2);
+  for(let i=0;i<=20;i++){const u=i/20;const y=(SP-.2)*(1-u)+.12*u;const x=-1.05+u*.75-Math.sin(u*Math.PI)*.18+Math.sin(u*Math.PI*6)*.035;fs.lineTo(x,y)}
+  fs.lineTo(-.18,0);
+  for(let i=0;i<=20;i++){const u=1-i/20;const y=(SP-.2)*(1-u)+.12*u;const x=-1.05+u*.75-Math.sin(u*Math.PI)*.18+Math.sin(u*Math.PI*6)*.035;fs.lineTo(x,-y)}
+  fs.quadraticCurveTo(-.95,-SP-.05,-.55,-SP);fs.bezierCurveTo(.0,-1.8,.3,-.6,.35,0);
+  const eg=new THREE.ExtrudeGeometry(fs,{depth:.06,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2,curveSegments:20});eg.rotateX(Math.PI/2);eg.translate(0,.03,0);
+  tailG.add(new THREE.Mesh(eg,darkM));const ug=eg.clone();ug.translate(0,-.03,0);tailG.add(new THREE.Mesh(ug,finM));const hub=new THREE.Mesh(new THREE.SphereGeometry(.62,24,12),darkM);hub.scale.set(.85,.12,1.25);hub.position.set(-.25,.02,0);tailG.add(hub);
+  const ped=new THREE.Mesh(new THREE.SphereGeometry(.26,20,14),skinM);ped.scale.set(1.6,.75,1);ped.position.x=.25;tailG.add(ped)}
+ // 背鰭（小駝峰）
+ {const ds=new THREE.Shape();ds.moveTo(0,0);ds.quadraticCurveTo(.25,.55,-.35,.6);ds.lineTo(-.7,0);ds.closePath();const d=new THREE.Mesh(new THREE.ExtrudeGeometry(ds,{depth:.12,bevelEnabled:true,bevelSize:.06,bevelThickness:.06}),darkM);d.position.set(-LEN*.08,rad(.42)*.82-.12,-.06);W2.add(d)}
+ // 胸鰭：超長、瘤狀前緣、白色、慢慢擺動
+ const pecs=[];for(const sz of[-1,1]){const ps=new THREE.Shape();ps.moveTo(0,0);for(let i=0;i<=14;i++){const u=i/14;ps.lineTo(u*3.4,.32-u*.2+Math.sin(u*Math.PI*7)*.06*(1-u*.4))}ps.quadraticCurveTo(3.6,0,3.3,-.1);ps.quadraticCurveTo(1.6,-.42,0,-.35);ps.closePath();
+  const pg=new THREE.Group();pg.position.set(LEN*.2,-.55,sz*.95);W2.add(pg);const pm=new THREE.Mesh(new THREE.ExtrudeGeometry(ps,{depth:.07,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:12}),finM);pm.rotation.set(Math.PI/2,0,0);pm.scale.z=sz;pg.add(pm);pg.rotation.set(0,sz*-2.3,-.55);pecs.push([pg,sz]);
+  for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.07+rn()*.05,8,6),barM);b.position.set(2.6+rn()*.8,.04,(rn()-.5)*.25);pm.add(b)}}
+ // 頭頂瘤（結節）、下顎藤壺、眼睛、嘴線
+ const tubM=new THREE.MeshPhysicalMaterial({color:'#7F9BBC',roughness:.5,clearcoat:.3});for(let k=0;k<14;k++){const t=.87+rn()*.11;const x=(t-.5)*LEN;const b=new THREE.Mesh(new THREE.SphereGeometry(.045+rn()*.03,8,6),tubM);b.position.set(x,rad(t)*.82*(1-(t-.8)/.2*.35)*.95,(rn()-.5)*.9);W2.add(b)}
+ for(let k=0;k<14;k++){const b=new THREE.Mesh(new THREE.SphereGeometry(.06+rn()*.06,8,6),barM);b.position.set(LEN*.46-rn()*.5,-.8-rn()*.2,(rn()-.5)*.8);W2.add(b)}
+ for(const sz of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.11,14,10),new THREE.MeshPhysicalMaterial({color:'#0C1420',roughness:.1,clearcoat:1}));e.position.set(LEN*.33,-.18,sz*1.04);W2.add(e);const lid=new THREE.Mesh(new THREE.TorusGeometry(.13,.03,6,20),darkM);lid.position.copy(e.position);lid.rotation.y=Math.PI/2;W2.add(lid)
+  const mp=[];for(let i=0;i<=16;i++){const u=i/16;const x=LEN*.49-u*2.1;mp.push(new THREE.Vector3(x,-.25-u*.22+Math.sin(u*Math.PI)*.1,sz*(.4+u*.75)))}W2.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mp),24,.025,6),new THREE.MeshStandardMaterial({color:'#1A2638'})))}
+ // 游動：沿房間上方大橢圓、慢慢滑行、身體微滾、尾鰭上下擺、胸鰭慢拍
+ const WP=t=>{const a=t*.16+1.63;return new THREE.Vector3(Math.cos(a)*4.2,11.2+Math.sin(t*.4)*.25,BZ+7.5+Math.sin(a)*3.4)};
+ A.AN.push(t=>{const p=WP(t),q=WP(t+.15);W2.position.copy(p);W2.rotation.order='YZX';W2.rotation.y=Math.atan2(-(q.z-p.z),q.x-p.x);W2.rotation.z=Math.sin(t*.4)*.04;W2.rotation.x=Math.sin(t*.3)*.05;bendU.value=Math.sin(t*1.1)*.55;tailG.position.y=bendAt(XT+.05);tailG.rotation.z=-2*bendU.value/(X0-XT)*.95;for(const [pg,sz] of pecs)pg.rotation.z=-.55+Math.sin(t*.8+sz)*.12});
+ window.__usWhale=W2;
+}
+{const M2=new THREE.Group();sc.add(M2);window.__manta=M2;M2.scale.setScalar(1.15);
+ // 鬼蝠魟：菱形大翅、翅尖後掠、頭鰭兩角、背部肩膀白色斑、腹部白底黑斑、翅膀上下拍動
+ const geo=new THREE.PlaneGeometry(5.2,3,52,30);const Q=geo.attributes.position;const base=[];
+ for(let k=0;k<Q.count;k++){let x=Q.getX(k),y=Q.getY(k);const ax=Math.abs(x)/2.6;const front=1.05*(1-Math.pow(ax,1.15))+.15,back=-(.7*(1-Math.pow(ax,.8)))-.05+ax*ax*.55;const ny=y>0?Math.min(y,front):Math.max(y,back);const sweep=-ax*ax*.6;const th=(1-ax)*.32*(1-Math.pow(Math.abs(ny)/1.2,2));base.push([x,ny+sweep,y>0?th:-th*.4])}
+ const apply=fl=>{for(let k=0;k<Q.count;k++){const [x,y,z]=base[k];const ax=Math.abs(x)/2.6;Q.setXYZ(k,x,y,z+Math.pow(ax,1.6)*fl*1.1)}Q.needsUpdate=true;geo.computeVertexNormals()};apply(0);
+ const mt=T(cvs(512,320,(g,w,h)=>{g.fillStyle='#5A6E8C';g.fillRect(0,0,w,h);const gr=g.createRadialGradient(w/2,h*.45,10,w/2,h*.45,w*.55);gr.addColorStop(0,'rgba(60,72,92,.0)');gr.addColorStop(1,'rgba(40,52,72,.3)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(232,236,240,.92)';for(const s of[-1,1]){g.beginPath();g.moveTo(w/2+s*30,h*.32);g.quadraticCurveTo(w/2+s*120,h*.35,w/2+s*150,h*.58);g.quadraticCurveTo(w/2+s*80,h*.5,w/2+s*36,h*.46);g.closePath();g.fill()}
+  g.strokeStyle='rgba(120,140,170,.25)';g.lineWidth=2;for(let i=0;i<14;i++){g.beginPath();g.moveTo(w/2,h*.3);g.lineTo(i/13*w,h*.9);g.stroke()}}));
+ const bt=T(cvs(512,320,(g,w,h)=>{g.fillStyle='#F2F4F6';g.fillRect(0,0,w,h);g.fillStyle='rgba(40,48,60,.7)';for(let i=0;i<26;i++){g.beginPath();g.ellipse(w*.3+rn()*w*.4,h*.4+rn()*h*.4,3+rn()*9,2+rn()*6,rn()*3,0,7);g.fill()}g.fillStyle='rgba(30,38,51,.85)';g.fillRect(0,0,w*.06,h);g.fillRect(w*.94,0,w*.06,h)}));
+ const top=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:mt,roughness:.4,clearcoat:.5,side:THREE.FrontSide}));top.rotation.x=-Math.PI/2;M2.add(top);
+ const bot=new THREE.Mesh(geo,new THREE.MeshPhysicalMaterial({map:bt,roughness:.5,side:THREE.BackSide}));bot.rotation.x=-Math.PI/2;bot.position.y=-.01;M2.add(bot);
+ const blackM=new THREE.MeshPhysicalMaterial({color:'#4E5E78',roughness:.35,clearcoat:.6});
+ for(const sx of[-1,1]){const h2=new THREE.Mesh(new THREE.CapsuleGeometry(.09,.55,6,12),blackM);h2.position.set(sx*.42,.02,-1.25);h2.rotation.set(Math.PI/2-.25,0,sx*.25);M2.add(h2);const tip=new THREE.Mesh(new THREE.TorusGeometry(.1,.04,6,12,Math.PI),blackM);tip.position.set(sx*.47,.06,-1.55);tip.rotation.y=Math.PI/2;M2.add(tip)}
+ {const tp=[];for(let i=0;i<=6;i++)tp.push(new THREE.Vector3(Math.sin(i*.45)*.03,.02,.9+i*.13));M2.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(tp),16,.04,6),blackM))}
+ for(const sx of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),new THREE.MeshPhysicalMaterial({color:'#05080C',roughness:.05,clearcoat:1}));e.position.set(sx*.5,.12,-1.05);M2.add(e)}
+ const MP=t=>{const a=-t*.21+1.65;return new THREE.Vector3(Math.cos(a)*5.2,9.9+Math.sin(t*.5+1)*.35,BZ+7.5+Math.sin(a)*3.6)};
+ A.AN.push(t=>{const p=MP(t),q=MP(t+.15);M2.position.copy(p);const yaw=Math.atan2(q.x-p.x,q.z-p.z)+Math.PI;M2.rotation.set(0,yaw,0);M2.rotateZ(Math.sin(t*.5)*.18);apply(Math.sin(t*1.25)*.55)});
+}
+
+// floating little fish swimming in the room
+// 11-27 自然動態：氣泡慢慢往上飄
+{for(let k=0;k<40;k++){const m=add(new THREE.SphereGeometry(.07+rn()*.08,10,8),new THREE.MeshStandardMaterial({color:'#E8FAFF',roughness:.1,metalness:.1,transparent:true,opacity:.55,emissive:new THREE.Color('#9FE4FF'),emissiveIntensity:.25}),0,0,0);const x=(rn()-.5)*16,z=-10+rn()*9,ph=rn(),sp=10+rn()*6,sw=rn()*6;A.AN.push(t=>{const u=((t/sp)+ph)%1;m.position.set(x+Math.sin(t*.8+sw)*.25,.5+u*13,z)})}}
+// ===== 11-29 書櫃特色：A 海洋造型（扇貝山牆、金色扭紋珊瑚柱、層板珍珠）＋B 會游的魔法書與呼吸發光書＋D 德威陽珍珠貝殼徽章 =====
+{const caseList=[];for(const sx of[-1,1])for(const z of[BZ+2.6,BZ+6.6,BZ+10.6,BZ+14.6,BZ+18.6,BZ+22.6,BZ+26.6])caseList.push([sx*(RW/2-.6),z,-sx*Math.PI/2,3.9]);caseList.push([-7.2,BZ+.6,0,4],[7.2,BZ+.6,0,4]);
+ const H=12.4,pearlM=new THREE.MeshPhysicalMaterial({color:'#FFF6EE',roughness:.15,clearcoat:1,sheen:1,sheenColor:new THREE.Color('#FFD8E8'),iridescence:.6});
+ const shellM=new THREE.MeshPhysicalMaterial({color:'#FBEFE6',roughness:.3,clearcoat:.8,sheen:.6,sheenColor:new THREE.Color('#FFC8D8')});
+ // 扇貝山牆形狀：扇形＋波浪邊
+ const shellGeo=(()=>{const s=new THREE.Shape();const R=1.35,N=9;s.moveTo(-R,0);for(let i=0;i<=N*8;i++){const a=Math.PI-i/(N*8)*Math.PI;const bump=1+.07*Math.pow(Math.abs(Math.sin(i/8*Math.PI)),.6);s.lineTo(Math.cos(a)*R*bump,Math.sin(a)*R*bump*.78)}s.lineTo(-R,0);return new THREE.ExtrudeGeometry(s,{depth:.12,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2,curveSegments:24})})();
+ const ribGeo=new THREE.CylinderGeometry(.03,.05,1,6);
+ const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),v=new THREE.Vector3(),sv=new THREE.Vector3();
+ const ringM=[],pearlMx=[],ribMx=[];
+ for(const [x,z,ry,w] of caseList){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);g.updateMatrixWorld(true);const W=g.matrixWorld;
+  const sh=new THREE.Mesh(shellGeo,shellM);sh.position.set(0,H+.2,.15);sh.scale.set(w/3.2,1,1);g.add(sh);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.38,.06,8,48,Math.PI),GOLD);rim.position.set(0,H+.2,.32);rim.scale.set(w/3.2,.8,1);g.add(rim);
+  const pm=new THREE.Mesh(new THREE.SphereGeometry(.2,20,14),pearlM);pm.position.set(0,H+.45,.4);g.add(pm);
+  for(let k=1;k<9;k++){const a=Math.PI-k/9*Math.PI;e.set(0,0,a-Math.PI/2);q.setFromEuler(e);v.set(Math.cos(a)*.62*w/3.2,H+.2+Math.sin(a)*.5,.36);sv.set(1,.95,1);m4.compose(v,q,sv);ribMx.push(new THREE.Matrix4().multiplyMatrices(W,m4))}
+  // 兩側金色扭紋珊瑚柱：一圈圈斜環
+  for(const s2 of[-1,1])for(let y=.5;y<H-.2;y+=.42){e.set(.5,0,s2*.35);q.setFromEuler(e);v.set(s2*(w/2-.12),y,.56);sv.set(1,1,1);m4.compose(v,q,sv);ringM.push(new THREE.Matrix4().multiplyMatrices(W,m4))}
+  // 每層層板前緣一排小珍珠
+  const nS=Math.floor((H-.6)/1.12);for(let r=0;r<nS;r++){const y=.4+r*1.12;for(let xx=-w/2+.4;xx<=w/2-.4;xx+=.26){v.set(xx,y-.02,.53);q.identity();sv.set(1,1,1);m4.compose(v,q,sv);pearlMx.push(new THREE.Matrix4().multiplyMatrices(W,m4))}}}
+ const mkI=(geo,mat,list)=>{const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((m,i)=>im.setMatrixAt(i,m));sc.add(im);return im};
+ mkI(new THREE.TorusGeometry(.13,.035,6,14),GOLD,ringM);mkI(new THREE.SphereGeometry(.045,10,8),pearlM,pearlMx);mkI(ribGeo,GOLD,ribMx);
+ // ---- B：會游的魔法書（從書牆滑出、翻開、長出小鰭、游一圈再回去）----
+ const swim=[[-1,6.0,BZ+5.5,0],[1,9.4,BZ+9.2,4],[-1,10.6,BZ+13.4,8],[1,4.8,BZ+3.2,12],[-1,3.6,BZ+17.6,2],[1,7.2,BZ+15.4,6]];
+ const covC=['#E8607A','#4A8AD8','#2FB8A8','#F2B84A','#9A6AE0','#F0805A'];
+ swim.forEach(([sx,y0,z0,off],i)=>{const B=new THREE.Group();sc.add(B);const cm=new THREE.MeshPhysicalMaterial({color:covC[i%6],roughness:.4,clearcoat:.6,emissive:new THREE.Color(covC[i%6]),emissiveIntensity:.15});
+  const L=new THREE.Group(),R2=new THREE.Group();B.add(L,R2);const cv=new THREE.BoxGeometry(.42,.6,.035);const cl=new THREE.Mesh(cv,cm);cl.position.x=-.21;L.add(cl);const cr=new THREE.Mesh(cv,cm);cr.position.x=.21;R2.add(cr);
+  const pg=new THREE.MeshStandardMaterial({color:'#FFF8EC',roughness:.8});const pl=new THREE.Mesh(new THREE.BoxGeometry(.38,.55,.06),pg);pl.position.set(-.2,0,.04);L.add(pl);const pr=new THREE.Mesh(new THREE.BoxGeometry(.38,.55,.06),pg);pr.position.set(.2,0,.04);R2.add(pr);
+  for(const g2 of[L,R2]){const gl=new THREE.Mesh(new THREE.BoxGeometry(.04,.6,.04),GOLD);gl.position.set(g2===L?-.4:.4,0,0);g2.add(gl)}
+  const fins=[];for(const s2 of[-1,1]){const f=new THREE.Mesh(new THREE.ConeGeometry(.08,.22,4),GOLD);f.position.set(s2*.3,-.34,.02);f.rotation.z=Math.PI+s2*.6;f.scale.z=.3;B.add(f);fins.push(f)}
+  const tailF=new THREE.Mesh(new THREE.ConeGeometry(.1,.2,3),GOLD);tailF.position.set(0,-.4,0);tailF.rotation.z=Math.PI;tailF.scale.z=.3;B.add(tailF);
+  const wx=sx*(RW/2-.75),ox=sx*(RW/2-2.6),CY=14;
+  A.AN.push(t=>{const u=((t+off)%CY)/CY;let p,open=0,yaw;
+   if(u<.12){const k=u/.12;p=new THREE.Vector3(wx+(ox-wx)*k*.6,y0,z0);open=k}
+   else if(u<.82){const k=(u-.12)/.7;const a=k*Math.PI*2;p=new THREE.Vector3(wx+(ox-wx)*(.6+.4*Math.sin(a*.5)),y0+Math.sin(a)*1.1,z0+(1-Math.cos(a))*1.4);open=1}
+   else{const k=(u-.82)/.18;p=new THREE.Vector3(wx+(ox-wx)*.6*(1-k),y0,z0);open=1-k}
+   B.position.copy(p);B.rotation.set(0,sx>0?-Math.PI/2:Math.PI/2,0);const oa=open*1.1;L.rotation.y=oa;R2.rotation.y=-oa;const fl=Math.sin(t*9+i)*.5*open;fins[0].rotation.x=fl;fins[1].rotation.x=-fl;tailF.rotation.x=Math.sin(t*7+i)*.6*open;const s3=.35+.65*Math.min(1,open*3);for(const f of[...fins,tailF])f.scale.setScalar(s3)})});
+ // 呼吸發光書：書牆上幾本書輪流慢慢亮起（不閃）
+ const glowCol=['#FFE08A','#9FE8FF','#FFB8E8','#C8B8FF'];for(let k=0;k<14;k++){const sx=k%2?1:-1;const z=BZ+1.2+rn()*26,y=.4+Math.floor(rn()*10)*1.12+.42;const gm=new THREE.MeshStandardMaterial({color:glowCol[k%4],emissive:new THREE.Color(glowCol[k%4]),emissiveIntensity:0,roughness:.4});const b=new THREE.Mesh(new THREE.BoxGeometry(.6,.78,.16),gm);b.position.set(sx*(RW/2-.6-.44),y,z);sc.add(b);const ph=rn()*6.28;A.AN.push(t=>{gm.emissiveIntensity=.15+.55*Math.max(0,Math.sin(t*.45+ph))})}
+ // ---- D：德威陽珍珠貝殼徽章（彩繪玻璃窗頂端）----
+ {const D=new THREE.Group();D.position.set(0,12.55,BZ+.55);D.scale.setScalar(1.22);sc.add(D);setTimeout(()=>D.traverse(o=>{o.userData.noTop=1}),0);const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
+  D.add(new THREE.Mesh(new THREE.CircleGeometry(1.15,64),new THREE.MeshPhysicalMaterial({color:'#4FB4C8',roughness:.25,clearcoat:1})));{const gc=document.createElement('canvas');gc.width=gc.height=256;const q=gc.getContext('2d');const gr=q.createRadialGradient(128,128,40,128,128,128);gr.addColorStop(0,'rgba(255,246,210,1)');gr.addColorStop(.35,'rgba(255,226,150,.75)');gr.addColorStop(.7,'rgba(160,230,255,.25)');gr.addColorStop(1,'rgba(160,230,255,0)');q.fillStyle=gr;q.fillRect(0,0,256,256);const gt=new THREE.CanvasTexture(gc);const hm2=new THREE.Mesh(new THREE.PlaneGeometry(6,6),new THREE.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));hm2.position.z=-.08;D.add(hm2);const rg=new THREE.Mesh(new THREE.RingGeometry(1.42,2.5,64),new THREE.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.9}));rg.position.z=.04;D.add(rg);A.AN.push(t=>{rg.material.opacity=.7+.3*Math.sin(t*2)});
+   const rc=document.createElement('canvas');rc.width=rc.height=256;const r2=rc.getContext('2d');r2.translate(128,128);for(let k=0;k<16;k++){r2.rotate(Math.PI/8);const g2=r2.createLinearGradient(0,0,0,-128);g2.addColorStop(0,'rgba(255,240,190,.9)');g2.addColorStop(1,'rgba(255,240,190,0)');r2.fillStyle=g2;r2.beginPath();r2.moveTo(-5,0);r2.lineTo(0,-128);r2.lineTo(5,0);r2.fill()}const rays=new THREE.Mesh(new THREE.PlaneGeometry(5.6,5.6),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(rc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));rays.position.z=-.07;D.add(rays);
+   A.AN.push(t=>{hm2.material.opacity=.75+.25*Math.sin(t*2);hm2.scale.setScalar(1+.06*Math.sin(t*2));rays.rotation.z=t*.15;rays.material.opacity=.6+.3*Math.sin(t*1.4+1)})}
+  
+  const lg=new THREE.Mesh(new THREE.CircleGeometry(1.08,64),new THREE.MeshBasicMaterial({map:lt}));lg.position.z=.02;D.add(lg);
+  D.add(new THREE.Mesh(new THREE.TorusGeometry(1.2,.09,12,64),GOLD));for(let k=0;k<24;k++){const a=k/24*Math.PI*2;const p=new THREE.Mesh(new THREE.SphereGeometry(.075,12,8),pearlM);p.position.set(Math.cos(a)*1.36,Math.sin(a)*1.36,.02);D.add(p)}
+  for(const [a,s] of[[Math.PI*.5,.55],[Math.PI*.15,.38],[Math.PI*.85,.38],[-Math.PI*.2,.32],[-Math.PI*.8,.32]]){const m=new THREE.Mesh(shellGeo,new THREE.MeshPhysicalMaterial({color:'#FFC8D6',roughness:.3,clearcoat:.8}));m.scale.setScalar(s*.75);m.position.set(Math.cos(a)*1.55,Math.sin(a)*1.55-.1*s,-.05);m.rotation.z=a-Math.PI/2;D.add(m)}}
+}
+
+const cam=A.camera([0,17,22],[0,4.6,-4]);A.camPath([[[1.8,11.5,-1.8],[0,15.4,-8.45]],[[2.2,11.3,-1.2],[0,15.2,-8.45]],[[4,10.5,7],[0,9,-2]],[[2,10.5,8],[0,8.5,-2]],[[-3,10.5,8.5],[0,8,-2]],[[-4.5,9.2,13],[-5.5,6.8,-3]],[[4.5,9.2,13.5],[5.5,6.8,-3]]],12);;
+A.ham(3.4,BZ+7.4,cam,1.9,'#F4ECDC',0);
+/* 11-30 陳老闆：貝殼平台取代白色台子，哈姆太郎站在貝殼裡 */
+{const hx=3.4,hz=BZ+7.4;sc.children.filter(o=>o.isMesh&&Math.abs(o.position.x-hx)<1e-3&&Math.abs(o.position.z-hz)<1e-3&&(o.geometry.type==='CylinderGeometry'||o.geometry.type==='TorusGeometry')).forEach(o=>o.visible=false);
+ const g=new THREE.Group();g.position.set(hx,0,hz);sc.add(g);const H0=sc.getObjectByName('wyHam');const ry=H0?H0.rotation.y:0;g.rotation.y=ry;
+ const pm=new THREE.MeshPhysicalMaterial({color:'#FFE2EC',roughness:.25,clearcoat:1,iridescence:.7,iridescenceIOR:1.6,sheen:.6,sheenColor:new THREE.Color('#FFC0D8'),side:THREE.DoubleSide});
+ const ribG=(R,h0,h1,N)=>{const pts=[];for(let i=0;i<=20;i++){const u=i/20;pts.push(new THREE.Vector2(.02+u*R,h0+(h1-h0)*Math.pow(u,2.2)))}const gg=new THREE.LatheGeometry(pts,96);const Q=gg.attributes.position;for(let i=0;i<Q.count;i++){const x=Q.getX(i),z=Q.getZ(i),r=Math.hypot(x,z);const a=Math.atan2(z,x);const k=1+.05*Math.cos(a*N)*(r/R);Q.setX(i,x*k);Q.setZ(i,z*k);Q.setY(i,Q.getY(i)+.05*Math.cos(a*N)*(r/R))}gg.computeVertexNormals();return gg};
+ add(ribG(2.0,.02,.85,22),pm,0,0,0,g);add(new THREE.CylinderGeometry(1.55,1.55,.04,48),pm,0,.5,0,g);
+ /* 上殼：扇形打開立在後面 */
+ {const fan=new THREE.Group();fan.position.set(0,.6,-1.75);fan.rotation.x=-.32;g.add(fan);const N=13,R=2.6;for(let k=0;k<N;k++){const a0=Math.PI*.08+k/(N-1)*Math.PI*.84;const sh=new THREE.Shape();sh.moveTo(0,0);const a1=a0-.07,a2=a0+.07;sh.lineTo(Math.cos(a1)*R,Math.sin(a1)*R);sh.quadraticCurveTo(Math.cos(a0)*R*1.08,Math.sin(a0)*R*1.08,Math.cos(a2)*R,Math.sin(a2)*R);sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2}),pm);m.position.z=-Math.abs(Math.cos(a0))*.25;fan.add(m)}
+  for(let k=0;k<19;k++){const a=Math.PI*.06+k/18*Math.PI*.88;const p=add(new THREE.SphereGeometry(.09,14,10),PEARL,Math.cos(a)*2.72,Math.sin(a)*2.72,.12,fan)}
+  add(new THREE.SphereGeometry(.34,24,18),PEARL,0,.15,.2,fan)}
+ for(let k=0;k<26;k++){const a=k/26*Math.PI*2;add(new THREE.SphereGeometry(.08,12,8),PEARL,Math.cos(a)*2.05,.9,Math.sin(a)*2.05,g)}}
+/* 11-30 鏡頭：先 Logo，再拍座頭鯨從頭到尾、鬼蝠魟從頭到尾（鏡頭在高處側邊慢慢移、視線由頭掃到尾），之後左到右看書庫，再到哈姆太郎前面 */
+{const W2=window.__whale,M2=window.__manta;const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);const V=THREE.Vector3;
+ const seg=[[1.5,4.0,W2,4.6,8.5,.9,0],[4.0,6.0,M2,2.4,3.6,0,1]];const cl=v=>{v.x=Math.min(8.4,Math.max(-8.4,v.x));v.y=Math.min(14.5,Math.max(2,v.y));v.z=Math.min(14,Math.max(-7.3,v.z));return v};
+ const prev=window.__tick;window.__tick=t=>{prev&&prev(t);for(const [a,b,O,hl,R,up,isM] of seg){if(!O||t<a-.7||t>b+.7)continue;const w=ss((t-(a-.7))/.7)*(1-ss((t-b)/.7));if(w<=0)continue;const u=Math.min(1,Math.max(0,(t-a)/(b-a)));
+   const c=O.position.clone();const fw=isM?new V(0,0,-1).applyQuaternion(O.quaternion):new V(1,0,0).applyQuaternion(O.quaternion);fw.y=0;fw.normalize();let sd=new V(-fw.z,0,fw.x);
+   const cp=cl(isM?new V(c.x+fw.x*hl*.6*(1-2*u)-1,c.y+4.2,c.z+10.5):new V(c.x+fw.x*hl*.6*(1-2*u),c.y+up,R));
+   const tg=c.clone().addScaledVector(fw,hl*(1-2*u));const P0=cam.position.clone();const L0=P0.clone().add(new V(0,0,-1).applyQuaternion(cam.quaternion).multiplyScalar(8));cam.position.lerpVectors(P0,cp,w);cam.lookAt(L0.lerp(tg,w))}}}
+
+window.__mgDCap=5;window.__mgRoom={x:[-8.6,8.6],y:[1,15],z:[-7.5,30]};A.done(cam);
+</script></body></html>
