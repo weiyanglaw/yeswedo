@@ -32,11 +32,24 @@ function check() {
     for (const r of W.w) { const q = r[0]; if (q.visible !== r[1] || q.position.x !== r[2] || q.position.y !== r[3] || q.position.z !== r[4] || q.rotation.x !== r[5] || q.rotation.y !== r[6] || q.rotation.z !== r[7] || q.scale.x !== r[8]) { moved = true; why = ['grp', q.name || q.type, q.visible !== r[1] ? 'vis' : 'move']; break } }
     if (!moved) for (const b of W.back) { const o = b[0]; const m = o.material; if (!o.visible || o.position.x !== b[2] || o.position.y !== b[3] || o.position.z !== b[4] || m !== b[5] || m.map !== b[6] || (m.color && m.color.getHex() !== b[7])) { moved = true; why = ['part', o.name || o.geometry.type, !o.visible ? 'vis' : m !== b[5] ? 'mat' : m.map !== b[6] ? 'map' : (m.color && m.color.getHex() !== b[7]) ? 'color' : o.geometry !== b[8] ? 'geo' : 'pos'], o.position.toArray().map(v => +v.toFixed(3)), [b[2], b[3], b[4]].map(v => +v.toFixed(3)); break } }   // 程式直接把某個零件藏起來、移動、換材質或換圖
     if (!moved) continue;
+    if (W.frozen) { WATCH.splice(i, 1); continue }
+    lastUnmerge = performance.now();
     try { (window.__wyUnmergeLog = window.__wyUnmergeLog || []).push(why) } catch (e) { }
     for (const b of W.back) b[1].add(b[0]);
     if (W.me.parent) W.me.parent.remove(W.me);
     WATCH.splice(i, 1);
   }
+}
+/* v554 閃退根本修正：合併後原本把每個舊零件都留著（萬一零件被移動要拆回來），等於同一個東西存兩份（全站約 31MB）。
+   實測整個遊玩過程中，拆回來只發生在剛載入時；所以進島穩定 2 分鐘、而且最近 1 分鐘都沒有拆回來，就把舊零件放掉。
+   之後如果真的有零件被移動（極少見），維持合併後的樣子，不會出錯 */
+let lastUnmerge = 0;
+export function freezeMerged() {
+  if (performance.now() - lastUnmerge < 60000) return false;
+  let n = 0;
+  for (const W of WATCH) { if (W.frozen) continue; W.frozen = true; for (const b of W.back) { try { const o = b[0]; if (o && o.geometry && !o.parent) { o.geometry.dispose(); o.geometry = null } } catch (e) { } } W.back = []; n++ }
+  try { window.__wyMergeFrozen = (window.__wyMergeFrozen || 0) + n } catch (e) { }
+  return true;
 }
 export function mergeStatic(T, root, opt = {}) {
   if (!timer) timer = setInterval(check, 400);

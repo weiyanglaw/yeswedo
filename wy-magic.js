@@ -82,12 +82,13 @@ const VEIL_CSS = `#wyMagic .wymg-veil{position:absolute;inset:0;overflow:hidden;
 #wyMagic .wymg-veil .sp{position:absolute;width:6px;height:6px;border-radius:50%;background:#FFE9A8;box-shadow:0 0 10px 3px #F3C96A;opacity:0;animation:wymgTw 2.4s ease-in-out infinite}
 @keyframes wymgTw{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:.9;transform:scale(1)}}`;
 let veilCss = false;
-function veil(snapSrc, label) {
+function veil(snapSrc, label, zin) {
   if (!veilCss) { veilCss = true; const st = document.createElement('style'); st.textContent = VEIL_CSS; host.appendChild(st) }
   const v = document.createElement('div'); v.className = 'wymg-veil';
-  if (snapSrc) { /* 12-02 修正：上一個畫面的截圖原本縮放中心算錯，手機上會跑到右下角露出一塊；改成外面包一層，裡面照原位置擺 */ const zw = document.createElement('div'); zw.style.cssText = 'position:absolute;inset:0;transform-origin:50% 45%;transition:transform 9s cubic-bezier(.2,.6,.3,1)'; const im = new Image(); im.src = snapSrc; place(im); im.style.transition = 'none'; zw.appendChild(im); v.appendChild(zw); requestAnimationFrame(() => requestAnimationFrame(() => { zw.style.transform = 'scale(1.06)' })) }
+  if (snapSrc) { /* 12-02 修正：上一個畫面的截圖原本縮放中心算錯，手機上會跑到右下角露出一塊；改成外面包一層，裡面照原位置擺 */ const zw = document.createElement('div'); zw.style.cssText = zin ? 'position:absolute;inset:0;transform-origin:50% 40%;transition:transform 4s cubic-bezier(.45,0,.2,1)' : 'position:absolute;inset:0;transform-origin:50% 45%;transition:transform 9s cubic-bezier(.2,.6,.3,1)'; const im = new Image(); im.src = snapSrc; place(im); im.style.transition = 'none'; zw.appendChild(im); v.appendChild(zw); requestAnimationFrame(() => requestAnimationFrame(() => { zw.style.transform = zin ? 'scale(1.6)' : 'scale(1.06)' })) }
   const dk = document.createElement('div'); dk.className = 'dk'; v.appendChild(dk);
   if (!snapSrc) dk.style.transition = 'none', dk.style.opacity = '1';
+  if (zin) dk.style.transition = 'opacity 3.2s ease-in .6s';
   const lb = document.createElement('div'); lb.className = 'lb'; if (label || !snapSrc) { lb.innerHTML = '<small>德威陽智慧殿堂</small>' + esc(label || '準備中'); v.appendChild(lb) }
   for (let i = 0; i < 9; i++) { const sp = document.createElement('i'); sp.className = 'sp'; sp.style.left = (12 + Math.random() * 76) + '%'; sp.style.top = (18 + Math.random() * 60) + '%'; sp.style.animationDelay = (i * .31).toFixed(2) + 's'; v.appendChild(sp) }
   frameWrap.appendChild(v);
@@ -101,7 +102,8 @@ async function load(url, { label = '', drv = false, dimMs = 2000, inMs = 1400 } 
   if (cur) { const o = cur; cur = null;
     try { const c = o.contentDocument && o.contentDocument.querySelector('canvas'); if (c) snapSrc = c.toDataURL('image/jpeg', .82) } catch (e) { snapSrc = null }
     kill(o) }
-  const t0 = performance.now(); const vl = veil(snapSrc, label);
+  let zin = false; if (!snapSrc && window.__wyMgSnap) { snapSrc = window.__wyMgSnap; window.__wyMgSnap = null; zin = true } /* v554 陳老闆：進知識殿堂不要黑底「準備中」。改成拿島上當下的畫面，往殿堂大門慢慢推進，同時在背後蓋場景 */
+  const t0 = performance.now(); const vl = veil(snapSrc, label, zin);
   const g = geom(); const f = document.createElement('iframe');
   f.src = url + (url.includes('?') ? '&' : '?') + `w=${g.VW}&h=${g.VH}&pr=${g.pr.toFixed(2)}&hold=1`;
   f.setAttribute('allow', 'autoplay'); place(f); f.style.opacity = '0'; f.style.position = 'absolute'; f.style.zIndex = '3'; f.style.transition = 'none'; frameWrap.appendChild(f); /* 12-02 新的一頁放在黑幕下面準備（手機有時會讓還沒顯示的畫面露出一角），要開始時改成黑幕慢慢淡掉 */

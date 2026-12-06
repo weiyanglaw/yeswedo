@@ -11,6 +11,7 @@ export function setupMemFree(THREE, renderer, getScenes) {
   const isStaticImg = im => im && (im.tagName === 'CANVAS' || im.tagName === 'IMG' || false);
   const walk = fn => { for (const sc of getScenes()) { if (sc) sc.traverse(fn) } };
   function scan(now) {
+    const liveT = new Set(), liveA = new Set();   /* v554：只記得畫面上還在用的東西；已經不在畫面上的（被換掉的舊形狀、舊貼圖）不再抓著，手機才能回收 */
     walk(o => {
       if (o.isMesh || o.isSprite) {
         const ms = Array.isArray(o.material) ? o.material : [o.material];
@@ -21,6 +22,7 @@ export function setupMemFree(THREE, renderer, getScenes) {
             if (!t || t.isVideoTexture || t.isRenderTargetTexture || t.userData.__mf) continue;
             const im = t.image;
             if (!isStaticImg(im)) continue;
+            liveT.add(t);
             const s = seenTex.get(t);
             if (!s) seenTex.set(t, { v: t.version, at: now });
             else if (s.v !== t.version) { s.v = t.version; s.at = now }
@@ -34,12 +36,15 @@ export function setupMemFree(THREE, renderer, getScenes) {
           if (n === 'position') continue;
           const a = g.attributes[n];
           if (!a || a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || !a.array || a.array === EMPTY) continue;
+          liveA.add(a);
           const s = seenAttr.get(a);
           if (!s) seenAttr.set(a, { v: a.version, at: now });
           else if (s.v !== a.version) { s.v = a.version; s.at = now }
         }
       }
     });
+    for (const t of seenTex.keys()) if (!liveT.has(t)) seenTex.delete(t);
+    for (const a of seenAttr.keys()) if (!liveA.has(a) || a.array === EMPTY) seenAttr.delete(a);
   }
   // 全站統一：任何貼圖要重新上傳時，如果原稿已放掉，先接回原稿（還在記憶體）或從原網址重新載入圖片
   const P = THREE.Texture.prototype, D = Object.getOwnPropertyDescriptor(P, 'needsUpdate');

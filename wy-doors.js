@@ -172,11 +172,19 @@ export function setupDoors(T, { scene, game }) {
   const front = {}, armed = {};
   const frontOf = k => { if (front[k] !== undefined) return front[k]; const d = doors[k]; const wa = window.wyWalkAllowed; if (!d || !wa) return null; let best = null; for (let r = 0; r <= 8; r += .25) { for (let a = 0; a < 32; a++) { const x = d.center.x + Math.cos(a / 32 * Math.PI * 2) * r, z = d.center.z + Math.sin(a / 32 * Math.PI * 2) * r; if (wa(x, z)) { best = { x, z }; break } } if (best) break } front[k] = best; return best };
   setInterval(() => { try {
-    const A = game.actor && game.actor(); if (!A || busy || window.__wyInDoor || (game.inside && game.inside()) || document.getElementById('wyOp') || document.getElementById('wyTalk') || document.body.classList.contains('wyl-open') || window.__wyMagicOn) return;
+    const A = game.actor && game.actor(); if (!A || busy || window.__wyInDoor || (game.inside && game.inside()) || document.getElementById('wyOp') || document.getElementById('wyTalk') || document.body.classList.contains('wyl-open') || window.__wyMagicOn || window.__wyMagicBusy) return;
     for (const k of [...Object.keys(doors), '5']) { const f = k === '5' ? { x: 0, z: -106.8 } /* 知識島殿堂大門前的法陣 */ : frontOf(k); if (!f) continue; const dd = Math.hypot(A.position.x - f.x, A.position.z - f.z);
       if (dd > 3) armed[k] = true;
       else if (dd < .9 && armed[k]) { armed[k] = false; game.enter(+k); return } }
   } catch (e) { } }, 150);
+  /* v554 陳老闆：遊戲不能開始玩才下載。律師函一出現就在背景把知識殿堂 22 個場景、場景照片、題庫、音效全部下載好（約 5MB，只下載、不畫 3D，不增加記憶體）。第一次就進知識島也不用等下載 */
+  let pre = false; const preIv = setInterval(() => { try { if (pre) return; if (!document.getElementById('wyOp') && !(game.actor && game.actor())) return; pre = true; clearInterval(preIv);
+    const K = ['forest', 'beach', 'ice', 'cake', 'rainbow', 'gear', 'undersea', 'potion', 'observ', 'skytower', 'western', 'ruins', 'train', 'toyshop', 'mirror', 'balloon', 'fcny', 'fval', 'fduan', 'fqixi', 'fmoon', 'fxmas'];
+    const B = 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/';
+    const L = ['wy-magic.js?v=554', 'wy-mg-open.html?v=540', 'wy-mg-stair.html?v=540', 'wy-mg-fin.html?v=540', 'wy-mg-hall.html?v=542', 'wy-mg-qbank.js?v=540', 'wy-mg-sfx.js?v=537', 'wy-mg-card.js?v=545', 'wy-mg-ac.js?v=536', 'wy-mg-slim.js?v=540', 'wy-mg-lux.js', 'wy-mg-lux.js?v=532', 'wy-mg-fx.js', 'wy-mg-hw.js', 'wy-mg-popbook.js', 'wy-mg-popup.js', 'wy-three-cap.js?v=540', 'wy-share.js?v=545', 'wy-linelink.js?v=542', 'chibi-avatar.js', 'staff.js', 'wy-font.js', 'wy-heads.js', 'wy-outfit.js', 'mg-seal.png', 'mg-train-floorlogo.png', 'official-logo.png', 'weiyang-logo-tight-v102.png', B + 'environments/RoomEnvironment.js', B + 'geometries/RoundedBoxGeometry.js'];
+    K.forEach(k => { L.push(`wy-mg-s-${k}.html?v=540`, `wy-mg-p-${k}.jpg`) });
+    let n = 0; const next = () => { if (n >= L.length) return; const u = L[n++]; fetch(u, { cache: 'force-cache' }).catch(() => { }).finally(() => setTimeout(next, 30)) }; next(); next(); /* 一次兩個慢慢下載，不搶開場影片的頻寬 */
+  } catch (e) { } }, 1000);
   window.wyDoors = { doors, setOpen, scan };
   return { doors };
 }
