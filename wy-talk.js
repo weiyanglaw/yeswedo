@@ -16,11 +16,11 @@ export function openTalk({ name, lines, lang = 'zh', onEnd }) {
   closeTalk(true);
   const L = { zh: '中', en: 'EN', ja: '日' };
   el = document.createElement('div'); el.id = 'wyTalk';
-  el.innerHTML = `<div class="bx"><div class="nm"></div><div class="lg">${Object.keys(lines).map(k => `<button type="button" data-l="${k}">${L[k] || k}</button>`).join('')}</div><div class="tx"></div><i class="nx"></i></div>`;
+  el.innerHTML = `<div class="bx"><div class="nm"></div><div class="lg" style="display:none"></div><div class="tx"></div><i class="nx"></i></div>`;
   el.querySelector('.nm').textContent = name; document.body.appendChild(el);
   cur = { i: 0, lang: lines[lang] ? lang : Object.keys(lines)[0], lines, onEnd, t: null, full: false };
   const tx = el.querySelector('.tx'), nx = el.querySelector('.nx');
-  const setLang = () => el.querySelectorAll('.lg button').forEach(b => b.classList.toggle('on', b.dataset.l === cur.lang));
+  const setLang = () => 0;
   const type = () => { clearInterval(cur.t); const s = [...cur.lines[cur.lang][cur.i]]; let k = 0; tx.textContent = ''; cur.full = false; nx.classList.remove('on');
     cur.t = setInterval(() => { k++; tx.textContent = s.slice(0, k).join(''); if (/哈姆/.test(name) ? k % 2 === 1 : k % 3 === 1) { try { if (window.wyVoice && /哈姆/.test(name)) window.wyVoice(name, s[k - 1]); else if (window.wySfx) window.wySfx('tap') } catch (e) { } } if (k >= s.length) { clearInterval(cur.t); cur.full = true; nx.classList.add('on') } }, 38); };
   setLang(); type();

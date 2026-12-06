@@ -91,7 +91,7 @@ export function setupSea(T, c){
  let windAcc=0;movers.push((t,dt)=>{if(!fieldSet)return;if(fieldT>=0){fieldT=(performance.now()-fieldS)/1000;fieldSet(fieldT,t);if(fieldT>8.8){fieldT=-1;fieldSet(0,t)}}else{fieldNext-=dt;if(fieldNext<=0){fieldNext=150;fieldT=0;fieldS=performance.now()}else{windAcc+=dt;if(windAcc>.05){windAcc=0;fieldSet(0,t)}}}});
  try{const el=c.renderer.domElement,rc=new T.Raycaster(),vv=new T.Vector2();el.addEventListener('pointerdown',ev=>{if(c.inside&&c.inside())return;const r=el.getBoundingClientRect();vv.set(((ev.clientX-r.left)/r.width)*2-1,-((ev.clientY-r.top)/r.height)*2+1);rc.setFromCamera(vv,c.camera);if(rc.intersectObject(CG,true).length)window.wyFieldPlay()})}catch(e){}
  // ---------- 5) 沙灘、浪花、椰子樹、扶桑花 ----------
- const palm=()=>{const p=new T.Group();const lean=(Math.random()-.5)*.4;const tr=cyl(.22,.38,5.2,'#B98A5E',8);tr.position.y=2.6;tr.rotation.z=lean;p.add(tr);for(let l=0;l<7;l++){const lf=sph(1,'#4FB46A',2.3,.18,.7,10);const la=l/7*Math.PI*2;lf.position.set(Math.cos(la)*1.6+lean*-2.6,5.2,Math.sin(la)*1.6);lf.rotation.y=-la;lf.rotation.z=-.35;p.add(lf)}for(let k=0;k<3;k++){const co=sph(.3,'#8A6A3A',1,1,1,8);co.position.set(lean*-2.6+Math.cos(k*2)*.4,4.9,Math.sin(k*2)*.4);p.add(co)}return p};
+ const palm=(far)=>{/* v553 瘦身：遠方小島（200 公尺外）的棕櫚樹用輕量版，外型一樣、點數少 */const p=new T.Group();const lean=(Math.random()-.5)*.4;const tr=cyl(.22,.38,5.2,'#B98A5E',far?5:8);tr.position.y=2.6;tr.rotation.z=lean;p.add(tr);for(let l=0;l<7;l++){const lf=sph(1,'#4FB46A',2.3,.18,.7,far?6:10);const la=l/7*Math.PI*2;lf.position.set(Math.cos(la)*1.6+lean*-2.6,5.2,Math.sin(la)*1.6);lf.rotation.y=-la;lf.rotation.z=-.35;p.add(lf)}for(let k=0;k<3;k++){const co=sph(.3,'#8A6A3A',1,1,1,far?5:8);co.position.set(lean*-2.6+Math.cos(k*2)*.4,4.9,Math.sin(k*2)*.4);p.add(co)}return p};
 
  const linkDirs=isles.map(()=>[]);(window.wyLinks||[]).forEach(L=>{const ends=[L.pts[0],L.pts[L.pts.length-1]];ends.forEach(p=>{isles.forEach((I,k)=>{if(Math.hypot(p[0]-I.x,p[2]-I.z)<I.r+3)linkDirs[k].push(Math.atan2(p[2]-I.z,p[0]-I.x))})})});
  const freeAng=(k,a,m=.42)=>linkDirs[k].every(b=>Math.abs(Math.atan2(Math.sin(a-b),Math.cos(a-b)))>m);
@@ -116,7 +116,7 @@ export function setupSea(T, c){
  const houseCols=[['#FFFFFF','#E86A5A'],['#FFF4E0','#3F78C2'],['#FFE6EE','#F29A6B'],['#F3F8FF','#1F3460']];
  const mini=(x,z,s,i)=>{const g=new T.Group();g.position.set(x,SEA,z);g.scale.setScalar(s);const sd=cyl(13,15,1.2,'#FBF1DC',32);sd.position.y=.2;g.add(sd);const hill=sph(11,'#8FD07A',1,.42,1,18);hill.position.y=.6;g.add(hill);
   for(let k=0;k<4;k++){const a=k*1.6+i;const h=new T.Group();h.position.set(Math.cos(a)*6,3.6,Math.sin(a)*6);const [w,r]=houseCols[(k+i)%4];const b=new T.Mesh(new T.BoxGeometry(3.2,2.6,3),M(w));b.position.y=1.3;h.add(b);const rf=new T.Mesh(new T.CylinderGeometry(.01,2.5,1.8,4),M(r));rf.rotation.y=Math.PI/4;rf.position.y=3.5;h.add(rf);g.add(h)}
-  for(let k=0;k<3;k++){const a=k*2.1+i+.8;const p=palm();p.position.set(Math.cos(a)*10,.8,Math.sin(a)*10);g.add(p)}
+  for(let k=0;k<3;k++){const a=k*2.1+i+.8;const p=palm(true);p.position.set(Math.cos(a)*10,.8,Math.sin(a)*10);g.add(p)}
   if(i%3===0){const lh=new T.Group();lh.position.set(-8,.8,4);for(let k=0;k<4;k++){const cc=cyl(1.1-k*.12,1.2-k*.12,1.8,k%2?'#E86A5A':'#FFFFFF',14);cc.position.y=.9+k*1.8;lh.add(cc)}const lp=sph(.9,M('#FFF2B0',{emissive:'#FFD98A',emissiveIntensity:.9}));lp.position.y=8;lh.add(lp);const cap=new T.Mesh(new T.ConeGeometry(1,1,14),navy);cap.position.y=9;lh.add(cap);g.add(lh)}root.add(g)};
  for(let i=0;i<11;i++){const a=i/11*Math.PI*2+.2;const Rr=200+(i%3)*24;mini(OX+Math.cos(a)*Rr,OZ+Math.sin(a)*Rr,.9+(i%2)*.4,i)}
  for(let i=0;i<26;i++){const a=i/26*Math.PI*2;const cl=sph(26+(i%4)*6,M('#FFFFFF',{roughness:1,transparent:true,opacity:.92}),1.6,.55,1,14);cl.position.set(OX+Math.cos(a)*360,8+(i%3)*5,OZ+Math.sin(a)*360);root.add(cl)}
@@ -170,7 +170,7 @@ export function setupSea(T, c){
  [-50,-38,-26,26,38,50].forEach((d,k)=>{const [x,z]=onArc(d);umbrella(x,z,...UC[k%5])});
  {const [x1,z1]=onArc(-14,SR-.6),[x2,z2]=onArc(14,SR-.6);stall(x1,z1,'#FF8FA3');stall(x2,z2,'#7FD0F2')}
  [-40,-20,0,20,40].forEach((d,k)=>{const [x,z]=onArc(d,CC.r+8.4);ring(x,z,['#FF8FA3','#FFD36E','#7FD0F2','#B8E986','#F0C75E'][k])});
- {const P=[-58,-46,-34,-22,-10,2,14,26,38,50,58].map(d=>onArc(d,SR-1.2));const bc=['#FF8FA3','#FFD36E','#7FD0F2','#FFFFFF','#1F3460','#F0C75E'];
+ if(false)/* v553 陳老闆：廣場前面看起來像「倒三角水晶」的彩旗串（沒有繩子，近看很怪）拿掉，也少 64 次繪圖 */{const P=[-58,-46,-34,-22,-10,2,14,26,38,50,58].map(d=>onArc(d,SR-1.2));const bc=['#FF8FA3','#FFD36E','#7FD0F2','#FFFFFF','#1F3460','#F0C75E'];
   const [ax,az]=onArc(-60,SR-1.6),[bx,bz]=onArc(60,SR-1.6);for(const [x,z] of [[ax,az],[bx,bz]]){const pl=cyl(.2,.26,7.6,navy,10);pl.position.set(x,SEA+3.8,z);root.add(pl);const kk=sph(.3,gold,1,1,1,10);kk.position.set(x,SEA+7.7,z);root.add(kk)}
   const N=30;for(let k=0;k<=N;k++){const d=-60+120*k/N;const [x,z]=onArc(d,SR-1.6);const y=SEA+6.5-Math.sin(k/N*Math.PI)*1.2;const f=new T.Mesh(new T.ConeGeometry(.42,.85,3),M(bc[k%6]));f.rotation.x=Math.PI;f.position.set(x,y-.48,z);root.add(f);const bl=sph(.17,M('#FFF4D2',{emissive:'#FFD98A',emissiveIntensity:.9}),1,1,1,8);bl.position.set(x,y,z);root.add(bl)}}
  // 海星（明顯）、小螃蟹、寄居蟹、海龜：每座島沙灘都有

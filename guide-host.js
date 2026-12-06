@@ -102,9 +102,9 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  .wyCH.peek .fig{transform:translateY(60px) rotate(-10deg);transition-duration:.35s}
  .wyCH.up .fig{transform:translateY(8px)}
  .wyCH.out .fig{transform:translateY(155px);transition:transform .4s ease-in}
- .wyCHCloud{position:fixed;left:128px;bottom:96px;z-index:141;max-width:210px;padding:9px 13px 10px;background:#fff;border-radius:22px;font:800 14px/1.45 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:#3c2a20;filter:drop-shadow(0 3px 0 #0000001a) drop-shadow(0 6px 10px #0003);opacity:0;transform:scale(.3);transform-origin:0% 100%;transition:all .4s cubic-bezier(.2,1.6,.5,1);display:none}
+ .wyCHCloud{position:fixed;left:128px;bottom:96px;z-index:141;max-width:min(250px,calc(100vw - 140px));padding:10px 14px 11px;background:#fff;border-radius:22px;font:800 16px/1.5 -apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;color:#3c2a20;filter:drop-shadow(0 3px 0 #0000001a) drop-shadow(0 6px 10px #0003);opacity:0;transform:scale(.3);transform-origin:0% 100%;transition:all .4s cubic-bezier(.2,1.6,.5,1);display:none}
  .wyCHCloud:after{content:"";position:absolute;width:12px;height:12px;left:-9px;bottom:6px;background:#fff;border-radius:50%;box-shadow:-11px 9px 0 -3px #fff}
- .wyCHCloud small{display:block;font-size:11.5px;font-weight:900;letter-spacing:1px}
+ .wyCHCloud small{display:inline-block;margin:0 0 5px;padding:3px 11px;border-radius:999px;font-size:13px;line-height:1.3;font-weight:900;letter-spacing:1px;color:#fff!important;box-shadow:0 0 0 2px #fff,0 0 0 3.5px #E6C27A}/* v553 陳老闆：字放大、名字做成名牌 */
  .wyCHCloud a{display:inline-block;margin-top:6px;padding:5px 11px;border-radius:999px;background:#06C755;color:#fff;font-size:12.5px;font-weight:800;text-decoration:none}
  .wyCHCloud .x{position:absolute;right:7px;top:4px;border:0;background:none;font-size:15px;color:#9a8466;cursor:pointer}
  .wyCHCloud.on{opacity:1;transform:scale(1)}
@@ -130,7 +130,7 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
   host.className='wyCH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');if(!run){run=true;requestAnimationFrame(loop)}
   const at=(t,f)=>timers.push(setTimeout(f,t));at(60,()=>host.classList.add('peek'));at(450,()=>{host.classList.remove('peek');host.classList.add('up');ch.wave()});at(750,()=>cloud.classList.add('on'));if(ms)at(ms,hide);}
  function sayHost(hostIdx,text,ms){init();clear();if(cur!==hostIdx){if(ch)sc.remove(ch.group);ch=buildChibi(THREE,{...STAFF[hostIdx]});sc.add(ch.group);cur=hostIdx}
-  cloud.querySelector('small').textContent=NAMES[hostIdx];cloud.querySelector('small').style.color=NAMEC[hostIdx];cloud.querySelector('span').textContent=text;try{if(/哈姆/.test(NAMES[cur]))window.wySpeak&&window.wySpeak(NAMES[cur],text)}catch(e){}
+  cloud.querySelector('small').textContent=NAMES[hostIdx];cloud.querySelector('small').style.background=NAMEC[hostIdx];cloud.querySelector('span').textContent=text;try{if(/哈姆/.test(NAMES[cur]))window.wySpeak&&window.wySpeak(NAMES[cur],text)}catch(e){}
   host.className='wyCH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');if(!run){run=true;requestAnimationFrame(loop)}
   const at=(t,f)=>timers.push(setTimeout(f,t));at(60,()=>host.classList.add('peek'));at(450,()=>{host.classList.remove('peek');host.classList.add('up');ch.wave()});at(750,()=>cloud.classList.add('on'));if(ms)at(ms,hide)}
  window.wyCornerSay=(hostIdx,text,ms)=>sayHost(hostIdx,text,ms);

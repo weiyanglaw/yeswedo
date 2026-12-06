@@ -122,7 +122,8 @@ export function setupDoors(T, { scene, game }) {
   function enterSeq(i, done) {
     const d = doors[i], A = game.actor && game.actor();
     if (busy) return;
-    if (!d || !A || Math.hypot(A.position.x - d.center.x, A.position.z - d.center.z) > 9) { try { window.wyVoice && window.wyVoice('yes') } catch (e) { } done(); return }   /* v510：從遠處進去也要聽到 YES WE DO */   // 從遠處點建築：直接進去
+    if (!d || !A) { try { window.wyVoice && window.wyVoice('yes') } catch (e) { } done(); return }
+    if (Math.hypot(A.position.x - d.center.x, A.position.z - d.center.z) > 9) { /* v553 陳老闆：從遠處點建築也一樣：門打開 0.6 秒＋YES, WE DO! 再進去 */ busy = true; window.__wyDoorBusy = true; try { window.wyVoice && window.wyVoice('yes') } catch (e) { } const tf = performance.now(); const sf = () => { const k = Math.min(1, (performance.now() - tf) / 600); setOpen(d, k * k * (3 - 2 * k)); if (k < 1) requestAnimationFrame(sf); else { busy = false; window.__wyDoorBusy = false; done(); setTimeout(() => setOpen(d, 0), 1600) } }; requestAnimationFrame(sf); return }   /* v510：從遠處進去也要聽到 YES WE DO */   // 從遠處點建築：直接進去
     busy = true; window.__wyDoorBusy = true;
     const p0 = A.position.clone(), face = Math.atan2(d.center.x - p0.x, d.center.z - p0.z);
     let r0 = A.rotation.y; const dr = Math.atan2(Math.sin(face - r0), Math.cos(face - r0));
@@ -131,11 +132,12 @@ export function setupDoors(T, { scene, game }) {
     const t0 = performance.now(); let spun = false;
     const step = () => {
       const t = (performance.now() - t0) / 1000, sm = v => v * v * (3 - 2 * v), cl = v => Math.max(0, Math.min(1, v));
+      /* v553 陳老闆：進門統一短版：門 0.6 秒打開＋YES, WE DO!，人物轉向門、往前兩步就進去（不再轉一圈） */
+      if (!spun) { spun = true; try { window.wyVoice ? window.wyVoice('yes') : (window.wySfx && window.wySfx('ding')) } catch (e) { } }
       setOpen(d, sm(cl(t / .6)));
-      if (t < .45) A.rotation.y = r0 + dr * sm(cl(t / .4));
-      else if (t < 1.15) { if (!spun) { spun = true; try { window.wyVoice ? window.wyVoice('yes') : (window.wySfx && window.wySfx('ding')) } catch (e) { } } A.rotation.y = face + sm(cl((t - .45) / .7)) * Math.PI * 2 }
-      else { A.rotation.y = face; const k = sm(cl((t - 1.15) / .6)); A.position.set(p0.x + fwd.x * walk * k, A.position.y, p0.z + fwd.z * walk * k) }
-      if (t < 1.8) requestAnimationFrame(step);
+      if (t < .3) A.rotation.y = r0 + dr * sm(cl(t / .3));
+      else { A.rotation.y = face; const k = sm(cl((t - .3) / .55)); A.position.set(p0.x + fwd.x * walk * k, A.position.y, p0.z + fwd.z * walk * k) }
+      if (t < .85) requestAnimationFrame(step);
       else { busy = false; window.__wyDoorBusy = false; done(); setTimeout(() => { A.rotation.y = face; setOpen(d, 0) }, 1600) }
     };
     requestAnimationFrame(step);
@@ -166,6 +168,15 @@ export function setupDoors(T, { scene, game }) {
   game.enter = i => enterSeq(i, () => orig(i));
   // 建築是陸續載入的：每 2 秒找一次門，五扇都找到就停
   let tries = 0; const iv = setInterval(() => { const n = scan(); if (n >= 5 || ++tries > 40) clearInterval(iv) }, 2000);
+  /* v553 陳老闆：走到門口就自動進去（點門也可以）。先找每扇門前面走得到的那一點；出來時人在門口，要先走開 3 公尺才會再觸發 */
+  const front = {}, armed = {};
+  const frontOf = k => { if (front[k] !== undefined) return front[k]; const d = doors[k]; const wa = window.wyWalkAllowed; if (!d || !wa) return null; let best = null; for (let r = 0; r <= 8; r += .25) { for (let a = 0; a < 32; a++) { const x = d.center.x + Math.cos(a / 32 * Math.PI * 2) * r, z = d.center.z + Math.sin(a / 32 * Math.PI * 2) * r; if (wa(x, z)) { best = { x, z }; break } } if (best) break } front[k] = best; return best };
+  setInterval(() => { try {
+    const A = game.actor && game.actor(); if (!A || busy || window.__wyInDoor || (game.inside && game.inside()) || document.getElementById('wyOp') || document.getElementById('wyTalk') || document.body.classList.contains('wyl-open') || window.__wyMagicOn) return;
+    for (const k of [...Object.keys(doors), '5']) { const f = k === '5' ? { x: 0, z: -106.8 } /* 知識島殿堂大門前的法陣 */ : frontOf(k); if (!f) continue; const dd = Math.hypot(A.position.x - f.x, A.position.z - f.z);
+      if (dd > 3) armed[k] = true;
+      else if (dd < .9 && armed[k]) { armed[k] = false; game.enter(+k); return } }
+  } catch (e) { } }, 150);
   window.wyDoors = { doors, setOpen, scan };
   return { doors };
 }

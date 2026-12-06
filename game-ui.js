@@ -294,7 +294,8 @@
  const vbLoad=a=>{if(VBL)return;VBL=1;fetch('wy-babble.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(d=>{VB=d}).catch(()=>{VBL=0})};
  const vGrain=(a,t,p,vol)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=VB;s.playbackRate.value=p;g.gain.value=vol;s.connect(g).connect(a.destination);s.start(t,Math.floor(Math.random()*40)*.15,.1)};
  setTimeout(()=>{try{const a=ac();if(a)vbLoad(a)}catch(e){}},1500);
- window.wyVoice=(who,ch)=>{if(!soundOn)return;if(whoKey(who)!=='ham'&&who!=='ham'){if(window.wySfx)window.wySfx('tap');return}if(ch&&/[\s，。、！？!?,.…：:「」『』（）()～~—-]/.test(ch))return;const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!VB){vbLoad(a);return}const now=performance.now();if(now-lastV<65)return;lastV=now;const k=MBV[who]?who:whoKey(who);const p=(VPIT[k]||1.4)*(.93+Math.random()*.14);try{vGrain(a,a.currentTime,p,.55)}catch(e){}};
+ const wyVoiceClip=window.wyVoice;/* v552 陳老闆：開門的 YES, WE DO! 被說話聲覆蓋掉了，這裡接回來 */
+ window.wyVoice=(who,ch)=>{if(ch===undefined&&VURL[who]){wyVoiceClip(who);return}if(!soundOn)return;if(whoKey(who)!=='ham'&&who!=='ham'){if(window.wySfx)window.wySfx('tap');return}if(ch&&/[\s，。、！？!?,.…：:「」『』（）()～~—-]/.test(ch))return;const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!VB){vbLoad(a);return}const now=performance.now();if(now-lastV<65)return;lastV=now;const k=MBV[who]?who:whoKey(who);const p=(VPIT[k]||1.4)*(.93+Math.random()*.14);try{vGrain(a,a.currentTime,p,.55)}catch(e){}};
  window.wySpeak=(who,text)=>{if(!soundOn)return;const k=MBV[who]?who:whoKey(who);if(!k)return;const now=performance.now();if(now-lastSpeak<250)return;lastSpeak=now;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(k==='ham'&&!VB)vbLoad(a);if(k==='ham'&&VB){const t=String(text||'').replace(/[\s，。、！？!?,.…：:「」『』（）()～~—-]/g,'');const n=Math.max(3,Math.min(9,Math.round(t.length/2.4)));const T0=String(text||'');const q=/[？?]\s*$/.test(T0),ex=/[！!]/.test(T0);const base=VPIT[k]||1.4;let tt=0;for(let i=0;i<n;i++){const ph=i/(n-1||1);const shape=q?(i>=n-2?1.14:1):ex?(i<2?1.1:1):(i===n-1?.9:1);const r=base*(.9+Math.random()*.18)*shape*(1+.05*Math.sin(ph*3+Math.random()));vGrain(a,a.currentTime+tt,r,(ex&&i<2?.62:.5)*(.85+Math.random()*.3));tt+=.07+Math.random()*.035+(i%4===3?.06:0)}return}const M=MBV[k],t=String(text||''),q=/[？?]\s*$/.test(t),ex=/[！!]/.test(t);M[q?'q':ex?'ex':'st'].forEach(([r,tt])=>mbxDry(M.root*r,tt,M.vol,M.len))}catch(e){}};
 
  /* ---------- 狀態 ---------- */
@@ -432,4 +433,33 @@
   if(chOn&&!chVis)window.wySfx('pop');chVis=chOn;
  }
  setInterval(tick,300);
+ /* v553 陳老闆：新手引導（A 信紙對話框，第一次進來才出現，不放略過）：1 搖桿走路 → 2 左上 Logo 選單 → 3 走到大門口就進去 */
+ (()=>{let k0=0,shown=false;try{if(localStorage.getItem('wyTut')==='1')return}catch(e){}
+  const STEPS=[{sel:'#wyJoyBase,#joy',t:'用左下角的搖桿走路，<br>去每座島逛逛吧！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到建築的大門口就會進去，<br>點建築也可以喔！'}];
+  const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside());
+  const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
+#wyTut .dim{position:fixed;inset:0;background:rgba(14,22,44,.42);transition:opacity .3s}
+#wyTut .ring{position:fixed;border-radius:50%;box-shadow:0 0 0 4px #FFE7A8,0 0 0 8px #D9A84E,0 0 0 9999px rgba(14,22,44,.42);animation:wyTutP 1.3s ease-in-out infinite;transition:all .35s cubic-bezier(.3,1.3,.5,1)}
+@keyframes wyTutP{50%{box-shadow:0 0 0 6px #FFE7A8,0 0 0 11px #D9A84E,0 0 0 9999px rgba(14,22,44,.42)}}
+#wyTut .box{position:fixed;left:50%;width:min(300px,84vw);transform:translateX(-50%);box-sizing:border-box;padding:28px 20px 14px;text-align:center;color:#4A3420;font:800 16px/1.6 WYRound,"Noto Sans TC",sans-serif;background:radial-gradient(circle at 12px 12px,#F3E2BC 1.4px,transparent 1.6px) 0 0/18px 18px,#FFF9EC;border:4px solid #E6C27A;border-radius:28px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #F3DDA6,0 6px 0 #C99A45,0 12px 22px rgba(0,0,0,.28);animation:wyTutIn .35s cubic-bezier(.3,1.4,.5,1)}/* v553 陳老闆：用全站統一的同仁對話框（與「帶蛋給我開」同款），不另做新樣式 */
+@keyframes wyTutIn{from{transform:translateX(-50%) scale(.85);opacity:0}}
+#wyTut .nm{position:absolute;left:50%;top:-18px;transform:translateX(-50%);padding:5px 28px;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap}
+#wyTut .pg{position:absolute;right:14px;bottom:8px;font-size:12.5px;color:#B08A48}
+#wyTut .tap{display:block;margin-top:6px;font-size:12.5px;color:#B08A48;font-weight:700}
+#wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}
+   const ov=document.createElement('div');ov.id='wyTut';ov.innerHTML='<div class="dim"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap">點一下繼續</span><span class="pg"></span></div>';document.body.appendChild(ov);
+   let mq=null;try{const H=window.wyGetHeads?window.wyGetHeads():{};if(H['夢奇奇飼養者']){mq=document.createElement('img');mq.className='mq';mq.src=H['夢奇奇飼養者'];ov.appendChild(mq)}}catch(e){}
+   let i=0;const put=()=>{const S=STEPS[i],ring=ov.querySelector('.ring'),dim=ov.querySelector('.dim'),box=ov.querySelector('.box');ov.querySelector('.tx').innerHTML=S.t;ov.querySelector('.pg').textContent=(i+1)+'／'+STEPS.length;ov.querySelector('.tap').textContent=i<STEPS.length-1?'點一下繼續':'點一下開始探險！';box.style.animation='none';void box.offsetWidth;box.style.animation='';
+    let r=null;if(S.sel)for(const el of document.querySelectorAll(S.sel)){const q=el.getBoundingClientRect();if(q.width>4&&q.height>4&&getComputedStyle(el).visibility!=='hidden'){r=q;break}}
+    if(r&&r.width){const R=Math.max(r.width,r.height)/2+10,cx=r.left+r.width/2,cy=r.top+r.height/2;ring.style.display='block';dim.style.opacity=0;Object.assign(ring.style,{left:(cx-R)+'px',top:(cy-R)+'px',width:2*R+'px',height:2*R+'px'});
+     if(cy>innerHeight/2){box.style.top='';box.style.bottom=(innerHeight-cy+R+28)+'px'}else{box.style.bottom='';box.style.top=(cy+R+30)+'px'}}
+    else{ring.style.display='none';dim.style.opacity=1;box.style.bottom='';box.style.top=(innerHeight*.38)+'px'}
+    if(mq){requestAnimationFrame(()=>{const b=box.getBoundingClientRect();mq.style.left=Math.min(innerWidth-100,b.right-70)+'px';mq.style.top=(b.bottom-14)+'px';if(b.bottom+90>innerHeight){mq.style.top=(b.top-92)+'px'}})}};
+   put();try{window.wySfx&&window.wySfx('pop')}catch(e){}
+   ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()},true);
+   ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{window.wySfx&&window.wySfx('tap')}catch(_){}i++;if(i>=STEPS.length){try{localStorage.setItem('wyTut','1')}catch(_){}ov.remove();return}put()},true);
+   addEventListener('resize',()=>{if(ov.isConnected)put()})};
+  const iv=setInterval(()=>{if(shown){clearInterval(iv);return}if(busy()){k0=0;return}if(!k0)k0=performance.now();if(performance.now()-k0>2500){clearInterval(iv);show()}},400)})();
+ /* v553 陳老闆：已經在城堡島上，「回城堡」按鈕就藏起來；在其他島、橋上、館內才出現 */
+ setInterval(()=>{try{const h=$('home');const G=window.__wyGame;if(!h||!G)return;const A=G.actor&&G.actor();const inside=G.inside&&G.inside();const onC=!inside&&A&&Math.hypot(A.position.x,A.position.z-3.5)<24;h.style.visibility=onC?'hidden':''}catch(e){}},300);
 })();
