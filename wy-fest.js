@@ -90,6 +90,14 @@ export function setupFest(T, c, api){
     const cp=pl(couplet(ISL[i][e<0?0:1]),.72,3.0);cp.position.set(e*2.6,2.55,.17);gate.add(cp)}
    const beam=new T.Mesh(new T.BoxGeometry(5.8,.22,.3),gold);beam.position.y=4.55;gate.add(beam);const bn=pl(banner(ISL[i][2]),2.9,.8);bn.position.set(0,5.1,.05);gate.add(bn);const roof=new T.Mesh(new T.BoxGeometry(6.2,.18,.6),M('#B3141C'));roof.position.y=5.6;gate.add(roof);
    add(gate,gx,gz);solid(gx-2.6,gz,.2,.2);solid(gx+2.6,gz,.2,.2)}
+  /* v552 陳老闆：遊戲視角看不清春聯，走近牌樓時上方浮出紅紙卡大字；每座島靠近一次就好 */
+  {const shown=new Set();let cur=0;const card=()=>{let d=document.getElementById('wyCoupletCard');if(!d){d=document.createElement('div');d.id='wyCoupletCard';d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 86px);transform:translate(-50%,-30px);opacity:0;z-index:68;pointer-events:none;transition:all .45s ease;display:flex;gap:14px;align-items:flex-start;padding:12px 16px;border-radius:14px;background:rgba(40,8,8,.35);backdrop-filter:blur(2px)';document.body.appendChild(d)}return d};
+   const vcol=t=>`<div style="background:#C8161E;border:3px solid #F2C14E;border-radius:6px;padding:10px 8px;color:#FFE08A;font:900 24px/1.18 'BiauKai','DFKai-SB','Noto Serif TC',serif;writing-mode:vertical-rl;letter-spacing:4px;box-shadow:0 4px 0 rgba(0,0,0,.3)">${t}</div>`;
+   const show=i=>{const d=card();d.innerHTML=vcol(ISL[i][1])+`<div style="background:#C8161E;border:3px solid #F2C14E;border-radius:6px;padding:6px 12px;color:#FFE08A;font:900 24px 'BiauKai','DFKai-SB','Noto Serif TC',serif;letter-spacing:6px;box-shadow:0 4px 0 rgba(0,0,0,.3)">${ISL[i][2]}</div>`+vcol(ISL[i][0]);requestAnimationFrame(()=>{d.style.opacity='1';d.style.transform='translate(-50%,0)'})};
+   const hide=()=>{const d=document.getElementById('wyCoupletCard');if(d){d.style.opacity='0';d.style.transform='translate(-50%,-30px)'}};
+   movers.push(()=>{const A=c.actor&&c.actor();if(!A)return;let near=0;for(let i=1;i<=4;i++){const I=island(i);const gz=I.z+(i===3?14.4:10.6);const dd=Math.hypot(A.position.x-I.x,A.position.z-gz);if(dd<6.5){near=i;break}}
+    if(near&&near!==cur&&!shown.has(near)){shown.add(near);cur=near;show(near)}
+    else if(!near&&cur){hide();cur=0}})}
   // v497：三組舞龍舞獅繞整個廣場跑（不擠在噴水池旁）
   /* v501：噴水池往前移後，廣場舞獅改在噴水池前方繞小圈，不穿過噴水池和求籤供桌 */const cx=0,cz=22.4,rx=9.5,rz=2.2;const posOn=a=>({x:cx+Math.cos(a)*rx,z:cz+Math.sin(a)*rz});
   const troupes=[];const RED='#D7261E',GOLD='#F2C14E';
@@ -127,7 +135,11 @@ export function setupFest(T, c, api){
   [[-1,1,2,['#E23B2E','#F2C14E']],[1,3,4,['#F2C14E','#E23B2E']]].forEach(([e,i1,i2,cols],li)=>{const L2=lion(...cols);const R=buildRoute(e,i1,i2);roamers.push({L2,R,k:0,f:0,wait:0,li,dir:0})});window.__wyRoam=roamers;
   // 四座島門口原地表演的小舞獅
   const smalls=[];for(let i=1;i<=4;i++){for(const e of[-1,1]){const L2=lion(e<0?'#E23B2E':'#F2C14E',e<0?'#F2C14E':'#E23B2E');L2.scale.setScalar(.6);const x=xy[i][0]+e*(i===2?3.6:4.4),z=xy[i][1]+(i===2?13.6:13.2);/* v500：醫療島右側花圃避開 */L2.position.set(x,gy(x,z)+.3,z);L2.rotation.y=e*.3;solid(x,z,.9,.9);smalls.push({L2,i:i*2+(e>0?1:0),x,z})}}
-  movers.push((t,dt)=>{for(const r of roamers){const R=r.R;if(r.wait>0){r.wait-=dt;const L2=r.L2;L2.position.y=gy(L2.position.x,L2.position.z)+.3+Math.abs(Math.sin(t*6))*.45;L2.rotation.y+=Math.sin(t*4)*.02;lionAnim(L2,t,r.li,true);continue}
+  roamers.forEach(r=>onTap(r.L2,()=>{beep([523,659,784,1047],.09);toastMsg('新春納福，萬事有法度！');r.wait=Math.max(r.wait,2.2)}));
+  movers.push((t,dt)=>{const AA=c.actor&&c.actor();for(const r of roamers){const R=r.R;
+   /* v552 陳老闆：人靠近時舞獅停下來，轉頭看人搖頭擺尾，讓人先走 */
+   if(AA){const L2=r.L2;const dd=Math.hypot(AA.position.x-L2.position.x,AA.position.z-L2.position.z);if(dd<2.8){const ty=Math.atan2(AA.position.x-L2.position.x,AA.position.z-L2.position.z);let dy=ty-L2.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));L2.rotation.y+=dy*Math.min(1,dt*4);L2.position.y=gy(L2.position.x,L2.position.z)+.3+Math.abs(Math.sin(t*5))*.15;lionAnim(L2,t,r.li,true);continue}}
+   if(r.wait>0){r.wait-=dt;const L2=r.L2;L2.position.y=gy(L2.position.x,L2.position.z)+.3+Math.abs(Math.sin(t*6))*.45;L2.rotation.y+=Math.sin(t*4)*.02;lionAnim(L2,t,r.li,true);continue}
     const A=R[r.k],B=R[(r.k+1)%R.length];const d=Math.hypot(B.x-A.x,B.z-A.z)||.001;r.f+=2.4*dt/d;if(r.f>=1){r.f=0;r.k=(r.k+1)%R.length;if(B.pause)r.wait=B.pause;continue}
     const x=A.x+(B.x-A.x)*r.f,z=A.z+(B.z-A.z)*r.f;const L2=r.L2;L2.position.set(x,gy(x,z)+.3+Math.abs(Math.sin(t*6+r.li))*.22,z);const ty=Math.atan2(B.x-A.x,B.z-A.z);let dy=ty-L2.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));L2.rotation.y+=dy*Math.min(1,dt*5);lionAnim(L2,t,r.li,false)}
    for(const s2 of smalls){s2.L2.position.y=gy(s2.x,s2.z)+.3+Math.abs(Math.sin(t*5+s2.i))*.3;lionAnim(s2.L2,t,s2.i,true)}});
@@ -492,7 +504,7 @@ export function setupFest(T, c, api){
      const gg=new T.BufferGeometry();gg.setAttribute('position',new T.BufferAttribute(pos,3));const pm=new T.Points(gg,new T.PointsMaterial({size:2.4,map:api.dot,transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:['#FFD36E','#FFF3C4','#FF9A3C','#9AD8FF'][b%4],fog:false}));pm.userData={vel,t:0};scene.add(pm);fws.push(pm);beep([523,659,784],.1)},b*450)};
    movers.push((t,dt)=>{for(let i=fws.length-1;i>=0;i--){const p2=fws[i],u=p2.userData;u.t+=dt;const a2=p2.geometry.attributes.position.array;for(let k=0;k<u.vel.length;k++){const v=u.vel[k];v[1]-=6*dt;a2[k*3]+=v[0]*dt;a2[k*3+1]+=v[1]*dt;a2[k*3+2]+=v[2]*dt}p2.geometry.attributes.position.needsUpdate=true;p2.material.opacity=Math.max(0,1-u.t/1.8);if(u.t>1.8){scene.remove(p2);p2.geometry.dispose();p2.material.dispose();fws.splice(i,1)}}});
    for(let k=0;k<N;k++){const x=-6.2+k*2.48,z=21.2;const g=new T.Group();const pole=cyl(.05,.06,1.6,gold,8);pole.position.y=.8;g.add(pole);const off=M('#B5A07A',{roughness:.6});const onM=new T.MeshStandardMaterial({color:'#FFB23D',emissive:'#FF9A1F',emissiveIntensity:1.1,roughness:.4});
-    const body=sph(.42,off,1,1.15,1);body.position.y=2.0;g.add(body);for(const yy of [2.48,1.52]){const cp=cyl(.18,.22,.1,gold,12);cp.position.y=yy;g.add(cp)}const ts=cyl(.025,.05,.4,M('#F2C14E'),6);ts.position.y=1.2;g.add(ts);add(g,x,z);solid(x,z,.2,.2);const L={g,body,onM,lit:false};lan.push(L);
+    const body=sph(.42,off,1,1.15,1);body.position.y=2.0;g.add(body);for(const yy of [2.48,1.52]){const cp=cyl(.18,.22,.1,gold,12);cp.position.y=yy;g.add(cp)}const ts=cyl(.025,.05,.4,M('#F2C14E'),6);ts.position.y=1.2;g.add(ts);add(g,x,z);/* v552：中秋燈籠一排橫在廣場前像柵欄，改成可以穿過 */const L={g,body,onM,lit:false};lan.push(L);
     onTap(g,()=>{if(L.lit)return;L.lit=true;L.body.material=L.onM;beep([700+k*80],.12);const n=lan.filter(q=>q.lit).length;if(n===N){toastMsg('花好月圓，中秋快樂');fire();try{window.wyLogoFireworks&&window.wyLogoFireworks()}catch(e){}setTimeout(()=>{lan.forEach(q=>{q.lit=false;q.body.material=off})},20000)}else toastMsg('點亮燈籠 '+n+'／'+N)})}}
 }
  // ---------- 聖誕 ----------
@@ -513,7 +525,7 @@ export function setupFest(T, c, api){
   const bow=new T.Group();bow.position.set(0,-r,r*.25);for(const e of [-1,1]){const l=sph(r*.2,M('#C8342B'),1.3,.8,.5);l.position.x=e*r*.22;bow.add(l)}g.add(bow);return g}
  function candyCane(){const g=new T.Group();const H=1.9;for(let k=0;k<8;k++){const s=cyl(.09,.09,H/8,M(k%2?'#FFFFFF':'#E23B2E'),10);s.position.y=k*H/8+H/16;g.add(s)}const hook=new T.Mesh(new T.TorusGeometry(.28,.09,8,16,Math.PI),M('#E23B2E'));hook.position.set(.28,H,0);g.add(hook);return g}
  function buildXmas(){try{api.setSnow&&api.setSnow()}catch(e){}
-  /* v550 陳老闆：巨型聖誕樹原本放在城堡左側通道，擋住去其他島的路；移到廣場前方左邊，不在任何主要走道上 */const tp=[{x:-5.2,z:20.4}];const big=xmasTree(1.25);add(big,tp[0].x,tp[0].z);solid(tp[0].x,tp[0].z,2.3,2.3);
+  /* v550 陳老闆：巨型聖誕樹原本放在城堡左側通道，擋住去其他島的路；移到廣場前方左邊，不在任何主要走道上 *//* v552 陳老闆：放在噴水池旁還是擋住廣場主走道；移到廣場左前角，主走道完全淨空 */const tp=[{x:-11.6,z:27.4}];const big=xmasTree(1.05);add(big,tp[0].x,tp[0].z);solid(tp[0].x,tp[0].z,1.5,1.5);
   // v497 巨型聖誕樹：頂端金色 WY 星＋夜晚螺旋燈串
   {big.children.filter(o=>o.geometry&&o.geometry.type==='OctahedronGeometry').forEach(o=>o.visible=false);const sh=new T.Shape();for(let k=0;k<10;k++){const r=k%2?.28:.62,a=k/10*Math.PI*2+Math.PI/2;const x=Math.cos(a)*r,y=Math.sin(a)*r;k?sh.lineTo(x,y):sh.moveTo(x,y)}
    const star=new T.Mesh(new T.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:2}),glowM('#FFD36E',1.0));star.position.set(0,5.25,-.08);big.add(star);
@@ -534,13 +546,14 @@ export function setupFest(T, c, api){
   // v497 薑餅人在廣場前圍圈跳舞
   {const gbM=M('#B5652B',{roughness:.6}),ic=M('#FFFFFF');const mk=()=>{const g=new T.Group();const bd=sph(.42,gbM,1,1.15,.45);bd.position.y=.95;g.add(bd);const hd=sph(.32,gbM,1,1,.5);hd.position.y=1.62;g.add(hd);for(const e of [-1,1]){const ey=sph(.045,ic);ey.position.set(e*.11,1.68,.15);g.add(ey);const lg=sph(.17,gbM,1,1.8,.5);lg.position.set(e*.2,.38,0);g.add(lg);const ar=sph(.15,gbM,1.9,.9,.5);ar.position.set(e*.5,1.1,0);ar.userData.arm=e;g.add(ar)}
     const sm=new T.Mesh(new T.TorusGeometry(.1,.02,4,10,Math.PI),ic);sm.rotation.z=Math.PI;sm.position.set(0,1.56,.16);g.add(sm);for(let k=0;k<3;k++){const bt=sph(.055,M(['#E23B2E','#2F8F4E','#E23B2E'][k]));bt.position.set(0,1.15-k*.2,.19);g.add(bt)}const bow=sph(.09,M('#E23B2E'),1.6,.7,.6);bow.position.set(0,1.33,.17);g.add(bow);g.scale.setScalar(1.25);return g};
-   const cx3=4.8,cz3=19.6;/* v550：讓位置給巨型聖誕樹，移到廣場前方右邊 */const men=[];for(let k=0;k<5;k++){const m=mk();root.add(m);men.push(m)}solid(cx3,cz3,1.9,1.9);
-   movers.push(t=>{men.forEach((m,k)=>{const a=t*.7+k/5*Math.PI*2;const x=cx3+Math.cos(a)*1.6,z=cz3+Math.sin(a)*1.6;m.position.set(x,gy(x,z)+Math.abs(Math.sin(t*5+k))*.25,z);m.rotation.y=-a;m.children.forEach(o=>{if(o.userData.arm)o.rotation.z=o.userData.arm*(.4+Math.sin(t*6+k)*.5)})})})}
+   const cx3=11.6,cz3=27.4;/* v552：移到廣場右前角，跟聖誕樹左右對稱；薑餅人不擋路，人可以穿過 *//* v550：讓位置給巨型聖誕樹，移到廣場前方右邊 */const men=[];for(let k=0;k<5;k++){const m=mk();root.add(m);men.push(m)}
+   let jump=0;men.forEach(m=>onTap(m,()=>{if(jump>0)return;jump=1.1;beep([784,988,1175,1568],.08);toastMsg('Merry Christmas！')}));
+   movers.push((t,dt)=>{if(jump>0)jump=Math.max(0,jump-(dt||.016));const jh=jump>0?Math.sin((1.1-jump)/1.1*Math.PI)*1.2:0;men.forEach((m,k)=>{const a=t*.7+k/5*Math.PI*2;const x=cx3+Math.cos(a)*1.6,z=cz3+Math.sin(a)*1.6;m.position.set(x,gy(x,z)+Math.abs(Math.sin(t*5+k))*.25+jh,z);m.rotation.y=-a;m.children.forEach(o=>{if(o.userData.arm)o.rotation.z=o.userData.arm*(.4+Math.sin(t*6+k)*.5)})})})}
   const bulbs=[];const cols=['#FF5A5A','#FFD36E','#7FD0F2','#B8E986','#FFFFFF'];for(const yy of [7.2,10.2]){for(let k=0;k<=30;k++){const t=k/30;const x=-8+t*16;const z=castleFrontZ(x,yy)+.3;const y=yy-Math.sin(t*Math.PI)*.8;const b=sph(.13,glowM(cols[k%5],.9),1,1,1,8);add(b,x,z,y);bulbs.push(b)}}
   movers.push(t=>{const ph=Math.floor(t*2)%2;bulbs.forEach((b,k)=>{b.material.emissiveIntensity=((k+ph)%2)?1.2:.35})});
   // 地面慢慢積雪
   const frost=[];const fm=new T.MeshBasicMaterial({color:'#FFFFFF',transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
-  for(let i=0;i<=4;i++){const I=island(i);const geo=i===0?new T.RingGeometry(13,22.4,64):new T.RingGeometry(9.5,16.6,48);const f=new T.Mesh(geo,fm);f.rotation.x=-Math.PI/2;if(i===0)add(f,0,3.5,1.66);else add(f,I.x,I.z,(i<=2?.85:0)+.06);frost.push(f)}
+  for(let i=1;i<=0;i++){/* v552：積雪層跟彎曲地面互相搶畫面，鏡頭一動就閃，全部拿掉 */const I=island(i);const geo=i===0?new T.RingGeometry(13,22.4,64):new T.RingGeometry(9.5,16.6,48);const f=new T.Mesh(geo,fm);f.rotation.x=-Math.PI/2;if(i===0)add(f,0,3.5,1.66);else add(f,I.x,I.z,(i<=2?.85:0)+.06);frost.push(f)}
   let acc=0;movers.push((t,dt)=>{acc=Math.min(.42,acc+dt*.006);fm.opacity=acc});
   // 夜晚麋鹿雪橇
   const sl=new T.Group();const sled=new T.Group();sl.add(sled);const sb=new T.Mesh(new T.BoxGeometry(1.8,.9,2.6),M('#C8342B'));sb.position.y=.7;sled.add(sb);const sback=new T.Mesh(new T.BoxGeometry(1.8,1.2,.3),M('#C8342B'));sback.position.set(0,1.3,-1.15);sled.add(sback);const strim=new T.Mesh(new T.BoxGeometry(1.86,.12,2.66),M('#F2C14E',{metalness:.5}));strim.position.y=1.15;sled.add(strim);
