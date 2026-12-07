@@ -18,12 +18,14 @@ const dev = () => { const u = navigator.userAgent; return /iPhone/.test(u) ? 'iP
 // 1. 上次有沒有正常離開
 const prev = rd(K);
 if (prev && prev.alive && prev.ts && Date.now() - prev.ts < 10 * 60 * 1000) {
-  const rec = { at: new Date().toISOString(), where: prev.where, mins: Math.round((prev.ts - prev.t0) / 6000) / 10, scenes: prev.n || 0, dev: dev(), dpr: devicePixelRatio || 1 };
+  const rec = { at: new Date().toISOString(), where: prev.where, mins: Math.round((prev.ts - prev.t0) / 6000) / 10, scenes: prev.n || 0, dev: dev(), dpr: devicePixelRatio || 1, bc: prev.bc || [] };
   const hist = rd(H) || []; hist.push(rec); wr(H, hist.slice(-10));
   try { window.wyTrack && window.wyTrack('suspected_crash', { where: rec.where, minutes: rec.mins, scenes: rec.scenes, device: rec.dev, dpr: rec.dpr }) } catch (e) { }
 }
 // 2. 這一次：每 5 秒記一次位置
-const cur = { alive: true, t0: Date.now(), ts: Date.now(), where: where(), n: 0 };
+const cur = { alive: true, t0: Date.now(), ts: Date.now(), where: where(), n: 0, bc: [] };
+/* 細部紀錄：知識島每一步當場記下（最多 16 筆），閃退後看得到停在哪一步 */
+window.__wyBC = s => { try { cur.bc.push(((Date.now() - cur.t0) / 1000).toFixed(1) + ' ' + s); if (cur.bc.length > 16) cur.bc.shift(); cur.ts = Date.now(); cur.alive = !document.hidden; wr(K, cur) } catch (e) { } };
 let lastW = '';
 const tick = () => { if (document.hidden) return; cur.ts = Date.now(); const w = where(); if (w !== lastW && w.startsWith('knowledge:')) cur.n++; lastW = w; cur.where = w; cur.alive = true; wr(K, cur) };
 tick(); setInterval(tick, 5000);
@@ -34,7 +36,7 @@ addEventListener('pagehide', bye);
 if (/[?&]log\b/.test(location.search)) {
   const show = () => { const hist = rd(H) || []; const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fffaf0;color:#2D3142;border:2px solid #C9A66B;border-radius:12px;padding:10px 12px;font:13px/1.5 sans-serif;max-height:60vh;overflow:auto;box-shadow:0 4px 14px #0005';
-    d.innerHTML = '<b>閃退紀錄（只存在這支手機）</b><br>' + (hist.length ? hist.slice().reverse().map(r => `${r.at.replace('T', ' ').slice(0, 16)}｜在 ${r.where}｜玩了 ${r.mins} 分｜知識島 ${r.scenes} 頁｜${r.dev} ${r.dpr}x`).join('<br>') : '目前沒有閃退紀錄') + '<br><button style="margin-top:8px;padding:4px 14px">關閉</button>';
+    d.innerHTML = '<b>閃退紀錄（只存在這支手機）</b><br>' + (hist.length ? hist.slice().reverse().map(r => `${r.at.replace('T', ' ').slice(0, 16)}｜在 ${r.where}｜玩了 ${r.mins} 分｜知識島 ${r.scenes} 頁｜${r.dev} ${r.dpr}x` + (r.bc && r.bc.length ? '<br><small style="color:#666">' + r.bc.join('<br>') + '</small>' : '')).join('<br>') : '目前沒有閃退紀錄') + '<br><button style="margin-top:8px;padding:4px 14px">關閉</button>';
     d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d) };
   if (document.body) show(); else addEventListener('DOMContentLoaded', show);
 }

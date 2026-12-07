@@ -111,16 +111,17 @@ async function load(url, { label = '', drv = false, dimMs = 2000, inMs = 1400 } 
   const t0 = performance.now(); const vl = first ? (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none'; frameWrap.appendChild(d); return d })() : veil(snapSrc, label, zin);
   if (first) { dimMs = 0; try { host.style.background = 'transparent' } catch (e) { } }
   const g = geom(); const f = document.createElement('iframe');
-  f.src = url + (url.includes('?') ? '&' : '?') + `w=${g.VW}&h=${g.VH}&pr=${g.pr.toFixed(2)}&hold=1`;
+  f.src = url + (url.includes('?') ? '&' : '?') + `w=${g.VW}&h=${g.VH}&pr=${g.pr.toFixed(2)}&hold=1`; (window.__wyBC||(()=>{}))('load ' + url.split('?')[0].replace('wy-mg-', '') + ' ' + g.VW + 'x' + g.VH + ' pr' + g.pr.toFixed(2));
   f.setAttribute('allow', 'autoplay'); place(f); f.style.opacity = '0'; f.style.position = 'absolute'; f.style.zIndex = '3'; f.style.transition = 'none'; frameWrap.appendChild(f); /* 12-02 新的一頁放在黑幕下面準備（手機有時會讓還沒顯示的畫面露出一角），要開始時改成黑幕慢慢淡掉 */
   await new Promise((res) => { const t1 = performance.now(); const ck = () => { try { if (f.contentWindow && f.contentWindow.__done) return res() } catch (e) { } if (performance.now() - t1 > 60000) return res(); setTimeout(ck, 120) }; f.addEventListener('load', ck, { once: true }) });
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
+  (window.__wyBC||(()=>{}))('loaded');
   // 背後先暖機：自己會動的場景讓它畫幾格，跟著時間走的頁由這裡推幾格（時間停住，畫面不會先跑掉）
   try { const w = f.contentWindow; if (drv && typeof w.__frame === 'function') { for (let i = 0; i < 14 && (running && my === runId); i++) { try { w.__frame(i < 8 ? (w.__wyWarmT || 0) : 0) } catch (e) { } await sleep(16) } /* 12-02 花徑：先用最後的樣子合併，整段都少畫很多次 */ } else { const tw = performance.now(); while ((running && my === runId) && performance.now() - tw < 1500 && !w.__wyInstInfo) await sleep(60) } const tc = performance.now(); const tick = async () => { if (drv && typeof w.__frame === 'function') { try { w.__frame(0) } catch (e) { } await sleep(40) } else await sleep(60) }; /* 12-02：跟著時間走的頁（樓梯、最後一關、結尾、花徑）也要等畫法和圖片準備好才開始，原本沒等到，一開始會停一下 */ while ((running && my === runId) && performance.now() - tc < 2500 && w.__wyWarmDone === false) await tick(); const tu = performance.now(); while ((running && my === runId) && performance.now() - tu < 5000 && w.__wyHold && !w.__wyUpDone && w.__wyInstInfo) await tick() } catch (e) { }
   const left = dimMs - (performance.now() - t0); if (left > 0) await sleep(left);
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
   try { f.contentWindow.__wyHold = false } catch (e) { }
-  cur = f;
+  cur = f; (window.__wyBC||(()=>{}))('active');
   let isl = null;
   if (window.__wyMgShare) { if (first) isl = await islandCover(); if (!(running && my === runId)) { try { isl && isl.remove() } catch (e) { } cur = null; kill(f); vl.remove(); return null } window.__wyMgActive = f.contentWindow; shareOn(); try { const w = f.contentWindow; if (typeof w.__frame === 'function') w.__frame(0) } catch (e) { } if (first) window.__wyMagicLoading = false } /* 輪到這一頁時馬上畫第一格，畫面不會空一下 */
   if (first) { f.style.transition = 'opacity 700ms ease-out'; requestAnimationFrame(() => { f.style.opacity = '1'; if (isl) { isl.style.transition = 'opacity 700ms ease-out'; isl.style.opacity = '0' } }); setTimeout(() => { try { isl && isl.remove() } catch (e) { } try { if (!window.__wyMgShare) host.style.background = '' } catch (e) { } window.__wyMagicLoading = false; window.__wyMagicCovered = true }, 800) }
@@ -143,7 +144,7 @@ function drive(f, t0, t1, { hold = false, skip = true, rate = 1 } = {}) { const 
     if (skip) { sk = $(`<button type="button" class="wymg-skip">略過 ›</button>`); sk.onclick = () => { try { w.__frame(t1) } catch (e) { } end() }; host.appendChild(sk) }
     let t = t0, last = performance.now();
     /* v538：手機慢的那一格不跳一大段（每格最多算 1/20 秒），畫面不會前快後慢 */
-    const step = () => { if (done || !(running && my === runId)) return; const now = performance.now(); t += Math.min(.05, (now - last) / 1000) * rate; last = now; try { w.__frame(Math.min(t, t1)) } catch (e) { } if (t >= t1 && !hold) return end(); raf = requestAnimationFrame(step) };
+    const step = () => { if (done || !(running && my === runId)) return; const now = performance.now(); t += Math.min(.05, (now - last) / 1000) * rate; last = now; if ((t | 0) !== (step.k | 0)) { step.k = t; (window.__wyBC || (() => { }))('drive t' + (t | 0)) } try { w.__frame(Math.min(t, t1)) } catch (e) { } if (t >= t1 && !hold) return end(); raf = requestAnimationFrame(step) };
     step();
   });
 }
@@ -288,7 +289,7 @@ async function run(opt) {
   const pickQ = (k) => { const L = QM ? QM.live(QKEY[k] || k) : []; if (L.length) return L[Math.floor(Math.random() * L.length)]; const o = QB[k] || []; const q = o[Math.floor(Math.random() * o.length)]; return q ? { q: q.q, o: q.o, a: q.a, h: '再想想看，關鍵在哪裡？', x: q.x, y: '' } : null };
   S(1);
   // 開場
-  let f = await load('wy-mg-open.html?v=556', { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
+  let f = await load('wy-mg-open.html?v=557', { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
   S(5); await drive(f, 0, 21.4); if (!(running && my === runId)) return;
   await intro(); if (!(running && my === runId)) return;
   // 轉盤＋抽 4 個場景（優先沒去過）
@@ -299,7 +300,7 @@ async function run(opt) {
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.html?v=556`, { label: '前往 ' + SCENES[k], drv: k === 'forest' }); if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.html?v=557`, { label: '前往 ' + SCENES[k], drv: k === 'forest' }); if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
     sceneName(k);
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
@@ -313,7 +314,7 @@ async function run(opt) {
       const nk = picks[s + 1]; const [pi, who] = PORTRAITS[s % 3]; const pk = s % 3;
       const say = portLine(seals === 1 ? 'last' : r.miss ? 'hint' : 'first', pk);
       try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-      f = await load(`wy-mg-stair.html?v=556&pi=${pi}&who=${encodeURIComponent(who)}&say=${encodeURIComponent(say)}&nx=${encodeURIComponent(SCENES[nk])}&bg=wy-mg-p-${k}.jpg&port=wy-mg-p-${nk}.jpg`, { drv: true }); if (!f) return;
+      f = await load(`wy-mg-stair.html?v=557&pi=${pi}&who=${encodeURIComponent(who)}&say=${encodeURIComponent(say)}&nx=${encodeURIComponent(SCENES[nk])}&bg=wy-mg-p-${k}.jpg&port=wy-mg-p-${nk}.jpg`, { drv: true }); if (!f) return;
       S(8); const dur = (() => { try { return f.contentWindow.__DUR || 9 } catch (e) { return 9 } })();
       /* v538：前面已經慢慢變暗，樓梯從暗處直接開始、跑快一點 */ await drive(f, 2.8, dur, { rate: 1.25 }); if (!(running && my === runId)) return; S(10);
     }
@@ -321,7 +322,7 @@ async function run(opt) {
   // 總決賽：羽毛筆寫答案
   clearCard(); showSeals(false);
   try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-  f = await load('wy-mg-fin.html?v=556', { drv: true, label: '最後一關' }); if (!f) return; S(14);
+  f = await load('wy-mg-fin.html?v=557', { drv: true, label: '最後一關' }); if (!f) return; S(14);
   const FQ = pickQ('final') || { q: FINAL.q, o: FINAL.o.map(t => t.replace(/^[ABC]\s*/, '')), a: FINAL.a, h: '再想想看', x: FINAL.x, y: '' };
   try { f.contentWindow.__fin = { q: FQ.q } } catch (e) { } /* 12-02：最後一關泡泡原本固定寫借據那題，和下方題目不同 */
   await drive(f, 0, 7.05, { skip: false }); if (!(running && my === runId)) return;
@@ -333,7 +334,7 @@ async function run(opt) {
   await drive(f, 7.6, 13.9, { skip: false }); if (!(running && my === runId)) return;
   // 星空大廳結尾：林律師短箋只有三個圓章都在才有；最後才出現成果卡
   const nm = (() => { try { return (document.getElementById('visitorName')?.value || '').trim() || '法律探險家' } catch (e) { return '法律探險家' } })();
-  f = await load(`wy-mg-hall.html?v=556&nm=${encodeURIComponent(nm)}`, { drv: true }); if (!f) return; S(15);
+  f = await load(`wy-mg-hall.html?v=557&nm=${encodeURIComponent(nm)}`, { drv: true }); if (!f) return; S(15);
   await drive(f, 0, seals === 3 ? 27.5 : 22); if (!(running && my === runId)) return;
   let first = false; try { first = !localStorage.getItem('wyMgCleared'); localStorage.setItem('wyMgCleared', '1') } catch (e) { }
   resultCard(opt, picks, first);
@@ -380,7 +381,7 @@ function shareSnap(o) { return new Promise(res => { let done = false; const fin 
   window.__wyMgSnapReq = c => { try { const r = o.getBoundingClientRect(); const R = MR(); const pr = R.getPixelRatio(); const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(r.width * pr)); cv.height = Math.max(1, Math.round(r.height * pr)); cv.getContext('2d').drawImage(c, Math.round(r.left * pr), Math.round(r.top * pr), cv.width, cv.height, 0, 0, cv.width, cv.height); fin(cv.toDataURL('image/jpeg', .82)) } catch (e) { fin(null) } };
   setTimeout(() => { if (!done) try { o.contentWindow.__wySnapNow && o.contentWindow.__wySnapNow() } catch (e) { } }, 60); setTimeout(() => fin(null), 600) }) }
 /* 第一次進知識島：先蓋一張島上當下的畫面，再把同一張畫布換成知識島、這張慢慢淡掉（跟原本一樣是淡入，不變暗不縮小） */
-async function islandCover() { try { const u = window.__wyMain.snap && await window.__wyMain.snap(); if (!u || !host) return null; const d = document.createElement('div'); d.style.cssText = `position:fixed;inset:0;z-index:8;pointer-events:none;background:url(${u}) center/100% 100% no-repeat`; host.appendChild(d); return d } catch (e) { return null } }
+async function islandCover() { try { (window.__wyBC || (() => { }))('cover snap'); const u = window.__wyMain.snap && await window.__wyMain.snap(); (window.__wyBC || (() => { }))('cover ' + (u ? Math.round(u.length / 1024) + 'KB' : 'none')); if (!u || !host) return null; const d = document.createElement('div'); d.style.cssText = `position:fixed;inset:0;z-index:8;pointer-events:none;background:url(${u}) center/100% 100% no-repeat`; host.appendChild(d); return d } catch (e) { return null } }
 function shareEnd() {
   const R = MR(); window.__wyMgShare = false; window.__wyMgActive = null; window.__wyMgFit = null; if (!SH || !R) { SH = null; return } const s = SH; SH = null;
   try { R.setRenderTarget(null); R.setScissorTest(false); R.toneMapping = s.tm; R.toneMappingExposure = s.tx; R.outputColorSpace = s.cs; R.shadowMap.enabled = s.se; R.shadowMap.type = s.sty; R.shadowMap.autoUpdate = s.sau; R.setClearColor(s.cc, s.ca); R.autoClear = s.ac; R.capabilities.maxTextureSize = s.mt; R.capabilities.logarithmicDepthBuffer = s.ld; R.setPixelRatio(s.pr); R.setSize(s.w, s.h, false); R.setViewport(0, 0, s.w, s.h) } catch (e) { }
@@ -403,6 +404,6 @@ function mainRestore() {
 }
 
 export function startMagic(opt = {}) {
-  if (host) return; onExitCb = opt.onExit || null; window.__wyMagicLoading = true; window.__wyMagicCovered = false; window.__wyMagicOn = true; shareBegin(); if (!window.__wyMgShare) mainShrinkWhenCovered();
+  if (host) return; onExitCb = opt.onExit || null; window.__wyMagicLoading = true; window.__wyMagicCovered = false; window.__wyMagicOn = true; (window.__wyBC||(()=>{}))('mg start dpr' + devicePixelRatio + ' ' + innerWidth + 'x' + innerHeight); shareBegin(); (window.__wyBC||(()=>{}))('share ' + !!window.__wyMgShare); if (!window.__wyMgShare) mainShrinkWhenCovered();
   run(opt).catch((e) => { console.error('magic', e); exit() });
 }
