@@ -27,6 +27,7 @@ const WATCH = [];
 try { window.__wyMergeWatch = WATCH } catch (e) { }
 let timer = 0;
 function check() {
+  if (window.__wyMagicOn) return; /* v555：知識島裡島上不畫，不必檢查 */
   for (let i = WATCH.length - 1; i >= 0; i--) {
     const W = WATCH[i]; let moved = false, why = null;
     for (const r of W.w) { const q = r[0]; if (q.visible !== r[1] || q.position.x !== r[2] || q.position.y !== r[3] || q.position.z !== r[4] || q.rotation.x !== r[5] || q.rotation.y !== r[6] || q.rotation.z !== r[7] || q.scale.x !== r[8]) { moved = true; why = ['grp', q.name || q.type, q.visible !== r[1] ? 'vis' : 'move']; break } }

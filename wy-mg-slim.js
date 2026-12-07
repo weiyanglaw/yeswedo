@@ -6,7 +6,7 @@
 //    那個物件立刻換回自己的一份，之後的修改只影響它自己。
 //  - 場景程式自己留著原本那份材質或形狀並直接修改 → 每張畫面檢查，一有變動，用到它的物件換回原本那份。
 //  - 原本那份如果場景程式沒有留著，就讓瀏覽器回收（這才真的省到記憶體）；要用時從共用那份複製一份。
-import { Mesh } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
+import { Mesh } from './wy-three-base.js?v=556';
 let inRender = false;
 export const setInRender = v => { inRender = v };
 

@@ -34,7 +34,7 @@ export async function openIdCard(first){if(busy)return;busy=true;
 // 記錄去過的島（城堡0、四島1-4、法律知識島5）
 export function markIsle(i){try{const V=visited();if(!V.includes(i)){V.push(i);localStorage.setItem('wy-isles6',JSON.stringify(V))}}catch(e){}}
 // 第一次逛完一座島、回到島上（沒有任何視窗開著）時出現一次
-function watch(){setInterval(()=>{if(localStorage.getItem('wyIdShown'))return;if(!visited().length)return;if(!window.wyWorldReady||document.getElementById('guSplash')||window.wyOpeningOn)return;if(document.querySelector('.guBack.on')||window.__wyMagicOn||busy)return;if(document.querySelector('.guMenu.on,#wcSheet.show,#wyOp,#wyNews'))return;
+function watch(){setInterval(()=>{if(localStorage.getItem('wyIdShown'))return;if(!visited().length)return;if(!window.wyWorldReady||document.getElementById('guSplash')||window.wyOpeningOn)return;if(document.querySelector('.guBack.on')||entering()||busy)return;if(document.querySelector('.guMenu.on,#wcSheet.show,#wyOp,#wyNews'))return;
  try{localStorage.setItem('wyIdShown','1');localStorage.setItem('wyIdDot','1')}catch(e){}setTimeout(issueNotice,1200)},2500)}
 // v530 定稿（簡化版）：島民證從中間彈出＋夢奇奇飼養者說「您的島民證核發好了！」，卡片飛進右上選單；之後選單只留紅點，打開選單後消失
 (function(){const st=document.createElement('style');st.textContent=`
@@ -51,7 +51,9 @@ function watch(){setInterval(()=>{if(localStorage.getItem('wyIdShown'))return;if
 body.wyIdDot .guBadge .guEm::after{content:'';position:absolute;right:-2px;top:-2px;width:14px;height:14px;border-radius:50%;background:#E0393E;border:2.5px solid #fff;box-shadow:0 1px 4px #0006;box-sizing:border-box}`;document.head.appendChild(st);
  try{if(localStorage.getItem('wyIdDot'))document.body.classList.add('wyIdDot')}catch(e){}
  document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('.guBadge .guEm')&&document.body.classList.contains('wyIdDot')){document.body.classList.remove('wyIdDot');try{localStorage.removeItem('wyIdDot')}catch(err){}}},true)})();
-async function issueNotice(){if(window.wyIsPlaying&&window.wyIsPlaying()){setTimeout(issueNotice,5000);return}if(busy)return;busy=true;try{sessionStorage.setItem('wyPrompt','1')}catch(e){}
+/* v555 陳老闆：島民證不能跟進建築撞在一起（第一次按知識島時跳出島民證）。正要進門、正在進知識島或在館內時先等，等回到島上、沒有在進門才發 */
+const entering=()=>!!(window.__wyMagicOn||window.__wyMagicLoading||window.__wyMagicBusy||window.__wyDoorBusy||window.__wyInDoor||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside()));
+async function issueNotice(){if(entering()){setTimeout(issueNotice,3000);return}if(window.wyIsPlaying&&window.wyIsPlaying()){setTimeout(issueNotice,5000);return}if(busy)return;busy=true;try{sessionStorage.setItem('wyPrompt','1')}catch(e){}
  let head='';try{head=window.wyHeadShot?await window.wyHeadShot():''}catch(e){}
  const ov=document.createElement('div');ov.id='wyIssue';ov.innerHTML='<div class="ray"></div><div class="tr"></div><div class="mc"><i></i><b>島民證</b><small>德威陽島<br>RESIDENT</small></div><div class="host"></div><div class="bub"><b class="nmr">夢奇奇飼養者</b>您的島民證<br>核發好了！<br><small style="font-size:13px;color:#8A6424">收在左上角的 Logo 裡，點它就能看喔！</small></div>';document.body.appendChild(ov);
  const q=c=>ov.querySelector(c),mc=q('.mc'),ray=q('.ray'),host=q('.host'),bub=q('.bub'),tr=q('.tr');if(head)mc.querySelector('i').style.backgroundImage='url('+head+')';

@@ -1,8 +1,8 @@
 // v538 魔法律順暢度：同款東西（同形狀＋同材質）一次畫一整批，畫面不變，手機畫的次數大幅下降。
 // 會整組一起動的東西（例如漂浮小島上的樹）也可以合：跟著那一組一起動。
 // 安全機制：合併後每張畫面都檢查，原本的物件只要自己被移動、隱藏、換材質或換形狀，那一批立刻拆回原狀（在畫之前拆，畫面不會錯）。
-import { InstancedMesh, Matrix4, Matrix3, Mesh, BufferGeometry, BufferAttribute, Vector3, Color, InstancedBufferAttribute, DataArrayTexture, DataTexture, ShaderChunk, PlaneGeometry, MeshBasicMaterial, RGBAFormat, FloatType, NearestFilter, Sphere, Box3, MeshDepthMaterial, RGBADepthPacking } from 'https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js';
-import { keyM } from './wy-mg-slim.js?v=540';
+import { InstancedMesh, Matrix4, Matrix3, Mesh, BufferGeometry, BufferAttribute, Vector3, Color, InstancedBufferAttribute, DataArrayTexture, DataTexture, ShaderChunk, PlaneGeometry, MeshBasicMaterial, RGBAFormat, FloatType, NearestFilter, Sphere, Box3, MeshDepthMaterial, RGBADepthPacking } from './wy-three-base.js?v=556';
+import { keyM } from './wy-mg-slim.js?v=556';
 // 只差顏色的材質：共用一份白色的，顏色改由每一個東西自己帶（畫出來一樣）
 const KNC = new WeakMap(), WHITE = new Map();
 // 算「去掉顏色後」的材質代號：暫時把顏色改白、算完改回來（不複製材質，省記憶體）
@@ -30,7 +30,14 @@ function eiHook(w, ei, op) { w.onBeforeCompile = sh => { let v = sh.vertexShader
 // 原本材質常被動畫改的設定：有變就整批拆回
 const msig = (m, noEI, noOP) => Array.isArray(m) ? m.map(x => msig1(x)).join('|') : msig1(m, noEI, noOP);
 const hn = t => { let h = 2166136261 >>> 0; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0 };
-const msig1 = (m, noEI, noOP) => hn(msig0(m, noEI, noOP));
+/* v555 知識島記憶體：材質特徵每一格都要算，原本每次都組一串文字（大量垃圾，手機記憶體一直衝高）；改成直接用數字算，結果一樣，不產生垃圾 */
+const _F = new Float64Array(1), _U = new Uint32Array(_F.buffer);
+const _mx = (h, v) => { _F[0] = +v || 0; h = Math.imul(h ^ _U[0], 16777619); return Math.imul(h ^ _U[1], 16777619) >>> 0 };
+const msig1 = (m, noEI, noOP) => { let h = 2166136261 >>> 0; const mp = m.map;
+  h = _mx(h, noOP ? 0 : m.opacity); h = _mx(h, m.transparent ? 1 : 0); h = _mx(h, m.visible ? 1 : 0); h = _mx(h, m.side); h = _mx(h, m.depthTest ? 1 : 0); h = _mx(h, m.depthWrite ? 1 : 0);
+  h = _mx(h, noEI ? 0 : m.emissiveIntensity); h = _mx(h, m.emissive ? m.emissive.getHex() : 0); h = _mx(h, m.roughness); h = _mx(h, m.metalness); h = _mx(h, mp ? 1 : 0);
+  if (mp) { h = _mx(h, mp.offset.x); h = _mx(h, mp.offset.y); h = _mx(h, mp.repeat.x); h = _mx(h, mp.repeat.y); h = _mx(h, mp.rotation) }
+  h = _mx(h, m.envMapIntensity); h = _mx(h, m.blending); h = _mx(h, m.alphaTest); return h };
 const msig0 = (m, noEI, noOP) => [noOP ? 0 : m.opacity, m.transparent, m.visible, m.side, m.depthTest, m.depthWrite, noEI ? 0 : m.emissiveIntensity, m.emissive ? m.emissive.getHex() : 0, m.roughness, m.metalness, m.map, m.map ? m.map.offset.x + ',' + m.map.offset.y + ',' + m.map.repeat.x + ',' + m.map.repeat.y + ',' + m.map.rotation : '', m.envMapIntensity, m.blending, m.alphaTest].join();
 let SNAP = new Map(), MS0 = new Map(); let G = []; const _m = new Matrix4(), FLIP = new Matrix4().makeScale(-1, 1, 1);
 const anc = o => { const a = []; let p = o; while (p) { a.push(p); p = p.parent } return a };
