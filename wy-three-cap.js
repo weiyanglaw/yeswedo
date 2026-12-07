@@ -2,7 +2,7 @@
 // v536 再加：一模一樣的形狀與材質合併成一份（wy-mg-slim.js），畫面不變
 // 只改裡面的做法，不改任何場景的設計；陰影不受影響
 export * from './wy-three-base.js?v=556';
-import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap } from './wy-three-base.js?v=556';
+import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap, CanvasTexture as CT0 } from './wy-three-base.js?v=556';
 try { if (window.__ZQ) SC0.logdepthbuf_fragment += '\n gl_FragDepth = floor(gl_FragCoord.z * ' + window.__ZQ + '.0) / ' + window.__ZQ + '.0;' } catch (e) { } /* 測試用：模擬手機較低的深度精度 */
 import { slim, watch, setInRender } from './wy-mg-slim.js?v=556';
 import * as IN from './wy-mg-inst.js?v=556';
@@ -102,4 +102,23 @@ export class WebGLRenderer extends R0 {
     try { const cap = window.__wyTexCap || 512; if (this.capabilities.maxTextureSize > cap) this.capabilities.maxTextureSize = cap } catch (e) { }
     wrapRender(this, this.render.bind(this));
   }
+}
+
+/* v558 知識島各頁的看板、封面草稿（陳老闆 12-07 iPhone 紀錄：開場第一格閃退）：
+   這些圖送進顯示晶片時本來就會縮成最大 512，所以先在這裡縮好再交出去，大張的原稿就能丟掉，
+   不會一直佔著手機記憶體。畫面跟原本一樣（原本也是縮成 512 才顯示）。之後會重畫的看板，重畫時再縮一次。 */
+const CAP = 512;
+const shrinkTo = (src, dst) => { const k = Math.min(1, CAP / Math.max(src.width || 1, src.height || 1)); const w = Math.max(1, Math.floor(src.width * k)), h = Math.max(1, Math.floor(src.height * k)); const c = dst || document.createElement('canvas'); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.clearRect(0, 0, w, h); q.drawImage(src, 0, 0, w, h); return c };
+const big = c => c && c.width && c.height && Math.max(c.width, c.height) > CAP && typeof c.getContext === 'function';
+export class CanvasTexture extends CT0 {
+  constructor(c, ...a) {
+    super(c, ...a);
+    if (big(c)) {
+      /* 等這一段程式把草稿畫完（同一輪結束時）再縮，避免先縮到還沒畫的空白 */
+      this.__wyOrig = new WeakRef(c);
+      queueMicrotask(() => { try { if (this.image !== c) return; this.image = shrinkTo(c); this.__wyReady = true; this.needsUpdate = true } catch (e) { } });
+    }
+  }
+  set needsUpdate(v) { try { if (v && this.__wyReady) { const o = this.__wyOrig.deref(); if (o && this.image && this.image !== o && o.width) shrinkTo(o, this.image) } } catch (e) { } super.needsUpdate = v }
+  get needsUpdate() { return false }
 }

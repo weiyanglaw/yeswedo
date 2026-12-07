@@ -29,6 +29,9 @@ window.__wyBC = s => { try { cur.bc.push(((Date.now() - cur.t0) / 1000).toFixed(
 let lastW = '';
 const tick = () => { if (document.hidden) return; cur.ts = Date.now(); const w = where(); if (w !== lastW && w.startsWith('knowledge:')) cur.n++; lastW = w; cur.where = w; cur.alive = true; wr(K, cur) };
 tick(); setInterval(tick, 5000);
+/* 程式錯誤也記下來（只記前 80 字） */
+addEventListener('error', e => { try { window.__wyBC('JSERR ' + String(e.message || '').slice(0, 80)) } catch (x) { } });
+addEventListener('unhandledrejection', e => { try { window.__wyBC('REJ ' + String((e.reason && (e.reason.message || e.reason)) || '').slice(0, 80)) } catch (x) { } });
 const bye = () => { cur.alive = false; cur.ts = Date.now(); wr(K, cur) };
 document.addEventListener('visibilitychange', () => { if (document.hidden) bye(); else tick() });
 addEventListener('pagehide', bye);

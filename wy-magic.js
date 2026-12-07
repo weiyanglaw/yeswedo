@@ -289,7 +289,7 @@ async function run(opt) {
   const pickQ = (k) => { const L = QM ? QM.live(QKEY[k] || k) : []; if (L.length) return L[Math.floor(Math.random() * L.length)]; const o = QB[k] || []; const q = o[Math.floor(Math.random() * o.length)]; return q ? { q: q.q, o: q.o, a: q.a, h: '再想想看，關鍵在哪裡？', x: q.x, y: '' } : null };
   S(1);
   // 開場
-  let f = await load('wy-mg-open.html?v=557', { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
+  let f = await load('wy-mg-open.html?v=558', { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
   S(5); await drive(f, 0, 21.4); if (!(running && my === runId)) return;
   await intro(); if (!(running && my === runId)) return;
   // 轉盤＋抽 4 個場景（優先沒去過）
@@ -300,7 +300,7 @@ async function run(opt) {
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.html?v=557`, { label: '前往 ' + SCENES[k], drv: k === 'forest' }); if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.html?v=558`, { label: '前往 ' + SCENES[k], drv: k === 'forest' }); if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
     sceneName(k);
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
@@ -314,7 +314,7 @@ async function run(opt) {
       const nk = picks[s + 1]; const [pi, who] = PORTRAITS[s % 3]; const pk = s % 3;
       const say = portLine(seals === 1 ? 'last' : r.miss ? 'hint' : 'first', pk);
       try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-      f = await load(`wy-mg-stair.html?v=557&pi=${pi}&who=${encodeURIComponent(who)}&say=${encodeURIComponent(say)}&nx=${encodeURIComponent(SCENES[nk])}&bg=wy-mg-p-${k}.jpg&port=wy-mg-p-${nk}.jpg`, { drv: true }); if (!f) return;
+      f = await load(`wy-mg-stair.html?v=558&pi=${pi}&who=${encodeURIComponent(who)}&say=${encodeURIComponent(say)}&nx=${encodeURIComponent(SCENES[nk])}&bg=wy-mg-p-${k}.jpg&port=wy-mg-p-${nk}.jpg`, { drv: true }); if (!f) return;
       S(8); const dur = (() => { try { return f.contentWindow.__DUR || 9 } catch (e) { return 9 } })();
       /* v538：前面已經慢慢變暗，樓梯從暗處直接開始、跑快一點 */ await drive(f, 2.8, dur, { rate: 1.25 }); if (!(running && my === runId)) return; S(10);
     }
@@ -322,7 +322,7 @@ async function run(opt) {
   // 總決賽：羽毛筆寫答案
   clearCard(); showSeals(false);
   try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-  f = await load('wy-mg-fin.html?v=557', { drv: true, label: '最後一關' }); if (!f) return; S(14);
+  f = await load('wy-mg-fin.html?v=558', { drv: true, label: '最後一關' }); if (!f) return; S(14);
   const FQ = pickQ('final') || { q: FINAL.q, o: FINAL.o.map(t => t.replace(/^[ABC]\s*/, '')), a: FINAL.a, h: '再想想看', x: FINAL.x, y: '' };
   try { f.contentWindow.__fin = { q: FQ.q } } catch (e) { } /* 12-02：最後一關泡泡原本固定寫借據那題，和下方題目不同 */
   await drive(f, 0, 7.05, { skip: false }); if (!(running && my === runId)) return;
@@ -334,7 +334,7 @@ async function run(opt) {
   await drive(f, 7.6, 13.9, { skip: false }); if (!(running && my === runId)) return;
   // 星空大廳結尾：林律師短箋只有三個圓章都在才有；最後才出現成果卡
   const nm = (() => { try { return (document.getElementById('visitorName')?.value || '').trim() || '法律探險家' } catch (e) { return '法律探險家' } })();
-  f = await load(`wy-mg-hall.html?v=557&nm=${encodeURIComponent(nm)}`, { drv: true }); if (!f) return; S(15);
+  f = await load(`wy-mg-hall.html?v=558&nm=${encodeURIComponent(nm)}`, { drv: true }); if (!f) return; S(15);
   await drive(f, 0, seals === 3 ? 27.5 : 22); if (!(running && my === runId)) return;
   let first = false; try { first = !localStorage.getItem('wyMgCleared'); localStorage.setItem('wyMgCleared', '1') } catch (e) { }
   resultCard(opt, picks, first);
@@ -405,5 +405,5 @@ function mainRestore() {
 
 export function startMagic(opt = {}) {
   if (host) return; onExitCb = opt.onExit || null; window.__wyMagicLoading = true; window.__wyMagicCovered = false; window.__wyMagicOn = true; (window.__wyBC||(()=>{}))('mg start dpr' + devicePixelRatio + ' ' + innerWidth + 'x' + innerHeight); shareBegin(); (window.__wyBC||(()=>{}))('share ' + !!window.__wyMgShare); if (!window.__wyMgShare) mainShrinkWhenCovered();
-  run(opt).catch((e) => { console.error('magic', e); exit() });
+  run(opt).catch((e) => { console.error('magic', e); try { (window.__wyBC || (() => { }))('ERR ' + String(e && (e.message || e)).slice(0, 80)) } catch (x) { } exit() });
 }
