@@ -2,10 +2,10 @@
 // v536 再加：一模一樣的形狀與材質合併成一份（wy-mg-slim.js），畫面不變
 // 只改裡面的做法，不改任何場景的設計；陰影不受影響
 export * from './wy-three-base.js?v=556';
-import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap, CanvasTexture as CT0 } from './wy-three-base.js?v=556';
+import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap, CanvasTexture as CT0, TextureLoader as TL0, Texture as TX0 } from './wy-three-base.js?v=556';
 try { if (window.__ZQ) SC0.logdepthbuf_fragment += '\n gl_FragDepth = floor(gl_FragCoord.z * ' + window.__ZQ + '.0) / ' + window.__ZQ + '.0;' } catch (e) { } /* 測試用：模擬手機較低的深度精度 */
-import { slim, watch, setInRender } from './wy-mg-slim.js?v=556';
-import * as IN from './wy-mg-inst.js?v=556';
+import { slim, watch, setInRender } from './wy-mg-slim.js?v=563';
+import * as IN from './wy-mg-inst.js?v=563';
 /* v556 B：共用島上畫布時，這一頁本身要透明，底下島上那張畫布畫出來的場景才看得到 */
 if (SHARED) { try { const st = document.createElement('style'); st.textContent = 'html,body{background:transparent!important}'; (document.head || document.documentElement).appendChild(st) } catch (e) { } }
 // v538 玻璃：手機上「透光折射」要把整個場景多畫一遍，改成一般半透明（玻璃一樣透亮，只是後面不再扭曲）
@@ -24,6 +24,10 @@ function warm(r, sc, cam) { const t0 = performance.now(); window.__wyWarmDone = 
 // v538 自動調解析度：手機跑不動時（每格超過 1/35 秒），畫面解析度自動降一點點（最多降到 6 成），跑得動再慢慢調回去
 const AD = { n: 0, t: 0, last: 0, base: 0 };
 function adapt(r) { const pn = window.__wyPN || (() => Date.now()); const now = pn(); if (window.__wyAdapt !== 1) return; /* 12-02：降解析度會讓細線一閃一閃，先關掉 */ if (!AD.base) AD.base = r.getPixelRatio(); if (AD.last) { const d = now - AD.last; if (d < 250) { AD.t += d; AD.n++ } } AD.last = now; if (AD.n < 30) return; const avg = AD.t / AD.n; AD.n = 0; AD.t = 0; const pr = r.getPixelRatio(); let np = pr; if (avg > 28.5 && pr > AD.base * .6) np = Math.max(AD.base * .6, pr * .85); else if (avg < 15 && pr < AD.base) np = Math.min(AD.base, pr * 1.08); if (Math.abs(np - pr) > .01) { r.setPixelRatio(np); window.__wyPR = np } }
+/* v564 知識島記憶體：還沒輪到這一頁時，原本每一格都把整頁的畫法重新準備一次（已準備好的也重算，產生大量暫時記憶體）。
+   改成：頁面有新東西或換了材質才準備；準備的結果完全一樣 */
+const PRE = new WeakMap();
+function preNeed(sc) { const now = performance.now(); let n = 0, h = 0; sc.traverse(o => { const m = o.material; if (!m) return; n++; if (Array.isArray(m)) { for (const x of m) if (x) h = (h * 31 + x.id + x.version) | 0 } else h = (h * 31 + m.id + m.version) | 0 }); const e = PRE.get(sc); if (e && e.n === n && e.h === h) return false; PRE.set(sc, { n, h, t: now }); return true }
 function wrapRender(R, r0) {
   window.__wyR = R; const N = new WeakMap();
   R.render = (sc, cam) => {
@@ -45,7 +49,7 @@ function wrapRender(R, r0) {
 /* v556 B：在主網站裡時，不另開一張畫布，直接畫在島上那張畫布上（遊戲公司的做法：同一個畫面換場景）。
    這一頁自己的設定（色調、陰影、清除顏色、遠近算法）只在輪到這一頁畫的時候套上；沒輪到時只在背後準備，不會畫出來 */
 function sharedRenderer(o) {
-  const M = PARENT.__wyMain.renderer; /* 知識島的圖片跟原本一樣最大 512；只在畫知識島時用，島上的圖片清晰度不受影響 */ const TC = Math.min(PARENT.__wyMainMT || (PARENT.__wyMainMT = M.capabilities.maxTextureSize), window.__wyTexCap || 512); const LOG = !!(o && o.logarithmicDepthBuffer);
+  const M = PARENT.__wyMain.renderer; /* 知識島的圖片跟原本一樣最大 512；只在畫知識島時用，島上的圖片清晰度不受影響 */ const TC = Math.min(PARENT.__wyMainMT || (PARENT.__wyMainMT = M.capabilities.maxTextureSize), window.__wyTexCap || (PARENT && PARENT.__wyMgCap) || 512); const LOG = !!(o && o.logarithmicDepthBuffer);
   const st = { tm: NoToneMapping, tx: 1, cs: SRGBColorSpace, pr: 1, w: 300, h: 150, ac: true, cc: new Color(0), ca: (o && o.alpha) ? 0 : 1 };
   const dom = document.createElement('canvas'); dom.width = 1; dom.height = 1; dom.style.background = 'transparent'; dom.style.display = 'block';
   const sm = { enabled: false, type: PCFShadowMap, autoUpdate: true, needsUpdate: false };
@@ -87,7 +91,7 @@ function sharedRenderer(o) {
     compile(sc, cam, tg) { const k = active() ? null : keep(); try { apply(sc); return M.compile(sc, cam, tg) } finally { back(k) } },
     compileAsync(sc, cam, tg) { const k = active() ? null : keep(); try { apply(sc); return M.compileAsync ? M.compileAsync(sc, cam, tg) : Promise.resolve(M.compile(sc, cam, tg)) } finally { back(k) } },
     dispose() { }, forceContextLoss() { }, setAnimationLoop(cb) { let on = true; const lp = t => { if (!on) return; cb && cb(t); requestAnimationFrame(lp) }; if (cb) requestAnimationFrame(lp); else on = false },
-    render(sc, cam) { if (!active() && rtS) { apply(sc); return M.render(sc, cam) } if (!active()) { if (sc && sc.isScene) { const k = keep(); try { apply(sc); M.compile(sc, cam) } catch (e) { } finally { back(k) } } return } apply(sc); lastSc = sc; lastCam = cam; if (!F.__bc) { F.__bc = 1; try { const R = M; PARENT.__wyBC && PARENT.__wyBC('first draw pr' + R.getPixelRatio().toFixed(2) + ' ' + R.domElement.width + 'x' + R.domElement.height) } catch (e) { } } const out = M.render(sc, cam); if (!M.getRenderTarget()) { const q = PARENT.__wyMgSnapReq; if (q) { try { q(M.domElement) } catch (e) { } } } return out }
+    render(sc, cam) { if (!active() && rtS) { apply(sc); return M.render(sc, cam) } if (!active()) { if (sc && sc.isScene && preNeed(sc)) { const k = keep(); try { apply(sc); M.compile(sc, cam) } catch (e) { } finally { back(k) } } return } apply(sc); lastSc = sc; lastCam = cam; if (!F.__bc) { F.__bc = 1; try { const R = M; PARENT.__wyBC && PARENT.__wyBC('first draw pr' + R.getPixelRatio().toFixed(2) + ' ' + R.domElement.width + 'x' + R.domElement.height) } catch (e) { } } const out = M.render(sc, cam); if (!M.getRenderTarget()) { const q = PARENT.__wyMgSnapReq; if (q) { try { q(M.domElement) } catch (e) { } } } return out }
   };
   for (const k of ['render', 'compile', 'compileAsync', 'setRenderTarget', 'initTexture', 'clear', 'clearColor', 'clearDepth', 'readRenderTargetPixels']) { const f0 = F[k]; F[k] = function (...a) { return own(() => f0.apply(F, a)) } }
   const r0 = F.render.bind(F); wrapRender(F, r0);
@@ -99,7 +103,7 @@ export class WebGLRenderer extends R0 {
     /* v538：手機上「對數深度」會讓每個點都多算一次、還容易一閃一閃；這些場景遠近範圍不大，用一般深度就夠準 */
     /* 12-02 陳老闆：改一般深度後大樓頂端反而閃更多，維持原本設定 */
     super(o);
-    try { const cap = window.__wyTexCap || 512; if (this.capabilities.maxTextureSize > cap) this.capabilities.maxTextureSize = cap } catch (e) { }
+    try { const cap = window.__wyTexCap || (window.parent && window.parent.__wyMgCap) || 512; if (this.capabilities.maxTextureSize > cap) this.capabilities.maxTextureSize = cap } catch (e) { }
     wrapRender(this, this.render.bind(this));
   }
 }
@@ -107,18 +111,89 @@ export class WebGLRenderer extends R0 {
 /* v558 知識島各頁的看板、封面草稿（陳老闆 12-07 iPhone 紀錄：開場第一格閃退）：
    這些圖送進顯示晶片時本來就會縮成最大 512，所以先在這裡縮好再交出去，大張的原稿就能丟掉，
    不會一直佔著手機記憶體。畫面跟原本一樣（原本也是縮成 512 才顯示）。之後會重畫的看板，重畫時再縮一次。 */
-const CAP = 512;
-const shrinkTo = (src, dst) => { const k = Math.min(1, CAP / Math.max(src.width || 1, src.height || 1)); const w = Math.max(1, Math.floor(src.width * k)), h = Math.max(1, Math.floor(src.height * k)); const c = dst || document.createElement('canvas'); if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.clearRect(0, 0, w, h); q.drawImage(src, 0, 0, w, h); return c };
-const big = c => c && c.width && c.height && Math.max(c.width, c.height) > CAP && typeof c.getContext === 'function';
+const CAP = (typeof window !== 'undefined' && window.parent && window.parent.__wyMgCap) || 512;
+/* 12-07 陳老闆：知識島的圖再縮一半（最大 256）；有細線、細字的圖（例如開場金色大圓盤）縮了會斷，維持 512 */
+const LOW = 256;
+const shrinkTo = (src, dst, cap = CAP) => { const k = Math.min(1, cap / Math.max(src.width || 1, src.height || 1)); const w = Math.max(1, Math.floor(src.width * k)), h = Math.max(1, Math.floor(src.height * k)); const c = dst || document.createElement('canvas'); c.__wyShrink = 1; if (c.width !== w) c.width = w; if (c.height !== h) c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); q.clearRect(0, 0, w, h); q.drawImage(src, 0, 0, w, h); return c };
+const big = c => c && c.width && c.height && Math.max(c.width, c.height) > LOW && typeof c.getContext === 'function';
+/* 細節檢查：縮一半再放回來，跟原圖比；差很多的點超過 1%，就是有細線細字 */
+function fine(src) { try { const s = Math.min(1, 512 / Math.max(src.width, src.height)); const w = Math.max(2, Math.floor(src.width * s)), h = Math.max(2, Math.floor(src.height * s)); const a = document.createElement('canvas'); a.width = w; a.height = h; const ga = a.getContext('2d', { willReadFrequently: true }); ga.drawImage(src, 0, 0, w, h); const A = ga.getImageData(0, 0, w, h).data; const b = document.createElement('canvas'); b.width = Math.max(1, w >> 1); b.height = Math.max(1, h >> 1); const gb = b.getContext('2d'); gb.imageSmoothingQuality = 'high'; gb.drawImage(a, 0, 0, b.width, b.height); ga.clearRect(0, 0, w, h); ga.drawImage(b, 0, 0, w, h); const B = ga.getImageData(0, 0, w, h).data; let n = 0; const tot = w * h; for (let i = 0; i < A.length; i += 4) { const d = Math.max(Math.abs(A[i] - B[i]), Math.abs(A[i + 1] - B[i + 1]), Math.abs(A[i + 2] - B[i + 2]), Math.abs(A[i + 3] - B[i + 3])); if (d > 32) n++ } return n / tot > 0.01 } catch (e) { return true } }
+const stubOf = (S, w, h) => ({ width: w, height: h, __wyStub: 1, getContext(...a) { const o = S.__wyO && S.__wyO.deref(); let c; if (o && o.width) c = shrinkTo(o, null, S.__wyCap || CAP); else { c = document.createElement('canvas'); c.width = w; c.height = h } S.data = c; return c.getContext(...a) } });
+function dropAfterUpload(t) { try { const s = t.source, d = s.data; if (s.__wyShr && d && !d.__wyStub && d !== (s.__wyO && s.__wyO.deref()) && typeof d.getContext === 'function') s.data = stubOf(s, d.width, d.height) } catch (e) { } }
+/* 12-07 陳老闆確認：會斷線的圖保留 512（開場金色大圓盤、最後一關書架與地板圓環、齒輪頁鐘面），其他一律 256 */
+function KEEP(c) { try { const st = String(new Error().stack || ''); if (/diskTex|starDisk|bookT|bookcase/.test(st)) return true; if (/wy-mg-s-gear/.test(location.pathname) && c.width >= 1024 && c.width === c.height) return true } catch (e) { } return false }
+
+/* 12-08：同一頁同一張圖檔（例如 2048 的事務所 Logo）只載一次、共用一份畫面記憶體。原本每用一次就各載一份（一份 21MB）。圖不變 */
+(() => {
+  if (!TL0 || TL0.prototype.__wyShare) return; TL0.prototype.__wyShare = 1;
+  const C = new Map(); const ld = TL0.prototype.load;
+  TL0.prototype.load = function (url, onLoad, onProgress, onError) {
+    const k = this.manager && this.manager.resolveURL ? this.manager.resolveURL(url) : url; const e = C.get(k);
+    if (e) {
+      const t = new TX0(); t.source = e.src;
+      const fin = () => { t.version++; try { onLoad && onLoad(t) } catch (er) { console.error(er) } };
+      if (e.ok) queueMicrotask(fin); else e.wait.push(fin);
+      return t;
+    }
+    const rec = { src: null, ok: false, wait: [] }; C.set(k, rec);
+    const t = ld.call(this, url, x => { rec.ok = true; try { onLoad && onLoad(x) } finally { for (const f of rec.wait) f(); rec.wait = [] } }, onProgress, er => { C.delete(k); onError && onError(er) });
+    rec.src = t.source; return t;
+  };
+})();
+/* 12-07 晚 陳老闆：知識島的圖改成「預先畫好的圖檔」（大廠做法）。在開發時用同一段程式畫好、縮好，存成圖檔；
+   手機上直接讀圖，不再現場畫大畫布，進知識島就不會瞬間衝高。圖就是原本那一張，畫面一模一樣。
+   只換「固定不變、只拿來當貼圖」的圖；會變動或被別的圖拿去用的，照舊現場畫。 */
+const WYB = (() => {
+  if (typeof window === 'undefined') return null;
+  const page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  const bake = /[?&]wybake=1/.test(location.search);
+  const WYBMAX = (location.search.match(/wybr=(\d+)-(\d+)/) || 0) && location.search.match(/wybr=(\d+)-(\d+)/).slice(1).map(Number);
+  let n = 0, hit = 0, miss = []; const img = {}; const list = []; const dep = []; let cur = null;
+  let noW = false; try { noW = !!(window.parent && window.parent !== window && window.parent.__wyNoWyb) } catch (e) { }
+  const ready = (bake || noW || /[?&]nowyb=1/.test(location.search)) ? Promise.resolve() : (async () => {
+    try {
+      const [r, rc] = await Promise.all([fetch('wyb-' + page + '.json'), fetch('wyb-common.json')]); if (!r.ok) return; const M = await r.json(); const C = rc.ok ? await rc.json() : {};
+      for (const k in M) if (M[k][0] === '@') { if (C[M[k].slice(1)]) M[k] = C[M[k].slice(1)]; else delete M[k] }   /* 多頁共用的圖放在共用檔，只下載一次 */
+      const tmp = {}; await Promise.all(Object.entries(M).map(([k, u]) => new Promise(res => { const im = new Image(); im.onload = () => { tmp[k] = im; res() }; im.onerror = res; im.src = u })));
+      Object.assign(img, tmp);   /* 全部讀好才一次啟用，不會一半用圖、一半現場畫 */
+    } catch (e) { }
+  })();
+  function cvs(w, h, f) {
+    let hs = 0; const fs = String(f); for (let i = 0; i < fs.length; i++) hs = (hs * 31 + fs.charCodeAt(i)) | 0;
+    const key = (++n) + '_' + w + 'x' + h + '_' + (hs >>> 0).toString(36);   /* 用畫法本身當指紋，順序或內容不同就不會拿錯圖 */
+    if (img[key]) hit++; else if (Object.keys(img).length) miss.push(key);
+    if (img[key] && !(WYBMAX && (n < WYBMAX[0] || n > WYBMAX[1]))) { /* 已有預先畫好的圖：照樣跑一次畫法（畫在 1×1 的小畫布上，幾乎不佔記憶體），讓後面的隨機花紋、位置跟原本完全一樣 */
+      const c = document.createElement('canvas'); c.width = 1; c.height = 1; c.__wyb = key; try { f(c.getContext('2d'), w, h) } catch (e) { } Object.defineProperty(c, 'width', { value: w, configurable: true }); Object.defineProperty(c, 'height', { value: h, configurable: true }); return c }
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.__wyb = key;
+    const prev = cur; cur = key; try { f(c.getContext('2d'), w, h) } finally { cur = prev }
+    return c;
+  }
+  if (bake) {
+    const di = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (src, ...a) { try { if (src && src.__wyb) { const to = cur || this.canvas.__wyb; if (to && to !== src.__wyb) dep.push([src.__wyb, to]); else if (!to && !this.canvas.__wyShrink) dep.push([src.__wyb, 'x']) } } catch (e) { } return di.call(this, src, ...a) };
+    const gc = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...a) { try { if (this.__wyb && cur && cur !== this.__wyb) dep.push([this.__wyb, cur]) } catch (e) { } return gc.apply(this, a) };
+  }
+  return { cvs, ready, img, list, dep, bake, page, get hit() { return hit }, miss };
+})();
+globalThis.WYB = WYB;
 export class CanvasTexture extends CT0 {
   constructor(c, ...a) {
-    super(c, ...a);
+    const B = c && c.__wyb && WYB && WYB.img[c.__wyb];
+    super(B || c, ...a);
+    if (B) return;
+    if (WYB && WYB.bake && c && c.__wyb) WYB.list.push([c.__wyb, this]);
     if (big(c)) {
       /* 等這一段程式把草稿畫完（同一輪結束時）再縮，避免先縮到還沒畫的空白 */
-      this.__wyOrig = new WeakRef(c);
-      queueMicrotask(() => { try { if (this.image !== c) return; this.image = shrinkTo(c); this.__wyReady = true; this.needsUpdate = true } catch (e) { } });
+      const S = this.source; S.__wyO = new WeakRef(c); this.__wyOrig = S.__wyO;
+      const keep = KEEP(c); queueMicrotask(() => { try { if (this.image !== c) return; const cap = keep ? CAP : LOW; if (Math.max(c.width, c.height) <= cap) return; S.__wyCap = cap; this.image = shrinkTo(c, null, cap); S.__wyShr = 1; this.__wyReady = true; this.needsUpdate = true } catch (e) { } });
+      if (!(WYB && WYB.bake)) this.onUpdate = dropAfterUpload; /* 用外面的函式，不在這裡寫成內嵌函式（內嵌函式會連帶抓住原稿，原稿就放不掉） */
     }
   }
-  set needsUpdate(v) { try { if (v && this.__wyReady) { const o = this.__wyOrig.deref(); if (o && this.image && this.image !== o && o.width) shrinkTo(o, this.image) } } catch (e) { } super.needsUpdate = v }
+  set needsUpdate(v) {
+    if (v && WYB && WYB.bake) { const t = performance.now(); if (!this.__wybT) this.__wybT = t; else if (t - this.__wybT > 1500) this.__wybDyn = 1 }
+    try { if (v && this.__wyReady) { const S = this.source, o = S.__wyO && S.__wyO.deref(), im = this.image; if (o && o.width) { this.image = shrinkTo(o, im && !im.__wyStub && im !== o ? im : null, S.__wyCap || CAP) } else if (im && im.__wyStub) return } } catch (e) { }
+    super.needsUpdate = v
+  }
   get needsUpdate() { return false }
 }

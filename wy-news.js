@@ -27,9 +27,9 @@ function sheet(title,cv,fname,onShare){const ov=document.createElement('div');ov
  ov.append(im,row);document.body.appendChild(ov);requestAnimationFrame(()=>ov.style.opacity='1');
  const close=()=>{ov.style.opacity='0';setTimeout(()=>ov.remove(),320)};bX.onclick=()=>{try{window.wySfx&&window.wySfx('tap')}catch(e){}close()};
  bD.onclick=()=>saveCanvas(cv,fname);bS.onclick=()=>{try{onShare&&onShare()}catch(e){}shareCanvas(cv,fname,title)}}
-export async function openNews(k,issue){if(!ML[k]){const d=LS.get('wyNewsDone',[]).filter(x=>ML[x]);k=d[d.length-1]||'isles';issue=Math.max(1,d.length)}const n=nm();const {drawNews}=await import('./wy-newsdraw.js?v=531');const cv=await drawNews(nwData(k,issue,n),await photo(),n);sheet('德威陽日報',cv,'德威陽日報',()=>folderAdd('news',{k,issue}))}
+export async function openNews(k,issue){if(!ML[k]){const d=LS.get('wyNewsDone',[]).filter(x=>ML[x]);k=d[d.length-1]||'isles';issue=Math.max(1,d.length)}const n=nm();const {drawNews}=await import('./wy-newsdraw.js?v=564');const cv=await drawNews(nwData(k,issue,n),await photo(),n);sheet('德威陽日報',cv,'德威陽日報',()=>folderAdd('news',{k,issue}))}
 function gz(y){return '甲乙丙丁戊己庚辛壬癸'[((y-4)%10+10)%10]+'子丑寅卯辰巳午未申酉戌亥'[((y-4)%12+12)%12]}
-export async function openCny(kind){const n=nm(),t=tpe();const y=t.m>=10?t.y+1:t.y;const {drawCny}=await import('./wy-newsdraw.js?v=531');let av='';try{av=window.wyHeadShot?await window.wyHeadShot('bust'):''}catch(e){}const cv=await drawCny(kind||(Math.random()<.5?'cny':'cny2'),av,n,gz(y));sheet('德威陽新春賀卡',cv,'德威陽新春賀卡',()=>folderAdd('cny',{}))}
+export async function openCny(kind){const n=nm(),t=tpe();const y=t.m>=10?t.y+1:t.y;const {drawCny}=await import('./wy-newsdraw.js?v=564');let av='';try{av=window.wyHeadShot?await window.wyHeadShot('bust'):''}catch(e){}const cv=await drawCny(kind||(Math.random()<.5?'cny':'cny2'),av,n,gz(y));sheet('德威陽新春賀卡',cv,'德威陽新春賀卡',()=>folderAdd('cny',{}))}
 window.wyNews={openNews,openCny};
 function tick(){if(busy||hasUI()||(window.wyIsPlaying&&window.wyIsPlaying())||!window.wyWorldReady||document.getElementById('guSplash')||window.wyOpeningOn)return;let shown=false;try{shown=!!sessionStorage.getItem('wyPrompt')}catch(e){}if(shown)return;
  const done=LS.get('wyNewsDone',[]);const k=ORDER.find(x=>!done.includes(x)&&reached(x));

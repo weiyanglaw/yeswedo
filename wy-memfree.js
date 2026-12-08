@@ -17,7 +17,7 @@ export function setupMemFree(THREE, renderer, getScenes) {
         const ms = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of ms) {
           if (!m) continue;
-          for (const k of ['map', 'emissiveMap', 'alphaMap']) {
+          for (const k of ['map', 'emissiveMap', 'alphaMap', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) { /* 12-07：凹凸、粗糙度等圖也一樣，交給顯示晶片後放掉草稿 */
             const t = m[k];
             if (!t || t.isVideoTexture || t.isRenderTargetTexture || t.userData.__mf) continue;
             const im = t.image;
@@ -65,6 +65,26 @@ export function setupMemFree(THREE, renderer, getScenes) {
     });
   }
   const hook = t => { t.userData.__mf = 1 };
+  /* 12-07 全站草稿真正放掉：空殼放在另一個函式裡做，空殼身上不再連著原稿（原本連著，原稿一直放不掉，約 140MB） */
+  function mkStub(src, w, h, url, blob) {
+    return { width: w, height: h, naturalWidth: w, naturalHeight: h, src: url, blob, __mfStub: true, __src: src,
+      getContext(...a) { let c = src.__mfRef && src.__mfRef.deref(); if (!c || !c.getContext) { c = document.createElement('canvas'); c.width = w; c.height = h } src.data = c; return c.getContext(...a) } };
+  }
+  /* v563 每張圖的固定編號：它在第幾個場景、場景裡的位置、材質的哪一格（各瀏覽器都一樣），用來找 wyi/ 圖檔 */
+  let KM = null, KMt = 0;
+  function keyOf(t) {
+    const now = performance.now();
+    /* v564 知識島裡畫的都是知識島的圖（不在島上場景），不必每 4 秒重排整座島的編號（原本產生大量暫時記憶體） */
+    if (window.__wyMagicOn) return (KM && KM.get(t)) || '';
+    if (!KM || now - KMt > 4000) { KM = new WeakMap(); KMt = now; const sc = getScenes();
+      const KK = ['map', 'emissiveMap', 'alphaMap', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'];
+      const walk = (o, path) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+        ms.forEach((m, mi) => { if (!m) return; for (const k of KK) { const x = m[k]; if (x && x.isTexture && !KM.has(x)) KM.set(x, path + ':' + mi + '.' + k) } });
+        const ch = o.children; for (let i = 0; i < ch.length; i++) walk(ch[i], path + '.' + i) };
+      sc.forEach((S, i) => { if (S) walk(S, 's' + i) }) }
+    return KM.get(t) || '';
+  }
+  window.__wyiKeyOf = keyOf;
   function freeTexture(t) {
     const src = t.source, im = src.data;
     if (im && im.__mfStub) { hook(t); return }
@@ -74,13 +94,13 @@ export function setupMemFree(THREE, renderer, getScenes) {
       if (src.data !== im) { src.__mfBusy = 0; return } // 這段時間被換過，不處理
       src.__mfRef = new WeakRef(im);
       // 空殼：保留尺寸、原網址或無損 PNG 備份；有程式要重新畫字時，給原稿或同尺寸新畫布
-      const stub = { width: w, height: h, naturalWidth: w, naturalHeight: h, src: (im.src && !/^blob:/.test(im.src)) ? im.src : '', blob, __mfStub: true, __src: src,
-        getContext(...a) { let c = src.__mfRef.deref(); if (!c || !c.getContext) { c = document.createElement('canvas'); c.width = w; c.height = h } src.data = c; return c.getContext(...a) } };
-      src.data = stub; src.__mfBusy = 0;
+      src.data = mkStub(src, w, h, src.__wyiSrc || ((im.src && !/^blob:/.test(im.src)) ? im.src : ''), blob); src.__mfBusy = 0;
       freedBytes += w * h * 4; freedTex++;
     };
     src.__mfBusy = 1; hook(t);
-    if (src.__mfBlob) make(src.__mfBlob);
+    if (im.tagName === 'CANVAS' && !src.__wyiSrc && window.__wyiUrl) { const u = window.__wyiUrl(im, keyOf(t)); if (u) src.__wyiSrc = u }
+    if (src.__wyiSrc) { const kt = (im.tagName === 'CANVAS' && window.__wyiKtxOf) ? window.__wyiKtxOf(im, keyOf(t)) : ''; make(null); if (kt) window.__wyKtxSwap(t, kt, im.width, im.height) }   /* 有圖檔可重讀：不留備份；手機換壓縮版 */
+    else if (src.__mfBlob) make(src.__mfBlob);
     else if (im.tagName === 'CANVAS') im.toBlob(b => { if (b) make(b); else src.__mfBusy = 0 }, 'image/png');
     else if (im.src) make(null); else src.__mfBusy = 0;
   }
@@ -106,6 +126,9 @@ export function setupMemFree(THREE, renderer, getScenes) {
   window.__wyMFGuard = guard; (window.__wyMFReg || []).forEach(guard); window.__wyMFReg = [];
   function freeAttr(a) {
     const bytes = a.array.byteLength;
+    /* v564：顯示晶片已經有最新一份就直接放掉，不必等下次畫到（原本看不到的東西一直留著，也省掉重新上傳的卡頓） */
+    const A = renderer.__wyAttrs, d = A && A.get(a);
+    if (d && d.version === a.version) { freedBytes += bytes; a.array = EMPTY; freedAttr++; return bytes }
     // 先確定已經交給顯示晶片：等下一次真正上傳完成才放掉
     a.onUploadCallback = function () { if (this.array !== EMPTY) { freedBytes += this.array.byteLength; this.array = EMPTY; freedAttr++ } };
     a.needsUpdate = true;

@@ -358,7 +358,7 @@ function ham(){L.innerHTML=hud()+'<div class="toast on" style="top:72px">最後�
 function ending(){bg('board');L.innerHTML=`<div class="end"><div class="sm">結案</div><div class="g3" style="font-size:40px">原來是這樣來的</div><p>每一篇德威陽漫畫，<br>都是事務所裡真實發生的小事。<br>畫下它們的人，一直坐在角落，<br>然後把網頁畫成了一座島。</p><button class="btn" id="re" style="font-size:16px">再玩一次</button><div class="line">德威陽國際法律事務所・LINE @wylaw</div></div>`;
  $('#re').onclick=()=>{st.clues=[];st.asked={};trans(cover)}}
 ['cover','room','lin','sal','board','empty','hamfront','call'].forEach(n=>{const i=new Image();i.src=`wy-cm-bg-${n}.jpg`;i.decode&&i.decode().catch(()=>{})});Object.values(P).concat(['wy-cm-full-staff0.png','wy-cm-full-staff2.png','wy-cm-full-staff3.png']).forEach(f=>{const i=new Image();i.src=f;i.decode&&i.decode().catch(()=>{})});
-{const v=$('#bgv');v.src='loop-room.mp4';v.load()}
+{const v=$('#bgv');v.src=LOOPS.room;v.load()}
 loadCase(pickCase());cover();
 {const c=$('#fx'),g=c.getContext('2d');const DP=1.25;const R=()=>{c.width=c.clientWidth*DP;c.height=c.clientHeight*DP};const SPR=['255,220,150','200,170,255','150,220,255'].map(col=>{const k=document.createElement('canvas');k.width=k.height=64;const q=k.getContext('2d');const gr=q.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(${col},1)`);gr.addColorStop(1,`rgba(${col},0)`);q.fillStyle=gr;q.fillRect(0,0,64,64);return k});R();addEventListener('resize',R);
  const P=[...Array(70)].map((_,i)=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,s:.02+Math.random()*.05,p:Math.random()*6,h:i%3}));

@@ -2,7 +2,7 @@
 // 背景是那座島的建築（Logo 完整露出），訪客與幫忙開蛋的同仁站兩側；寶物由角色手拿，拿不了的（相框、動作…）放在身旁小金台
 // 有法度章在右上角；等圖全部載入才拍；照片是方形，收進存證寫真館；分享時才合成完整紀念卡（本店限定為金色＋斜帶）
 import * as THREE from 'three';
-import { buildChibi } from './chibi-avatar.js?v=542';
+import { buildChibi } from './chibi-avatar.js?v=563';
 import { CHIBI_STAFF } from './staff.js?v=510';
 const IX = { castle: 0, lit: 1, med: 2, fam: 3, biz: 4, know: 5 };
 const HOST = { castle: 1, lit: 1, med: 3, fam: 2, biz: 0, know: 2 };   // 跟扭蛋開蛋的同仁一樣

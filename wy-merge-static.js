@@ -45,10 +45,17 @@ function check() {
    實測整個遊玩過程中，拆回來只發生在剛載入時；所以進島穩定 2 分鐘、而且最近 1 分鐘都沒有拆回來，就把舊零件放掉。
    之後如果真的有零件被移動（極少見），維持合併後的樣子，不會出錯 */
 let lastUnmerge = 0;
-export function freezeMerged() {
-  if (performance.now() - lastUnmerge < 60000) return false;
+export function freezeMerged(quiet = 60000) {
+  if (performance.now() - lastUnmerge < quiet) return false;
   let n = 0;
-  for (const W of WATCH) { if (W.frozen) continue; W.frozen = true; for (const b of W.back) { try { const o = b[0]; if (o && o.geometry && !o.parent) { o.geometry.dispose(); o.geometry = null } } catch (e) { } } W.back = []; n++ }
+  /* 12-07 晚：分小批放（每次 200 件、間隔一格畫面），不會一次大量回收造成頓一下 */
+  const Q = [];
+  for (const W of WATCH) { if (W.frozen) continue; W.frozen = true; for (const b of W.back) Q.push(b[0]); W.back = []; n++ }
+  /* 12-09 修正（線上版原有 bug）：舊零件的形狀有時跟畫面上還在用的東西共用同一份（例如訴訟島圓牌上的字、法槌頭、醫療島螢幕 Logo）。
+     原本直接放掉，共用的那份也跟著不見，而且原稿已收起來畫不回來。改成：畫面上還有人在用的形狀一律不放，只把舊零件自己的連結拿掉。 */
+  let used = null; const usedSet = () => { if (used) return used; used = new Set(); try { const M = window.__wyMain; const roots = [M && M.scene, ...(window.__wyIsleScenes ? window.__wyIsleScenes() : [])]; try { (window.__wyMergeRoots || []).forEach(r => roots.push(r)) } catch (e) { } for (const r of roots) if (r) r.traverse(x => { if (x.geometry) used.add(x.geometry) }) } catch (e) { } return used };
+  const step = () => { const end = Math.min(Q.length, 200); const U = usedSet(); for (let i = 0; i < end; i++) { const o = Q[i]; try { if (o && o.geometry && !o.parent) { if (!U.has(o.geometry)) o.geometry.dispose(); o.geometry = null } } catch (e) { } } Q.splice(0, end); used = null; if (Q.length) setTimeout(step, 50) };
+  if (Q.length) setTimeout(step, 0);
   try { window.__wyMergeFrozen = (window.__wyMergeFrozen || 0) + n } catch (e) { }
   return true;
 }

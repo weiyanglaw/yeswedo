@@ -4,7 +4,7 @@ export function setupSignCams(T,O){
 const env=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.45,'#FFF2D8');gr.addColorStop(.55,'#D8B57E');gr.addColorStop(1,'#9A7A48');g.fillStyle=gr;g.fillRect(0,0,512,256);g.fillStyle='rgba(255,255,255,.95)';for(let k=0;k<6;k++)g.fillRect(k*86+20,20,26,90);const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;return t})();
 const gold=new T.MeshPhysicalMaterial({color:'#F6D693',metalness:.78,roughness:.14,clearcoat:1,clearcoatRoughness:.05,emissive:'#A27A36',emissiveIntensity:.28,envMap:env,envMapIntensity:1.4});
 const ISL=[['城堡','#1E2A4F','castle'],['訴訟島','#5A3420','scale'],['醫療島','#1F4A33','med'],['家庭島','#7E1E2A','home'],['企業島','#3E2160','biz'],['知識島','#3C93B6','know']];
-const logo=new Image();logo.src='./office-logo-transparent.png';const onLogo=[];logo.onload=()=>onLogo.forEach(f=>f());
+const logo=new Image();logo.src='./office-logo-transparent.png';const onLogo=[];logo.onload=()=>{onLogo.forEach(f=>f());onLogo.length=0/* v563 標誌只載入一次：畫完就放掉，原稿不再被留住 */};
 const add=(p,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const RB=(w,h,d,r,bev=.04)=>{const s=new T.Shape(),a=-w/2,b=-h/2;s.moveTo(a+r,b);s.lineTo(-a-r,b);s.quadraticCurveTo(-a,b,-a,b+r);s.lineTo(-a,-b-r);s.quadraticCurveTo(-a,-b,-a-r,-b);s.lineTo(a+r,-b);s.quadraticCurveTo(a,-b,a,-b-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:8});g.translate(0,0,-d/2);return g};
 // 立牌外形：下方圓角、上方兩段弧形拱頂（像圖上的牌子）
@@ -48,7 +48,7 @@ function buildSign(name,col,dir,base){const G=new T.Group();
  add(B,RB(3.62,2.42,.22,.5,.07),gold,0,0,0);add(B,RB(3.3,2.1,.36,.38,.02),navyM,0,0,0);
  for(const x of[-1.22,1.22])add(B,new T.SphereGeometry(.2,20,14),gold,x,1.25,0);
  const fc=document.createElement('canvas');fc.width=640;fc.height=404;drawFront(fc,name,col,dir,base);
- const ft=new T.CanvasTexture(fc);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=8;onLogo.push(()=>{drawFront(fc,name,col,dir,base);ft.needsUpdate=true});
+ const ft=new T.CanvasTexture(fc);ft.colorSpace=T.SRGBColorSpace;ft.anisotropy=8;onLogo.push(((c,t)=>()=>{drawFront(c,name,col,dir,base);t.needsUpdate=true})(fc,ft));/* v563 草稿只交給這一個重畫指令，牌子其他常駐的小程式不會連帶留住它 */
  if(!backTex){backTex=new T.CanvasTexture(drawBack());backTex.colorSpace=T.SRGBColorSpace;backTex.anisotropy=8}
  /* v510 定案 E：夜晚牌子後面一圈很淡的暖色柔光（六支共用一張小光暈圖），白天不顯示 */{if(!window.__wySignHaloTex){const hc=document.createElement('canvas');hc.width=hc.height=128;const hg=hc.getContext('2d');const rg=hg.createRadialGradient(64,64,8,64,64,64);rg.addColorStop(0,'rgba(255,226,160,.9)');rg.addColorStop(.55,'rgba(255,214,140,.35)');rg.addColorStop(1,'rgba(255,214,140,0)');hg.fillStyle=rg;hg.fillRect(0,0,128,128);window.__wySignHaloTex=new T.CanvasTexture(hc);window.__wySignHalos=[];setInterval(()=>{const n=!!window.wyIsNight;for(const h of window.__wySignHalos)h.visible=n},2000)}const hs=new T.Sprite(new T.SpriteMaterial({map:window.__wySignHaloTex,transparent:true,depthWrite:false,opacity:.55}));hs.scale.set(5.6,4.2,1);hs.position.z=-.35;hs.visible=!!window.wyIsNight;hs.raycast=()=>{};hs.renderOrder=-1;B.add(hs);window.__wySignHalos.push(hs)}
  const fg=faceGeo(3.2,2.02,.32);

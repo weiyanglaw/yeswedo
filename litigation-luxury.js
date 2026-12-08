@@ -14,11 +14,11 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
   for(let k=0;k<14;k++){let x=r()*S,y=r()*S,a=r()*Math.PI*2;g.strokeStyle=veins[k%veins.length];g.globalAlpha=veinAlpha*(.35+r()*.65);g.lineWidth=.6+r()*2.6;g.beginPath();g.moveTo(x,y);
    for(let j=0;j<60;j++){a+=(r()-.5)*.5;x+=Math.cos(a)*16;y+=Math.sin(a)*16;g.lineTo(x,y)}g.stroke();
    g.globalAlpha=veinAlpha*.25;g.lineWidth=6+r()*10;g.stroke()}
-  g.globalAlpha=1})}
+  g.globalAlpha=1},512,2)}
  function wood(base,dark,seed){return canvasTex((g,S)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,S,S);
   for(let x=0;x<S;x+=2){const w=Math.sin(x*.045+r()*.4)*.5+.5;g.fillStyle=dark;g.globalAlpha=.08+w*.22*r();g.fillRect(x,0,1+r()*2,S)}
   for(let k=0;k<26;k++){g.globalAlpha=.12+r()*.18;g.strokeStyle=dark;g.lineWidth=1+r()*3;const x0=r()*S;g.beginPath();for(let y=0;y<=S;y+=16){g.lineTo(x0+Math.sin(y*.012+k)*14,y)}g.stroke()}
-  g.globalAlpha=1})}
+  g.globalAlpha=1},512,2)}
  function velvetTex(base,seed){return canvasTex((g,S)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,S,S);for(let i=0;i<9000;i++){g.fillStyle=`rgba(0,0,0,${r()*.08})`;g.fillRect(r()*S,r()*S,2,2)}},512)}
  
  /* 紋理全部為白底淺紋，與原本顏色相乘，所以顏色維持不變，只增加質感 */

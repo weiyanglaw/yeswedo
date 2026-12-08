@@ -2,7 +2,7 @@
 // 會整組一起動的東西（例如漂浮小島上的樹）也可以合：跟著那一組一起動。
 // 安全機制：合併後每張畫面都檢查，原本的物件只要自己被移動、隱藏、換材質或換形狀，那一批立刻拆回原狀（在畫之前拆，畫面不會錯）。
 import { InstancedMesh, Matrix4, Matrix3, Mesh, BufferGeometry, BufferAttribute, Vector3, Color, InstancedBufferAttribute, DataArrayTexture, DataTexture, ShaderChunk, PlaneGeometry, MeshBasicMaterial, RGBAFormat, FloatType, NearestFilter, Sphere, Box3, MeshDepthMaterial, RGBADepthPacking } from './wy-three-base.js?v=556';
-import { keyM } from './wy-mg-slim.js?v=556';
+import { keyM, keyOk } from './wy-mg-slim.js?v=563';
 // 只差顏色的材質：共用一份白色的，顏色改由每一個東西自己帶（畫出來一樣）
 const KNC = new WeakMap(), WHITE = new Map();
 // 算「去掉顏色後」的材質代號：暫時把顏色改白、算完改回來（不複製材質，省記憶體）
@@ -32,8 +32,9 @@ const msig = (m, noEI, noOP) => Array.isArray(m) ? m.map(x => msig1(x)).join('|'
 const hn = t => { let h = 2166136261 >>> 0; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return h >>> 0 };
 /* v555 知識島記憶體：材質特徵每一格都要算，原本每次都組一串文字（大量垃圾，手機記憶體一直衝高）；改成直接用數字算，結果一樣，不產生垃圾 */
 const _F = new Float64Array(1), _U = new Uint32Array(_F.buffer);
-const _mx = (h, v) => { _F[0] = +v || 0; h = Math.imul(h ^ _U[0], 16777619); return Math.imul(h ^ _U[1], 16777619) >>> 0 };
-const msig1 = (m, noEI, noOP) => { let h = 2166136261 >>> 0; const mp = m.map;
+/* v564 數字保持在手機可以直接存的小整數範圍（原本每算一次就產生一個暫時數字物件）；比對結果相同 */
+const _mx = (h, v) => { _F[0] = +v || 0; h = Math.imul(h ^ _U[0], 16777619); return Math.imul(h ^ _U[1], 16777619) & 0x3fffffff };
+const msig1 = (m, noEI, noOP) => { let h = 2166136261 & 0x3fffffff; const mp = m.map;
   h = _mx(h, noOP ? 0 : m.opacity); h = _mx(h, m.transparent ? 1 : 0); h = _mx(h, m.visible ? 1 : 0); h = _mx(h, m.side); h = _mx(h, m.depthTest ? 1 : 0); h = _mx(h, m.depthWrite ? 1 : 0);
   h = _mx(h, noEI ? 0 : m.emissiveIntensity); h = _mx(h, m.emissive ? m.emissive.getHex() : 0); h = _mx(h, m.roughness); h = _mx(h, m.metalness); h = _mx(h, mp ? 1 : 0);
   if (mp) { h = _mx(h, mp.offset.x); h = _mx(h, mp.offset.y); h = _mx(h, mp.repeat.x); h = _mx(h, mp.repeat.y); h = _mx(h, mp.rotation) }
@@ -51,7 +52,7 @@ function cands(sc, allowT, allowArr) {
     if (o.isMesh && !live(o, sc) && window.__wyHid === 0) return; /* 12-02：現在藏起來、等一下才出現的也一起合併（原本出現後會多畫好幾百次，記憶體測過沒有變多） */
     if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isBatchedMesh || o.__inst || o.__noInst) return;
     const m = o.__m, g = o.__g; if (!m || !g || !g.isBufferGeometry) return;
-    if (Array.isArray(m)) { if (!allowArr || !m.length || !g.groups.length || m.some(x => !x || !x.isMaterial || x.transparent || x.isShaderMaterial || x.isRawShaderMaterial || !keyM(x))) return; if (g.isInstancedBufferGeometry || g.drawRange.start !== 0 || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length || o.layers.mask !== 1 || Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')) return; L.push(o); return }
+    if (Array.isArray(m)) { if (!allowArr || !m.length || !g.groups.length || m.some(x => !x || !x.isMaterial || x.transparent || x.isShaderMaterial || x.isRawShaderMaterial || !keyOk(x))) return; if (g.isInstancedBufferGeometry || g.drawRange.start !== 0 || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length || o.layers.mask !== 1 || Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')) return; L.push(o); return }
     if (!m.isMaterial) return;
     if ((m.transparent && (!allowT || window.__wyNoT)) || m.isShaderMaterial || m.isRawShaderMaterial || m.isSpriteMaterial || m.isPointsMaterial || m.isLineBasicMaterial) return;
     if (g.isInstancedBufferGeometry || g.drawRange.start !== 0 || g.drawRange.count !== Infinity || Object.keys(g.morphAttributes).length) return;

@@ -1,5 +1,5 @@
 // v528 島民證：第一次逛完一座島回到島上時出現一次，之後放在選單「島民證」
-import {prep,drawCard,disposeSpin,releaseImgs} from './wy-idcard-draw.js?v=535';
+import {prep,drawCard,disposeSpin,releaseImgs} from './wy-idcard-draw.js?v=559';
 import {shareCanvas,saveCanvas,folderAdd} from './wy-share.js?v=545';
 const KIND={'學生':'學生島民','家管／退休':'家庭島主','自由工作者／自營業':'老闆島民','商業／貿易／企業經營':'老闆島民','其他':'神秘島民','不願透露':'神秘島民','':'神秘島民'};
 function prof(){try{return JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}')}catch(e){return{}}}

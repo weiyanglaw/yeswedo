@@ -1,6 +1,6 @@
 // v530 德威陽日報里程碑、節日賀卡（照 11-26 定稿版 share2.html 畫法，背景用德威陽島版）
 
-const C=document.createElement('canvas');C.width=1080;C.height=1350;const g=C.getContext('2d'),W=1080,H=1350;
+const C=document.createElement('canvas');C.width=1;C.height=1;const g=C.getContext('2d'),W=1080,H=1350;
 const IM={};const load=(k,s)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=s});
 const SERIF='"Noto Serif CJK TC",WYMing,"Songti TC",serif',SANS='"Noto Sans CJK TC",WYRound,"PingFang TC",sans-serif';
 const NAVY='#1A2750';
@@ -11,7 +11,8 @@ function foil(c,x0,y0,x1,y1){const gr=c.createLinearGradient(x0,y0,x1,y1);[['#7A
 function emb(t,x,y,font,fill,al='left',d=2,c=g){c.font=font;c.textAlign=al;c.textBaseline='alphabetic';c.fillStyle='rgba(0,0,0,.38)';c.fillText(t,x+d*.6,y+d);c.fillStyle='rgba(255,255,255,.55)';c.fillText(t,x-d*.4,y-d*.5);c.fillStyle=fill;c.fillText(t,x,y)}
 function foilText(t,x,y,font,al='left',d=2){g.font=font;const w=g.measureText(t).width,sz=parseInt(font.match(/(\d+)px/)[1]);const x0=al==='center'?x-w/2:al==='right'?x-w:x;emb(t,x,y,font,foil(g,x0,y-sz,x0+w,y),al,d)}
 let MASK;function mkMask(){const c=document.createElement('canvas');c.width=IM.logo.width;c.height=IM.logo.height;const x=c.getContext('2d');x.drawImage(IM.logo,0,0);const d=x.getImageData(0,0,c.width,c.height),a=d.data;for(let i=0;i<a.length;i+=4){const l=(a[i]+a[i+1]+a[i+2])/3,s=Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2]);a[i+3]=255*Math.min(1,Math.max(0,(235-l)/70+s/90))}x.putImageData(d,0,0);MASK=c}
-function tint(fill){const c=document.createElement('canvas');c.width=MASK.width;c.height=MASK.height;const x=c.getContext('2d');x.drawImage(MASK,0,0);x.globalCompositeOperation='source-in';x.fillStyle=typeof fill==='function'?fill(x,c.width,c.height):fill;x.fillRect(0,0,c.width,c.height);return c}
+/* v564 節日記憶體：同一張圖裡同一個顏色的 Logo 只做一次（原本每畫一個小 Logo 就新開一張大畫布，賀卡一張就開上百張），畫完這張圖就放掉；畫出來完全一樣 */let TC=null;function tint(fill){const k=typeof fill==='function'?'f:'+fill.toString():'c:'+fill;if(!TC){TC=new Map();setTimeout(()=>{TC=null},0)}const h=TC.get(k);if(h)return h;const c=tint0(fill);TC.set(k,c);return c}
+function tint0(fill){const c=document.createElement('canvas');c.width=MASK.width;c.height=MASK.height;const x=c.getContext('2d');x.drawImage(MASK,0,0);x.globalCompositeOperation='source-in';x.fillStyle=typeof fill==='function'?fill(x,c.width,c.height):fill;x.fillRect(0,0,c.width,c.height);return c}
 function foilLogo(x,y,w,dep=2,col){const h=w*MASK.height/MASK.width;const gl=col?tint(col):tint((c,ww,hh)=>foil(c,0,0,ww,hh));g.save();g.globalAlpha=.45;g.drawImage(tint('#000'),x+dep*.6,y+dep,w,h);g.globalAlpha=.5;g.drawImage(tint('#FFF'),x-dep*.4,y-dep*.5,w,h);g.globalAlpha=1;g.drawImage(gl,x,y,w,h);g.restore();return h}
 function grain(amt=12){if(BRAND===1)return;const d=g.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const n=(R()-.5)*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}g.putImageData(d,0,0)}
 function fibers(x,y,w,h,n,col){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle=col;g.lineWidth=.8;for(let k=0;k<n;k++){const px=x+R()*w,py=y+R()*h,a=R()*6.3,l=6+R()*18;g.globalAlpha=.05+R()*.08;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+Math.cos(a+.6)*l*.6,py+Math.sin(a+.6)*l*.6,px+Math.cos(a)*l,py+Math.sin(a)*l);g.stroke()}g.restore()}
@@ -419,6 +420,6 @@ stamp(){seed=51;velvet('#203666','#0B1430');const bx=110,bw=860;
 
 const load2=(k,src)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.onerror=()=>r();i.src=src});
 let READY=null;function ready(){return READY||(READY=load2('logo','logo_c.png').then(()=>document.fonts.ready).then(()=>{mkMask()}))}
-function branded(k){g.setTransform(1,0,0,1,0,0);g.filter='none';g.globalAlpha=1;g.clearRect(0,0,W,H);seed=99;BRAND=0;brandBg();BRAND=1;g.save();g.translate(W/2,H/2-40);g.scale(.84,.84);g.translate(-W/2,-H/2);D[k]();g.restore();brandFooter();BRAND=0;grain(8);const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(C,0,0);return o}
+/* v564 節日記憶體：大畫布只在畫賀卡、日報的那一下用，畫完複製一份出去就縮回 1×1（原本一直佔約 5.6MB）；畫出來完全一樣 */function branded(k){if(C.width!==W||C.height!==H){C.width=W;C.height=H}g.setTransform(1,0,0,1,0,0);g.filter='none';g.globalAlpha=1;g.clearRect(0,0,W,H);seed=99;BRAND=0;brandBg();BRAND=1;g.save();g.translate(W/2,H/2-40);g.scale(.84,.84);g.translate(-W/2,-H/2);D[k]();g.restore();brandFooter();BRAND=0;grain(8);const o=document.createElement('canvas');o.width=W;o.height=H;o.getContext('2d').drawImage(C,0,0);C.width=1;C.height=1;return o}
 export async function drawNews(nw,photoUrl,name){await ready();IM.photo=null;if(photoUrl)await load2('photo',photoUrl);if(!IM.photo){const c=document.createElement('canvas');c.width=600;c.height=470;const x=c.getContext('2d');const gr=x.createLinearGradient(0,0,0,470);gr.addColorStop(0,'#6FB6EC');gr.addColorStop(1,'#CFE9FA');x.fillStyle=gr;x.fillRect(0,0,600,470);IM.photo=c}NM=name||'島民';NW=nw;return branded('news')}
 export async function drawCny(kind,avUrl,name,gz){await ready();IM.av=null;if(avUrl)await load2('av',avUrl);if(!IM.av){IM.av=document.createElement('canvas')}NM=name||'島民';GZ=gz;return branded(kind==='cny2'?'cny2':'cny')}

@@ -4,10 +4,13 @@
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 // 靜態零件依材質合併（3900 個零件 → 約一百個），手機才畫得動
+/* v563 省記憶體、畫面不變：材質沒貼圖就不留 uv；法線改 16 位元（誤差 1/32767） */
+const __MAPS=['map','emissiveMap','normalMap','roughnessMap','metalnessMap','aoMap','bumpMap','alphaMap','lightMap','clearcoatMap','clearcoatNormalMap','clearcoatRoughnessMap','sheenColorMap','sheenRoughnessMap','transmissionMap','thicknessMap','specularIntensityMap','specularColorMap','iridescenceMap','iridescenceThicknessMap','anisotropyMap','displacementMap'];
+function __slim(g,m){try{if(!__MAPS.some(k=>m[k])&&g.attributes.uv)g.deleteAttribute('uv');const n=g.attributes.normal;if(n&&n.array instanceof Float32Array){const a=n.array,b=new Int16Array(a.length);for(let i=0;i<a.length;i++)b[i]=Math.round(Math.max(-1,Math.min(1,a[i]))*32767);g.setAttribute('normal',new n.constructor(b,3,true))}}catch(e){}}
 async function mergeStatic(THREE,P){P.updateMatrixWorld(true);const mk=m=>[m.type,m.color&&m.color.getHexString(),m.emissive&&m.emissive.getHexString(),m.emissiveIntensity,m.roughness,m.metalness,m.transparent,m.opacity,m.side,m.map&&m.map.uuid,m.emissiveMap&&m.emissiveMap.uuid,m.clearcoat,m.depthWrite,m.blending,m.wireframe,m.flatShading].join('|');
  const B=new Map(),rm=[],L0=[];P.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||Array.isArray(o.material)||o.userData.keep)return;L0.push(o)});let __c=0;for(const o of L0){if(++__c%250===0)await new Promise(r=>setTimeout(r,0));const g0=o.geometry;const g=g0.clone();for(const n of Object.keys(g.attributes))if(!['position','normal','uv'].includes(n))g.deleteAttribute(n);if(!g.attributes.normal)g.computeVertexNormals();if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.applyMatrix4(o.matrixWorld);const key=(g.index?'i':'n')+mk(o.material);if(!B.has(key))B.set(key,{m:o.material,l:[]});B.get(key).l.push(g);o.parent&&o.parent.remove(o);o.geometry.dispose();o.geometry=null}
 
- let __n=0;for(const {m,l} of B.values()){if(++__n%12===0)await new Promise(r=>setTimeout(r,0));try{const mg=mergeGeometries(l,false);if(mg){const x=new THREE.Mesh(mg,m);x.castShadow=false;x.receiveShadow=false;P.add(x)}}catch(e){}l.forEach(g=>g.dispose());l.length=0}B.clear()}
+ let __n=0;for(const {m,l} of B.values()){if(++__n%12===0)await new Promise(r=>setTimeout(r,0));try{const mg=mergeGeometries(l,false);if(mg){__slim(mg,m);const x=new THREE.Mesh(mg,m);x.castShadow=false;x.receiveShadow=false;P.add(x)}}catch(e){}l.forEach(g=>g.dispose());l.length=0}B.clear()}
 export async function buildKnowledgeNew(THREE, target, opt = {}) {
 const __y=()=>new Promise(r=>setTimeout(r,0));
 const DAY = false; const P = new THREE.Group(); P.name = 'wyKnowNew';
@@ -77,7 +80,7 @@ var mcT;/* v545 陳老闆：魔法陣改用線條形狀畫（原本 1024 大圖�
  const qc=(x0,y0,qx,qy,x1,y1,n=14)=>{const P=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push([u*u*x0+2*u*t*qx+t*t*x1,u*u*y0+2*u*t*qy+t*t*y1])}return P};
  for(const sx of[-1,1]){const P=[...qc(0,40,sx*45,20,sx*90,40),[sx*90,-40],...qc(sx*90,-40,sx*45,-60,0,-40),[0,40]];poly(P,6,C.w)}
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));lg.setIndex(idx);lg.computeBoundingSphere();
- const tT=tex(2560,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#FFE6A8';g.font='bold 44px serif';g.textAlign='center';g.textBaseline='middle';const txt='YES, WE DO ・ 有法度 ・ YES, WE DO ・ 有法度 ・ ';for(let i=0;i<txt.length;i++)g.fillText(txt[i],(i+.5)/txt.length*w,h/2)});
+ const tT=tex(1280,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#FFE6A8';g.font='bold 44px serif';g.textAlign='center';g.textBaseline='middle';const txt='YES, WE DO ・ 有法度 ・ ';for(let i=0;i<txt.length;i++)g.fillText(txt[i],(i+.5)/txt.length*w,h/2)});tT.wrapS=THREE.RepeatWrapping;tT.repeat.x=2;
  const tg=(()=>{const n=180,r0=PX(425-32),r1=PX(425+32),P=[],U=[],I=[];const L=28;for(let i=0;i<=n;i++){const a=-Math.PI/2+(i/n)*Math.PI*2-(.5/L)*Math.PI*2;P.push(Math.cos(a)*r1,0,Math.sin(a)*r1,Math.cos(a)*r0,0,Math.sin(a)*r0);U.push(i/n,1,i/n,0);if(i<n){const b=i*2;I.push(b,b+1,b+3,b,b+3,b+2)}}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeBoundingSphere();return G})();
  return (size,o={})=>{const G=new THREE.Group();const k=size;const lm=new THREE.Mesh(lg,new THREE.MeshBasicMaterial(Object.assign({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide},o)));const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial(Object.assign({map:tT,transparent:true,depthWrite:false,side:THREE.DoubleSide},o)));for(const m of[lm,tm]){m.scale.set(k,1,k);m.userData.keep=true;G.add(m)}return G}})();
  {const c=new THREE.Group();c.position.set(0,1.02,24.5);P.add(c);
@@ -108,8 +111,8 @@ for(const [b0,b1] of[[A0-2*D,-9.5*D],[9.5*D,A1+2*D]]){add(new THREE.CylinderGeom
  tube(arcPts(RR1+1.05,Y0+7.62,b0,b1,40),.07,NEONG,RG);tube(arcPts(RR1+1.05,Y0+6.6,b0,b1,40),.06,NEONB,RG)}
 await __y();
 // neon text ribbon just below/around slab (left & right)
-const ribT=tex(4096,160,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(80,225,240,.08)');gr.addColorStop(.5,'rgba(80,225,240,.32)');gr.addColorStop(1,'rgba(80,225,240,.08)');g.fillStyle=gr;g.fillRect(0,0,w,h);
- g.fillStyle='rgba(220,253,255,.95)';g.fillRect(0,4,w,5);g.fillRect(0,h-9,w,5);g.font='bold 78px serif';g.textBaseline='middle';let x=30;while(x<w){g.fillText('YES, WE DO',x,h/2+4);x+=560;g.fillText('有法度',x,h/2+4);x+=340}});
+/* v563 只畫一段（900px 一個循環），重複貼滿＝原 4096 寬同一畫面 */const ribT=tex(900,160,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(80,225,240,.08)');gr.addColorStop(.5,'rgba(80,225,240,.32)');gr.addColorStop(1,'rgba(80,225,240,.08)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.fillStyle='rgba(220,253,255,.95)';g.fillRect(0,4,w,5);g.fillRect(0,h-9,w,5);g.font='bold 78px serif';g.textBaseline='middle';let x=30;while(x<w){g.fillText('YES, WE DO',x,h/2+4);x+=560;g.fillText('有法度',x,h/2+4);x+=340}});ribT.wrapS=THREE.RepeatWrapping;ribT.repeat.x=4096/900;
 for(const [a0,a1] of[[A0-3*D,-9*D],[9*D,A1+3*D]]){const m=add(new THREE.CylinderGeometry(RR1+2.1,RR1+2.1,1.6,64,1,true,a0,a1-a0),new THREE.MeshStandardMaterial({map:ribT,transparent:true,emissive:new THREE.Color('#9FF6FF'),emissiveMap:ribT,emissiveIntensity:DAY?.8:1.4,side:THREE.DoubleSide,depthWrite:false}),0,Y0+5.6,0,RG);m.castShadow=false;m.rotation.x=.03}
 await __y();
 // ---- second floor glass band (R=11) set back
@@ -150,7 +153,7 @@ await __y();
  for(let i=0;i<9;i++){const x=-3.6+i*.9;add(new THREE.BoxGeometry(.08,1.6,.08),GLD,x,Y0+9.6,7+(Math.abs(x)<3?0:0),g)}}
 await __y();
 // ---- entrance: big shell arch protruding front
-const F=new THREE.Group();F.position.set(-.8,Y0,R1+1.2);B.add(F);
+const F=new THREE.Group();F.name='wyKnowArch';/* v565 只加名字，給零之法陣量拱門位置，畫面不變 */F.position.set(-.8,Y0,R1+1.2);B.add(F);
 {const AW=8.4,AH=8.0;
  {const yC=AH-AW/2+.2,rI=AW/2+.05,rO=6.0,N=9,gap=.035;
   const TGLW=new THREE.MeshPhysicalMaterial({color:'#5FD0DE',transparent:true,opacity:.82,roughness:.05,clearcoat:1,emissive:new THREE.Color('#1FB6CC'),emissiveIntensity:DAY?.35:.8});

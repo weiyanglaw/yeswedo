@@ -7,7 +7,7 @@ function getSpin(yaw){if(!RQ){const R=new THREE.WebGLRenderer({antialias:true,al
  if(RQ.ch){RQ.ch.group.rotation.y=yaw;RQ.ch.tick(1000)}RQ.R.render(RQ.sc,RQ.cam);return RQ.R.domElement}
 function disposeSpin(){if(!RQ)return;try{RQ.sc.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{for(const k in x){const v=x[k];if(v&&v.isTexture)v.dispose()}x.dispose()})});RQ.R.dispose();RQ.R.forceContextLoss()}catch(e){}RQ=null}
 
-const C=document.createElement('canvas');C.width=1080;C.height=1350;const g=C.getContext('2d'),W=1080,H=1350;
+/* 12-07 省記憶體：島民證畫布平常只留 1 點大，打開島民證時才放大到 1080×1350，關掉就縮回（原本一進站就佔 13.5MB） */const C=document.createElement('canvas');C.width=1;C.height=1;const g=C.getContext('2d'),W=1080,H=1350;
 const IM={};const load=(k,s)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=s});
 const SERIF='"Noto Serif CJK TC",serif',SANS='"Noto Sans CJK TC",sans-serif',NAVY='#1A2750';
 function foil(x0,y0,x1,y1){const gr=g.createLinearGradient(x0,y0,x1,y1);[['#8A5A1C',0],['#F2D488',.2],['#FFF6D6',.34],['#D9AE55',.5],['#FBE6A8',.68],['#A87528',.86],['#EBC874',1]].forEach(([k,s])=>gr.addColorStop(s,k));return gr}
@@ -124,8 +124,8 @@ function draw(o){seed=7;const card=()=>rr(30,30,W-60,H-60,48);
  if(o.shiny){const cg=g.createLinearGradient(0,0,W,H);['#FF9AD8','#9AE8FF','#FFF0A0','#C8A8FF','#9AE8FF','#FF9AD8'].forEach((c,i)=>cg.addColorStop(i/5,c));g.lineWidth=7;g.strokeStyle=cg;card();g.stroke();g.save();rr(70,1010,W-140,280,32);g.clip();g.globalAlpha=.18;g.fillStyle=cg;g.fillRect(70,1010,W-140,280);g.restore();g.save();card();g.clip();const st=g.createLinearGradient(0,0,W,H);st.addColorStop(.42,'rgba(255,255,255,0)');st.addColorStop(.47,'rgba(255,255,255,.22)');st.addColorStop(.5,'rgba(255,255,255,0)');g.fillStyle=st;g.fillRect(0,0,W,H);g.restore();T('SPECIAL',W-90,140,'900 22px '+SERIF,'#FFF2C0','right')}
 }
 
-const SC=document.createElement('canvas');SC.width=1080;SC.height=1920;/* v532：限動圖畫布只在背景畫圖，不顯示在畫面上（原本會蓋住島內室內畫面） */SC.style.cssText='position:fixed;left:-30000px;top:0;width:10px;height:10px;opacity:0;pointer-events:none';SC.setAttribute('aria-hidden','true');document.body.appendChild(SC);
-window.story=o=>{render(o);const x=SC.getContext('2d'),SW=1080,SH=1920;
+const SC=document.createElement('canvas');SC.width=1;SC.height=1;/* v532：限動圖畫布只在背景畫圖，不顯示在畫面上（原本會蓋住島內室內畫面） */SC.style.cssText='position:fixed;left:-30000px;top:0;width:10px;height:10px;opacity:0;pointer-events:none';SC.setAttribute('aria-hidden','true');document.body.appendChild(SC);
+window.story=o=>{if(SC.width!==1080||SC.height!==1920){SC.width=1080;SC.height=1920}render(o);const x=SC.getContext('2d'),SW=1080,SH=1920;
  x.save();x.filter='blur(28px) saturate(1.2)';const im=IM[o.bg];const s=Math.max(SW/im.width,SH/im.height)*1.15;x.drawImage(im,(SW-im.width*s)/2,(SH-im.height*s)/2,im.width*s,im.height*s);x.restore();
  x.fillStyle='rgba(12,18,48,.62)';x.fillRect(0,0,SW,SH);
  [['rgba(190,110,230,.45)',180,300,380],['rgba(80,210,220,.38)',900,520,360],['rgba(255,150,200,.32)',150,1500,420],['rgba(120,140,255,.38)',930,1650,380]].forEach(([c,cx,cy,r])=>{const gr=x.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,SW,SH)});
@@ -146,6 +146,6 @@ window.story=o=>{render(o);const x=SC.getContext('2d'),SW=1080,SH=1920;
 const BASE=new URL('.',import.meta.url).href;let ready=null;
 function prep(){if(ready)return ready;ready=Promise.all([['logoT','wy-idc-seal.png'],['sealR','wy-seal-red.png'],['logo','logo_c.png'],['cd','idc-castle.jpg']].map(([k,s])=>load(k,BASE+s))).then(()=>fetch(BASE+'qr_line.json').then(r=>r.json()).then(j=>{window.QRL=j})).then(()=>{mkMask()});return ready}
 /* v529 省記憶體：島民證關掉就放掉圖片，下次打開再載入（約省 18MB） */
-function releaseImgs(){for(const k in IM){try{IM[k].src=''}catch(e){}delete IM[k]}ready=null}
+function releaseImgs(){try{C.width=1;C.height=1;SC.width=1;SC.height=1}catch(e){}for(const k in IM){try{IM[k].src=''}catch(e){}delete IM[k]}ready=null}
 export {prep,disposeSpin,releaseImgs};
-export function drawCard(o){g.clearRect(0,0,W,H);draw(o);return C}
+export function drawCard(o){if(C.width!==W||C.height!==H){C.width=W;C.height=H}g.clearRect(0,0,W,H);draw(o);return C}

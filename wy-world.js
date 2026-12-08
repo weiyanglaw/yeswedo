@@ -89,7 +89,46 @@ const ms=Array.isArray(o.material)?o.material:[o.material];let size=-1;for(const
  const festApi={moon,dot,glow:(m,i)=>glowMats.set(m,i),phase:()=>cur,
   setSnow(){snow=true;motes.userData.snow=1;motes.material.map=dot;motes.material.size=.95;motes.material.color.set('#ffffff');motes.material.blending=T.NormalBlending;motes.material.opacity=.95;motes.material.needsUpdate=true},
   tintMotes(col){motes.userData.tint=col;motes.material.color.set(col);motes.material.needsUpdate=true}};
- import('./wy-fest.js?v=553').then(m=>{try{festTickFn=m.setupFest(T,c,festApi)}catch(e){console.error('fest',e)}}).catch(e=>console.error('fest load',e));
+ let festObjs=[];import('./wy-fest.js?v=553').then(m=>{try{const before=new Set(scene.children);festTickFn=m.setupFest(T,c,festApi);festObjs=scene.children.filter(o=>!before.has(o))}catch(e){console.error('fest',e)}}).catch(e=>console.error('fest load',e));
+ /* v564 安全版 B：進知識島時（島上看不到），節日裝飾的東西都不拆，只把它們在顯示晶片上的圖片、形狀、材質畫法暫時放掉；
+    出知識島、島上畫面露出來之前，先全部送回顯示晶片、準備好畫法，所以不會空一下。已放掉程式備份的圖與形狀一律不動（不然畫不回來） */
+ let FR=null;
+ window.__wyFestRelease=()=>{try{if(FR||IR||!festObjs.length||!window.__wyMagicOn||!window.__wyMgShare)return;const kept=g=>{for(const n in g.attributes){const x=g.attributes[n];if(x.__mfQueued||!x.array||!x.array.length)return true}if(g.index&&(g.index.__mfQueued||!g.index.array||!g.index.array.length))return true;return false};
+  FR={geo:new Set(),tex:new Set(),mat:new Set()};for(const r of festObjs)r.traverse(o=>{if(o.userData&&o.userData.wySil)return;const g=o.geometry;if(g&&g.dispose&&!o.isInstancedMesh&&!kept(g))FR.geo.add(g);const ms=o.material?[].concat(o.material):[];for(const mt of ms){if(!mt)continue;FR.mat.add(mt);for(const k in mt){const t=mt[k];if(t&&t.isTexture&&!t.isVideoTexture&&!t.isRenderTargetTexture&&!t.isCubeTexture){const d=t.source&&t.source.data;if(d&&!d.__mfStub&&!t.source.__mfBusy)FR.tex.add(t)}}}});
+  FR.geo.forEach(g=>g.dispose());FR.tex.forEach(t=>t.dispose());FR.mat.forEach(m=>m.dispose())}catch(e){console.error('festRelease',e)}};
+ window.__wyFestRestore=()=>{const f=FR;FR=null;if(!f)return;try{f.tex.forEach(t=>{try{renderer.initTexture(t)}catch(e){}});for(const r of festObjs){try{renderer.compile(r,camera,scene)}catch(e){}}}catch(e){console.error('festRestore',e)}};
+ /* v565 卸島（A）：進知識島時，雲霧蓋住畫面、知識島還沒開始蓋之前，把整座島在顯示晶片上的圖片、形狀、畫法暫時放掉；
+    島上的東西一個都不拆、不改。回島上時雲霧等全部圖片讀回來、送回顯示晶片、畫法準備好才散開，所以不會空一下、不會少東西、顏色畫質一樣。 */
+ let IR=null;
+ window.__wyIsleRelease=()=>{try{if(IR||!window.__wyMagicOn)return 0;const kept=g=>{for(const n in g.attributes){const x=g.attributes[n];if(x.__mfQueued||!x.array||!x.array.length)return true}if(g.index&&(g.index.__mfQueued||!g.index.array||!g.index.array.length))return true;return false};
+  IR={geo:new Set(),tex:new Set(),stub:new Set(),mat:new Set(),skip:new Set(),scs:null};
+  const SCS=[scene];try{for(const x of (window.__wyIsleScenes?window.__wyIsleScenes():[]))if(x&&!SCS.includes(x))SCS.push(x)}catch(e){}
+  IR.scs=SCS;for(const S0 of SCS)S0.traverse(o=>{if(o.userData&&(o.userData.wyActor||o.userData.wySil))return;const g=o.geometry;if(g&&g.dispose&&!o.isInstancedMesh&&!kept(g))IR.geo.add(g);const ms=o.material?[].concat(o.material):[];for(const mt of ms){if(!mt)continue;IR.mat.add(mt);for(const k in mt){const t=mt[k];if(t&&t.isTexture&&!t.isVideoTexture&&!t.isRenderTargetTexture&&!t.isCubeTexture&&!t.isCompressedTexture){/* 環境反射圖（金屬、金色的光澤來源）不放：它的反射資料是第一次用時從原稿算出來存著的，放掉後原稿已收起來會算成黑的，金色會變暗 */if(t.mapping!==300||k==='envMap'){continue}const sr=t.source;if(!sr||sr.__mfBusy)continue;const d=sr.data;if(!d)continue;if(IR.tex.has(t)||IR.skip.has(t))continue;/* 原本就在顯示晶片上的才放掉、回來時才送回；原本還沒用到的不動（回來後不會比原本多佔） */if(!renderer.properties.get(t).__webglTexture){IR.skip.add(t);continue}if(d.__mfStub)IR.stub.add(t);IR.tex.add(t)}}}});
+  IR.geo.forEach(g=>g.dispose());IR.tex.forEach(t=>t.dispose());IR.mat.forEach(m=>m.dispose());return IR.tex.size}catch(e){console.error('isleRelease',e);return 0}};
+ window.__wyIsleRestore=async()=>{const f=IR;if(!f)return;try{
+  /* 原稿已收起來的圖：從備份（或原網址）讀回來，等讀完 */
+  /* v565 依原本送進顯示晶片的那一張讀回（尺寸、畫質完全一樣）：縮一半的圖優先讀它自己的備份檔，不從原圖重算；送回去之後再收回成空殼，跟進知識島之前一模一樣 */
+  const back0=new Map(),srcDone=new Set();
+  await Promise.all([...f.stub].map(t=>new Promise(res=>{const src=t.source,d=src.data;if(!d||!d.__mfStub||srcDone.has(src))return res();srcDone.add(src);back0.set(src,d);
+   const put=x=>{src.data=x;src.version++};
+   const H=!!src.__wyHalf,back=src.__mfRef&&src.__mfRef.deref();
+   if(back&&!H){put(back);return res()}
+   const url=d.blob?URL.createObjectURL(d.blob):d.src;
+   const fromBack=()=>{if(!back||!back.width)return false;const c=document.createElement('canvas');c.width=d.width;c.height=d.height;const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(back,0,0,c.width,c.height);put(c);return true};
+   if(!url){fromBack();return res()}
+   const im=new Image();if(!d.blob)im.crossOrigin='anonymous';let ok=0;const fin=()=>{if(ok)return;ok=1;res()};
+   im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{put(im);if(d.blob)setTimeout(()=>URL.revokeObjectURL(url),1000);fin()})};im.onerror=()=>{fromBack();fin()};setTimeout(()=>{if(!ok){fromBack();fin()}},15000);im.src=url})));
+  f.stub.forEach(t=>{if(back0.has(t.source))t.version++});
+  /* 讀回來的這段時間又進了知識島（例如「再玩一次」）：先不送回顯示晶片，保持放掉的狀態 */
+  if(window.__wyMagicOn)return;
+  let ne=0,nu=0,err='';f.tex.forEach(t=>{try{renderer.initTexture(t)}catch(e){ne++;if(!err)err=String(e&&e.message||e).slice(0,120)}if(renderer.properties.get(t).__webglTexture)nu++});window.__wyIsleDbg={n:f.tex.size,stub:f.stub.size,up:nu,err:ne,msg:err};
+  /* 送回顯示晶片之後，程式這邊的圖再收回成原本的空殼（不多佔記憶體） */
+  back0.forEach((d,src)=>{if(!src.data||src.data.__mfStub)return;let up=true;for(const t of f.stub)if(t.source===src&&!renderer.properties.get(t).__webglTexture){up=false;break}if(up)src.data=d});
+  try{renderer.compile(scene,camera)}catch(e){}
+  /* 城堡與各館室內：回到島上後，趁空檔一館一館準備好畫法（不擋住回島的畫面，進館時不會卡一下） */
+  {const R2=(f.scs||[]).filter(x=>x!==scene);const nx=()=>{const S0=R2.shift();if(!S0)return;(window.wyIdle||(g=>setTimeout(g,300)))(()=>{if(window.__wyMagicOn||window.__wyIsleOff){R2.unshift(S0);setTimeout(nx,1500);return}try{renderer.compile(S0,camera)}catch(e){}setTimeout(nx,400)})};setTimeout(nx,1200)}
+ }catch(e){console.error('isleRestore',e)}IR=null};
+ window.__wyIsleReleased=()=>!!IR;
  let skyTickFn=null;import('./wy-sky.js?v=546').then(m=>{try{skyTickFn=m.setupSky(T,c,festApi)}catch(e){console.error('sky',e)}}).catch(e=>console.error('sky load',e));
  let fwTickFn=null;import('./wy-fireworks.js?v=510').then(m=>{try{fwTickFn=m.setupFireworks(T,c,festApi)}catch(e){console.error('fw',e)}}).catch(e=>console.error('fw load',e));
  function festTick(dt,now){if(festTickFn)festTickFn(dt,now);if(fwTickFn)try{fwTickFn(dt)}catch(e){}if(skyTickFn)try{skyTickFn(dt)}catch(e){}if(WY_SEASON==='summer'&&!snow)motes.visible=moteNight}
@@ -102,6 +141,7 @@ const ms=Array.isArray(o.material)?o.material:[o.material];let size=-1;for(const
  /* 每格更新 */
  let started=false,last=performance.now(),checkT=0;
  function tick(){requestAnimationFrame(tick);const now=performance.now();const dt=Math.min(.05,(now-last)/1000);last=now;
+  /* v564 知識島蓋住整個畫面時，島上的雲、光點、節日動畫（煙火火花、元寶掉落等）先不算：看不到，原本每格都在算、還會一直產生新物件；出來後接著動 */if((window.__wyMagicOn&&!window.__wyMagicLoading)||window.__wyIsleOff)return;
   if(!started){started=true;collectGlow();setTimeout(collectGlow,4000);setTimeout(collectGlow,12000);goTo(phaseNow(),true)}
   checkT-=dt;if(checkT<=0){checkT=20;const ph=phaseNow();if(ph!==cur)goTo(ph,false)}
   if(mix<1){mix=Math.min(1,(now-mixT0)/2200);apply(mix)}

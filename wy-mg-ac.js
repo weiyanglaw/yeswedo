@@ -1,10 +1,10 @@
-import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js';
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=563';
 const __Q=new URLSearchParams(location.search);export const W=+(__Q.get('w')||1080),H=+(__Q.get('h')||1350);
 export function setup(seed=7){
  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,logarithmicDepthBuffer:true});r.setPixelRatio(+(__Q.get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=false;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(r.domElement);
  window.__mgAnims=window.__mgAnims||[];const AN=window.__mgAnims;const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */sc.environmentIntensity=.8;
  let rs=seed;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
- const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+ const cvs=(w,h,f)=>globalThis.WYB?WYB.cvs(w,h,f):(c=>{c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c})(document.createElement('canvas'));
  const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
  const add=(geo,mat,x=0,y=0,z=0,p=sc)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m};
  const S=(c,ro=.75)=>new THREE.MeshStandardMaterial({color:c,roughness:ro});

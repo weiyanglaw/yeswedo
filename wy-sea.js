@@ -243,6 +243,6 @@ export function setupSea(T, c){
  // ---------- 每格更新 ----------
  /* v509：等島名立牌擺好、旁邊的樹收起來之後才合併（合併後的樹就拿不掉了）；最多等 25 秒 */
  {const t0=performance.now();const go=()=>{freeze(root);try{const bg=c.bridgeGroups?c.bridgeGroups():[];if(bg.length)freeze(bg)}catch(e){}};const wait=()=>{if(window.wySignCams)setTimeout(go,9000);else if(performance.now()-t0>25000)go();else setTimeout(wait,500)};setTimeout(wait,300)}
- let t=0,last=performance.now();(function tick(){requestAnimationFrame(tick);const now=performance.now();const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;const inside=c.inside&&c.inside();root.visible=!inside;for(const f of frozen)f.visible=!inside;if(inside)return;for(const f of movers){try{f(t,dt)}catch(e){}}})();
+ let t=0,last=performance.now();(function tick(){requestAnimationFrame(tick);const now=performance.now();const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;const inside=c.inside&&c.inside();root.visible=!inside;for(const f of frozen)f.visible=!inside;if(inside)return;/* v564 知識島蓋住整個畫面時，島上的海浪、花田先不算（看不到；原本每格都在算，產生大量暫時記憶體），出來後接著動 */if((window.__wyMagicOn&&!window.__wyMagicLoading)||window.__wyIsleOff)return;for(const f of movers){try{f(t,dt)}catch(e){}}})();
 window.wySeaReady=true;
  return root}

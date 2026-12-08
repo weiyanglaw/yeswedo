@@ -41,10 +41,10 @@ export function applyLoungeLux(ctx) {
   const add = (geo, m, x, y, z, p = G) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o };
   const grp = (x, z, ry = 0) => { const g = new T.Group(); g.position.set(X0 + x, 0, z); g.rotation.y = ry; G.add(g); return g };
   // 動森風：方塊一律圓角（可愛又高級）；很薄的金線維持直角
-  const RB = (w, h, d) => { const mn = Math.min(w, h, d); return mn < .07 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 3, Math.min(.16, mn * .38)) };
+  const RB = (w, h, d) => { const mn = Math.min(w, h, d); return mn < .07 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.min(.16, mn * .38)) };
   const box = (g, x, y, z, w, h, d, m) => add(RB(w, h, d), m, x, y, z, g);
   const cyl = (g, x, y, z, a, b, h, m, s = 32) => add(new T.CylinderGeometry(a, b, h, s), m, x, y, z, g);
-  const sph = (g, x, y, z, r, m) => add(new T.SphereGeometry(r, 14, 10), m, x, y, z, g);
+  const sph = (g, x, y, z, r, m) => add(new T.SphereGeometry(r, 10, 8), m, x, y, z, g);
   const reg = (g, key) => { g.traverse(o => { if (o.isMesh) { o.userData.wy337 = key; targets.push(o) } }) };
 
   // 動森風可愛植物：發財樹（圓葉一團團）與繽紛圓球花叢，輪流擺放；花盆金色
@@ -87,7 +87,7 @@ export function applyLoungeLux(ctx) {
     box(g, 0, .25, 0, w, .3, 1.7, gold); box(g, 0, .55, 0, w - .05, .5, 1.65, body);
     box(g, 0, 1.35, -.65, w, 1.3, .45, body);
     for (const s of [-1, 1]) box(g, s * (w / 2 - .22), .95, 0, .45, .85, 1.65, bodyD);
-    const n = Math.max(2, Math.round(w / 1.5)); for (let i = 0; i < n; i++) { const xx = (i - (n - 1) / 2) * (w - .6) / n; box(g, xx, .88, .1, (w - .7) / n - .06, .22, 1.2, body); const p = add(new RoundedBoxGeometry(.7, .6, .22, 3, .1), i % 2 ? pillowS : pillowW, xx, 1.3, -.32, g); p.rotation.x = -.2 }
+    const n = Math.max(2, Math.round(w / 1.5)); for (let i = 0; i < n; i++) { const xx = (i - (n - 1) / 2) * (w - .6) / n; box(g, xx, .88, .1, (w - .7) / n - .06, .22, 1.2, body); const p = add(new RoundedBoxGeometry(.7, .6, .22, 2, .1), i % 2 ? pillowS : pillowW, xx, 1.3, -.32, g); p.rotation.x = -.2 }
     if (key) reg(g, key); return g;
   }
   // 半圓卡座（local：開口朝 +Z）＋中間圓桌
@@ -98,7 +98,7 @@ export function applyLoungeLux(ctx) {
     const back = add(new T.CylinderGeometry(r + .05, r + .05, 1.6, 48, 1, true, start, open), ribM, 0, .95, 0, g);
     for (let k = 0; k <= 14; k++) { const a = start + k / 14 * open; add(new T.CylinderGeometry(.07, .07, 1.5, 8), ribs, Math.sin(a) * (r + .1), .95, Math.cos(a) * (r + .1), g) }
     arcTube(g, r + .1, 1.76, start, open, .06, gold);
-    for (let k = 0; k < 4; k++) { const a = start + (k + .5) / 4 * open; const p = add(new RoundedBoxGeometry(.75, .6, .22, 3, .1), k % 2 ? pillowS : pillowW, Math.sin(a) * (r - .3), 1.05, Math.cos(a) * (r - .3), g); p.rotation.y = a }
+    for (let k = 0; k < 4; k++) { const a = start + (k + .5) / 4 * open; const p = add(new RoundedBoxGeometry(.75, .6, .22, 2, .1), k % 2 ? pillowS : pillowW, Math.sin(a) * (r - .3), 1.05, Math.cos(a) * (r - .3), g); p.rotation.y = a }
     cyl(g, 0, .45, 0, .14, .3, .8, gold, 16); cyl(g, 0, .9, 0, .75, .75, .06, gold, 40); cyl(g, 0, .94, 0, .7, .7, .05, marble, 40); vase(g, 0, .97, 0, .8);
     return g;
   }
@@ -175,10 +175,10 @@ export function applyLoungeLux(ctx) {
   const bar = grp(-1.5, -2.6);
   { const L = 10.4, D = 2.7;
     const shape = new T.Shape(); const hw = L / 2, hd = D / 2; shape.moveTo(-hw + hd, -hd); shape.lineTo(hw - hd, -hd); shape.absarc(hw - hd, 0, hd, -Math.PI / 2, Math.PI / 2); shape.lineTo(-hw + hd, hd); shape.absarc(-hw + hd, 0, hd, Math.PI / 2, Math.PI * 1.5);
-    const body = add(new T.ExtrudeGeometry(shape, { depth: 1.35, bevelEnabled: false, curveSegments: 24 }), navy, 0, .1, 0, bar); body.rotation.x = -Math.PI / 2; body.position.y = .1;
-    const top = add(new T.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false, curveSegments: 24 }), marble, 0, 1.45, 0, bar); top.rotation.x = -Math.PI / 2; top.scale.set(1.04, 1.12, 1);
-    const tr = add(new T.ExtrudeGeometry(shape, { depth: .06, bevelEnabled: false, curveSegments: 24 }), gold, 0, 1.4, 0, bar); tr.rotation.x = -Math.PI / 2; tr.scale.set(1.045, 1.13, 1);
-    const bt = add(new T.ExtrudeGeometry(shape, { depth: .1, bevelEnabled: false, curveSegments: 24 }), gold, 0, 0, 0, bar); bt.rotation.x = -Math.PI / 2; bt.scale.set(1.01, 1.03, 1);
+    const body = add(new T.ExtrudeGeometry(shape, { depth: 1.35, bevelEnabled: false, curveSegments: 12 }), navy, 0, .1, 0, bar); body.rotation.x = -Math.PI / 2; body.position.y = .1;
+    const top = add(new T.ExtrudeGeometry(shape, { depth: .14, bevelEnabled: false, curveSegments: 12 }), marble, 0, 1.45, 0, bar); top.rotation.x = -Math.PI / 2; top.scale.set(1.04, 1.12, 1);
+    const tr = add(new T.ExtrudeGeometry(shape, { depth: .06, bevelEnabled: false, curveSegments: 12 }), gold, 0, 1.4, 0, bar); tr.rotation.x = -Math.PI / 2; tr.scale.set(1.045, 1.13, 1);
+    const bt = add(new T.ExtrudeGeometry(shape, { depth: .1, bevelEnabled: false, curveSegments: 12 }), gold, 0, 0, 0, bar); bt.rotation.x = -Math.PI / 2; bt.scale.set(1.01, 1.03, 1);
     for (let k = 0; k < 19; k++) box(bar, -4.05 + k * .45, .78, hd + .01, .05, 1.2, .03, gold); for (let k = 0; k < 9; k++) { const cc = [M('#FF7FA8'), M('#FFC940'), M('#6FC8FF'), M('#B784F5')][k % 4]; add(new T.SphereGeometry(.09, 12, 10), cc, -3.6 + k * .9, 1.25, hd + .06, bar) }
     box(bar, 0, .14, hd + .05, L - 2.1, .05, .05, glow);
     for (let k = 0; k < 5; k++) { const sx = -3.6 + k * 1.8; const st = new T.Group(); st.position.set(sx, 0, hd + .9); bar.add(st);

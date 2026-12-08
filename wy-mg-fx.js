@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 /* 11-27 自然動態共用（非 ac 場景用）：鳥飛、雲飄、流星、慢慢飄落的光點 */
 export function fx(sc){window.__mgAnims=window.__mgAnims||[];const AN=window.__mgAnims;let rs=97;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
- const cvs=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c};
+ const cvs=(w,h,f)=>globalThis.WYB?WYB.cvs(w,h,f):(c=>{c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c})(document.createElement('canvas'));
  const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
  const add=(geo,mat,x=0,y=0,z=0,p=sc)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
  const GL=(c,e=.6)=>new THREE.MeshStandardMaterial({color:c,emissive:new THREE.Color(c),emissiveIntensity:e,roughness:.4});

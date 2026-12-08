@@ -87,6 +87,8 @@ export function setupRedraw(THREE) {
     // 舊形狀已經沒人用了就釋放顯示記憶體
     // v514 不卡頓：先把「目前還在用的形狀」收成一份清單，再一次比對（原本兩層迴圈，物件多時會停頓）；結果相同
     const cur = new Set(); for (const [o] of undo) cur.add(o.geometry);
+    /* 12-09 修正（線上版原有 bug）：沒被重畫的東西也可能共用同一份舊形狀（例如圓牌上的字、法槌頭、螢幕 Logo），一起算進「還在用」，不放掉 */
+    try { const M = window.__wyMain; const roots = [M && M.scene, ...(window.__wyIsleScenes ? window.__wyIsleScenes() : []), ...(window.__wyMergeRoots || [])]; for (const r of roots) if (r) r.traverse(x => { if (x.geometry) cur.add(x.geometry) }) } catch (e) { }
     for (const g of new Set(chk)) { if (!cur.has(g)) try { g.dispose() } catch (e) { } }
   }
   return { collect, apply, revert, freeOld };

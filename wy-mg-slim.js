@@ -24,11 +24,19 @@ const MK = ['version', 'opacity', 'transparent', 'visible', 'depthTest', 'depthW
 const MC = ['color', 'emissive', 'specular', 'sheenColor', 'attenuationColor', 'specularColor'];
 let tid = 0; const TID = new WeakMap(); const nid = o => { let i = TID.get(o); if (!i) { i = ++tid; TID.set(o, i) } return i };
 const num = v => v == null ? -1 : typeof v === 'number' ? v : typeof v === 'boolean' ? (v ? 1 : 0) : typeof v === 'object' ? -2 - nid(v) : -9;
-const sigM = m => { const a = new Float64Array(MK.length + MC.length * 3 + 4); let i = 0; for (const k of MK) a[i++] = num(m[k]); for (const k of MC) { const c = m[k]; if (c && c.isColor) { a[i++] = c.r; a[i++] = c.g; a[i++] = c.b } else i += 3 } const v = m.normalScale; if (v) { a[i++] = v.x; a[i++] = v.y } const u = m.clearcoatNormalScale; if (u) { a[i++] = u.x; a[i++] = u.y } return a };
+const sigM = (m, buf) => { const a = buf || new Float64Array(MK.length + MC.length * 3 + 4); if (buf) a.fill(0); let i = 0; for (const k of MK) a[i++] = num(m[k]); for (const k of MC) { const c = m[k]; if (c && c.isColor) { a[i++] = c.r; a[i++] = c.g; a[i++] = c.b } else i += 3 } const v = m.normalScale; if (v) { a[i++] = v.x; a[i++] = v.y } const u = m.clearcoatNormalScale; if (u) { a[i++] = u.x; a[i++] = u.y } return a };
 const same = (a, b) => { for (let i = 0; i < a.length; i++) if (a[i] !== b[i] && !(a[i] !== a[i] && b[i] !== b[i])) return false; return true };
 const hs = t => { let a = 2166136261 >>> 0, b = 5381; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = (Math.imul(b, 33) + c) | 0 } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length };
 
 const P0 = new WeakMap(); const proto = m => { const P = Object.getPrototypeOf(m); let r = P0.get(P); if (!r) { r = { obc: P.onBeforeCompile, ck: P.customProgramCacheKey }; P0.set(P, r) } return r };
+/* v564 只判斷「能不能算代號」，不組整串文字（結果與 keyM(m) !== null 相同，少產生暫時記憶體） */
+export function keyOk(m) {
+  if (!m || !m.isMaterial || m.isShaderMaterial || m.isRawShaderMaterial) return false;
+  const P = proto(m);
+  if (m.onBeforeCompile !== P.obc && m.onBeforeCompile.toString().replace(/\s|\/\*.*?\*\//g, '') !== 'onBeforeCompile(){}') return false;
+  if (m.customProgramCacheKey !== P.ck) return false;
+  return true;
+}
 export function keyM(m) {
   if (!m || !m.isMaterial || m.isShaderMaterial || m.isRawShaderMaterial) return null;
   const P = proto(m);
@@ -69,7 +77,7 @@ const verG = g => { let v = g.index ? g.index.version : 0; for (const k in g.att
 const DROP = new WeakMap(); // 放掉資料的原本形狀 -> 共用那份
 function restoreGeo(g0) { const canon = DROP.get(g0); if (!canon) return; DROP.delete(g0); if (g0.index) g0.index.array = canon.index.array.slice(); for (const k in g0.attributes) g0.attributes[k].array = canon.attributes[k].array.slice() }
 
-const KM = new Map(), KG = new Map();
+const KM = new Map(), KG = new Map(), FG = new Map(), RG = new Map();
 let WM = [], WG = []; // 監看：{w: WeakRef(原本那份), s/v: 簽章, o: 用到它的物件}
 
 export function slim(scene) {
@@ -88,9 +96,14 @@ export function slim(scene) {
     for (const o of list) {
       const m0 = o.__m, g0 = o.__g; let mC = null, gC = null;
       const km = keyM(m0); if (km) { mC = KM.get(km); if (!mC) { mC = m0.clone(); KM.set(km, mC) } }
-      const kg = keyG(g0); if (kg) { let c = KG.get(kg); if (!c) { c = g0.clone(); KG.set(kg, c) } if (eqG(c, g0)) gC = c }
+      /* v564 知識島記憶體：形狀範本只在真的有兩個以上一樣時才複製（原本每個形狀都先複製一份，沒用到再丟，產生大量暫時記憶體）；結果相同 */
+      const kg = keyG(g0); if (kg) { const c = KG.get(kg); if (c) { if (eqG(c, g0)) gC = c } else { const f = FG.get(kg); if (!f) { FG.set(kg, g0); gC = g0 } else if (eqG(f, g0)) gC = f } }
       cand.set(o, [mC, gC]); if (mC) cm.set(mC, (cm.get(mC) || 0) + 1); if (gC) cg.set(gC, (cg.get(gC) || 0) + 1);
     }
+    for (const [kg, f] of FG) { if (cg.get(f) > 1) { const c = f.clone(); KG.set(kg, c); cg.set(c, cg.get(f)); RG.set(f, c) } }
+    if (RG.size) for (const [o, e] of cand) { const r = e[1] && RG.get(e[1]); if (r) e[1] = r }
+    if (FG.size) { const orig = new Set(FG.values()); for (const [o, e] of cand) if (e[1] && orig.has(e[1])) e[1] = null }
+    FG.clear(); RG.clear();
     const om = new Map(), og = new Map();
     for (const o of list) {
       const [mC, gC] = cand.get(o); o.__done = true;
@@ -116,11 +129,12 @@ export function slim(scene) {
 
 // 每張畫面前：原本那份被場景程式直接改了 → 用到它的物件換回原本那份
 let tick = 0;
+const _SB = new Float64Array(MK.length + MC.length * 3 + 4);
 export function watch() {
   if ((++tick & 63) === 0) { WM = WM.filter(e => e.o.length && e.w.deref()); WG = WG.filter(e => e.o.length && e.w.deref()) }
   for (const e of WM) {
     const m0 = e.w.deref(); if (!m0 || !e.o.length) continue;
-    const s = sigM(m0); if (!same(s, e.s)) { e.s = s; for (const o of e.o) if (o.__shm) { o.__m = m0; o.__shm = false; o.__m0 = null; o.__sh = !!o.__shg } e.o = [] }
+    /* v563 每一格比對材質時，用同一塊暫存區計算，有變才另存一份：結果相同，不再每格產生垃圾 */const s = sigM(m0, _SB); if (!same(s, e.s)) { e.s = s.slice(); for (const o of e.o) if (o.__shm) { o.__m = m0; o.__shm = false; o.__m0 = null; o.__sh = !!o.__shg } e.o = [] }
   }
   for (const e of WG) {
     const g0 = e.w.deref(); if (!g0 || !e.o.length) continue;

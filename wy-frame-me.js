@@ -14,7 +14,7 @@ function tw() { const d = new Date(Date.now() + 8 * 3600e3); return { h: window.
 function cities() { try { return JSON.parse(localStorage.getItem('wyCities') || '[]').filter(k => CITY[k]) } catch (e) { return [] } }
 
 async function shootMe(pose) {
-  const THREE = await import('three'); const { buildChibi } = await import('./chibi-avatar.js?v=542');
+  const THREE = await import('three'); const { buildChibi } = await import('./chibi-avatar.js?v=563');
   const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(720, 900, false); R.outputColorSpace = THREE.SRGBColorSpace; R.setClearColor(0, 0);
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#FFFFFF', '#C8B8A0', 2.2)); const dl = new THREE.DirectionalLight('#FFF4E0', 1.8); dl.position.set(3, 6, 5); sc.add(dl);
   const cam = new THREE.PerspectiveCamera(30, 720 / 900, .1, 100); cam.position.set(0, 1.3, 8.4); cam.lookAt(0, .95, 0);

@@ -119,10 +119,12 @@ export function setupDoors(T, { scene, game }) {
 
   // 進門動畫：門打開 → 人物面向門、轉一圈＋叮咚 → 往前走兩步 → 進去
   let busy = false;
+  const insideNow = () => { try { return !!(game.inside && game.inside()) } catch (e) { return false } };
   function enterSeq(i, done) {
     const d = doors[i], A = game.actor && game.actor();
     if (busy) return;
-    if (!d || !A) { try { window.wyVoice && window.wyVoice('yes') } catch (e) { } done(); return }
+    if (!d || !A) { if (!(i === 5 && window.wyZero)) { try { window.wyVoice && window.wyVoice('yes') } catch (e) { } } done(); return }
+    if (Math.hypot(A.position.x - d.center.x, A.position.z - d.center.z) > 9 && window.wyZero && window.wyZero.portal && !insideNow()) { /* v565 陳老闆 12-08：從遠處點建築改用各島傳送門（道具落下變成圓 → 走進去 → 目的地走出來同時開門） */ busy = true; window.__wyDoorBusy = true; const tg = frontOf(String(i)) || { x: d.center.x, z: d.center.z }; window.wyZero.portal(i, d, tg, () => { busy = false; window.__wyDoorBusy = false; done(); setTimeout(() => setOpen(d, 0), 1600) }, setOpen); return }
     if (Math.hypot(A.position.x - d.center.x, A.position.z - d.center.z) > 9) { /* v553 陳老闆：從遠處點建築也一樣：門打開 0.6 秒＋YES, WE DO! 再進去 */ busy = true; window.__wyDoorBusy = true; try { window.wyVoice && window.wyVoice('yes') } catch (e) { } const tf = performance.now(); const sf = () => { const k = Math.min(1, (performance.now() - tf) / 600); setOpen(d, k * k * (3 - 2 * k)); if (k < 1) requestAnimationFrame(sf); else { busy = false; window.__wyDoorBusy = false; done(); setTimeout(() => setOpen(d, 0), 1600) } }; requestAnimationFrame(sf); return }   /* v510：從遠處進去也要聽到 YES WE DO */   // 從遠處點建築：直接進去
     busy = true; window.__wyDoorBusy = true;
     const p0 = A.position.clone(), face = Math.atan2(d.center.x - p0.x, d.center.z - p0.z);
@@ -181,10 +183,13 @@ export function setupDoors(T, { scene, game }) {
   let pre = false; const preIv = setInterval(() => { try { if (pre) return; if (!document.getElementById('wyOp') && !(game.actor && game.actor())) return; pre = true; clearInterval(preIv);
     const K = ['forest', 'beach', 'ice', 'cake', 'rainbow', 'gear', 'undersea', 'potion', 'observ', 'skytower', 'western', 'ruins', 'train', 'toyshop', 'mirror', 'balloon', 'fcny', 'fval', 'fduan', 'fqixi', 'fmoon', 'fxmas'];
     const B = 'https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/';
-    const L = ['wy-magic.js?v=558', 'wy-mg-open.html?v=558', 'wy-mg-stair.html?v=558', 'wy-mg-fin.html?v=558', 'wy-mg-hall.html?v=558', 'wy-mg-qbank.js?v=540', 'wy-mg-sfx.js?v=537', 'wy-mg-card.js?v=545', 'wy-mg-ac.js?v=536','wy-three-base.js?v=556','wy-mg-inst.js?v=556','wy-mg-slim.js?v=556', 'wy-mg-slim.js?v=540', 'wy-mg-lux.js', 'wy-mg-lux.js?v=532', 'wy-mg-fx.js', 'wy-mg-hw.js', 'wy-mg-popbook.js', 'wy-mg-popup.js', 'wy-three-cap.js?v=558', 'wy-share.js?v=545', 'wy-linelink.js?v=542', 'chibi-avatar.js', 'staff.js', 'wy-font.js', 'wy-heads.js', 'wy-outfit.js', 'mg-seal.png', 'mg-train-floorlogo.png', 'official-logo.png', 'weiyang-logo-tight-v102.png', B + 'environments/RoomEnvironment.js', B + 'geometries/RoundedBoxGeometry.js'];
-    K.forEach(k => { L.push(`wy-mg-s-${k}.html?v=558`, `wy-mg-p-${k}.jpg`) });
+    const L = ['wy-magic.js?v=565', 'wy-mg-open.html?v=565', 'wy-mg-scroll.webp', 'wy-mg-stair.html?v=561', 'wy-mg-fin.html?v=561', 'wy-mg-hall.html?v=561', 'wy-mg-qbank.js?v=540', 'wy-mg-sfx.js?v=537', 'wy-mg-card.js?v=545', 'wy-mg-ac.js?v=561','wy-three-base.js?v=556','wy-mg-inst.js?v=563','wy-mg-slim.js?v=563', 'wy-mg-slim.js?v=563', 'wy-mg-lux.js?v=563', 'wy-mg-lux.js?v=563', 'wy-mg-fx.js', 'wy-mg-hw.json', 'wy-mg-popbook.js?v=561', 'wy-mg-popup.js?v=561', 'wy-three-cap.js?v=563', 'wy-share.js?v=545', 'wy-linelink.js?v=542', 'chibi-avatar.js', 'staff.js', 'wy-font.js', 'wy-heads.js', 'wy-outfit.js', 'mg-seal.png', 'mg-train-floorlogo.png', 'official-logo.png', 'weiyang-logo-tight-v102h.png', B + 'environments/RoomEnvironment.js', B + 'geometries/RoundedBoxGeometry.js'];
+    K.forEach(k => { L.push(`wy-mg-s-${k}.html?v=561`, `wy-mg-p-${k}.jpg`, `wyb-wy-mg-s-${k}.json`) });
+    L.push('wyb-common.json', 'wyb-wy-mg-open.json', 'wyb-wy-mg-stair.json', 'wyb-wy-mg-fin.json', 'wyb-wy-mg-hall.json');   /* 12-07 晚：知識島預先畫好的圖，跟場景一起先下載，進去不用等 */
     let n = 0; const next = () => { if (n >= L.length) return; const u = L[n++]; fetch(u, { cache: 'force-cache' }).catch(() => { }).finally(() => setTimeout(next, 30)) }; next(); next(); /* 一次兩個慢慢下載，不搶開場影片的頻寬 */
   } catch (e) { } }, 1000);
-  window.wyDoors = { doors, setOpen, scan };
+  /* v565 YES:ZERO 零之法陣：知識島專屬入口轉場 */
+  import('./wy-zero.js?v=565').then(m => m.setupZero(T, { scene, game })).catch(e => console.error('zero', e));
+  window.wyDoors = { doors, setOpen, scan, disarm: k => { armed[k] = false } };   /* v565：零之法陣把人物帶到法陣中央時，先標記「已觸發」，出來後要走開 3 公尺才會再觸發 */
   return { doors };
 }

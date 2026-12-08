@@ -48,10 +48,10 @@ export function applyOfficeLux(ctx) {
   let TARGET = G;
   const add = (geo, m, x, y, z, p = TARGET) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o };
   // 動森風：家具方塊圓角（可愛又高級）；薄金線、牆板維持直角
-  const RB = (w, h, d) => { const mn = Math.min(w, h, d); return mn < .07 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 3, Math.min(.14, mn * .35)) };
+  const RB = (w, h, d) => { const mn = Math.min(w, h, d); return mn < .07 ? new T.BoxGeometry(w, h, d) : new RoundedBoxGeometry(w, h, d, 2, Math.min(.14, mn * .35)) };
   const box = (x, y, z, w, h, d, m, p) => add(RB(w, h, d), m, x, y, z, p);
   const cyl = (x, y, z, a, b, h, m, s = 24, p) => add(new T.CylinderGeometry(a, b, h, s), m, x, y, z, p);
-  const sph = (x, y, z, r, m, p) => add(new T.SphereGeometry(r, 14, 10), m, x, y, z, p);
+  const sph = (x, y, z, r, m, p) => add(new T.SphereGeometry(r, 10, 8), m, x, y, z, p);
   const reg = (o, zone) => { if (zone != null && register) register(o, zone); return o };
 
   // ---------- 3) 家具 ----------
@@ -176,18 +176,18 @@ export function applyOfficeLux(ctx) {
       for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; const arm = box(Math.sin(a) * .3, .16, Math.cos(a) * .3, .1, .07, .62, gold, g); arm.rotation.y = a; P(new T.SphereGeometry(.07, 12, 10), wheel, Math.sin(a) * .58, .07, Math.cos(a) * .58) }
       P(new T.CylinderGeometry(.09, .09, .14, 16), gold, 0, .22, 0); P(new T.CylinderGeometry(.055, .055, .36, 14), M('#D8DCE2', { metalness: .7, roughness: .25 }), 0, .45, 0);
       // 坐墊：中間黑皮＋兩側紫色隆起包覆
-      P(new RoundedBoxGeometry(1.0, .2, .95, 3, .07), gold, 0, .66, 0);
-      P(new RoundedBoxGeometry(.62, .2, .88, 3, .08), lea, 0, .82, 0);
-      for (const e of [-1, 1]) P(new RoundedBoxGeometry(.2, .28, .9, 3, .09), pur, e * .4, .86, 0);
+      P(new RoundedBoxGeometry(1.0, .2, .95, 2, .07), gold, 0, .66, 0);
+      P(new RoundedBoxGeometry(.62, .2, .88, 2, .08), lea, 0, .82, 0);
+      for (const e of [-1, 1]) P(new RoundedBoxGeometry(.2, .28, .9, 2, .09), pur, e * .4, .86, 0);
       // 椅背：高、上寬下窄（兩片側翼）＋中間黑皮＋紫色細條＋金邊
       const bz = .42;
-      P(new RoundedBoxGeometry(.96, 1.9, .2, 3, .09), gold, 0, 1.92, bz + .03);
-      P(new RoundedBoxGeometry(.6, 1.78, .22, 3, .1), lea, 0, 1.9, bz - .02);
-      for (const e of [-1, 1]) { const w = P(new RoundedBoxGeometry(.22, 1.5, .3, 3, .1), pur, e * .38, 1.82, bz - .06); w.rotation.y = -e * .25; w.rotation.z = e * .05 }
+      P(new RoundedBoxGeometry(.96, 1.9, .2, 2, .09), gold, 0, 1.92, bz + .03);
+      P(new RoundedBoxGeometry(.6, 1.78, .22, 2, .1), lea, 0, 1.9, bz - .02);
+      for (const e of [-1, 1]) { const w = P(new RoundedBoxGeometry(.22, 1.5, .3, 2, .1), pur, e * .38, 1.82, bz - .06); w.rotation.y = -e * .25; w.rotation.z = e * .05 }
       for (const e of [-1, 1]) P(new T.BoxGeometry(.04, 1.5, .02), purL, e * .17, 1.85, bz - .14);
       // 頭枕＋腰枕（圓胖靠枕）
-      P(new RoundedBoxGeometry(.5, .26, .16, 3, .08), purL, 0, 2.62, bz - .16);
-      P(new RoundedBoxGeometry(.5, .24, .16, 3, .08), purL, 0, 1.28, bz - .16);
+      P(new RoundedBoxGeometry(.5, .26, .16, 2, .08), purL, 0, 2.62, bz - .16);
+      P(new RoundedBoxGeometry(.5, .24, .16, 2, .08), purL, 0, 1.28, bz - .16);
       // 扶手：金柱＋黑色軟墊
       for (const e of [-1, 1]) { P(new T.BoxGeometry(.08, .42, .08), gold, e * .56, 1.02, .05); P(new RoundedBoxGeometry(.16, .08, .5, 2, .03), lea, e * .56, 1.25, .05) }
     }
@@ -299,7 +299,7 @@ export function applyOfficeLux(ctx) {
     const uv = gl.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) { const px = gl.geometry.attributes.position.getX(i), py = gl.geometry.attributes.position.getY(i); uv.setXY(i, (px + 1.4) / 2.8, (py - 2.8) / 4.2) }
     const fr = []; for (let i = 0; i <= 40; i++) { const a = Math.PI * i / 40; fr.push(new T.Vector3(Math.cos(a) * 1.45, 5.6 + Math.sin(a) * 1.45, .1)) } wg.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(fr), 60, .1, 8, false), gold));
     for (const sx of [-1.45, 1.45]) { const b2 = new T.Mesh(new T.BoxGeometry(.2, 2.85, .2), gold); b2.position.set(sx, 4.2, .1); wg.add(b2) }
-    const sill = new T.Mesh(new RoundedBoxGeometry(3.4, .18, .45, 3, .06), gold); sill.position.set(0, 2.75, .2); wg.add(sill);
+    const sill = new T.Mesh(new RoundedBoxGeometry(3.4, .18, .45, 2, .06), gold); sill.position.set(0, 2.75, .2); wg.add(sill);
     const mul = new T.Mesh(new T.BoxGeometry(.08, 4.2, .12), gold); mul.position.set(0, 4.9, .12); wg.add(mul); const mh = new T.Mesh(new T.BoxGeometry(2.8, .08, .12), gold); mh.position.set(0, 4.4, .12); wg.add(mh);
   }
   // ---------- 4) 擺放（座標沿用舊工作區）----------
@@ -345,7 +345,7 @@ export function applyOfficeLux(ctx) {
     for (let i = 0; i <= fins; i++) { const t = i / fins, [x, z] = prof(t), [x2, z2] = prof(Math.min(1, t + .01)); const f = new T.Mesh(finG, sg); f.position.set(x, (H + .25) / 2 + .05, z); f.rotation.y = Math.atan2(x2 - x, z2 - z) + Math.PI / 2; sc.add(f) }
     const rail = (y, r) => { const pts = []; for (let i = 0; i <= 90; i++) { const [x, z] = prof(i / 90); pts.push(new T.Vector3(x, y, z)) } const m = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 270, r, 10, false), sg); sc.add(m) };
     rail(H + .05, .14); rail(H - .25, .05); rail(.22, .18); rail(.55, .05);
-    for (const t of [0, 1]) { const [x, z] = prof(t); const cap = new T.Mesh(new RoundedBoxGeometry(.4, H + .3, .4, 3, .1), sg); cap.position.set(x, (H + .3) / 2, z); sc.add(cap) }
+    for (const t of [0, 1]) { const [x, z] = prof(t); const cap = new T.Mesh(new RoundedBoxGeometry(.4, H + .3, .4, 2, .1), sg); cap.position.set(x, (H + .3) / 2, z); sc.add(cap) }
     root.traverse(o => { if (o.isMesh && o.geometry && o.geometry.type === 'CylinderGeometry' && Math.abs(o.geometry.parameters.height - 4.88) < .01) o.visible = false }); // 舊的四根直飾條
   }, 2600);
   // ---------- 8) 會議室桌椅重做（動森風豪華）：大會議室跑道形大桌＋寶石藍圓鼓沙發椅；小會議室大圓桌＋玫瑰粉圓鼓沙發椅 ----------
@@ -354,7 +354,7 @@ export function applyOfficeLux(ctx) {
     const vel = M(col, { roughness: .65 }), velL = M(col, { roughness: .7, emissive: col, emissiveIntensity: .06 });
     for (const [lx, lz] of [[-.38, -.32], [.38, -.32], [-.38, .32], [.38, .32]]) { const lg = new T.Mesh(new T.CylinderGeometry(.05, .035, .42, 10), gold); lg.position.set(lx, .21, lz); g.add(lg) }
     const seat = new T.Mesh(new RoundedBoxGeometry(1.05, .38, 1.0, 4, .17), vel); seat.position.set(0, .6, 0); g.add(seat);
-    const cush = new T.Mesh(new RoundedBoxGeometry(.9, .16, .8, 3, .08), velL); cush.position.set(0, .85, -.06); g.add(cush);
+    const cush = new T.Mesh(new RoundedBoxGeometry(.9, .16, .8, 2, .08), velL); cush.position.set(0, .85, -.06); g.add(cush);
     /* v507：椅背原本是單面半圓殼，從內側看會變透明（像鏤空）；改成雙面＋內層軟墊，前後看都是完整椅背 */
     const velD = M(col, { roughness: .65, side: T.DoubleSide }), padM = M(col, { roughness: .75, emissive: col, emissiveIntensity: .08, side: T.DoubleSide });
     const back = new T.Mesh(new T.CylinderGeometry(.58, .58, .85, 32, 1, false, Math.PI / 2, Math.PI), velD); back.scale.z = .55; back.position.set(0, 1.2, .2); g.add(back);
@@ -376,10 +376,10 @@ export function applyOfficeLux(ctx) {
       if (R.large) {
         const topM = M('#D2E2D3', { roughness: .16 }), baseM = M('#34497F', { roughness: .3 });
         const L = 7.6, W = 3.2, sh = new T.Shape(); sh.moveTo(-W / 2, -L / 2 + W / 2); sh.absarc(0, -L / 2 + W / 2, W / 2, Math.PI, 0, false); sh.lineTo(W / 2, L / 2 - W / 2); sh.absarc(0, L / 2 - W / 2, W / 2, 0, Math.PI, false); sh.closePath();
-        const ex = (h, b2) => new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: b2, bevelSize: b2, bevelSegments: 3, curveSegments: 32 });
+        const ex = (h, b2) => new T.ExtrudeGeometry(sh, { depth: h, bevelEnabled: true, bevelThickness: b2, bevelSize: b2, bevelSegments: 3, curveSegments: 16 });
         const tp = new T.Mesh(ex(.16, .06), topM); tp.rotation.x = -Math.PI / 2; tp.position.set(cx, 1.2, cz); MG.add(tp);
         const rim = new T.Mesh(ex(.08, .05), gold); rim.rotation.x = -Math.PI / 2; rim.scale.set(1.04, 1.02, 1); rim.position.set(cx, 1.13, cz); MG.add(rim);
-        for (const dz of [-2.1, 2.1]) { const d1 = new T.Mesh(new T.CylinderGeometry(.55, .75, 1.0, 32), baseM); d1.position.set(cx, .55, cz + dz); MG.add(d1); for (const yy of [.12, 1.02]) { const r1 = new T.Mesh(new T.TorusGeometry(yy < .5 ? .76 : .56, .05, 8, 32), gold); r1.rotation.x = Math.PI / 2; r1.position.set(cx, yy, cz + dz); MG.add(r1) } const ft = new T.Mesh(new T.CylinderGeometry(.85, .85, .08, 32), gold); ft.position.set(cx, .04, cz + dz); MG.add(ft) }
+        for (const dz of [-2.1, 2.1]) { const d1 = new T.Mesh(new T.CylinderGeometry(.55, .75, 1.0, 20), baseM); d1.position.set(cx, .55, cz + dz); MG.add(d1); for (const yy of [.12, 1.02]) { const r1 = new T.Mesh(new T.TorusGeometry(yy < .5 ? .76 : .56, .05, 8, 32), gold); r1.rotation.x = Math.PI / 2; r1.position.set(cx, yy, cz + dz); MG.add(r1) } const ft = new T.Mesh(new T.CylinderGeometry(.85, .85, .08, 32), gold); ft.position.set(cx, .04, cz + dz); MG.add(ft) }
         centerpiece(cx, 1.42, cz, MG, 1.3);
         for (const dz of [-2.85, -.95, .95, 2.85]) { tubChair(cx - 2.55, cz + dz, -Math.PI / 2, '#34497F', MG); tubChair(cx + 2.55, cz + dz, Math.PI / 2, '#34497F', MG) }
         tubChair(cx, cz - 5.0, Math.PI, '#34497F', MG); tubChair(cx, cz + 5.0, 0, '#34497F', MG);
@@ -400,7 +400,7 @@ export function applyOfficeLux(ctx) {
     for (const c of o.children) if (c !== face) c.visible = false;
     const green = M('#22C24A', { roughness: .35 }), seal = M('#B8F59A', { roughness: .4 });
     const body = new T.Mesh(new RoundedBoxGeometry(2.05, 2.05, .7, 5, .3), green); body.position.y = .97; body.scale.z = 1.0; o.add(body);
-    for (const yy of [1.98, -.04]) { const sl = new T.Mesh(new RoundedBoxGeometry(2.0, .16, .5, 3, .07), seal); sl.position.y = yy; o.add(sl); for (let k = 0; k < 9; k++) { const t = new T.Mesh(new T.BoxGeometry(.05, .14, .52), M('#8EE07A')); t.position.set(-.85 + k * .21, yy, 0); o.add(t) } }
+    for (const yy of [1.98, -.04]) { const sl = new T.Mesh(new RoundedBoxGeometry(2.0, .16, .5, 2, .07), seal); sl.position.y = yy; o.add(sl); for (let k = 0; k < 9; k++) { const t = new T.Mesh(new T.BoxGeometry(.05, .14, .52), M('#8EE07A')); t.position.set(-.85 + k * .21, yy, 0); o.add(t) } }
     face.position.z = .356;
     const white = new T.MeshBasicMaterial({ color: '#FFFFFF' }), blk = new T.MeshBasicMaterial({ color: '#1B1B1B' }), blush = new T.MeshBasicMaterial({ color: '#FF8FB0' });
     for (const sx of [-.42, .42]) { const e = new T.Mesh(new T.SphereGeometry(.2, 18, 14), white); e.position.set(sx, 1.68, .36); e.scale.z = .45; o.add(e); const pu = new T.Mesh(new T.SphereGeometry(.12, 16, 12), blk); pu.position.set(sx + .02, 1.66, .43); pu.scale.z = .4; o.add(pu); const hl = new T.Mesh(new T.SphereGeometry(.04, 10, 8), white); hl.position.set(sx + .06, 1.71, .48); o.add(hl);

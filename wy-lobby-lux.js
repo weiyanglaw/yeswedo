@@ -60,14 +60,14 @@ export function applyLobbyLux(T, root) {
     if (glass) {
       const p = glass.geometry.parameters, R = p.radiusTop - .03;
       const logo = new Image(); logo.src = 'office-logo-transparent.png';
-      const signC = document.createElement('canvas'); signC.width = 2048; signC.height = 640; const sg = signC.getContext('2d');
+      let signC = document.createElement('canvas'); signC.width = 2048; signC.height = 640; let sg = signC.getContext('2d');
       const draw = () => { sg.clearRect(0, 0, 2048, 640); sg.textAlign = 'center'; sg.textBaseline = 'middle';
         if (logo.complete && logo.naturalWidth) sg.drawImage(logo, 1024 - 105, 18, 210, 210);
         // 精品飯店式招牌：明體／襯線字、中等粗細、香檳金字＋淡白金柔光、字距拉開
         const gl = (txt, y, px, w, fam, sp) => { sg.font = `600 ${px}px ${fam}`; try { sg.letterSpacing = sp + 'px' } catch (e) { } sg.shadowColor = 'rgba(255,240,205,.75)'; sg.shadowBlur = 18; sg.fillStyle = '#F3E2B8'; sg.fillText(txt, 1024, y, w); sg.shadowBlur = 0; const gr2 = sg.createLinearGradient(0, y - px / 2, 0, y + px / 2); gr2.addColorStop(0, '#F7E7BE'); gr2.addColorStop(.55, '#D9B46A'); gr2.addColorStop(1, '#C59A4C'); sg.fillStyle = gr2; sg.fillText(txt, 1024, y, w) };
         const ZH = '"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif', EN = 'Georgia,"Times New Roman",serif';
         gl('德威陽國際法律事務所', 300, 118, 1800, ZH, 18); gl('WEI & YANG INTERNATIONAL LAW FIRM', 432, 66, 1800, EN, 10); gl('YES, WE DO!', 540, 58, 1000, EN, 14) };
-      draw(); logo.onload = () => { draw(); st.needsUpdate = true };
+      draw(); logo.onload = () => { draw(); st.needsUpdate = true; signC = null; sg = null /* v563 標誌畫上去後不再需要畫筆：放掉，草稿才能被回收（畫面那份不變） */ };
       const st = new T.CanvasTexture(signC); st.colorSpace = T.SRGBColorSpace;
       const geo = new T.CylinderGeometry(R, R, p.height, 96, 1, true, p.thetaStart, p.thetaLength);
       const face = new T.Mesh(geo, new T.MeshBasicMaterial({ map: st, transparent: true, side: T.DoubleSide, depthWrite: false })); face.position.copy(glass.position); face.renderOrder = 4; glass.parent.add(face);

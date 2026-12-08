@@ -2,12 +2,13 @@
 // 平常看到的大多是縮小後的版本（GPU 本來就會用縮小版來畫遠處），畫面幾乎看不出差別；
 // 招牌這類「之後還會重畫文字」的圖，重畫時會自動再縮一次，不會壞掉。
 export function setupTexFit(T, { cap = 1280, keep = null } = {}) {
-  const map = new Map();          // 舊圖 → 新的小圖
+  let map = new WeakMap();      // 舊圖 → 新的小圖（12-07：舊圖沒人用了就自動放掉，不再一直抓著）
   const keys = ['map', 'emissiveMap', 'alphaMap', 'roughnessMap', 'metalnessMap', 'normalMap', 'aoMap', 'bumpMap'];
-  const shrink = (src, w, h) => {
+  /* 12-07 晚：重縮時沿用同一張小畫布（原本每次都新開一張，舊的變成垃圾堆著，進知識島時瞬間多出約 75MB）；畫出來一樣 */
+  const shrink = (src, w, h, dst) => {
     const k = cap / Math.max(w, h), nw = Math.max(1, Math.round(w * k)), nh = Math.max(1, Math.round(h * k));
-    const c = document.createElement('canvas'); c.width = nw; c.height = nh;
-    const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, nw, nh); return c;
+    const c = (dst && dst.tagName === 'CANVAS') ? dst : document.createElement('canvas'); if (c.width !== nw) c.width = nw; if (c.height !== nh) c.height = nh;
+    const g = c.getContext('2d'); g.clearRect(0, 0, nw, nh); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, nw, nh); return c;
   };
   function smallFor(S) {
     if (map.has(S)) return map.get(S);
@@ -16,9 +17,9 @@ export function setupTexFit(T, { cap = 1280, keep = null } = {}) {
     if (src && src.tagName !== 'VIDEO' && !(src.tagName === 'IMG' && !src.complete)) {
       const w = src.width || src.naturalWidth || 0, h = src.height || src.naturalHeight || 0;
       if (w && h && Math.max(w, h) > cap && !(src.src && keep && keep.test(src.src)) && (src.tagName === 'IMG' || src.tagName === 'CANVAS' || (typeof ImageBitmap !== 'undefined' && src instanceof ImageBitmap))) {
-        const NS = new T.Source(shrink(src, w, h)), orig = src; NS.__wyOrig = orig;
+        const NS = new T.Source(shrink(src, w, h)), oW = new WeakRef(src); NS.__wyOrigW = oW; NS.__wyOrigImg = src.tagName === 'IMG'; /* 12-07：原圖只用「弱連結」記著：還有程式拿著原圖（之後會重畫）就照舊重縮；沒人拿著了（不可能再重畫）就讓手機回收 */
         // 之後程式在原本那張大圖上重畫（招牌換字等）並通知更新時，自動重新縮一次
-        Object.defineProperty(NS, 'needsUpdate', { configurable: true, set(v) { if (v === true) { try { const ww = orig.width || orig.naturalWidth, hh = orig.height || orig.naturalHeight; this.data = shrink(orig, ww, hh) } catch (e) { } this.version++ } } });
+        Object.defineProperty(NS, 'needsUpdate', { configurable: true, set(v) { if (v === true) { try { const orig = oW.deref(); if (orig) { const ww = orig.width || orig.naturalWidth, hh = orig.height || orig.naturalHeight; this.data = shrink(orig, ww, hh, (this.data && this.data !== orig) ? this.data : null) } } catch (e) { } this.version++ } } });
         r = { NS, saved: (w * h - NS.data.width * NS.data.height) * 4 * 1.33 };
       }
     }
@@ -36,6 +37,7 @@ export function setupTexFit(T, { cap = 1280, keep = null } = {}) {
     let saved = 0; const seenSrc = new Set();
     for (const root of [].concat(roots)) root.traverse(o => { if (o.isSprite) return; /* 陳老闆：拱形名牌（浮在家具上的名牌）近看會變軟 → 名牌一律維持原畫質 */ const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
       for (const m of ms) for (const k of keys) { const t = m[k]; if (!t || !t.isTexture) continue; const S = t.source; const s = fitTex(t); if (s && !seenSrc.has(S)) { seenSrc.add(S); saved += s } } });
+    map = new WeakMap(); /* 12-07：做完就不再記著舊圖→新圖的對照 */
     return saved;
   }
   /* v554 閃退根本修正：圖片依「貼在多大的東西上」決定大小。例如 1 公尺的旗子不需要 1280 的大圖。
@@ -52,15 +54,16 @@ export function setupTexFit(T, { cap = 1280, keep = null } = {}) {
     let saved = 0; const same = new Map();
     const fp = c => { try { const q = document.createElement('canvas'); q.width = q.height = 48; const g = q.getContext('2d', { willReadFrequently: true }); g.drawImage(c, 0, 0, 48, 48); const d = g.getImageData(0, 0, 48, 48).data; let h1 = 2166136261, h2 = 0; for (let i = 0; i < d.length; i++) { h1 = Math.imul(h1 ^ (d[i] >> 2), 16777619); h2 = (h2 + d[i] * (i % 251 + 1)) | 0 } return c.width + 'x' + c.height + ':' + (h1 >>> 0) + ':' + h2 } catch (e) { return null } };
     for (const [S, r] of info) {
-      if (r.bad) continue; const src = S.data; const isImg0 = src && (src.tagName === 'IMG' || !!(S.__wyOrig && S.__wyOrig.tagName === 'IMG')); if (r.ext > 6 && !(isImg0 && r.ext <= 12)) continue; /* v554：圖檔來的 Logo 等（6～12 公尺的東西上）也縮到最大 1024 */ if (!src || src.tagName === 'VIDEO' || (src.tagName === 'IMG' && !src.complete)) continue;
+      if (r.bad) continue; const src = S.data; const isImg0 = src && (src.tagName === 'IMG' || !!S.__wyOrigImg); if (r.ext > 6 && !(isImg0 && r.ext <= 12)) continue; /* v554：圖檔來的 Logo 等（6～12 公尺的東西上）也縮到最大 1024 */ if (!src || src.tagName === 'VIDEO' || (src.tagName === 'IMG' && !src.complete)) continue;
       const w = src.width || src.naturalWidth || 0, h = src.height || src.naturalHeight || 0; if (!w || !h) continue;
       const want = Math.min(hi, Math.max(lo, Math.ceil(r.ext * ppm / 128) * 128));
-      const still = src.tagName === 'IMG' || !!(S.__wyOrig && S.__wyOrig.tagName === 'IMG'); /* 圖檔來的圖不會再重畫，才可以共用；程式畫的招牌之後可能換字，縮小後換字時自動重縮 */
-      let NS = S; if (Math.max(w, h) > want * 1.15) { const k = want / Math.max(w, h); const mk = () => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(S.__wyOrig || src, 0, 0, c.width, c.height); return c }; const c = mk(); NS = new T.Source(c); if (still) NS.__wyOrig = { tagName: 'IMG' }; else { Object.defineProperty(NS, 'needsUpdate', { configurable: true, set(v) { if (v === true) { try { this.data = mk() } catch (e) { } this.version++ } } }) } saved += (w * h - c.width * c.height) * 4 * 1.33 }
+      const still = src.tagName === 'IMG' || !!S.__wyOrigImg; /* 圖檔來的圖不會再重畫，才可以共用；程式畫的招牌之後可能換字，縮小後換字時自動重縮 */
+      let NS = S; if (Math.max(w, h) > want * 1.15) { const k = want / Math.max(w, h); const mkW = new WeakRef((S.__wyOrigW && S.__wyOrigW.deref()) || src); const mk = () => { const o = mkW.deref(); if (!o) return null; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(o, 0, 0, c.width, c.height); return c }; const c = mk(); NS = new T.Source(c); if (still) NS.__wyOrigImg = true; else { Object.defineProperty(NS, 'needsUpdate', { configurable: true, set(v) { if (v === true) { try { const n = mk(); if (n) this.data = n } catch (e) { } this.version++ } } }) } saved += (w * h - c.width * c.height) * 4 * 1.33 }
       const key = still ? fp(NS.data) : null; if (key) { const o = same.get(key); if (o && o !== NS) { saved += NS.data.width * NS.data.height * 4 * 1.33; NS = o } else same.set(key, NS) }
       if (NS === S) continue;
       for (const t of r.tex) { if (t.userData.wyLive) continue; t.dispose(); t.source = NS; t.userData.wyFit = true; t.needsUpdate = true }
     }
+    info.clear(); same.clear(); /* 12-07：做完就清掉清單，清單不再抓著舊圖 */
     return saved;
   }
   /* v554 閃退根本修正：沒有透明部分的圖（牆面、木紋、招牌底、照片），在顯示晶片裡改用一半大小的存法（RGB565）。
