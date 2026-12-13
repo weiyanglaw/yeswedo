@@ -38,7 +38,7 @@ addEventListener('pagehide', bye);
 // 3. 網址加 ?log 才顯示（給陳老闆檢查用）
 if (/[?&]log\b/.test(location.search)) {
   const show = () => { const hist = rd(H) || []; const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fffaf0;color:#2D3142;border:2px solid #C9A66B;border-radius:12px;padding:10px 12px;font:13px/1.5 sans-serif;max-height:60vh;overflow:auto;box-shadow:0 4px 14px #0005';
+    d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fffaf0;color:#2D3142;border:2px solid #C9A66B;border-radius:12px;padding:10px 12px;font:13px/1.5 WYRound,sans-serif;max-height:60vh;overflow:auto;box-shadow:0 4px 14px #0005';
     d.innerHTML = '<b>閃退紀錄（只存在這支手機）</b><br>' + (hist.length ? hist.slice().reverse().map(r => `${r.at.replace('T', ' ').slice(0, 16)}｜在 ${r.where}｜玩了 ${r.mins} 分｜知識島 ${r.scenes} 頁｜${r.dev} ${r.dpr}x` + (r.bc && r.bc.length ? '<br><small style="color:#666">' + r.bc.join('<br>') + '</small>' : '')).join('<br>') : '目前沒有閃退紀錄') + '<br><button style="margin-top:8px;padding:4px 14px">關閉</button>';
     d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d) };
   if (document.body) show(); else addEventListener('DOMContentLoaded', show);

@@ -3,7 +3,8 @@
 // 不合：會動的、能點的、有特殊效果的、透明的、反面的、人物、門、標籤。
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-const OK_KEYS = new Set(['wyZfix', 'wyZ509', 'officeZone', 'wyTess', 'wyLux', 'wyOR', 'wyCB', 'wyBS', 'wyBG', 'wyFit', 'wyKuaiDone', 'wyGB', 'wyNoLux', 'wyIsleLux', 'wyFtn', 'wyMainFountain', 'dy', 'island', 'wyExtLux']);
+/* 12-10 01:5x 能點的 2F 物件（officeZone）不合併：原本合併後 60 秒把原形狀清空，點 2F 會報錯、全部點不動 */
+const OK_KEYS = new Set(['wyZfix', 'wyZ509', 'wyTess', 'wyLux', 'wyOR', 'wyCB', 'wyBS', 'wyBG', 'wyFit', 'wyKuaiDone', 'wyGB', 'wyNoLux', 'wyIsleLux', 'wyFtn', 'wyMainFountain', 'dy', 'island', 'wyExtLux']);
 const MAT_KEYS = ['type', 'visible', 'side', 'flatShading', 'vertexColors', 'transparent', 'opacity', 'alphaTest', 'depthWrite', 'depthTest', 'colorWrite',
   'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits', 'blending', 'toneMapped', 'fog', 'wireframe',
   'roughness', 'metalness', 'emissiveIntensity', 'envMapIntensity', 'clearcoat', 'clearcoatRoughness', 'sheen', 'transmission', 'ior',
@@ -121,7 +122,7 @@ export function mergeStatic(T, root, opt = {}) {
     const tgt = opt.cross ? root : o.parent;
     let cell = '';
     if (opt.cell) { const wp = new T.Vector3().setFromMatrixPosition(o.matrixWorld); cell = Math.floor(wp.x / opt.cell) + ',' + Math.floor(wp.z / opt.cell) }   // 分區合併：看不到的區不畫
-    const k = tgt.uuid + '#' + cell + '#' + mk + '#' + (g.index ? 'i' : 'n') + '#' + keys + '#' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '#' + tier;
+    const k = tgt.uuid + '#' + cell + '#' + mk + '#' + (g.index ? 'i' : 'n') + '#' + keys + '#' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '#' + tier + (opt.zone ? '#' + opt.zone(o) : '');   // 12-10：分牆面合併（鏡頭轉到牆外時，那面牆可以整片藏起來）
     if (!groups.has(k)) groups.set(k, { m, parent: tgt, list: [], cs: o.castShadow, rs: o.receiveShadow, tier, hole: false });
     const GG = groups.get(k); GG.list.push(o); if (hole) GG.hole = true; before++;
   });
@@ -139,6 +140,7 @@ export function mergeStatic(T, root, opt = {}) {
     me.userData.wyZfix = 1; me.userData.wyMerged = 1; me.name = 'wyMerged';
     if (G.tier === 'm') { me.userData.wyNoCamBox = 1; me.userData.wyHoleOr = G.hole ? 1 : 0; me.userData.wyTess = 1 } else me.userData.wyNoOcc = 1;
     G.parent.add(me);
+    if (opt.onMerged) try { opt.onMerged(me, G.list) } catch (e) { }
     // 安全網：中間的群組如果之後被藏起來或移動，就把原本的零件放回去（畫面照原本的邏輯走）
     const back = G.list.map(o => [o, o.parent, o.position.x, o.position.y, o.position.z, o.material, o.material.map, o.material.color ? o.material.color.getHex() : 0, o.geometry, o.material.version]);
     const watch = new Set();
@@ -167,6 +169,9 @@ export function capTextures(T, root, max = 768) {
       const s = max / Math.max(w, h), nw = Math.max(1, Math.round(w * s)), nh = Math.max(1, Math.round(h * s));
       const c = document.createElement('canvas'); c.width = nw; c.height = nh;
       const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, nw, nh);
+      /* 12-11 三線 v581：畫過字的記號（__wyT 最大那行字、__wyNoWyi／__wyTxt 名牌記號）跟著縮圖走，同 wy-texfit／wy-half。
+         城堡四層的互動名牌在這裡先縮（768）、之後 wy-labels 才套名牌樣式；原本記號掉了，名牌沒被認出來（沒有 wyLabel），小太陽一顆都沒有 */
+      try { if (im.__wyT) c.__wyT = im.__wyT; if (im.__wyNoWyi) c.__wyNoWyi = 1; if (im.__wyTxt) c.__wyTxt = im.__wyTxt } catch (e) { }
       saved += (w * h - nw * nh) * 4 * 1.33;
       t.source = new T.Source(c); t.needsUpdate = true; n++;   // 換一份新的原稿，顯示晶片才會重新配置（舊的那份自動放掉）
     }

@@ -1,16 +1,16 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=563","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
-<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=662","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 #dlg{position:absolute;left:4%;right:4%;bottom:calc(4% + 150px);background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:24px 22px 18px;box-shadow:0 6px 0 #8A6424;opacity:0}
 #nm{position:absolute;top:-36px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:36px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
 #tx{font-size:48px;line-height:1.45;color:#4A3420;font-weight:700;min-height:3em}
-#qt{position:absolute;top:3%;left:5%;right:5%;text-align:center;font:900 40px "Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#FFF3D0;-webkit-text-stroke:2px #2A1606;paint-order:stroke fill;line-height:1.4;opacity:0}
+#qt{position:absolute;top:3%;left:5%;right:5%;text-align:center;font:900 40px WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#FFF3D0;-webkit-text-stroke:2px #2A1606;paint-order:stroke fill;line-height:1.4;opacity:0}
 #cards{margin-top:6px}.cd{font-size:30px;font-weight:800;color:#1E5A62;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:18px;padding:12px 18px;margin-top:12px;opacity:0;box-shadow:0 4px 0 #5FA8A8}.cd.sel{background:#FFE7A0;border-color:#C9963C;color:#5A3408;box-shadow:0 4px 0 #8A6424}
 #flash{position:absolute;inset:0;background:#060A20;opacity:0}
 </style></head><body><div id="ov"><div id="dlg"><div id="nm">哈姆太郎</div><div id="tx"></div><div id="cards"><div class="cd" id="c0">A　要不回來，沒寫借據就沒有證據</div><div class="cd" id="c1">B　要得回來，轉帳和對話也能證明</div><div class="cd" id="c2">C　要看借多少錢才算數</div></div></div><div id="flash"></div></div>
 <script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
-import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=563';
+import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=662';
 const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||720),H=+(Q.get('h')||900);
-const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
+const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
 const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */sc.background=new THREE.Color('#060E1C');
 sc.add(new THREE.HemisphereLight('#FFE9C8','#203848',.85));const key=new THREE.DirectionalLight('#FFE2B0',1.5);key.position.set(-6,14,10);sc.add(key);
 {for(const [x,y,z,i] of[[0,9,0,50],[0,22,0,40],[6,5,6,18]]){const pl=new THREE.PointLight('#FFD9A0',i,40,1.6);pl.position.set(x,y,z);sc.add(pl)}}
@@ -64,10 +64,10 @@ const featherT=T(cvs(256,1024,(g,w,h)=>{g.clearRect(0,0,w,h);const cx=w/2;for(le
 // Hamtaro
 const HM=L.hamtaro();HM.position.set(3.35,-.1,.6);HM.scale.setScalar(1.0);HM.rotation.y=-.6;{const c=add(new THREE.CylinderGeometry(.85,.65,.16,32),new THREE.MeshStandardMaterial({color:'#F3EEE4',roughness:.3}),3.35,-.2,.6);add(new THREE.TorusGeometry(.85,.05,8,40),GOLD,3.35,-.12,.6).rotation.x=Math.PI/2}sc.add(HM);
 // answer cards (sprites)
-const card=(txt,ok)=>{const c=cvs(900,200,(g,w,h)=>{g.fillStyle='#FFF8E8';g.strokeStyle='#C9963C';g.lineWidth=10;const r=40;g.beginPath();g.roundRect(8,8,w-16,h-16,r);g.fill();g.stroke();g.fillStyle='#4A3420';g.font='800 60px "Noto Sans CJK TC"';g.textBaseline='middle';g.fillText(txt,50,h/2+4)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T(c),transparent:true,depthTest:false}));s.scale.set(4.5,1.0,1);s.renderOrder=10;sc.add(s);s.visible=false;return s};
+const card=(txt,ok)=>{const c=cvs(900,200,(g,w,h)=>{g.fillStyle='#FFF8E8';g.strokeStyle='#C9963C';g.lineWidth=10;const r=40;g.beginPath();g.roundRect(8,8,w-16,h-16,r);g.fill();g.stroke();g.fillStyle='#4A3420';g.font='800 60px WYRound,"Noto Sans CJK TC"';g.textBaseline='middle';g.fillText(txt,50,h/2+4)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T(c),transparent:true,depthTest:false}));s.scale.set(4.5,1.0,1);s.renderOrder=10;sc.add(s);s.visible=false;return s};
 
 // writing
-const fontS='italic 700 168px Lora, "Bitstream Charter", serif';
+const fontS='italic 700 168px WYRound,Lora, "Bitstream Charter", serif';
 const script=['Yes, we do','Wei & Yang'];
 const drawPages=(tw,tm)=>{const g=pageL.getContext('2d');parch(g);g.save();g.fillStyle='#0A3550';g.font=fontS;g.textAlign='center';
   // reveal by clip
@@ -80,7 +80,7 @@ const drawPages=(tw,tm)=>{const g=pageL.getContext('2d');parch(g);g.save();g.fil
   if(tm>0){h.save();h.translate(PW/2,PH/2);h.strokeStyle='#9A6A18';const k=tm;h.lineWidth=12;h.beginPath();h.arc(0,0,400,-Math.PI/2,-Math.PI/2+Math.PI*2*cl(k*1.3));h.stroke();h.lineWidth=6;h.beginPath();h.arc(0,0,340,-Math.PI/2,-Math.PI/2+Math.PI*2*cl(k*1.3-.2));h.stroke();
    for(let i=0;i<24;i++){if(i/24>k*1.4-.3)break;h.save();h.rotate(i*Math.PI/12);h.lineWidth=i%2?2:4;h.beginPath();h.moveTo(0,-300);h.lineTo(0,i%2?-320:-345);h.stroke();h.restore()}
    const stars=[[-200,-150],[-80,-230],[50,-110],[180,-190],[250,-40],[110,80],[-20,180],[-180,100]];h.lineWidth=8;h.beginPath();stars.forEach(([x,y],i)=>{if(i/stars.length<k*1.2-.3){i?h.lineTo(x,y):h.moveTo(x,y)}});h.stroke();h.fillStyle='#B8862A';stars.forEach(([x,y],i)=>{if(i/stars.length<k*1.2-.25)L.star4(h,x,y,40)});
-   if(k>.8){h.globalAlpha=cl((k-.8)*5);h.fillStyle='#8A5A14';h.font='900 84px "Noto Sans CJK TC"';h.textAlign='center';h.fillText('德威陽　有法度',0,330)}h.restore()}
+   if(k>.8){h.globalAlpha=cl((k-.8)*5);h.fillStyle='#8A5A14';h.font='900 84px WYRound,"Noto Sans CJK TC"';h.textAlign='center';h.fillText('德威陽　有法度',0,330)}h.restore()}
   tL.needsUpdate=tR.needsUpdate=true};
 drawPages(0,0);
 // star door (page rises)

@@ -47,7 +47,7 @@ const stopLoop=n=>{loops[n]&&loops[n].stop();delete loops[n]};
 export function play(n){try{if(window.localStorage&&localStorage.getItem('wy-sound')==='off')return;init();ac.resume();if(loops[n])return;P[n](ac.currentTime+.03)}catch(e){}}
 export function stop(n){try{stopLoop(n)}catch(e){}}
 export function stopAll(){try{Object.keys(loops).forEach(k=>stopLoop(+k))}catch(e){}try{MUS.stop()}catch(e){}}
-export function close(){stopAll();try{ac&&ac.close();ac=null}catch(e){}}
+export function close(){stopAll();try{mst&&mst.disconnect()}catch(e){}try{ac&&ac.close();ac=null}catch(e){}}
 
 // ---------- v535 22 個場景各自的音樂（陳老闆 12-01 22:08：照試聽版；程式即時合成，沒有音樂檔） ----------
 const MUS=(()=>{

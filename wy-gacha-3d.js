@@ -69,7 +69,7 @@ B.snowfx = g => trail(g, i => { const o = new THREE.Group(); const m = M('#FFFFF
 B.moneytree = g => { // 搖錢樹（手持小盆）
   add(g, new THREE.LatheGeometry([[0, 0], [.32, 0], [.4, .32], [.44, .36], [0, .36]].map(p => new THREE.Vector2(...p)), 40), M('#C2272D', { roughness: .3, clearcoat: 1 }));
   add(g, new THREE.TorusGeometry(.42, .03, 8, 40), GOLD, 0, .35, 0).rotation.x = Math.PI / 2;
-  const ft = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#C2272D'; c.fillRect(0, 0, w, h); c.fillStyle = '#F6CE6B'; c.font = 'bold 84px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('招財', w / 2, h / 2 + 4) });
+  const ft = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#C2272D'; c.fillRect(0, 0, w, h); c.fillStyle = '#F6CE6B'; c.font = 'bold 84px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('招財', w / 2, h / 2 + 4) });
   add(g, new THREE.CylinderGeometry(.385, .345, .2, 40, 1, true, -0.5, 1.0), M('#fff', { map: ft, roughness: .3 }), 0, .17, 0).rotation.y = Math.PI;
   const trunk = M('#7A4A2A', { roughness: .7 });
   const T = new THREE.CatmullRomCurve3([[0, .3, 0], [.04, .7, 0], [-.03, 1.05, 0]].map(p => new THREE.Vector3(...p))); add(g, new THREE.TubeGeometry(T, 12, .06, 8), trunk);
@@ -84,7 +84,7 @@ B.moneytree = g => { // 搖錢樹（手持小盆）
 };
 B.couplet = g => { // 春聯捲軸（手持）
   const t = canvasTex(256, 1024, (c, w, h) => { c.fillStyle = '#C8202A'; c.fillRect(0, 0, w, h); c.strokeStyle = '#F2C14E'; c.lineWidth = 14; c.strokeRect(18, 18, w - 36, h - 36); c.lineWidth = 4; c.strokeRect(34, 34, w - 68, h - 68);
-    c.fillStyle = '#F6CE6B'; c.font = 'bold 150px "Noto Serif CJK TC", "Noto Sans CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; ['新', '春', '有', '法', '度'].forEach((ch, i) => c.fillText(ch, w / 2, 150 + i * 182)); });
+    c.fillStyle = '#F6CE6B'; c.font = 'bold 150px WYRound,"Noto Serif CJK TC", "Noto Sans CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; ['新', '春', '有', '法', '度'].forEach((ch, i) => c.fillText(ch, w / 2, 150 + i * 182)); });
   const paper = add(g, new THREE.PlaneGeometry(.62, 2.3, 1, 1), M('#fff', { map: t, roughness: .55, side: 2 }), 0, 0, 0);
   for (const y of [1.18, -1.18]) { add(g, new THREE.CylinderGeometry(.045, .045, .78, 20), GOLD, 0, y, .02).rotation.z = Math.PI / 2; for (const s of [-1, 1]) add(g, new THREE.SphereGeometry(.06, 16, 12), GOLD, s * .42, y, .02) }
   const tas = M('#C8202A', { roughness: .6 }); for (const s of [-1, 1]) { add(g, new THREE.SphereGeometry(.045, 12, 10), GOLD, s * .42, -1.29, .02); add(g, new THREE.ConeGeometry(.05, .26, 12), tas, s * .42, -1.46, .02).rotation.x = Math.PI }
@@ -104,7 +104,7 @@ B.lantern = g => { // 生肖燈籠（2027 羊年）
   for (let i = 0; i < 4; i++) add(body, new THREE.SphereGeometry(.05, 10, 8), wool, .1 + (i - 1.5) * .06, .22, .33);
   add(body, new THREE.TorusGeometry(.12, .02, 8, 24), GOLD, .1, -.12, .24).rotation.x = Math.PI / 2.4;
   add(body, new THREE.SphereGeometry(.04, 12, 10), GOLD, .1, -.2, .33);
-  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 120px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('羊', 128, 136) });
+  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 120px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('羊', 128, 136) });
   add(body, new THREE.CircleGeometry(.11, 30), M('#fff', { map: tag, roughness: .4 }), -.3, -.02, .22).rotation.y = -.5;
   add(g, new THREE.CylinderGeometry(.08, .1, .06, 20), GOLD, 0, -.02, 0); add(g, new THREE.ConeGeometry(.07, .32, 16), M('#C8202A', { roughness: .6 }), 0, -.22, 0).rotation.x = Math.PI;
   add(g, new THREE.CylinderGeometry(.08, .1, .06, 20), GOLD, 0, .62, 0);
@@ -163,7 +163,7 @@ B.ramune = g => { // 彈珠汽水
   add(g, new THREE.SphereGeometry(.1, 20, 16), M('#9FE7F2', { roughness: .02, transmission: .9, thickness: .2, clearcoat: 1 }), 0, .96, 0);
   add(g, new THREE.CylinderGeometry(.13, .13, .14, 24), ROYAL, 0, 1.36, 0);
   add(g, new THREE.TorusGeometry(.135, .015, 8, 24), GOLD, 0, 1.3, 0).rotation.x = Math.PI / 2;
-  const lab = canvasTex(512, 256, (c, w, h) => { c.fillStyle = '#FFFDF6'; c.fillRect(0, 0, w, h); c.fillStyle = '#3F63B5'; c.fillRect(0, 0, w, 36); c.fillRect(0, h - 36, w, 36); c.strokeStyle = '#E9BE5C'; c.lineWidth = 6; c.strokeRect(0, 38, w, h - 76); c.fillStyle = '#3F63B5'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w / 2 + 50, h / 2 - 14); c.font = 'bold 28px sans-serif'; c.fillStyle = '#C99A44'; c.fillText('YES, WE DO! 彈珠汽水', w / 2 + 50, h / 2 + 42) });
+  const lab = canvasTex(512, 256, (c, w, h) => { c.fillStyle = '#FFFDF6'; c.fillRect(0, 0, w, h); c.fillStyle = '#3F63B5'; c.fillRect(0, 0, w, 36); c.fillRect(0, h - 36, w, 36); c.strokeStyle = '#E9BE5C'; c.lineWidth = 6; c.strokeRect(0, 38, w, h - 76); c.fillStyle = '#3F63B5'; c.font = 'bold 64px WYRound,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w / 2 + 50, h / 2 - 14); c.font = 'bold 28px WYRound,sans-serif'; c.fillStyle = '#C99A44'; c.fillText('YES, WE DO! 彈珠汽水', w / 2 + 50, h / 2 + 42) });
   add(g, new THREE.CylinderGeometry(.302, .302, .32, 40, 1, true, -1.2, 2.4), M('#fff', { map: lab, roughness: .35 }), 0, .36, 0);
   const lt = tex('logo-cup.png'); add(g, new THREE.CylinderGeometry(.305, .305, .26, 40, 1, true, -1.05, .5), new THREE.MeshPhysicalMaterial({ map: lt, transparent: true, metalness: .6, roughness: .3, alphaTest: .05 }), 0, .36, 0);
   for (let i = 0; i < 6; i++) add(g, new THREE.SphereGeometry(.02, 8, 6), M('#FFFFFF', { transmission: .8, roughness: 0, transparent: true, opacity: .8 }), Math.sin(i * 2) * .15, .15 + i * .1, .24);
@@ -202,7 +202,7 @@ B.pomelo = g => { // 文旦柚子
   add(g, new THREE.LatheGeometry(pts, 40), peel, 0, .5, 0);
   add(g, new THREE.CylinderGeometry(.02, .03, .12, 8), M('#6A4A2A'), 0, 1.08, 0);
   for (const [r, s] of [[.6, 1], [-.6, -1]]) { const l = add(g, new THREE.SphereGeometry(.16, 16, 10), M('#4E9A3E', { roughness: .4, clearcoat: .6 }), s * .14, 1.08, 0); l.scale.set(1.3, .18, .6); l.rotation.z = r }
-  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 66px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('中秋', 128, 96); c.font = 'bold 44px serif'; c.fillText('有法度', 128, 166) });
+  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 118, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 10; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 66px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('中秋', 128, 96); c.font = 'bold 44px WYRound,serif'; c.fillText('有法度', 128, 166) });
   const t = add(g, new THREE.CircleGeometry(.14, 32), M('#fff', { map: tag, roughness: .4, side: 2 }), .2, .6, .4); t.rotation.y = .4;
   add(g, new THREE.CylinderGeometry(.005, .005, .5, 4), M('#C8202A'), .1, .85, .2).rotation.z = .6;
 };
@@ -344,7 +344,7 @@ B.potion = g => { const glass = new THREE.MeshPhysicalMaterial({ color: '#F2FAFF
   add(g, new THREE.SphereGeometry(.27, 32, 24, 0, Math.PI * 2, Math.PI * .35, Math.PI * .65), M('#2FB6A6', { roughness: .15, clearcoat: 1, emissive: '#1E9AAE', emissiveIntensity: .35 }), 0, .3, 0);
   add(g, new THREE.CylinderGeometry(.08, .1, .1, 16), GOLD, 0, .82, 0); add(g, new THREE.SphereGeometry(.06, 16, 12), GOLD, 0, .9, 0);
   for (let i = 0; i < 4; i++) add(g, new THREE.SphereGeometry(.025 + i * .006, 10, 8), M('#BFF5EC', { transparent: true, opacity: .8, roughness: 0 }), Math.sin(i) * .08, .2 + i * .1, .1);
-  const tag = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#FFF6E2'; c.fillRect(0, 0, w, h); c.strokeStyle = '#C99A44'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#3F63B5'; c.font = 'bold 46px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w / 2, h / 2) });
+  const tag = canvasTex(256, 128, (c, w, h) => { c.fillStyle = '#FFF6E2'; c.fillRect(0, 0, w, h); c.strokeStyle = '#C99A44'; c.lineWidth = 8; c.strokeRect(6, 6, w - 12, h - 12); c.fillStyle = '#3F63B5'; c.font = 'bold 46px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w / 2, h / 2) });
   add(g, new THREE.PlaneGeometry(.26, .13), M('#fff', { map: tag, side: 2 }), 0, .33, .31) };
 B.briefcase = g => { const lea = M('#3F63B5', { roughness: .35, clearcoat: .8 }); const b = add(g, new THREE.BoxGeometry(.9, .62, .24), lea, 0, .32, 0);
   add(g, new THREE.BoxGeometry(.92, .03, .26), GOLD, 0, .5, 0); for (const s of [-1, 1]) { add(g, new THREE.BoxGeometry(.08, .1, .03), GOLD, s * .25, .5, .13) }
@@ -542,7 +542,7 @@ B.ramune2 = g => { // 彈珠汽水（照實際 Codd 瓶）
   add(g, new THREE.CylinderGeometry(.06, .06, .05, 24), M('#FFFFFF', { roughness: .3 }), 0, 1.48, 0);
   add(g, new THREE.TorusGeometry(.117, .012, 8, 32), GOLD2, 0, 1.29, 0).rotation.x = Math.PI / 2;
   // 標籤：日式彈珠汽水＋大 Logo
-  const lab = canvasTex(1024, 320, (c, w, h) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h); c.fillStyle = '#2F6BD8'; for (let i = 0; i < 24; i++) { c.beginPath(); c.arc(i * 46 + 20, 18, 14, 0, 7); c.fill(); c.beginPath(); c.arc(i * 46 + 43, h - 18, 14, 0, 7); c.fill() } c.fillStyle = '#E0263F'; c.font = 'bold 120px "Noto Sans CJK TC"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w * .5, h / 2 - 22); c.fillStyle = '#2F6BD8'; c.font = 'bold 46px "Noto Sans CJK TC"'; c.fillText('彈珠汽水 YES, WE DO!', w * .5, h / 2 + 70) });
+  const lab = canvasTex(1024, 320, (c, w, h) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h); c.fillStyle = '#2F6BD8'; for (let i = 0; i < 24; i++) { c.beginPath(); c.arc(i * 46 + 20, 18, 14, 0, 7); c.fill(); c.beginPath(); c.arc(i * 46 + 43, h - 18, 14, 0, 7); c.fill() } c.fillStyle = '#E0263F'; c.font = 'bold 120px WYRound,"Noto Sans CJK TC"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w * .5, h / 2 - 22); c.fillStyle = '#2F6BD8'; c.font = 'bold 46px WYRound,"Noto Sans CJK TC"'; c.fillText('彈珠汽水 YES, WE DO!', w * .5, h / 2 + 70) });
   add(g, new THREE.CylinderGeometry(.233, .233, .36, 48, 1, true, -1.8, 3.6), M('#fff', { map: lab, roughness: .3 }), 0, .4, 0);
   bigLogo(g, 0, .82, .27, .42, 0);
   g.scale.setScalar(1.45); camDir.set(.15, .15, 1);
@@ -691,7 +691,7 @@ B.ramune4 = g => { const glass = new THREE.MeshPhysicalMaterial({ color: '#AEEBE
   add(g, new THREE.CylinderGeometry(.145, .145, .2, 40), M('#1F4FB8', { roughness: .2, clearcoat: 1 }), 0, 1.52, 0); for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; add(g, new THREE.BoxGeometry(.012, .17, .01), M('#2A5CC8'), Math.cos(a) * .147, 1.52, Math.sin(a) * .147).rotation.y = -a }
   add(g, new THREE.CylinderGeometry(.13, .145, .04, 40), M('#1F4FB8', { roughness: .2 }), 0, 1.64, 0); add(g, new THREE.TorusGeometry(.14, .012, 8, 40), M('#E6EEF8', { metalness: .6, roughness: .2 }), 0, 1.42, 0).rotation.x = Math.PI / 2;
   const lab = canvasTex(1024, 512, (c, w, h) => { c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h); c.fillStyle = '#1F4FB8'; c.fillRect(0, h - 96, w, 96); c.fillStyle = '#FFFFFF'; for (let i = 0; i < 22; i++) { const x = i * 48 + 24, y = h - 48; c.beginPath(); for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2 - Math.PI / 2, r = k % 2 ? 7 : 16; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) } c.fill() }
-    for (let i = 0; i < 52; i++) { c.fillStyle = i % 2 ? '#E0263F' : '#1F4FB8'; c.beginPath(); c.arc(i * 20 + 10, 22, 6, 0, 7); c.fill() } c.fillStyle = '#E0263F'; c.font = 'bold 150px "Noto Sans CJK TC"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w / 2, 170); c.fillStyle = '#1F4FB8'; c.font = 'bold 96px "Noto Sans CJK TC"'; c.fillText('WEIYANG', w / 2, 315) });
+    for (let i = 0; i < 52; i++) { c.fillStyle = i % 2 ? '#E0263F' : '#1F4FB8'; c.beginPath(); c.arc(i * 20 + 10, 22, 6, 0, 7); c.fill() } c.fillStyle = '#E0263F'; c.font = 'bold 150px WYRound,"Noto Sans CJK TC"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('有法度', w / 2, 170); c.fillStyle = '#1F4FB8'; c.font = 'bold 96px WYRound,"Noto Sans CJK TC"'; c.fillText('WEIYANG', w / 2, 315) });
   add(g, new THREE.CylinderGeometry(.305, .305, .44, 64, 1, true, -1.6, 3.2), M('#fff', { map: lab, roughness: .3 }), 0, .4, 0);
   for (let i = 0; i < 10; i++) add(g, new THREE.SphereGeometry(.012 + (i % 3) * .005, 8, 6), M('#FFFFFF', { roughness: 0, transmission: .5, transparent: true, opacity: .8 }), Math.sin(i * 2.2) * .2, .66 + (i % 4) * .03, Math.cos(i * 2.2) * .2);
   g.scale.setScalar(1.3); camDir.set(.15, .12, 1); };
@@ -968,7 +968,7 @@ B.globe4 = g => { // 真實桌上型地球儀：23.5 度傾斜、半圓子午環
     for (const poly of LAND) { c.beginPath(); poly.forEach(([lo, la], i) => i ? c.lineTo(X(lo), Y(la)) : c.moveTo(X(lo), Y(la))); c.closePath(); c.fillStyle = '#EBDDB0'; c.fill(); c.strokeStyle = '#C99A44'; c.lineWidth = 4; c.stroke() }
     c.fillStyle = '#F4F1EA'; c.fillRect(0, Y(-68), w, h - Y(-68)); c.fillRect(0, 0, w, Y(84));
     c.fillStyle = '#EBDDB0'; c.beginPath(); c.ellipse(X(121), Y(23.7), 5, 9, 0, 0, 7); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'italic 36px serif'; c.textAlign = 'center'; c.fillText('PACIFIC OCEAN', X(-150), Y(5)); c.fillText('ATLANTIC OCEAN', X(-35), Y(25)); c.fillText('INDIAN OCEAN', X(78), Y(-22)) });
+    c.fillStyle = 'rgba(255,255,255,.55)'; c.font = 'italic 36px WYRound,serif'; c.textAlign = 'center'; c.fillText('PACIFIC OCEAN', X(-150), Y(5)); c.fillText('ATLANTIC OCEAN', X(-35), Y(25)); c.fillText('INDIAN OCEAN', X(78), Y(-22)) });
   const R = .55, tilt = THREE.MathUtils.degToRad(23.5), C = new THREE.Vector3(0, 1.0, 0);
   const axis = new THREE.Group(); axis.position.copy(C); axis.rotation.z = -tilt; g.add(axis);
   const ball = add(axis, new THREE.SphereGeometry(R, 96, 64), M('#fff', { map: T, roughness: .3, clearcoat: 1, clearcoatRoughness: .1 }));
@@ -1018,7 +1018,7 @@ B.telescope3 = g => { B.telescope2(g); g.updateMatrixWorld(true); g.traverse(o =
 B.moneytree5 = g => { // 搖錢樹（精緻版）
   const pot = add(g, new THREE.LatheGeometry([[0, 0], [.34, 0], [.38, .04], [.44, .36], [.48, .4], [.48, .44], [0, .44]].map(p => new THREE.Vector2(...p)), 64), M('#C2202A', { roughness: .2, clearcoat: 1 }));
   for (const y of [.04, .4, .44]) add(g, new THREE.TorusGeometry(y > .4 ? .48 : y > .1 ? .46 : .37, .025, 10, 64), GOLD2, 0, y, 0).rotation.x = Math.PI / 2;
-  const ft = canvasTex(512, 192, (c, w, h) => { c.fillStyle = '#C2202A'; c.fillRect(0, 0, w, h); c.fillStyle = '#F6CE6B'; c.font = 'bold 120px "Noto Serif CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('招財進寶', w / 2, h / 2 + 6) });
+  const ft = canvasTex(512, 192, (c, w, h) => { c.fillStyle = '#C2202A'; c.fillRect(0, 0, w, h); c.fillStyle = '#F6CE6B'; c.font = 'bold 120px WYRound,"Noto Serif CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('招財進寶', w / 2, h / 2 + 6) });
   add(g, new THREE.CylinderGeometry(.43, .385, .24, 64, 1, true, -.75, 1.5), M('#fff', { map: ft, roughness: .25, clearcoat: 1 }), 0, .2, 0);
   add(g, new THREE.CylinderGeometry(.44, .44, .02, 48), M('#5A3221', { roughness: .8 }), 0, .43, 0);
   for (let i = 0; i < 6; i++) { const a = i * 1.05; const ing = new THREE.Group(); ing.position.set(Math.cos(a) * .3, .47, Math.sin(a) * .3); ing.rotation.y = -a; g.add(ing); add(ing, new THREE.SphereGeometry(.07, 20, 12), GOLD2).scale.set(1.5, .5, .9); add(ing, new THREE.SphereGeometry(.04, 14, 10), GOLD2, 0, .03, 0) }
@@ -1027,7 +1027,7 @@ B.moneytree5 = g => { // 搖錢樹（精緻版）
   for (const [a, y] of [[.9, .9], [-1, 1.0], [.4, 1.15]]) { const B2 = new THREE.CatmullRomCurve3([[0, y, 0], [Math.sin(a) * .25, y + .15, .05], [Math.sin(a) * .42, y + .2, .05]].map(p => new THREE.Vector3(...p))); add(g, new THREE.TubeGeometry(B2, 12, .035, 8), trunk) }
   const leaf = M('#2E9A4E', { roughness: .35, clearcoat: .6 }); const lg = new THREE.SphereGeometry(.07, 12, 8);
   for (let i = 0; i < 90; i++) { const y = 1 - 2 * (i + .5) / 90, r = Math.sqrt(1 - y * y), th = i * 2.4; if (y < -.5) continue; const l = add(g, lg, leaf, Math.cos(th) * r * .55, 1.35 + y * .38, Math.sin(th) * r * .45); l.scale.set(1.4, .35, .7); l.lookAt(new THREE.Vector3(0, 1.35, 0)); }
-  const coinT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#FFD45A'; c.beginPath(); c.arc(128, 128, 124, 0, 7); c.fill(); c.strokeStyle = '#D9A030'; c.lineWidth = 12; c.stroke(); c.fillStyle = '#B8202A'; c.fillRect(100, 100, 56, 56); c.fillStyle = '#A06A10'; c.font = 'bold 46px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('福', 128, 52); c.fillText('財', 128, 206); c.fillText('有', 52, 128); c.fillText('法', 204, 128) });
+  const coinT = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#FFD45A'; c.beginPath(); c.arc(128, 128, 124, 0, 7); c.fill(); c.strokeStyle = '#D9A030'; c.lineWidth = 12; c.stroke(); c.fillStyle = '#B8202A'; c.fillRect(100, 100, 56, 56); c.fillStyle = '#A06A10'; c.font = 'bold 46px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('福', 128, 52); c.fillText('財', 128, 206); c.fillText('有', 52, 128); c.fillText('法', 204, 128) });
   const cm = M('#fff', { map: coinT, metalness: .35, roughness: .25, clearcoat: 1, emissive: '#5A3A00', emissiveIntensity: .15 });
   for (let i = 0; i < 16; i++) { const th = -1.3 + (i % 8) * .37, row = Math.floor(i / 8); const x = Math.cos(th) * .58, z = Math.sin(th) * .25 + .38, yy = 1.12 + row * .38 + (i % 2) * .06;
     add(g, new THREE.CylinderGeometry(.005, .005, .16, 4), M('#D7262E'), x, yy + .08, z); const c = add(g, new THREE.CylinderGeometry(.13, .13, .03, 32), cm, x, yy - .05, z); c.rotation.set(Math.PI / 2, 0, 0); for (const s2 of [-1, 1]) add(g, new THREE.SphereGeometry(.012, 6, 4), M('#D7262E'), x, yy + .17, z + s2 * .01) }
@@ -1037,7 +1037,7 @@ B.couplet5 = g => { // 春聯捲軸（精緻版）
     c.globalAlpha = .18; c.fillStyle = '#FFD45A'; for (let y = 0; y < h; y += 80) for (let x = 0; x < w; x += 80) { c.beginPath(); c.arc(x + 40, y + 40, 18, 0, 7); c.fill() } c.globalAlpha = 1;
     c.strokeStyle = '#F2C14E'; c.lineWidth = 22; c.strokeRect(26, 26, w - 52, h - 52); c.lineWidth = 6; c.strokeRect(58, 58, w - 116, h - 116);
     for (const [x, y] of [[58, 58], [w - 58, 58], [58, h - 58], [w - 58, h - 58]]) { c.fillStyle = '#F2C14E'; c.beginPath(); c.arc(x, y, 26, 0, 7); c.fill() }
-    c.fillStyle = '#FFD970'; c.strokeStyle = '#8A5A10'; c.lineWidth = 6; c.font = 'bold 300px "Noto Serif CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; ['新', '春', '有', '法', '度'].forEach((ch, i) => { c.strokeText(ch, w / 2, 250 + i * 375); c.fillText(ch, w / 2, 250 + i * 375) }); });
+    c.fillStyle = '#FFD970'; c.strokeStyle = '#8A5A10'; c.lineWidth = 6; c.font = 'bold 300px WYRound,"Noto Serif CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; ['新', '春', '有', '法', '度'].forEach((ch, i) => { c.strokeText(ch, w / 2, 250 + i * 375); c.fillText(ch, w / 2, 250 + i * 375) }); });
   add(g, new THREE.PlaneGeometry(.66, 2.4, 1, 24), M('#fff', { map: t, roughness: .45, side: 2, clearcoat: .3 }), 0, 0, 0);
   for (const y of [1.24, -1.24]) { const rod = add(g, new THREE.CylinderGeometry(.06, .06, .82, 28), GOLD2, 0, y, .03); rod.rotation.z = Math.PI / 2; for (const s of [-1, 1]) { add(g, new THREE.SphereGeometry(.08, 20, 16), GOLD2, s * .45, y, .03); gem(g, RUBY, s * .53, y, .03, .03, 'round') } }
   const tas = M('#C8202A', { roughness: .5 });
@@ -1058,7 +1058,7 @@ B.lantern5 = g => { // 生肖燈籠（羊年，精緻版）
     const ear = add(hd, new THREE.SphereGeometry(.07, 14, 10), face, s * .22, .02, -.03); ear.scale.set(1.5, .5, .7) }
   const sm = add(hd, new THREE.TorusGeometry(.03, .007, 6, 16, Math.PI), M('#5A3221'), 0, -.06, .19); sm.rotation.z = Math.PI;
   const bell = new THREE.Group(); bell.position.set(0, -.18, .3); body.add(bell); add(bell, new THREE.TorusGeometry(.12, .02, 8, 30), M('#C8202A', { roughness: .4 })).rotation.x = Math.PI / 2.4; add(bell, new THREE.SphereGeometry(.05, 16, 12), GOLD2, 0, -.04, .08);
-  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 12; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 130px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('羊', 128, 136) });
+  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 12; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 130px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('羊', 128, 136) });
   add(body, new THREE.CircleGeometry(.12, 32), M('#fff', { map: tag, roughness: .3 }), -.38, .0, .2).rotation.y = -.7;
   add(g, new THREE.CylinderGeometry(.1, .13, .07, 24), GOLD2, 0, .76, 0); add(g, new THREE.CylinderGeometry(.1, .13, .07, 24), GOLD2, 0, .05, 0);
   for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const tt = add(g, new THREE.CylinderGeometry(.008, .006, .34, 4), M('#C8202A', { roughness: .5 }), Math.cos(a) * .05, -.16, Math.sin(a) * .05); tt.rotation.set(Math.sin(a) * .15, 0, -Math.cos(a) * .15) }
@@ -1077,7 +1077,7 @@ B.lantern6 = g => { // 生肖燈籠（羊年，精緻版）
     const ear = add(hd, new THREE.SphereGeometry(.07, 14, 10), face, s * .22, .02, -.03); ear.scale.set(1.5, .5, .7) }
   const sm = add(hd, new THREE.TorusGeometry(.03, .007, 6, 16, Math.PI), M('#5A3221'), 0, -.06, .19); sm.rotation.z = Math.PI;
   const bell = new THREE.Group(); bell.position.set(0, -.18, .3); body.add(bell); add(bell, new THREE.TorusGeometry(.12, .02, 8, 30), M('#C8202A', { roughness: .4 })).rotation.x = Math.PI / 2.4; add(bell, new THREE.SphereGeometry(.05, 16, 12), GOLD2, 0, -.04, .08);
-  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 12; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 130px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('羊', 128, 136) });
+  const tag = canvasTex(256, 256, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(128, 128, 120, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 12; c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 130px WYRound,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('羊', 128, 136) });
   add(body, new THREE.CircleGeometry(.12, 32), M('#fff', { map: tag, roughness: .3 }), -.38, .0, .2).rotation.y = -.7;
   add(g, new THREE.CylinderGeometry(.1, .13, .07, 24), GOLD2, 0, .76, 0); add(g, new THREE.CylinderGeometry(.1, .13, .07, 24), GOLD2, 0, .05, 0);
   for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; const tt = add(g, new THREE.CylinderGeometry(.008, .006, .34, 4), M('#C8202A', { roughness: .5 }), Math.cos(a) * .05, -.16, Math.sin(a) * .05); tt.rotation.set(Math.sin(a) * .15, 0, -Math.cos(a) * .15) }
@@ -1187,7 +1187,7 @@ B.pomelo5 = g => { // 文旦柚子（精緻版）
   add(g, new THREE.CylinderGeometry(.022, .035, .14, 10), M('#6A4A2A'), 0, 1.13, 0);
   for (const s of [-1, 1]) { const S = new THREE.Shape(); S.moveTo(0, 0); S.bezierCurveTo(.1, .05, .2, .12, .3, .02); S.bezierCurveTo(.2, -.08, .1, -.05, 0, 0); const l = add(g, new THREE.ExtrudeGeometry(S, { depth: .01, bevelEnabled: true, bevelSize: .008, bevelThickness: .005 }), M('#3E8A3A', { roughness: .35, clearcoat: .7, side: 2 }), 0, 1.15, 0); l.rotation.set(0, s > 0 ? 0 : Math.PI, .4); }
   // 中秋紅標籤＋紅繩
-  const tag = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(256, 256, 240, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 18; c.stroke(); c.lineWidth = 6; c.beginPath(); c.arc(256, 256, 205, 0, 7); c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 140px "Noto Serif CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('中秋', 256, 190); c.font = 'bold 92px "Noto Serif CJK TC", serif'; c.fillText('有法度', 256, 330) });
+  const tag = canvasTex(512, 512, (c, w, h) => { c.fillStyle = '#C8202A'; c.beginPath(); c.arc(256, 256, 240, 0, 7); c.fill(); c.strokeStyle = '#F2C14E'; c.lineWidth = 18; c.stroke(); c.lineWidth = 6; c.beginPath(); c.arc(256, 256, 205, 0, 7); c.stroke(); c.fillStyle = '#F6CE6B'; c.font = 'bold 140px WYRound,"Noto Serif CJK TC", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('中秋', 256, 190); c.font = 'bold 92px WYRound,"Noto Serif CJK TC", serif'; c.fillText('有法度', 256, 330) });
   add(g, new THREE.CylinderGeometry(.2, .2, .025, 48), M('#C8202A', { roughness: .3 }), 0, .55, .465).rotation.x = Math.PI / 2; add(g, new THREE.CircleGeometry(.2, 48), M('#fff', { map: tag, roughness: .3, clearcoat: 1 }), 0, .55, .479);
   add(g, new THREE.TorusGeometry(.2, .015, 8, 48), GOLD2, 0, .55, .485);
   const rope = new THREE.CatmullRomCurve3([[0, 1.1, .05], [.06, .95, .3], [.0, .76, .45]].map(p => new THREE.Vector3(...p))); add(g, new THREE.TubeGeometry(rope, 20, .012, 6), M('#C8202A'));
@@ -1269,7 +1269,7 @@ B.globe2 = g => { const W2 = canvasTex(1024, 512, (c, w, h) => { const gr = c.cr
   const ring = add(g, new THREE.TorusGeometry(.45, .022, 10, 60, Math.PI * 1.3), GOLD2, 0, .72, 0); ring.rotation.set(0, Math.PI / 2, -1.5);
   for (let i = 0; i < 9; i++) { const a = -.1 + i * .5; add(g, new THREE.BoxGeometry(.006, .04, .008), GOLD2, 0, .72 + Math.sin(a) * .45, Math.cos(a) * .45) }
   add(g, new THREE.CylinderGeometry(.03, .045, .3, 16), GOLD2, 0, .2, 0); add(g, new THREE.CylinderGeometry(.24, .28, .08, 40), ENAMEL('#2F4FA8'), 0, .04, 0); add(g, new THREE.TorusGeometry(.26, .015, 8, 40), GOLD2, 0, .08, 0).rotation.x = Math.PI / 2;
-  const tag = add(g, new THREE.PlaneGeometry(.22, .06), M('#fff', { map: canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#F4CC62'; c.fillRect(0, 0, w, h); c.fillStyle = '#2F4FA8'; c.font = 'bold 34px "Noto Sans CJK TC"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('台北・紐約', w / 2, h / 2 + 2) }) }), 0, .05, .285); };
+  const tag = add(g, new THREE.PlaneGeometry(.22, .06), M('#fff', { map: canvasTex(256, 64, (c, w, h) => { c.fillStyle = '#F4CC62'; c.fillRect(0, 0, w, h); c.fillStyle = '#2F4FA8'; c.font = 'bold 34px WYRound,"Noto Sans CJK TC"'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('台北・紐約', w / 2, h / 2 + 2) }) }), 0, .05, .285); };
 B.scale2 = g => { add(g, new THREE.CylinderGeometry(.03, .035, 1.0, 16), GOLD2, 0, .55, 0); add(g, new THREE.CylinderGeometry(.22, .26, .08, 40), ENAMEL('#2F4FA8'), 0, .04, 0); add(g, new THREE.TorusGeometry(.24, .015, 8, 40), GOLD2, 0, .08, 0).rotation.x = Math.PI / 2;
   add(g, new THREE.SphereGeometry(.07, 20, 14), GOLD2, 0, 1.1, 0); const st = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, rr = i % 2 ? .03 : .07; const x = Math.cos(a) * rr, y = Math.sin(a) * rr; i ? st.lineTo(x, y) : st.moveTo(x, y) } add(g, new THREE.ExtrudeGeometry(st, { depth: .02, bevelEnabled: true, bevelSize: .01, bevelThickness: .01 }), GOLD2, 0, 1.22, -.015);
   const beam = new THREE.CatmullRomCurve3([[-.5, .96, 0], [-.25, 1.0, 0], [0, 1.02, 0], [.25, 1.0, 0], [.5, .96, 0]].map(p => new THREE.Vector3(...p))); add(g, new THREE.TubeGeometry(beam, 40, .022, 8), GOLD2);
@@ -1362,7 +1362,9 @@ B.musicbox1 = g => { // 珠寶音樂盒
   note(.38, 1.0, .1, 1); note(.55, 1.25, 0, .8); note(-.42, 1.15, .1, .9);
   camDir.set(.35, .45, 1) };
 
-export function buildItem(key) { const g = new THREE.Group(); if (!B[key]) return null; try { B[key](g) } catch (e) { console.warn('item', key, e) } return g }
+/* 12-10 陳老闆：真實透光玻璃一畫就多一塊 37MB 專用緩衝（實測），改成一般半透明（同櫃檯玻璃），玻璃感保留、省 37MB */
+const noTrans = m => { if (!m || !m.isMaterial || !(m.transmission > 0)) return; const t = m.transmission; m.transmission = 0; m.transparent = true; m.opacity = Math.min(m.opacity ?? 1, 1 - t * .5); m.depthWrite = false; if (m.thickness) m.thickness = 0; m.needsUpdate = true };
+export function buildItem(key) { const g = new THREE.Group(); if (!B[key]) return null; try { B[key](g) } catch (e) { console.warn('item', key, e) } g.traverse(o => { if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach(noTrans) }); return g }
 export const hasItem = k => !!B[k];
 
 // ---------- v535 放到人物身上（跟預覽 items.html 同一套算法） ----------

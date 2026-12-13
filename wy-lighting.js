@@ -5,7 +5,7 @@ export function setupPremiumLighting(scene,renderer,THREE,o){
  const old={hI:hemi.intensity,hG:hemi.groundColor.clone(),sI:sun.intensity,sC:sun.color.clone(),sP:sun.position.clone()};
  const size=o.size||60,c=o.center||new THREE.Vector3();
  const fill=new THREE.DirectionalLight(0xe4ecff,.5);fill.position.set(c.x-60,c.y+40,c.z-70);fill.visible=false;scene.add(fill);
- sun.shadow.mapSize.set(1536,1536);/* v554 陳老闆：陰影 2048→1536 省約 7MB（v503 原為 2048；對照確認無格子感才定稿） */
+ {const n=(()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:(()=>{try{return matchMedia("(pointer:coarse)").matches}catch(e){return false}})()?1024:1536;sun.shadow.mapSize.set(n,n)}/* 12-10 舊手機影子 1024 *//* 12-11 v605 B 陳老闆（比賽考量）：手機一律 1024（影子圖省約 5MB、深度緩衝另約 5MB；影子範圍不變）；電腦維持 1536；手機判斷同 index 第 1 行 pointer:coarse *//* v554 陳老闆：陰影 2048→1536 省約 7MB（v503 原為 2048；對照確認無格子感才定稿） */
  const cam=sun.shadow.camera;cam.left=-size;cam.right=size;cam.top=size;cam.bottom=-size;cam.near=1;cam.far=size*6;cam.updateProjectionMatrix();
  sun.shadow.bias=-.0004;sun.shadow.normalBias=.035;
  sun.target.position.copy(c);scene.add(sun.target);

@@ -1,7 +1,7 @@
-import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=563';
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=662';
 const __Q=new URLSearchParams(location.search);export const W=+(__Q.get('w')||1080),H=+(__Q.get('h')||1350);
 export function setup(seed=7){
- const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false,logarithmicDepthBuffer:true});r.setPixelRatio(+(__Q.get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=false;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(r.domElement);
+ const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false,logarithmicDepthBuffer:true});r.setPixelRatio(+(__Q.get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=false;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(r.domElement);
  window.__mgAnims=window.__mgAnims||[];const AN=window.__mgAnims;const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */sc.environmentIntensity=.8;
  let rs=seed;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
  const cvs=(w,h,f)=>globalThis.WYB?WYB.cvs(w,h,f):(c=>{c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c})(document.createElement('canvas'));
@@ -13,7 +13,7 @@ export function setup(seed=7){
  const PEARL=new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:.05,clearcoat:1,iridescence:1});
  const GOLD=L.GOLD;
  const sky=(stops,fog)=>{const t=T(cvs(512,1024,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);stops.forEach(([p,c])=>gr.addColorStop(p,c));g.fillStyle=gr;g.fillRect(0,0,w,h)}));sc.add(new THREE.Mesh(new THREE.SphereGeometry(300,32,16),new THREE.MeshBasicMaterial({map:t,side:THREE.BackSide,fog:false})));if(fog)sc.fog=new THREE.Fog(fog[0],fog[1],fog[2])};
- const lights=(hemi,ground,hi,sun,si,pos=[-12,26,-10])=>{sc.add(new THREE.HemisphereLight(hemi,ground,hi));const d=new THREE.DirectionalLight(sun,si);d.position.set(...pos);d.castShadow=true;d.shadow.mapSize.set(2048,2048);d.shadow.radius=6;Object.assign(d.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});d.shadow.bias=-.0005;sc.add(d);return d};
+ const lights=(hemi,ground,hi,sun,si,pos=[-12,26,-10])=>{sc.add(new THREE.HemisphereLight(hemi,ground,hi));const d=new THREE.DirectionalLight(sun,si);d.position.set(...pos);d.castShadow=true;d.shadow.mapSize.set((()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:2048,(()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:2048);d.shadow.radius=6;Object.assign(d.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:90});d.shadow.bias=-.0005;sc.add(d);return d};
  // curved little-planet ground
  let R=42,C=new THREE.Vector3(0,-42,-4);
  const gy=(x,z)=>Math.sqrt(Math.max(0,R*R-x*x-(z-C.z)**2))-R;

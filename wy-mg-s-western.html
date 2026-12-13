@@ -1,11 +1,12 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=563","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
-<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px "Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=662","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px WYRound,"Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
 #q{position:absolute;left:5%;right:5%;bottom:4%;background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:20px 22px;box-shadow:0 6px 0 #8A6424}
 #nm{position:absolute;top:-30px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:36px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
 #q .t{font-size:44px;line-height:1.45;color:#4A3420;font-weight:800;margin:10px 0 12px}#q .o{font-size:39px;color:#1E5A62;font-weight:800;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:16px;padding:10px 16px;margin-top:10px}
 </style></head><body>
 <div id="ov"><div id="tag">西部牛仔鎮</div><div id="q"><div id="nm">哈姆太郎</div><div class="t">在路上撿到別人的錢包，把裡面的錢留下來，會怎樣？</div><div class="o">A　撿到就是我的</div><div class="o">B　可能觸犯侵占遺失物罪</div><div class="o">C　只要把錢包還回去就沒事</div></div></div>
+<script src="wy-mg-title.js?v=662"></script>
 <script>
 /* 魔法律有法度：場景頁共用執行器（由主網站控制；一次只開一頁） */
 window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1080),H=+(Q.get('h')||1350);
@@ -46,9 +47,9 @@ window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=ne
  for(const o of window.__logoList){const wp=o.getWorldPosition(new V3());const p=wp.clone().project(cam);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const ws=o.getWorldScale(new V3());const r=o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z);const pr=wp.clone().add(cam.up.clone().multiplyScalar(r)).project(cam);const rr=Math.abs(pr.y-p.y)+.02;const behind=cam.position.distanceTo(wp)>hd-.5;const ov=p.x+rr>x0&&p.x-rr<x1&&p.y+rr>y0&&p.y-rr<y1;o.material.depthTest=behind&&ov}}requestAnimationFrame(loop)};loop()};
 window.__mgDispose=function(){window.__mgStop=true};
 </script>
-<style>#ov{font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
+<style>#ov{font-family:WYRound,'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
 <script type="module">await (window.wyFontsReady||Promise.resolve());await (globalThis.WYB&&WYB.ready);
-import {setup} from './wy-mg-ac.js?v=561';
+import {setup} from './wy-mg-ac.js?v=662';
 const A=setup(88);const {THREE,add,S,GL,GEM,PEARL,GOLD,gy,rn,T,cvs,sc}=A;const AN=A.AN;
 /* ===== 11-29 陳老闆：西部小鎮重做 — 參考真實 1870 年代美國西部邊境小鎮：木造假立面（false front）商店、有頂棚的木棧道、酒館雙開門、紅磚銀行、法院鐘樓、監獄鐵窗、水塔、風車、篷車、巨柱仙人掌、紅岩台地；不放任何文字，招牌只用圖案 ===== */
 A.sky([[0,'#4A7AB0'],[.42,'#7AA8C8'],[.5,'#E8C8A0'],[.56,'#F8B070'],[.62,'#F8C888'],[1,'#F2D0A0']],['#E8C0A0',90,260]);
@@ -69,7 +70,7 @@ const icon=(kind,bg)=>T(cvs(256,96,(q,w,h)=>{q.fillStyle=bg;q.fillRect(0,0,w,h);
  if(kind==='store'){q.beginPath();q.moveTo(cx-26,cy-10);q.lineTo(cx+26,cy-10);q.lineTo(cx+20,cy+22);q.lineTo(cx-20,cy+22);q.closePath();q.stroke();q.beginPath();q.arc(cx,cy-10,12,Math.PI,0);q.stroke()}
  if(kind==='hat'){q.beginPath();q.ellipse(cx,cy+12,40,8,0,0,7);q.fill();q.beginPath();q.moveTo(cx-20,cy+10);q.bezierCurveTo(cx-22,cy-26,cx+22,cy-26,cx+20,cy+10);q.fill()}
  if(kind==='horse'){q.beginPath();q.arc(cx,cy,22,Math.PI*.15,Math.PI*.85,true);q.lineWidth=9;q.stroke()}
- if(kind==='bank'){q.beginPath();q.arc(cx,cy,24,0,7);q.stroke();q.font='900 34px serif';q.textAlign='center';q.textBaseline='middle';q.fillText('$',cx,cy+2)}
+ if(kind==='bank'){q.beginPath();q.arc(cx,cy,24,0,7);q.stroke();q.font='900 34px WYRound,serif';q.textAlign='center';q.textBaseline='middle';q.fillText('$',cx,cy+2)}
  if(kind==='post'){q.strokeRect(cx-30,cy-18,60,36);q.beginPath();q.moveTo(cx-30,cy-18);q.lineTo(cx,cy+4);q.lineTo(cx+30,cy-18);q.stroke()}}));
 // 假立面商店
 const shop=(x,z,side,w,h,col,kind,signBg)=>{const g=new THREE.Group();g.position.set(x,gy(x,z),z);g.rotation.y=side<0?Math.PI/2:-Math.PI/2;sc.add(g);const ct=clap(col);ct.repeat.set(w/2,h/2);const CM=new THREE.MeshStandardMaterial({map:ct,roughness:.85});
@@ -148,7 +149,7 @@ for(const a of L2)shop2(a[0],a[1],-1,6,a[2],a[3],a[4],a[5],a[6],a[7]);for(const 
  add(new THREE.BoxGeometry(10,6,4),CM,0,4,-.5,g);for(let k=0;k<6;k++){const xx=-3.75+k*1.5;add(new THREE.CylinderGeometry(.22,.26,5.6,16),TRIM,xx,3.8,2,g);add(new THREE.BoxGeometry(.6,.25,.6),TRIM,xx,6.7,2,g)}
  add(new THREE.BoxGeometry(10.4,.45,5),TRIM,0,7.05,0,g);
  const pd=new THREE.Shape();pd.moveTo(-4.4,0);pd.lineTo(4.4,0);pd.lineTo(0,2);pd.closePath();add(new THREE.ExtrudeGeometry(pd,{depth:.4,bevelEnabled:false}),TRIM,0,7.25,2,g);add(new THREE.BoxGeometry(10,.3,5.5),P('#6A5848',.8),0,7.4,-.5,g);
- {const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;add(new THREE.CircleGeometry(.7,40),new THREE.MeshBasicMaterial({map:lt,transparent:true}),0,8.0,2.5,g);add(new THREE.CircleGeometry(.75,40),P('#FFF8EC',.5),0,8.0,2.44,g);add(new THREE.TorusGeometry(.76,.05,8,40),GOLD,0,8.0,2.52,g)}
+ {const lt=new THREE.TextureLoader().load('official-logo-512.png');lt.colorSpace=THREE.SRGBColorSpace;add(new THREE.CircleGeometry(.7,40),new THREE.MeshBasicMaterial({map:lt,transparent:true}),0,8.0,2.5,g);add(new THREE.CircleGeometry(.75,40),P('#FFF8EC',.5),0,8.0,2.44,g);add(new THREE.TorusGeometry(.76,.05,8,40),GOLD,0,8.0,2.52,g)}
  for(let r=0;r<2;r++)for(let k=0;k<5;k++){const xx=-3.6+k*1.8;add(new THREE.BoxGeometry(.9,1.4,.06),GLASS,xx,2.5+r*2.6,1.52,g);add(new THREE.BoxGeometry(1.05,.12,.1),TRIM,xx,3.3+r*2.6,1.55,g)}
  add(new THREE.BoxGeometry(1.4,2.6,.06),P('#3A2418',.6),0,2.3,1.53,g);
  // 鐘樓
@@ -197,7 +198,7 @@ for(const [x,z] of[]){const y=gy(x,z);for(const d of[-.9,.9])add(new THREE.BoxGe
  // 帆布頂：6 道弓＋前後收口
  const bonnet=new THREE.CylinderGeometry(.92,.92,L+.5,24,6,true,-Math.PI/2,Math.PI);const bp=bonnet.attributes.position;for(let i=0;i<bp.count;i++){const yy=bp.getY(i),t=Math.abs(yy)/((L+.5)/2);const f=1+t*t*.22;bp.setX(i,bp.getX(i)*(1-t*t*.1));bp.setZ(i,bp.getZ(i)*f)}bonnet.computeVertexNormals();const bn=new THREE.Mesh(bonnet,CAN);bn.rotation.x=Math.PI/2;bn.position.y=1.62;g.add(bn);
  for(let k=0;k<6;k++){const zz=-(L+.4)/2+k*(L+.4)/5;const t=Math.abs(zz)/((L+.5)/2);const hp=add(new THREE.TorusGeometry(.93*(1+t*t*.2),.022,6,24,Math.PI),BW,0,1.62,zz,g)}
- /* 11-30 陳老闆：篷車後面帆布收口處畫上 Logo，像商隊標誌 */{const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;const zc=(L+.5)/2+.14;const LG=new THREE.Group();LG.position.set(0,2.15,zc);g.add(LG);add(new THREE.CircleGeometry(.64,48),new THREE.MeshBasicMaterial({color:'#F4ECDA'}),0,0,0,LG);add(new THREE.CircleGeometry(.55,48),new THREE.MeshBasicMaterial({map:lt,transparent:true}),0,0,.03,LG);add(new THREE.TorusGeometry(.6,.035,6,48),new THREE.MeshBasicMaterial({color:'#9A3426'}),0,0,.04,LG)}
+ /* 11-30 陳老闆：篷車後面帆布收口處畫上 Logo，像商隊標誌 */{const lt=new THREE.TextureLoader().load('official-logo-512.png');lt.colorSpace=THREE.SRGBColorSpace;const zc=(L+.5)/2+.14;const LG=new THREE.Group();LG.position.set(0,2.15,zc);g.add(LG);add(new THREE.CircleGeometry(.64,48),new THREE.MeshBasicMaterial({color:'#F4ECDA'}),0,0,0,LG);add(new THREE.CircleGeometry(.55,48),new THREE.MeshBasicMaterial({map:lt,transparent:true}),0,0,.03,LG);add(new THREE.TorusGeometry(.6,.035,6,48),new THREE.MeshBasicMaterial({color:'#9A3426'}),0,0,.04,LG)}
  for(const sz of[-1,1]){const r=new THREE.Mesh(new THREE.RingGeometry(.25,1.02,24,1,0,Math.PI),CAN);r.position.set(0,1.62,sz*((L+.5)/2+.01));g.add(r);const hole=add(new THREE.CircleGeometry(.26,20,0,Math.PI),P('#2A1E14',1),0,1.62,sz*((L+.5)/2+.005),g);for(let k=0;k<10;k++){const a=k/9*Math.PI;add(new THREE.CylinderGeometry(.008,.008,.5,4),P('#C8B894',.9),Math.cos(a)*.62,1.62+Math.sin(a)*.62,sz*((L+.5)/2+.02),g).rotation.z=a+Math.PI/2}}
  // 底盤、車軸、連桿、車轅
  add(new THREE.BoxGeometry(.12,.12,L+.6),RED,0,.72,0,g);for(const zz of[-1.25,1.25]){add(new THREE.BoxGeometry(1.9,.14,.16),RED,0,.72,zz,g);add(new THREE.BoxGeometry(1.4,.1,.12),RED,0,.84,zz,g)}

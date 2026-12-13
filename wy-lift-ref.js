@@ -44,11 +44,11 @@ export function buildRefLift(T, cabin, floor) {
   { /* v507 畫布比例跟弧形招牌實際寬高一致，Logo 不會被拉長 */ const ARC0 = 1.5, SW = Math.round(300 * (R + .1) * ARC0 / 1.3); const c = document.createElement('canvas'); c.width = SW; c.height = 300; const g = c.getContext('2d'); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
     const draw = im => { g.fillStyle = '#1F2E5C'; g.fillRect(0, 0, SW, 300); g.strokeStyle = '#EFCB7E'; g.lineWidth = 4; g.strokeRect(14, 14, SW - 28, 272); g.lineWidth = 1.5; g.strokeRect(24, 24, SW - 48, 252);
       if (im) { const S = 270, cc = document.createElement('canvas'); cc.width = cc.height = S; const gg = cc.getContext('2d'); const k = Math.min(S / im.width, S / im.height); gg.drawImage(im, (S - im.width * k) / 2, (S - im.height * k) / 2, im.width * k, im.height * k); gg.globalCompositeOperation = 'source-in'; gg.fillStyle = '#F2D28A'; gg.fillRect(0, 0, S, S); g.drawImage(cc, SW / 2 - S / 2, 15) } t.needsUpdate = true };
-    draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'office-logo-transparent.png';
+    draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'office-logo-512.png';
     const ARC = 1.5; add(new T.CylinderGeometry(R + .1, R + .1, 1.3, 48, 1, true, -ARC / 2, ARC), new T.MeshBasicMaterial({ map: t }), 0, Y + 4.87, 0) }
   // 樓層顯示：門上方的小深藍圓牌，金色「1F」等
   { const c = document.createElement('canvas'); c.width = c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#1F2E5C'; g.beginPath(); g.arc(80, 80, 76, 0, 7); g.fill(); g.strokeStyle = '#EFCB7E'; g.lineWidth = 5; g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(80, 80, 64, 0, 7); g.stroke();
-    g.fillStyle = '#F2D28A'; g.font = '600 64px Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(floor + 'F', 80, 84); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+    g.fillStyle = '#F2D28A'; g.font = '600 64px WYRound,Georgia,serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(floor + 'F', 80, 84); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
     add(new T.CircleGeometry(.24, 32), new T.MeshBasicMaterial({ map: t }), 0, Y + 3.88, R + .13) }
   // 弧形玻璃雙開滑門（金框）：依原本門的開合程度沿弧線滑開
   const doorL = new T.Group(), doorR = new T.Group(); G.add(doorL); G.add(doorR);
@@ -60,7 +60,7 @@ export function buildRefLift(T, cabin, floor) {
   { const a = 1.0, px = Math.sin(a) * (R + .3), pz = Math.cos(a) * (R + .3); const P = new T.Group(); P.position.set(px, Y + 1.9, pz); P.rotation.y = a; G.add(P);
     add(new T.BoxGeometry(.62, 1.7, .12), goldL, 0, 0, 0, P); const c = document.createElement('canvas'); c.width = 160; c.height = 420; const g = c.getContext('2d'); g.fillStyle = '#1F2E5C'; g.fillRect(0, 0, 160, 420); g.fillStyle = '#EFCB7E'; g.strokeStyle = '#EFCB7E'; g.lineWidth = 5;
     g.beginPath(); g.moveTo(80, 18); g.lineTo(96, 42); g.lineTo(64, 42); g.closePath(); g.fill(); g.beginPath(); g.moveTo(80, 402); g.lineTo(96, 378); g.lineTo(64, 378); g.closePath(); g.fill();
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 44px Georgia,serif'; [3, 2, 1].forEach((n, i) => { const y = 112 + i * 98; g.beginPath(); g.arc(80, y, 34, 0, 7); if (n === floor) { g.fillStyle = '#EFCB7E'; g.fill(); g.fillStyle = '#1F2E5C' } else { g.stroke(); g.fillStyle = '#EFCB7E' } g.fillText(String(n), 80, y + 2) });
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '600 44px WYRound,Georgia,serif'; [3, 2, 1].forEach((n, i) => { const y = 112 + i * 98; g.beginPath(); g.arc(80, y, 34, 0, 7); if (n === floor) { g.fillStyle = '#EFCB7E'; g.fill(); g.fillStyle = '#1F2E5C' } else { g.stroke(); g.fillStyle = '#EFCB7E' } g.fillText(String(n), 80, y + 2) });
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; add(new T.PlaneGeometry(.5, 1.32), new T.MeshBasicMaterial({ map: t }), 0, 0, .065, P) }
   // 金色圓筒花盆＋發財樹圓球樹冠（不用尖葉）
   for (const s of [-1, 1]) { const g = new T.Group(); g.position.set(s * (R + .9), Y, .75); G.add(g); add(new T.CylinderGeometry(.42, .38, 1.0, 28), gold, 0, .5, 0, g); add(new T.CylinderGeometry(.44, .44, .06, 28), goldL, 0, 1.0, 0, g);
@@ -80,12 +80,12 @@ export function buildRefLift(T, cabin, floor) {
     add(new T.PlaneGeometry(w, H - .5), new T.MeshStandardMaterial({ color: '#F6DFAE', roughness: .35, metalness: .2, emissive: '#8a6a2a', emissiveIntensity: .22 }), 0, Y + (H - .5) / 2 + .42, 0, BP);
     for (const y of [Y + .9, Y + 3.7]) add(new T.BoxGeometry(w, .05, .02), goldL, 0, y, .01, BP);
     { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = '#1F2E5C'; g.beginPath(); g.arc(128, 128, 124, 0, 7); g.fill(); g.strokeStyle = '#EFCB7E'; g.lineWidth = 8; g.stroke();
-      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { g.drawImage(im, 38, 38, 180, 180); t.needsUpdate = true }; im.src = 'office-logo-transparent.png';
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; const im = new Image(); im.onload = () => { g.drawImage(im, 38, 38, 180, 180); t.needsUpdate = true }; im.src = 'office-logo-512.png';
       add(new T.CircleGeometry(Math.min(.62, w * .42), 40), new T.MeshBasicMaterial({ map: t }), 0, Y + 2.35, .02, BP) }
     // 廂內樓層顯示（深藍圓角牌、金色大字＋上下箭頭）
     const dc = document.createElement('canvas'); dc.width = 320; dc.height = 140; const dg = dc.getContext('2d'); const dt = new T.CanvasTexture(dc); dt.colorSpace = T.SRGBColorSpace;
     const show = (txt, arrow) => { dg.clearRect(0, 0, 320, 140); dg.fillStyle = '#1F2E5C'; dg.beginPath(); dg.roundRect(4, 4, 312, 132, 26); dg.fill(); dg.strokeStyle = '#EFCB7E'; dg.lineWidth = 6; dg.stroke();
-      dg.fillStyle = '#F2D28A'; dg.textAlign = 'center'; dg.textBaseline = 'middle'; dg.font = '700 84px Georgia,serif'; dg.fillText(txt, arrow ? 190 : 160, 74);
+      dg.fillStyle = '#F2D28A'; dg.textAlign = 'center'; dg.textBaseline = 'middle'; dg.font = '700 84px WYRound,Georgia,serif'; dg.fillText(txt, arrow ? 190 : 160, 74);
       if (arrow) { dg.beginPath(); if (arrow > 0) { dg.moveTo(62, 40); dg.lineTo(96, 92); dg.lineTo(28, 92) } else { dg.moveTo(62, 100); dg.lineTo(96, 48); dg.lineTo(28, 48) } dg.closePath(); dg.fill() } dt.needsUpdate = true };
     show(floor + 'F', 0);
     const disp = add(new T.PlaneGeometry(.9, .4), new T.MeshBasicMaterial({ map: dt, transparent: true }), 0, Y + 3.55, R - .15); disp.rotation.y = Math.PI;

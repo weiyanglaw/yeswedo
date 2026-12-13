@@ -11,18 +11,18 @@
    TYPE Noto Serif TC 標題、Noto Sans TC 內文
    LAYOUT 上方名牌與提示、中間小島、下方說明卡 */
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-html,body{height:100%;overflow:hidden;background:#EAF7F6;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#EAF7F6;font-family:WYRound,"Noto Sans TC","Noto Sans CJK TC","PingFang TC",sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .top{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
 .plate{display:inline-block;background:#1A2A66;border:3px solid #E8BC52;border-radius:999px;padding:6px 22px 7px;box-shadow:0 4px 0 #0E1640}
-.plate b{font:900 20px "Noto Serif TC","Noto Serif CJK TC",serif;color:#F6E3B0;letter-spacing:3px}
+.plate b{font:900 20px WYRound,"Noto Serif TC","Noto Serif CJK TC",serif;color:#F6E3B0;letter-spacing:3px}
 .plate small{display:block;font-size:11px;color:#C9B486;letter-spacing:1px}
 .hint{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#1A2A66;background:rgba(255,253,246,.94);border:1.5px solid #E8BC52;border-radius:999px;padding:4px 12px}
 .exit{position:fixed;top:max(14px,env(safe-area-inset-top));right:12px;z-index:5;border:2.5px solid #E8BC52;background:#1A2A66;color:#F6E3B0;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #0E1640}
 .card{position:fixed;left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom));max-width:460px;margin:0 auto;background:linear-gradient(170deg,#FFFDF6,#F6EBD2);border:3px solid #E8BC52;border-radius:22px;box-shadow:inset 0 0 0 4px #FFF8E6,0 8px 24px rgba(10,30,60,.22);padding:12px 14px;text-align:center;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.9,.3,1)}
 .card.on{transform:none}
 .card .cat{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:#2EB8C8;border:2px solid #F6D57A;border-radius:999px;padding:2px 12px}
-.card h2{font:900 24px "Noto Serif TC","Noto Serif CJK TC",serif;color:#1A2A66;margin:6px 0 2px;min-height:32px}
+.card h2{font:900 24px WYRound,"Noto Serif TC","Noto Serif CJK TC",serif;color:#1A2A66;margin:6px 0 2px;min-height:32px}
 .card .st{font-size:13px;color:#8A6424;font-weight:700;min-height:19px}
 .row{display:flex;gap:8px;margin-top:10px;align-items:center}
 .btn{flex:1;min-height:44px;border-radius:999px;font-weight:900;font-size:15px;font-family:inherit;border:2px solid #1A2A66;background:#fff;color:#1A2A66;cursor:pointer}
@@ -47,7 +47,8 @@ html,body{height:100%;overflow:hidden;background:#EAF7F6;font-family:"Noto Sans 
 <button class="exit" id="exit">離開</button><button class="exit" id="savecode" style="right:auto;left:12px;background:#FFF8EA;color:#1A2A66">存檔碼</button>
 <div class="load" id="load">小島準備中…</div>
 <script type="module">
-import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {buildChibi} from './chibi-avatar.js';import * as IN from './wy-mg-inst.js?v=563';import {slim,watch} from './wy-mg-slim.js?v=563';
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {buildChibi} from './chibi-avatar.js?v=662';import * as IN from './wy-mg-inst.js?v=662';import {slim,watch} from './wy-mg-slim.js?v=662';
+await (window.wyFontsReady||Promise.resolve());/* 12-12 全站字型統一：等昭源環方載入後才畫字（同魔法律各頁做法） */
 {
 const $=id=>document.getElementById(id);
 const cv=$('c');
@@ -69,7 +70,7 @@ const GOLD=M('#E8BC52',{metalness:.8,roughness:.22}),GOLD2=M('#F6D57A',{metalnes
 const add=(g,m,x=0,y=0,z=0,p=sc)=>{const k=new THREE.Mesh(g,m);k.position.set(x,y,z);p.add(k);return k};
 const tex=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 let rs=21;const rn=()=>(rs=(rs*16807)%2147483647)/2147483647;
-const SERIF='"Noto Serif TC","Noto Serif CJK TC",serif',SANS='"Noto Sans TC","Noto Sans CJK TC",sans-serif';
+const SERIF='WYRound,"Noto Serif TC","Noto Serif CJK TC",serif',SANS='WYRound,"Noto Sans TC","Noto Sans CJK TC",sans-serif';
 // ---- 背景：奶油色房間＋柔和光圈地板
 sc.background=tex(16,512,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#E4F6F6');gr.addColorStop(.6,'#F4F0E4');gr.addColorStop(1,'#E8DCC4');g.fillStyle=gr;g.fillRect(0,0,w,h)});
 add(new THREE.CircleGeometry(9,64),new THREE.MeshBasicMaterial({map:tex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,10,w/2,h/2,w/2);gr.addColorStop(0,'rgba(120,90,40,.22)');gr.addColorStop(1,'rgba(120,90,40,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)}),transparent:true,depthWrite:false}),0,-.01,0).rotation.x=-Math.PI/2;
@@ -287,7 +288,7 @@ CATS.forEach((ct,i)=>{const [x,z]=slotPos(i<3?i:i+1);const [nm,rc]=SHOP[ct.k];
  /* v545 收集進度：這間店收齊了 → 插一支德威陽款 3D 小旗（深藍旗面、金邊、金色 Logo） */
  if(ct.all&&ct.got===ct.all){const fg=new THREE.Group();fg.position.set(.3,.04,-.18);g.add(fg);add(new THREE.CylinderGeometry(.008,.01,.62,8),GOLD,0,.31,0,fg);add(new THREE.SphereGeometry(.018,10,8),GOLD,0,.63,0,fg);
   const ft=tex(160,110,(q,w,h)=>{q.fillStyle='#1A2A66';q.fillRect(0,0,w,h);q.lineWidth=8;q.strokeStyle='#E2B847';q.strokeRect(4,4,w-8,h-8);q.fillStyle='#F2D27A';q.font='900 30px WYRound';q.textAlign='center';q.textBaseline='middle';q.fillText('收齊',w/2,h/2+2)});
-  try{const im=new Image();im.onload=()=>{const c=ft.image,q=c.getContext('2d');q.fillStyle='#1A2A66';q.fillRect(8,8,c.width-16,c.height-16);q.drawImage(im,c.width/2-58,c.height/2-44,44,44);q.fillStyle='#F2D27A';q.font='900 28px WYRound';q.textAlign='left';q.textBaseline='middle';q.fillText('收齊',c.width/2-8,c.height/2+2);ft.needsUpdate=true};im.src='office-logo-transparent.png'}catch(e){}
+  try{const im=new Image();im.onload=()=>{const c=ft.image,q=c.getContext('2d');q.fillStyle='#1A2A66';q.fillRect(8,8,c.width-16,c.height-16);q.drawImage(im,c.width/2-58,c.height/2-44,44,44);q.fillStyle='#F2D27A';q.font='900 28px WYRound';q.textAlign='left';q.textBaseline='middle';q.fillText('收齊',c.width/2-8,c.height/2+2);ft.needsUpdate=true};im.src='office-logo-512.png'}catch(e){}
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(.22,.15),new THREE.MeshStandardMaterial({map:ft,side:THREE.DoubleSide,roughness:.6}));fl.position.set(.115,.52,0);fg.add(fl);g.userData.flag=fl}
  pads.push(g)});
 // v543 扭蛋寄放處：珍珠大扇貝，收起來的蛋放這裡（點它可以拿一顆出來帶去開）

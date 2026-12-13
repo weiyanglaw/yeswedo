@@ -2,7 +2,7 @@
 // 會整組一起動的東西（例如漂浮小島上的樹）也可以合：跟著那一組一起動。
 // 安全機制：合併後每張畫面都檢查，原本的物件只要自己被移動、隱藏、換材質或換形狀，那一批立刻拆回原狀（在畫之前拆，畫面不會錯）。
 import { InstancedMesh, Matrix4, Matrix3, Mesh, BufferGeometry, BufferAttribute, Vector3, Color, InstancedBufferAttribute, DataArrayTexture, DataTexture, ShaderChunk, PlaneGeometry, MeshBasicMaterial, RGBAFormat, FloatType, NearestFilter, Sphere, Box3, MeshDepthMaterial, RGBADepthPacking } from './wy-three-base.js?v=556';
-import { keyM, keyOk } from './wy-mg-slim.js?v=563';
+import { keyM, keyOk } from './wy-mg-slim.js?v=662';
 // 只差顏色的材質：共用一份白色的，顏色改由每一個東西自己帶（畫出來一樣）
 const KNC = new WeakMap(), WHITE = new Map();
 // 算「去掉顏色後」的材質代號：暫時把顏色改白、算完改回來（不複製材質，省記憶體）
@@ -152,7 +152,6 @@ export function build(sc) {
       let d = C2.get(key); if (!d) { d = { an: c.an, AA: c.AA, vc: true, uvb: true, lay: true, names: c.names, idx: c.idx, o: [], src: [] }; C2.set(key, d) }
       let li = d.src.indexOf(t.source); if (li < 0) { li = d.src.length; d.src.push(t.source) } x.lay = li; d.o.push(x);
     }
-    window.__wyDbg = { C: C.size, c1: [...C.values()].filter(c => c.o.length === 1).length, c1uv: [...C.values()].filter(c => c.o.length === 1 && c.uvb).length, C2: [...C2.values()].map(d => d.o.length) };
     for (const d of C2.values()) {
       if (d.o.length < 2 || d.src.length > 64) continue;
       if (window.__wyOneArr) { d.src = [d.src[0]]; d.o.forEach(x => { x.lay = 0 }) } /* 陳老闆 12-02：雲上大廈大樓共用一張窗戶圖，省記憶體 */
@@ -160,7 +159,7 @@ export function build(sc) {
     }
   }
   // 第五招：會動、形狀各不相同、但材質一樣的東西（例如每根粗細不同、各自搖晃的竹子）：黏成一塊，每個的位置每張畫面照原本更新
-  window.__wyMovDbg = { shadow: !!(window.__wyR && window.__wyR.shadowMap.enabled) };
+  
   if (!window.__wyNoMov) {
     const MV = new Map();
     const addPiece = (o, m, g, part) => {
@@ -181,8 +180,8 @@ export function build(sc) {
     }
     /* 多材質的東西：每一面都要能合，才把整個東西交出去 */
     { const ok = new Map(); for (const c of MV.values()) for (const pc of c.o) { if (!pc.part) continue; const v = ok.get(pc.o) || { n: 0, good: 0 }; v.n++; if (c.o.length <= 1000) v.good++; ok.set(pc.o, v) } for (const c of MV.values()) c.o = c.o.filter(pc => { if (!pc.part) return true; const v = ok.get(pc.o); return v.good === v.n && v.n === (Array.isArray(pc.o.__m) ? pc.o.__g.groups.length : 0) }) }
-    window.__wyMovDbg = { groups: MV.size, sizes: [...MV.values()].map(c => c.o.length).filter(v => v > 1).slice(0, 20), err: null };
-    for (const c of MV.values()) { if ((c.o.length < 2 && !(c.o.length === 1 && c.o[0].part)) || c.o.length > 1000) continue; try { movBatch(c, sc); n += c.o.length; gs++ } catch (e) { window.__wyMovDbg.err = String(e.stack || e).slice(0, 300); console.warn('mov', e) } }
+    
+    for (const c of MV.values()) { if ((c.o.length < 2 && !(c.o.length === 1 && c.o[0].part)) || c.o.length > 1000) continue; try { movBatch(c, sc); n += c.o.length; gs++ } catch (e) { console.warn('mov', e) } }
   }
   // 第三招：剩下同形狀的（兩個以上），也一次畫一批
   dynPass(cands(sc, true, true), 2);
@@ -363,4 +362,3 @@ export function check(sc) {
 }
 window.__wyInstG = () => G;
 export const info = () => ({ groups: G.length, n: G.reduce((a, x) => a + x.b.o.length, 0) });
-window.__wyWhy = o => { const m = o.__m, g = o.__g; const r = []; if (o.__inst) r.push('inst'); if (o.__noInst) r.push('noInst'); if (!m || Array.isArray(m)) r.push('mat?'); else { if (m.transparent) r.push('T'); const nc = noColor(m); r.push('nc:' + (nc ? nc.k.slice(0, 12) : 'null')); r.push('km:' + (keyM(m) || 'null').slice(0, 10)) } if (g) { r.push('dr:' + g.drawRange.start + '/' + g.drawRange.count); r.push('morph:' + Object.keys(g.morphAttributes).length); r.push('sk:' + shape(g).k) } r.push('layers:' + o.layers.mask); r.push('obr:' + Object.prototype.hasOwnProperty.call(o, 'onBeforeRender')); r.push('type:' + o.type); return r.join(' ') };

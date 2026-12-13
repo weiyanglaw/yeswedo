@@ -147,7 +147,7 @@ export function applyOfficeLux(ctx) {
       const NB = Math.round(w * 2.6); for (let k = 0; k < NB; k++) { const bx = x - w / 2 + .5 + k * (w - 1.0) / NB; if ((k + i * 3) % 7 === 3) { cyl(bx, y + .3, z, .14, .18, .55, gold, 14); sph(bx, y + .68, z, .14, gold) } else box(bx, y + .42, z - .05, .24, .7 + (k % 3) * .12, .55, BK[(k + i * 2) % BK.length]) } }
     // 金色皇冠飾頂＋中央徽章
     box(x, H + .12, z + .05, w + .3, .24, D + .3, gold); box(x, H + .32, z + .05, w - .4, .16, D + .1, navy);
-    const cr = add(new T.CylinderGeometry(.55, .55, .14, 40), gold, x, H + .85, z + .2); cr.rotation.x = Math.PI / 2; { const lt = new T.TextureLoader().load('office-logo-transparent.png'); lt.colorSpace = T.SRGBColorSpace; add(new T.CircleGeometry(.5, 40), new T.MeshBasicMaterial({ color: '#FFF8EC' }), x, H + .85, z + .28); add(new T.CircleGeometry(.47, 40), new T.MeshBasicMaterial({ map: lt, transparent: true }), x, H + .85, z + .29) } // 書櫃頂端圓徽放事務所 Logo const cr2 = add(new T.TorusGeometry(.62, .06, 8, 40), gold, x, H + .85, z + .2);
+    const cr = add(new T.CylinderGeometry(.55, .55, .14, 40), gold, x, H + .85, z + .2); cr.rotation.x = Math.PI / 2; { const lt = new T.TextureLoader().load('office-logo-1280.png'); lt.colorSpace = T.SRGBColorSpace; add(new T.CircleGeometry(.5, 40), new T.MeshBasicMaterial({ color: '#FFF8EC' }), x, H + .85, z + .28); add(new T.CircleGeometry(.47, 40), new T.MeshBasicMaterial({ map: lt, transparent: true }), x, H + .85, z + .29) } // 書櫃頂端圓徽放事務所 Logo const cr2 = add(new T.TorusGeometry(.62, .06, 8, 40), gold, x, H + .85, z + .2);
     for (let k = 0; k < 7; k++) { const a = Math.PI * (k / 6); sph(x + Math.cos(a) * .85, H + .5 + Math.sin(a) * .35, z + .2, .1, gold) }
   }
   // 主管區地毯（米白＋深藍邊＋金線）
@@ -227,7 +227,7 @@ export function applyOfficeLux(ctx) {
     for (const k of [-3, -2, -1, 1, 2, 3]) { const a = Math.PI / 2 + Math.PI * (k + 4) / 8; const px = x + Math.cos(Math.PI - (k + 4) / 8 * Math.PI) * (W / 2 - .28), pz = front + .2 - Math.sin((k + 4) / 8 * Math.PI) * (W / 2 - .28) * .22; box(px, .6, pz, .1, .95, .1, gold) }
     // 大 Logo 金徽
     const md = new T.Mesh(new T.CylinderGeometry(.55, .55, .1, 40), gold); md.rotation.x = Math.PI / 2; md.position.set(x, .62, front - .76); TARGET.add(md);
-    const lt = new T.TextureLoader().load('office-logo-transparent.png'); lt.colorSpace = T.SRGBColorSpace;
+    const lt = new T.TextureLoader().load('office-logo-1280.png'); lt.colorSpace = T.SRGBColorSpace;
     const lf = new T.Mesh(new T.CircleGeometry(.47, 40), new T.MeshBasicMaterial({ color: '#FFF8EC' })); lf.rotation.y = Math.PI; lf.position.set(x, .62, front - .82); TARGET.add(lf);
     const ll = new T.Mesh(new T.CircleGeometry(.44, 40), new T.MeshBasicMaterial({ map: lt, transparent: true })); ll.rotation.y = Math.PI; ll.position.set(x, .62, front - .83); TARGET.add(ll);
     const mr = new T.Mesh(new T.TorusGeometry(.6, .05, 8, 40), gold); mr.position.set(x, .62, front - .8); TARGET.add(mr);
@@ -245,7 +245,7 @@ export function applyOfficeLux(ctx) {
     // 一對金色檯燈（暖光燈罩）
     for (const dx of [-1, 1]) { const lx = x + dx * (W / 2 - 1.0), lz = z - .4; cyl(lx, 1.32, lz, .22, .26, .08, gold, 20); cyl(lx, 1.75, lz, .04, .04, .8, gold, 10); cyl(lx, 2.25, lz, .36, .22, .4, new T.MeshBasicMaterial({ color: '#FFE7B0' }), 24); add(new T.TorusGeometry(.36, .03, 6, 24), gold, lx, 2.05, lz).rotation.x = Math.PI / 2 }
     // 金色名牌（面向鏡頭）
-    const nc = document.createElement('canvas'); nc.width = 512; nc.height = 128; const ng = nc.getContext('2d'); ng.fillStyle = '#1F3263'; ng.fillRect(0, 0, 512, 128); ng.strokeStyle = '#F2C86A'; ng.lineWidth = 10; ng.strokeRect(6, 6, 500, 116); ng.fillStyle = '#F7D98C'; ng.font = '900 66px "Noto Sans TC",sans-serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.fillText('林柏均 律師', 256, 68);
+    const nc = document.createElement('canvas'); nc.width = 512; nc.height = 128; const ng = nc.getContext('2d'); ng.fillStyle = '#1F3263'; ng.fillRect(0, 0, 512, 128); ng.strokeStyle = '#F2C86A'; ng.lineWidth = 10; ng.strokeRect(6, 6, 500, 116); ng.fillStyle = '#F7D98C'; ng.font = '900 66px WYRound,"Noto Sans TC",sans-serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.fillText('林柏均 律師', 256, 68);
     const nt = new T.CanvasTexture(nc); nt.colorSpace = T.SRGBColorSpace; box(x + 1.0, 1.36, front + .55, 1.7, .4, .14, gold); const np = new T.Mesh(new T.PlaneGeometry(1.6, .4), new T.MeshBasicMaterial({ map: nt })); np.rotation.y = Math.PI; np.position.set(x + 1.0, 1.4, front + .47); np.rotation.x = 0; TARGET.add(np);
     // 皮革文件盒
     box(x + 2.6, 1.34, z + .2, .9, .12, .65, leatherR); box(x + 2.6, 1.41, z + .2, .92, .03, .67, gold);

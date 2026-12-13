@@ -3,6 +3,27 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // 左牆深藍金色層架＋金色茶罐、三門飲料冰箱、靠窗粉色沙發、兩組半圓卡座、按摩椅包廂、綠色沙發，
 // 左前方改成一組粉色半開放式沙發（使用者指定）。燈光穩定不閃。
 // 互動（咖啡、冰箱、零食、按摩椅、粉色／綠色沙發）照舊，名牌與點擊範圍跟著新位置移動。
+/* 12-10 A 陳老闆：大面積貼圖只存「最小一格」再重複鋪，像素逐點相同、記憶體更省。
+   先照圖片瘦身程式（wy-half）一模一樣的方法把原圖縮一半（它本來就會這樣縮），再在手機上逐點找出最小重複一格（每一點都要相同、全不透明才採用，否則維持原圖），
+   重複次數同步乘上同一倍數：顯示晶片選縮小版的方式、取樣位置都跟原圖一樣。小格不必再用省一半存法，顏色是 8 位元原色。 */
+const wyMinTile = (T, t, axis) => { try {
+  const src = t && t.image; if (!src || !src.getContext) return t;
+  let W = src.width, H = src.height, c = src;
+  if (Math.max(W, H) >= 512) { const nw = Math.max(1, Math.round(W / 2)), nh = Math.max(1, Math.round(H / 2)); const h = document.createElement('canvas'); h.width = nw; h.height = nh; const g = h.getContext('2d'); g.clearRect(0, 0, nw, nh); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, nw, nh); c = h; W = nw; H = nh }
+  const d = c.getContext('2d').getImageData(0, 0, W, H).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] !== 255) return t;
+  const eq = (a, b) => d[a] === d[b] && d[a + 1] === d[b + 1] && d[a + 2] === d[b + 2];
+  let pw = W, ph = H;
+  if (axis === 'y') { let ok = true; for (let y = 1; y < H && ok; y++) for (let x = 0; x < W; x++) if (!eq((y * W + x) * 4, x * 4)) { ok = false; break } if (ok) ph = 1 }
+  else { for (const p of [1, 2, 4, 8, 16, 32, 64, 128, 256]) { if (p >= W || W % p) continue; let ok = true; for (let y = 0; y < H && ok; y++) for (let x = p; x < W; x++) if (!eq((y * W + x) * 4, (y * W + x % p) * 4)) { ok = false; break } if (ok) { pw = p; break } } }
+  if (pw === W && ph === H) return t;
+  const tc = document.createElement('canvas'); tc.width = pw; tc.height = ph; const id = tc.getContext('2d').createImageData(pw, ph);
+  for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const a = (y * pw + x) * 4, b = (y * W + x) * 4; id.data[a] = d[b]; id.data[a + 1] = d[b + 1]; id.data[a + 2] = d[b + 2]; id.data[a + 3] = 255 }
+  tc.getContext('2d').putImageData(id, 0, 0);
+  const n = new T.CanvasTexture(tc); n.colorSpace = t.colorSpace; n.anisotropy = t.anisotropy; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.magFilter = t.magFilter; n.minFilter = t.minFilter;
+  const mx = W / pw, my = H / ph; if (mx > 1) n.wrapS = T.RepeatWrapping; if (my > 1) n.wrapT = T.RepeatWrapping;
+  n.repeat.set(t.repeat.x * mx, t.repeat.y * my); n.offset.set(t.offset.x * mx, t.offset.y * my); n.userData.wyTileMul = [mx, my]; window.__wyMinTile = (window.__wyMinTile || 0) + 1;
+  t.dispose(); return n } catch (e) { return t } };
 export function applyLoungeLux(ctx) {
   const { THREE: T, root, X0, targets } = ctx;
   // ---------- 1) 隱藏舊家具（保留牆、窗、出口、名牌、點擊框、燈光）----------
@@ -247,7 +268,7 @@ export function applyLoungeLux(ctx) {
   root.traverse(o => { const k = o.userData && o.userData.wy337; if (!k || !NEW[k] || !o.isMesh) return; if (o.geometry.type === 'PlaneGeometry') { o.position.set(X0 + NEW[k][0], NEW[k][1], NEW[k][2]) } else if (o.material && o.material.visible === false) { o.position.set(X0 + NEW[k][0], 1.25, NEW[k][2]) } });
   // 牆面（使用者參考圖）：淺橡木直條板＋細金線、米色大理石窄板、霧藍素面板、霧藍大理石重點牆（金條分隔）、金色踢腳＋牆頂暖光
   { const room0 = ctx.room || root.parent;
-    const oakTex = tex(256, 512, (g, W2, H2) => { g.fillStyle = '#C9965E'; g.fillRect(0, 0, W2, H2); for (let x = 0; x < W2; x += 2) { g.fillStyle = `rgba(${130 + rr() * 40},${85 + rr() * 25},${40 + rr() * 15},${.1 + rr() * .18})`; g.fillRect(x, 0, 1 + rr() * 2, H2) } for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(110,70,35,.35)'; g.fillRect(k * W2 / 4, 0, 3, H2) } });
+    const oakTex = wyMinTile(T, tex(256, 512, (g, W2, H2) => { g.fillStyle = '#C9965E'; g.fillRect(0, 0, W2, H2); for (let x = 0; x < W2; x += 2) { g.fillStyle = `rgba(${130 + rr() * 40},${85 + rr() * 25},${40 + rr() * 15},${.1 + rr() * .18})`; g.fillRect(x, 0, 1 + rr() * 2, H2) } for (let k = 0; k < 4; k++) { g.fillStyle = 'rgba(110,70,35,.35)'; g.fillRect(k * W2 / 4, 0, 3, H2) } }), 'y') /* 12-10 A：每一列相同 → 只存一列 */;
     const mTex = (base, vein, hl) => tex(512, 768, (g, W2, H2) => { g.fillStyle = base; g.fillRect(0, 0, W2, H2); for (let i = 0; i < 20; i++) { const x = rr() * W2, y = rr() * H2, r = 80 + rr() * 160, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, hl); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2) }
       g.lineCap = 'round'; for (let k = 0; k < 5; k++) { let x = rr() * W2, y = H2, a = -Math.PI / 2 - .75 + rr() * .3; const pts = [[x, y]]; for (let j = 0; j < 60; j++) { a += (rr() - .5) * .22; x += Math.cos(a) * 16; y += Math.sin(a) * 16; pts.push([x, y]) } for (const [lw, al] of [[10, .12], [2.2, .8]]) { g.strokeStyle = vein.replace('A', al); g.lineWidth = lw; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke() } } });
     const oakM = M('#FFFFFF', { map: oakTex, roughness: .5 }), blueM = M('#7F9CB8', { roughness: .45 }), blueMarble = M('#FFFFFF', { map: mTex('#9DB6CC', 'rgba(244,248,252,A)', 'rgba(200,218,232,.4)'), roughness: .22 }), beigeMarble = M('#FFFFFF', { map: mTex('#E6D3C2', 'rgba(255,250,244,A)', 'rgba(245,232,220,.4)'), roughness: .25 }), coveM = new T.MeshBasicMaterial({ color: '#FFE3A6' });

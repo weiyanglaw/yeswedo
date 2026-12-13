@@ -177,7 +177,7 @@ const REC = [
  let ZONE="kitchen",SET=REC;
 
  function css(){return '<style>'+
-  '#wyFamPlay{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:95dvh;overflow:auto;background:#FBF3F5;border:3px solid #D9A0AE;border-radius:18px;box-shadow:0 14px 44px #0007;color:#3A2229;font-size:15.5px;line-height:1.5;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
+  '#wyFamPlay{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:95dvh;overflow:auto;background:#FBF3F5;border:3px solid #D9A0AE;border-radius:18px;box-shadow:0 14px 44px #0007;color:#3A2229;font-size:15.5px;line-height:1.5;display:none;font-family:WYRound,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
   '#wyFamPlay *{box-sizing:border-box}'+
   '#wyFamPlay .md-brand{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#FFFBFC;border-bottom:1px solid #EBC9D1}'+
   '#wyFamPlay .md-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #D9A0AE;border-radius:9px}'+
@@ -240,7 +240,7 @@ const REC = [
  }
  function build(){
   box=document.createElement('div');box.id='wyFamPlay';
-  box.innerHTML=css().replace('</style>',EXTRA+'</style>')+'<div class="md-brand"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="md-x" data-close="1" aria-label="關閉">×</button></div>'+
+  box.innerHTML=css().replace('</style>',EXTRA+'</style>')+'<div class="md-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="md-x" data-close="1" aria-label="關閉">×</button></div>'+
    '<div class="md-title"><h1>柴米油鹽有法度</h1><p>家庭島｜婚姻裡的每一筆帳，都可能被拿出來算</p></div>'+
    '<div class="md-body" id="mrView" style="border-radius:12px;margin-top:8px"></div>'+
    '<div class="md-foot"><button id="mrPrev">看其他選擇</button><button id="mrNext" class="go"></button></div>'+

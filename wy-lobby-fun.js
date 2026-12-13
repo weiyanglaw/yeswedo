@@ -118,14 +118,14 @@ function pick(n,last){if(n<2)return 0;let i;do{i=Math.floor(Math.random()*n)}whi
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 
 const CSS=`
-#wyLF{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;padding:12px;background:#0b1f2fcc;font-family:system-ui,'Noto Sans TC',sans-serif}
+#wyLF{position:fixed;inset:0;z-index:130;display:none;align-items:center;justify-content:center;padding:12px;background:#0b1f2fcc;font-family:WYRound,system-ui,'Noto Sans TC',sans-serif}
 #wyLF .lf-card{width:min(94vw,420px);max-height:90dvh;overflow:auto;background:#fff;border:2px solid #d3aa67;border-radius:18px;box-shadow:0 18px 55px #0008;box-sizing:border-box}
 #wyLF .lf-brand{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff;border-bottom:1px solid #ecd3a8;position:sticky;top:0;z-index:2}
 #wyLF .lf-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #d3aa67;border-radius:9px}
 #wyLF .lf-brand div{flex:1}#wyLF .lf-brand b{display:block;font-size:15px;color:#1F2E5C}#wyLF .lf-brand small{display:block;font-size:10.5px;color:#a07d45}
 #wyLF .lf-x{border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:36px;height:36px;border-radius:10px;font-weight:700}
 #wyLF .lf-body{padding:12px 14px 14px}
-#wyLF h3{margin:2px 0 8px;font:800 20px 'Noto Serif TC','Songti TC','PMingLiU',serif;color:#3E5FAE;text-align:center}
+#wyLF h3{margin:2px 0 8px;font:800 20px WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;color:#3E5FAE;text-align:center}
 #wyLF .lf-stage{position:relative;height:236px;display:flex;align-items:center;justify-content:center}
 #wyLF .lf-stage svg{width:200px;height:236px}
 #wyLF .lf-stage svg *{transform-box:fill-box}
@@ -156,7 +156,7 @@ const CSS=`
 #wyLF .lf-res{opacity:0;transform:translateY(8px);transition:all .45s ease 2.3s}
 #wyLF.lf-go .lf-res,#wyLF.lf-np .lf-res{opacity:1;transform:none}
 #wyLF.lf-np .lf-res{transition-delay:.3s}
-#wyLF .lf-name{text-align:center;font:800 17px 'Noto Serif TC',serif;color:#b0832f;margin:0 0 6px}
+#wyLF .lf-name{text-align:center;font:800 17px WYRound,'Noto Serif TC',serif;color:#b0832f;margin:0 0 6px}
 #wyLF .lf-luck{background:#e8f6ef;border:1.5px solid #8fcdb0;border-radius:12px;padding:10px 12px;margin:6px 0;text-align:center}
 #wyLF .lf-luck b{display:block;font-size:12px;color:#5277CC;letter-spacing:.15em;margin-bottom:2px}
 #wyLF .lf-luck span{font-size:17px;font-weight:800;color:#17402f;line-height:1.55}
@@ -171,19 +171,19 @@ const CSS=`
 #wyLF .np{background:#fff;border:1.5px solid #cfe3d9;border-radius:6px;box-shadow:0 6px 18px #3E5FAE26;transform-origin:50% 0;animation:npOpen .6s cubic-bezier(.3,1.25,.5,1)}
 @keyframes npOpen{0%{transform:perspective(600px) rotateX(-88deg);opacity:.3}100%{transform:none;opacity:1}}
 #wyLF .np-head{background:#5277CC;color:#f3d48c;text-align:center;padding:9px 6px 7px;border-radius:5px 5px 0 0}
-#wyLF .np-head b{display:block;font:900 30px 'Noto Serif TC','Songti TC','PMingLiU',serif;letter-spacing:.18em}
+#wyLF .np-head b{display:block;font:900 30px WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;letter-spacing:.18em}
 #wyLF .np-head small{display:block;font-size:10px;letter-spacing:.3em;color:#e8cf95}
 #wyLF .np-date{display:flex;justify-content:space-between;font-size:11.5px;color:#3E5FAE;font-weight:700;padding:5px 9px;border-bottom:2px solid #5277CC}
 #wyLF .np-main{padding:10px 11px 12px}
 #wyLF .np-tag{display:inline-block;background:#e0503f;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;margin-bottom:5px}
-#wyLF .np-h{font:900 22px/1.4 'Noto Serif TC','Songti TC','PMingLiU',serif;color:#14201b;margin:0 0 8px}
+#wyLF .np-h{font:900 22px/1.4 WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;color:#14201b;margin:0 0 8px}
 #wyLF .np-cols{display:flex;gap:10px;align-items:flex-start}
-#wyLF .np-pic{flex:none;width:86px;height:70px;border-radius:5px;background:linear-gradient(160deg,#bfe9d6,#7ccbaa);display:flex;align-items:center;justify-content:center;font:900 26px 'Noto Serif TC',serif;color:#fff;text-shadow:0 2px 0 #5277CC66}
+#wyLF .np-pic{flex:none;width:86px;height:70px;border-radius:5px;background:linear-gradient(160deg,#bfe9d6,#7ccbaa);display:flex;align-items:center;justify-content:center;font:900 26px WYRound,'Noto Serif TC',serif;color:#fff;text-shadow:0 2px 0 #5277CC66}
 #wyLF .np-s{font-size:14px;line-height:1.65;color:#2d3b36;margin:0}
 #wyLF .np-s b{color:#5277CC}
 #wyLF .np-sub{font-size:14.5px;font-weight:700;color:#3E5FAE;line-height:1.6;margin:0 0 8px;padding-left:9px;border-left:4px solid #c6a25d}
-#wyLF .np-motto{margin-top:10px;padding:9px 10px;border:1.5px dashed #8fcdb0;border-radius:8px;background:#f2faf6;font:700 15px/1.6 'Noto Serif TC','Songti TC',serif;color:#17402f}
-#wyLF .np-motto b{display:block;font:800 12px system-ui,'Noto Sans TC',sans-serif;color:#5277CC;letter-spacing:.15em;margin-bottom:2px}
+#wyLF .np-motto{margin-top:10px;padding:9px 10px;border:1.5px dashed #8fcdb0;border-radius:8px;background:#f2faf6;font:700 15px/1.6 WYRound,'Noto Serif TC','Songti TC',serif;color:#17402f}
+#wyLF .np-motto b{display:block;font:800 12px WYRound,system-ui,'Noto Sans TC',sans-serif;color:#5277CC;letter-spacing:.15em;margin-bottom:2px}
 `;
 
 function svgLatte(key){
@@ -231,7 +231,7 @@ function ensure(){
   if(b.dataset.lf==='latte')openLatte();if(b.dataset.lf==='paper')openPaper();});
 }
 function shell(title,inner,again,againLabel){
- return `<div class="lf-card"><div class="lf-brand"><img alt="德威陽國際法律事務所" src="${LOGO}"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="lf-x" data-lf="close" aria-label="關閉">×</button></div><div class="lf-body"><h3>${title}</h3>${inner}<div class="lf-row"><button class="lf-a" data-lf="${again}">${againLabel}</button><button class="lf-b" data-lf="close">返回迎賓大廳</button></div></div></div>`;
+ return `<div class="lf-card"><div class="lf-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="lf-x" data-lf="close" aria-label="關閉">×</button></div><div class="lf-body"><h3>${title}</h3>${inner}<div class="lf-row"><button class="lf-a" data-lf="${again}">${againLabel}</button><button class="lf-b" data-lf="close">返回迎賓大廳</button></div></div></div>`;
 }
 export function openLatte(){
  ensure();const fest=festToday();lastL=pick(LATTE.length,lastL);const p=LATTE[lastL];
@@ -256,13 +256,13 @@ export function openPaper(){
  /* v515：日報一天一期，從網站上線日（2026/11/24）算第 1 期 */const issue=Math.max(1,Math.floor((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(2026,10,24))/864e5)+1);
  box.className='lf-np';
  box.innerHTML=shell('今日頭條有法度',
-  `<div class="np"><div class="np-head wyl-keep" style="display:flex;align-items:center;justify-content:center;gap:10px"><img src="${LOGO}" alt="" style="width:54px;height:54px;object-fit:contain;filter:brightness(1.5) saturate(.7);flex:none"><div style="text-align:center"><b>有法度日報</b><small>YES, WE DO! DAILY</small><small style="display:block;margin-top:3px;letter-spacing:1px;opacity:.95">德威陽國際法律事務所　出版</small></div></div>
+  `<div class="np"><div class="np-head wyl-keep" style="display:flex;align-items:center;justify-content:center;gap:10px"><img src="./office-logo-256.png" alt="" style="width:54px;height:54px;object-fit:contain;filter:brightness(1.5) saturate(.7);flex:none"><div style="text-align:center"><b>有法度日報</b><small>YES, WE DO! DAILY</small><small style="display:block;margin-top:3px;letter-spacing:1px;opacity:.95">德威陽國際法律事務所　出版</small></div></div>
   <div class="np-date"><span>${date}</span><span>第 ${issue} 期｜非賣品</span></div>
   <div class="np-main"><span class="np-tag">${tag}</span><p class="np-h">${esc(d[0])}</p>
   <p class="np-sub">${esc(d[3])}</p>
   <p class="np-s"><b>記者觀察：</b>${esc(d[1])}</p>
   <div class="np-motto"><b>編輯台小語</b>${esc(MOTTO[lastM])}</div></div>
-  <div style="margin-top:8px;padding-top:6px;border-top:1.5px solid #2E6B4F;display:flex;justify-content:space-between;gap:6px;font:700 11px/1.4 sans-serif;color:#2E6B4F;flex-wrap:wrap"><span>發行｜德威陽國際法律事務所</span><span>LINE @wylaw</span></div></div>
+  <div style="margin-top:8px;padding-top:6px;border-top:1.5px solid #2E6B4F;display:flex;justify-content:space-between;gap:6px;font:700 11px/1.4 WYRound,sans-serif;color:#2E6B4F;flex-wrap:wrap"><span>發行｜德威陽國際法律事務所</span><span>LINE @wylaw</span></div></div>
   <div class="lf-res"><div class="lf-wy"><b>德威陽怎麼幫您？</b>${esc(d[2])}</div></div>`,'paper','翻下一版');
  box.style.display='flex';
 }

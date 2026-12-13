@@ -1,8 +1,8 @@
 // v530 德威陽日報里程碑、節日賀卡（照 11-26 定稿版 share2.html 畫法，背景用德威陽島版）
 
-const C=document.createElement('canvas');C.width=1;C.height=1;const g=C.getContext('2d'),W=1080,H=1350;
+const C=document.createElement('canvas');C.width=1;C.height=1;const g=C.getContext('2d',{willReadFrequently:true})/* 12-10 B：顆粒效果會分段讀回很多次，標明常讀回（瀏覽器不再警告、讀回不用等顯示晶片） */,W=1080,H=1350;
 const IM={};const load=(k,s)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=s});
-const SERIF='"Noto Serif CJK TC",WYMing,"Songti TC",serif',SANS='"Noto Sans CJK TC",WYRound,"PingFang TC",sans-serif';
+const SERIF='WYRound,"Noto Serif CJK TC",WYMing,"Songti TC",serif',SANS='WYRound,"Noto Sans CJK TC",WYRound,"PingFang TC",sans-serif';
 const NAVY='#1A2750';
 let seed=7;const R=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const rr=(x,y,w,h,r,c=g)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
@@ -14,7 +14,7 @@ let MASK;function mkMask(){const c=document.createElement('canvas');c.width=IM.l
 /* v564 節日記憶體：同一張圖裡同一個顏色的 Logo 只做一次（原本每畫一個小 Logo 就新開一張大畫布，賀卡一張就開上百張），畫完這張圖就放掉；畫出來完全一樣 */let TC=null;function tint(fill){const k=typeof fill==='function'?'f:'+fill.toString():'c:'+fill;if(!TC){TC=new Map();setTimeout(()=>{TC=null},0)}const h=TC.get(k);if(h)return h;const c=tint0(fill);TC.set(k,c);return c}
 function tint0(fill){const c=document.createElement('canvas');c.width=MASK.width;c.height=MASK.height;const x=c.getContext('2d');x.drawImage(MASK,0,0);x.globalCompositeOperation='source-in';x.fillStyle=typeof fill==='function'?fill(x,c.width,c.height):fill;x.fillRect(0,0,c.width,c.height);return c}
 function foilLogo(x,y,w,dep=2,col){const h=w*MASK.height/MASK.width;const gl=col?tint(col):tint((c,ww,hh)=>foil(c,0,0,ww,hh));g.save();g.globalAlpha=.45;g.drawImage(tint('#000'),x+dep*.6,y+dep,w,h);g.globalAlpha=.5;g.drawImage(tint('#FFF'),x-dep*.4,y-dep*.5,w,h);g.globalAlpha=1;g.drawImage(gl,x,y,w,h);g.restore();return h}
-function grain(amt=12){if(BRAND===1)return;const d=g.getImageData(0,0,W,H),a=d.data;for(let i=0;i<a.length;i+=4){const n=(R()-.5)*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}g.putImageData(d,0,0)}
+/* m2 12-10 省記憶體：顆粒分段處理（每段 ≤64KB、同樣由上而下、亂數順序不變），不再一次拿整張 5.6MB 像素；結果逐點相同 */function grain(amt=12){if(BRAND===1)return;const rows=Math.max(1,Math.floor(16384/W));for(let y=0;y<H;y+=rows){const sh=Math.min(rows,H-y);const d=g.getImageData(0,y,W,sh),a=d.data;for(let i=0;i<a.length;i+=4){const n=(R()-.5)*amt;a[i]+=n;a[i+1]+=n;a[i+2]+=n}g.putImageData(d,0,y)}}
 function fibers(x,y,w,h,n,col){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.strokeStyle=col;g.lineWidth=.8;for(let k=0;k<n;k++){const px=x+R()*w,py=y+R()*h,a=R()*6.3,l=6+R()*18;g.globalAlpha=.05+R()*.08;g.beginPath();g.moveTo(px,py);g.quadraticCurveTo(px+Math.cos(a+.6)*l*.6,py+Math.sin(a+.6)*l*.6,px+Math.cos(a)*l,py+Math.sin(a)*l);g.stroke()}g.restore()}
 function marble(){if(BRAND)return;g.fillStyle='#ECE9E4';g.fillRect(0,0,W,H);const gr=g.createRadialGradient(W*.4,H*.3,100,W/2,H/2,H*.8);gr.addColorStop(0,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(150,145,140,.25)');g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.save();g.filter='blur(1.4px)';for(let k=0;k<16;k++){let x=R()*W-200,y=R()*H;g.strokeStyle=k%4?'rgba(120,118,125,.16)':'rgba(170,140,90,.22)';g.lineWidth=.8+R()*2.6;g.beginPath();g.moveTo(x,y);for(let s=0;s<9;s++){x+=60+R()*110;y+=(R()-.45)*120;g.lineTo(x,y)}g.stroke()}g.filter='none';g.restore()}
@@ -32,7 +32,7 @@ function contain(img,x,y,w,h){const s=Math.min(w/img.width,h/img.height);g.drawI
 function cover(img,x,y,w,h,filter){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();if(filter)g.filter=filter;const s=Math.max(w/img.width,h/img.height);g.drawImage(img,x+(w-img.width*s)/2,y+(h-img.height*s)/2,img.width*s,img.height*s);g.restore()}
 function wrap(t,x,y,w,lh,font,col,max=99){g.font=font;g.fillStyle=col;g.textAlign='left';const L=[];let line='';for(const ch of t){if(g.measureText(line+ch).width>w&&!'，。、」』）：；！？'.includes(ch)){L.push(line);line=ch}else line+=ch}if(line)L.push(line);if(L.length>1&&L[L.length-1].length<=2){const p=L[L.length-2];L[L.length-1]=p.slice(-2)+L[L.length-1];L[L.length-2]=p.slice(0,-2)}L.slice(0,max).forEach((l,i)=>{if(i<L.length-1&&l.length>4){const gap=(w-g.measureText(l).width)/(l.length-1);let xx=x;for(const ch of l){g.fillText(ch,xx,y+i*lh);xx+=g.measureText(ch).width+gap}}else g.fillText(l,x,y+i*lh)});return L.length}
 function deckle(x,y,w,h,j=4){g.beginPath();const P=[];for(let t=0;t<=w;t+=7)P.push([x+t,y+(R()-.5)*j]);for(let t=0;t<=h;t+=7)P.push([x+w+(R()-.5)*j,y+t]);for(let t=w;t>=0;t-=7)P.push([x+t,y+h+(R()-.5)*j]);for(let t=h;t>=0;t-=7)P.push([x+(R()-.5)*j,y+t]);P.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath()}
-function footer(y,dark){if(BRAND)return;const c=dark?'#E9D9A8':'#5A4A2A';g.save();g.globalAlpha=.9;foilLogo(W/2-150,y-28,46,1.5);T('德威陽・有法度',W/2-92,y+4,'900 30px '+SERIF,c);T('weiyanglaw.github.io/yeswedo',W/2-92,y+34,'600 20px '+SANS,dark?'#B9B2A0':'#7A6A4A');g.restore()}
+function footer(y,dark){if(BRAND)return;const c=dark?'#E9D9A8':'#5A4A2A';g.save();g.globalAlpha=.9;foilLogo(W/2-150,y-28,46,1.5);T('德威陽・有法度',W/2-92,y+4,'900 30px '+SERIF,c);T('yeswedo.weiandyang.com',W/2-92,y+34,'600 20px '+SANS,dark?'#B9B2A0':'#7A6A4A');g.restore()}
 
 let BRAND=0,IDS='v4',QV=0;
 function cloudShape(x,y,s){g.save();g.translate(x,y);g.scale(s,s);const P=[[0,0,60],[55,-25,70],[120,-5,58],[165,15,42],[-50,15,42],[40,25,55],[100,28,50]];shadowed(()=>{g.beginPath();P.forEach(([a,b,r])=>{g.moveTo(a+r,b);g.arc(a,b,r,0,7)});const cg=g.createLinearGradient(0,-95,0,80);cg.addColorStop(0,'#FFFFFF');cg.addColorStop(.6,'#F2F5FC');cg.addColorStop(1,'#C9D3EA');g.fillStyle=cg;g.fill()},30,14,.35);g.restore()}
@@ -50,7 +50,7 @@ function brandBg(){const sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#
  hydrangea(110,H-150,1.05,0);hydrangea(W-110,H-150,1.05,1)}
 function brandFooter(){const y=H-58;const w=470;const x=W/2-w/2+40;shadowed(()=>{rr(x,y-36,w,72,36);g.fillStyle='#1A2750';g.fill()},14,6,.45);g.strokeStyle=foil(g,x,y-36,x+w,y+36);g.lineWidth=4;rr(x,y-36,w,72,36);g.stroke();
  const lx=x-6,ly=y;shadowed(()=>{g.beginPath();g.arc(lx,ly,50,0,7);g.fillStyle='#FFFFFF';g.fill()},10,4,.4);g.strokeStyle=foil(g,lx-50,ly-50,lx+50,ly+50);g.lineWidth=7;g.beginPath();g.arc(lx,ly,47,0,7);g.stroke();foilLogo(lx-30,ly-37,60,1);
- foilText('德威陽・有法度',x+64,y+2,'900 32px '+SERIF,'left',1);T('weiyanglaw.github.io/yeswedo',x+66,y+26,'600 17px '+SANS,'#C9D4EA')}
+ foilText('德威陽・有法度',x+64,y+2,'900 32px '+SERIF,'left',1);T('yeswedo.weiandyang.com',x+66,y+26,'600 17px '+SANS,'#C9D4EA')}
 let today='',NM='小明',GZ='丁未',NW={};
 const D={plaque(){contain(IM.plaque,-110,40,W+220,W+220)},
 _arch(ax,ay,aw,ah){const ar=aw/2;g.beginPath();g.moveTo(ax,ay+ah);g.lineTo(ax,ay+ar);g.arc(ax+ar,ay+ar,ar,Math.PI,0);g.lineTo(ax+aw,ay+ah);g.closePath()},
@@ -128,7 +128,7 @@ idE(){seed=6;const cw=940,ch=592;g.save();g.translate(W/2,700);g.transform(1,-.0
  [[ax+40,ay+110,.32],[ax+190,ay+80,.28]].forEach(([x,y,s2])=>{g.save();g.translate(x,y);g.scale(s2,s2);g.fillStyle='#FFF';[[0,0,60],[55,-25,70],[120,-5,58],[-50,15,42]].forEach(([a,b,r2])=>{g.beginPath();g.arc(a,b,r2,0,7);g.fill()});g.restore()});
  ['#F6C6D6','#D9C8F0','#C8EEDC','#FFF0C0'].forEach((c,k)=>{g.fillStyle=c;g.beginPath();g.ellipse(ax+ar,ay+ah+40,190,110,0,Math.PI+k*Math.PI/4,Math.PI+(k+1)*Math.PI/4);g.lineTo(ax+ar,ay+ah+40);g.fill()});
  contain(IM.p_boy,ax-20,ay+100,aw+40,ah-90);g.restore();g.strokeStyle=foil(g,ax,ay,ax+aw,ay+ah);g.lineWidth=7;g.beginPath();g.moveTo(ax,ay+ah);g.lineTo(ax,ay+ar);g.arc(ax+ar,ay+ar,ar,Math.PI,0);g.lineTo(ax+aw,ay+ah);g.closePath();g.stroke();
- T('WY-000127',ax+ar,ay+ah+52,'700 22px "Noto Sans Mono CJK TC",monospace',NAVY,'center');
+ T('WY-000127',ax+ar,ay+ah+52,'700 22px WYRound,"Noto Sans Mono CJK TC",monospace',NAVY,'center');
  // game-UI header: logo disc + navy pill
  const lx=376,ly=96;const pw2=440;shadowed(()=>{rr(lx,ly-42,pw2,84,42);g.fillStyle=NAVY;g.fill()},14,6,.4);g.strokeStyle=foil(g,lx,ly-42,lx+pw2,ly+42);g.lineWidth=4;rr(lx,ly-42,pw2,84,42);g.stroke();foilText('德威陽島　島民證',lx+80,ly+10,'900 40px '+SERIF,'left',1.2);T('WEI & YANG ISLAND RESIDENT CARD',lx+82,ly+32,'700 13px '+SERIF,'#C9D4EA');
  shadowed(()=>{g.beginPath();g.arc(lx+6,ly,56,0,7);g.fillStyle='#FFF';g.fill()},12,4,.35);g.strokeStyle=foil(g,lx-50,ly-56,lx+62,ly+56);g.lineWidth=9;g.beginPath();g.arc(lx+6,ly,52,0,7);g.stroke();foilLogo(lx-28,ly-42,68,1.2);
@@ -183,9 +183,9 @@ idC(){seed=5;const cw=920,ch=580;g.save();g.translate(W/2,560);g.rotate(-.05);g.
  const mx=cw-190,my=318,mr=128;shadowed(()=>{g.beginPath();g.arc(mx,my,mr+10,0,7);g.fillStyle=foil(g,mx-mr,my-mr,mx+mr,my+mr);g.fill()},20,8,.5);g.save();g.beginPath();g.arc(mx,my,mr,0,7);const pg=g.createLinearGradient(0,my-mr,0,my+mr);pg.addColorStop(0,'#2E4F86');pg.addColorStop(1,'#16305C');g.fillStyle=pg;g.fill();g.clip();for(let k=0;k<30;k++){g.fillStyle=`rgba(255,236,180,${.3+R()*.6})`;g.beginPath();g.arc(mx-mr+R()*mr*2,my-mr+R()*mr,R()*1.6+.5,0,7);g.fill()}contain(IM.p_boy,mx-mr,my-mr+20,mr*2,mr*2);g.restore();g.strokeStyle='rgba(255,245,210,.8)';g.lineWidth=2;g.beginPath();g.arc(mx,my,mr+4,0,7);g.stroke();
  // emboss number + name
  const embS=(t,x,y,font)=>{g.font=font;g.textAlign='left';g.fillStyle='rgba(0,0,0,.6)';g.fillText(t,x+2,y+3);g.fillStyle='rgba(255,255,255,.35)';g.fillText(t,x-1,y-1);g.fillStyle=foil(g,x,y-40,x+400,y);g.fillText(t,x,y)};
- embS('WY  0000  0127',48,236,'700 46px "Noto Sans Mono CJK TC",monospace');
+ embS('WY  0000  0127',48,236,'700 46px WYRound,"Noto Sans Mono CJK TC",monospace');
  T('島民姓名',50,300,'700 18px '+SANS,'#9AA8C8');embS('小　明',48,352,'900 50px '+SERIF);
- T('入島',330,300,'700 18px '+SANS,'#9AA8C8');embS('11 / 26',330,346,'700 36px "Noto Sans Mono CJK TC",monospace');
+ T('入島',330,300,'700 18px '+SANS,'#9AA8C8');embS('11 / 26',330,346,'700 36px WYRound,"Noto Sans Mono CJK TC",monospace');
  const tx=48,ty=418;g.font='900 30px '+SERIF;const tw=g.measureText('六島走透透').width+52;rr(tx,ty-38,tw,52,26);g.strokeStyle=foil(g,tx,ty-38,tx+tw,ty+14);g.lineWidth=2.5;g.stroke();foilText('六島走透透',tx+26,ty-1,'900 30px '+SERIF,'left',1);
  for(let k=0;k<6;k++)D._badge(70+k*64,ch-74,27,k,false);
  holo(cw-74,ch-70,40);
@@ -199,7 +199,7 @@ passport(){seed=8;const pw=440,ph=620,x0=W/2-pw,y0=250;
  const F=[['姓名 Name','小明'],['編號 No.','WY-000127'],['入島 Date','2026.11.26'],['稱號 Title','六島走透透']];F.forEach(([a,b],i)=>{T(a,lx+190,ph2+24+i*54,'700 14px '+SANS,'#8A6A2A');T(b,lx+190,ph2+50+i*54,'900 '+(i===0?30:22)+'px '+SERIF,NAVY)});
  inkStamp(lx+300,ph2+250,52,[['入島',.32,-.02],['許可',.32,.32]],'#C8282E',-.25,'德威陽島島務所');
  T('簽名',lx,ph2+300,'700 14px '+SANS,'#8A6A2A');g.save();g.translate(lx+50,ph2+302);g.transform(1,0,-.28,1,0,0);T('小明',0,0,'500 32px '+SERIF,'#1F2E6A');g.restore();
- g.fillStyle='rgba(26,39,80,.55)';g.font='500 15px "Noto Sans Mono CJK TC",monospace';g.textAlign='left';g.fillText('P<WYI<<XIAOMING<<<<<<<<<<<<<<<<',lx,y0+ph-56);g.fillText('WY0001276<<YESWEDO<<20261126<<<',lx,y0+ph-32);
+ g.fillStyle='rgba(26,39,80,.55)';g.font='500 15px WYRound,"Noto Sans Mono CJK TC",monospace';g.textAlign='left';g.fillText('P<WYI<<XIAOMING<<<<<<<<<<<<<<<<',lx,y0+ph-56);g.fillText('WY0001276<<YESWEDO<<20261126<<<',lx,y0+ph-32);
  // right: visa stamps
  const rx=x0+pw+24;T('入島紀錄 VISAS',rx+6,y0+56,'900 24px '+SERIF,NAVY);g.fillStyle=foil(g,rx,y0+70,rx+380,y0+72);g.fillRect(rx+6,y0+68,380,2);
  const st=[[rx+100,y0+160,-.2],[rx+290,y0+170,.15],[rx+110,y0+320,.12],[rx+290,y0+330,-.18],[rx+100,y0+480,-.08],[rx+290,y0+490,.22]];D._isl.forEach(([n,c],i)=>{const [x,y,r]=st[i];inkStamp(x,y,70,[[n+'島',.3,.02],['11.26',.2,.34]],c,r,'德威陽島入島許可');});
@@ -274,7 +274,7 @@ cny2(){seed=33;marble();const cw=840,ch=1150,ox=(W-cw)/2,oy=90;
  D._couplet(ox+62,oy+330,'法度保平安');D._couplet(ox+cw-136,oy+330,'家和萬事興');D._ingot(cx-215,oy+830,1);D._ingot(cx+215,oy+830,1);D._xiangyun(ox+200,oy+305,.55,false);D._xiangyun(ox+cw-200,oy+305,.55,true);[[cx-150,oy+870,18],[cx+150,oy+875,16],[cx-270,oy+860,14],[cx+275,oy+862,15]].forEach(([x,y,r])=>D._cash(x,y,r));
  D._plum(ox+56,oy+ch-52,.75,false);D._plum(ox+cw-56,oy+ch-52,.75,true);
  foilText('吉祥如意　凡事有法度',W/2,oy+940,'900 56px '+SERIF,'center',1.5);T(NM+'　敬賀',W/2,oy+995,'700 32px '+SERIF,'#F6DCA8','center');
- T('weiyanglaw.github.io/yeswedo',W/2,oy+ch-62,'600 20px '+SANS,'#F2C9A8','center');grain(10)},
+ T('yeswedo.weiandyang.com',W/2,oy+ch-62,'600 20px '+SANS,'#F2C9A8','center');grain(10)},
 
 _libra(x,y,s){const P=[[0,0],[60,-30],[120,-10],[150,60],[80,90],[20,70],[60,-30]];const L=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[1,4]];g.save();g.translate(x,y);g.scale(s,1);g.strokeStyle='rgba(233,217,168,.45)';g.lineWidth=1.2;L.forEach(([a,b])=>{g.beginPath();g.moveTo(...P[a]);g.lineTo(...P[b]);g.stroke()});P.slice(0,6).forEach(([a,b],i)=>{const r=i%2?3.2:4.5;const gr=g.createRadialGradient(a,b,0,a,b,r*3);gr.addColorStop(0,'rgba(255,245,210,1)');gr.addColorStop(.35,'rgba(255,230,170,.8)');gr.addColorStop(1,'rgba(255,230,170,0)');g.fillStyle=gr;g.beginPath();g.arc(a,b,r*3,0,7);g.fill()});g.restore()},
 _ribbon(cx,cy,t){g.font='900 36px '+SERIF;const w=g.measureText(t).width+120,h=60;const x=cx-w/2,y=cy-h/2;
@@ -289,7 +289,7 @@ _env(cx,cy,rot){const w=620,h=390;g.save();g.translate(cx,cy);g.rotate(rot);g.tr
 _ticket(cx,cy,rot){const w=440,h=230;g.save();g.translate(cx,cy);g.rotate(rot);g.translate(-w/2,-h/2);shadowed(()=>{rr(0,0,w,h,14);g.fillStyle='#1A2750';g.fill()},24,10,.35);g.save();rr(0,0,w,h,14);g.clip();const tg=g.createLinearGradient(0,0,w,h);tg.addColorStop(0,'#24356B');tg.addColorStop(1,'#121C40');g.fillStyle=tg;g.fillRect(0,0,w,h);waves(0,0,w,h,'rgba(255,255,255,.05)',30);g.restore();
  g.strokeStyle=foil(g,0,0,w,h);g.lineWidth=2;rr(10,10,w-20,h-20,10);g.stroke();
  T('BOARDING PASS',30,50,'700 18px '+SERIF,'#C9B27A');foilText('城堡飛艇　登船證',30,96,'900 36px '+SERIF,'left',1);T('出發　城堡',30,140,'700 22px '+SANS,'#D8CCAA');T('目的地　六座島',30,172,'700 22px '+SANS,'#D8CCAA');T('座位　1A',30,204,'700 20px '+SANS,'#9AA8C8');
- g.fillStyle='rgba(201,178,122,.7)';for(let y=18;y<h-14;y+=12){g.beginPath();g.arc(w-120,y,2.4,0,7);g.fill()}foilLogo(w-98,46,76,1);T('NO. 0127',w-60,h-30,'700 16px "Noto Sans Mono CJK TC",monospace','#C9B27A','center');g.restore()},
+ g.fillStyle='rgba(201,178,122,.7)';for(let y=18;y<h-14;y+=12){g.beginPath();g.arc(w-120,y,2.4,0,7);g.fill()}foilLogo(w-98,46,76,1);T('NO. 0127',w-60,h-30,'700 16px WYRound,"Noto Sans Mono CJK TC",monospace','#C9B27A','center');g.restore()},
 // ---------- 島民證 ----------
 id(){seed=3;marble();D._env(290,860,-.08);D._ticket(805,960,.07);const cw=900,ch=568;g.save();g.translate(W/2,430);g.rotate(-.045);g.scale(1.07,1.07);g.translate(-cw/2,-ch/2);
  shadowed(()=>{rr(0,0,cw,ch,40);g.fillStyle='#FFF';g.fill()},60,30,.4);
@@ -303,7 +303,7 @@ id(){seed=3;marble();D._env(290,860,-.08);D._ticket(805,960,.07);const cw=900,ch
  g.fillStyle=foil(g,0,124,cw,132);g.fillRect(0,124,cw,6);
  const lx=64,ly=62;shadowed(()=>{g.beginPath();g.arc(lx,ly,44,0,7);g.fillStyle='#FFF';g.fill()},8,3,.3);g.strokeStyle=foil(g,lx-44,ly-44,lx+44,ly+44);g.lineWidth=6;g.beginPath();g.arc(lx,ly,41,0,7);g.stroke();foilLogo(lx-26,ly-32,52,1);
  if(IDS==='lux'){g.font='900 56px '+SERIF;g.textAlign='left';g.fillStyle=NAVY;g.fillText('德威陽島 島民證',126,80);}else{g.font='900 54px '+SERIF;g.textAlign='left';g.lineJoin='round';g.strokeStyle='#FFFFFF';g.lineWidth=10;g.strokeText('德威陽島 島民證',126,80);g.fillStyle=NAVY;g.fillText('德威陽島 島民證',126,80);}T('WEI & YANG ISLAND ・ RESIDENT CARD',128,110,'700 18px '+SANS,'#2A4A86');
- g.font='700 22px "Noto Sans Mono CJK TC",monospace';const no='No. WY-000127',nw=g.measureText(no).width+30;rr(cw-36-nw,40,nw,40,20);g.fillStyle=NAVY;g.fill();T(no,cw-36-nw/2,68,'700 22px "Noto Sans Mono CJK TC",monospace','#F6DC92','center');
+ g.font='700 22px WYRound,"Noto Sans Mono CJK TC",monospace';const no='No. WY-000127',nw=g.measureText(no).width+30;rr(cw-36-nw,40,nw,40,20);g.fillStyle=NAVY;g.fill();T(no,cw-36-nw/2,68,'700 22px WYRound,"Noto Sans Mono CJK TC",monospace','#F6DC92','center');
  // arched photo window
  const px=40,py=152,pw=262,ph=330;g.save();g.beginPath();g.moveTo(px,py+ph);g.lineTo(px,py+pw/2);g.arc(px+pw/2,py+pw/2,pw/2,Math.PI,0);g.lineTo(px+pw,py+ph);g.closePath();const pg=g.createLinearGradient(0,py,0,py+ph);if(IDS==='lux'){pg.addColorStop(0,'#24356B');pg.addColorStop(1,'#3E5A9A')}else{pg.addColorStop(0,'#BFE2FA');pg.addColorStop(.7,'#E8F4FC');pg.addColorStop(.7,'#F6C6D6');pg.addColorStop(1,'#F9D8E4')}g.fillStyle=pg;g.fill();g.clip();if(IDS==='lux'){for(let k=0;k<40;k++){g.fillStyle=`rgba(255,236,180,${.3+R()*.6})`;g.beginPath();g.arc(px+R()*pw,py+R()*ph*.7,R()*1.8+.5,0,7);g.fill()}}g.fillStyle=IDS==='lux'?'rgba(0,0,0,0)':'#FFF';[[px+60,py+90,26],[px+90,py+80,30],[px+200,py+120,22],[px+222,py+112,26]].forEach(([a,b,r2])=>{g.beginPath();g.arc(a,b,r2,0,7);g.fill()});contain(IM.p_boy,px-6,py+30,pw+12,ph-20);g.restore();
  g.strokeStyle=foil(g,px,py,px+pw,py+ph);g.lineWidth=7;g.beginPath();g.moveTo(px,py+ph);g.lineTo(px,py+pw/2);g.arc(px+pw/2,py+pw/2,pw/2,Math.PI,0);g.lineTo(px+pw,py+ph);g.closePath();g.stroke();
@@ -355,7 +355,7 @@ news(){seed=11;velvet('#3A332C','#16120F');const pw=980,ph=1260;g.save();g.trans
  rr(646,1046,294,172,12);g.fillStyle='#F1E6CC';g.fill();g.strokeStyle=foil(g,646,1046,940,1218);g.lineWidth=2;g.stroke();T('林律師說',668,1088,'900 28px '+SERIF,red);wrap(NW.quote,668,1130,250,36,'700 23px '+SERIF,ink);if(QV===1){g.save();g.translate(800,1204);g.transform(1,0,-.3,1,0,0);T('林柏均',0,0,'500 36px '+SERIF,'#1F2E6A');g.restore();}
  if(QV===2){g.fillStyle='rgba(184,32,44,.12)';rr(660,1180,268,30,15);g.fill();T('下期預告　扭蛋機傳出好消息？',794,1202,'900 17px '+SANS,red,'center')}
  if(QV===3){g.strokeStyle='rgba(138,106,42,.4)';g.setLineDash([3,4]);g.beginPath();g.moveTo(668,1180);g.lineTo(918,1180);g.stroke();g.setLineDash([]);T('今日小提醒　簽名之前多停三秒',668,1206,'700 17px '+SANS,'#8A6A2A')}
- g.fillStyle=red;g.fillRect(0,ph-14,pw,14);T('weiyanglaw.github.io/yeswedo',pw-40,ph-26,'700 16px '+SANS,'#8A6A2A','right');
+ g.fillStyle=red;g.fillRect(0,ph-14,pw,14);T('yeswedo.weiandyang.com',pw-40,ph-26,'700 16px '+SANS,'#8A6A2A','right');
  g.restore();grain(8)},
 // ---------- 魔法律成果 ----------
 result(){seed=21;velvet('#1E3550','#0A1424');const cw=880,ch=1180,ox=(W-cw)/2,oy=70;
@@ -375,7 +375,7 @@ result(){seed=21;velvet('#1E3550','#0A1424');const cw=880,ch=1180,ox=(W-cw)/2,oy
  foilText('答對 3 / 4 關',W/2,oy+1020,'900 50px '+SERIF,'center',1.5);
  // wax seal
  const sx=ax+aw+6,sy=ay+ah-40;shadowed(()=>{g.beginPath();for(let k=0;k<=40;k++){const a=k/40*Math.PI*2,r=66+Math.sin(k*2.7)*4+R()*3;g.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}g.closePath();const wg2=g.createRadialGradient(sx-20,sy-24,6,sx,sy,72);wg2.addColorStop(0,'#D8475A');wg2.addColorStop(.6,'#8E1C2C');wg2.addColorStop(1,'#5E0F1A');g.fillStyle=wg2;g.fill()},14,6,.5);g.beginPath();g.arc(sx,sy,46,0,7);g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=4;g.stroke();g.strokeStyle='rgba(255,180,180,.3)';g.lineWidth=2;g.beginPath();g.arc(sx-1,sy-1,46,0,7);g.stroke();const lh=foilLogo(sx-30,sy-38,60,1.5,'#6E1420');
- T('題目不公開，換你來挑戰',W/2,oy+1066,'700 22px '+SANS,'#C9B27A','center');T('主考官',ox+130,oy+1112,'700 20px '+SANS,'#C9B27A');g.save();g.translate(ox+200,oy+1112);g.transform(1,0,-.28,1,0,0);T('林柏均',0,0,'500 36px '+SERIF,'#E9D9A8');g.restore();g.strokeStyle='rgba(201,178,122,.6)';g.lineWidth=1;g.beginPath();g.moveTo(ox+195,oy+1120);g.lineTo(ox+330,oy+1120);g.stroke();T('weiyanglaw.github.io/yeswedo',ox+cw-130,oy+1112,'600 19px '+SANS,'#9AA8C8','right');grain(10)},
+ T('題目不公開，換你來挑戰',W/2,oy+1066,'700 22px '+SANS,'#C9B27A','center');T('主考官',ox+130,oy+1112,'700 20px '+SANS,'#C9B27A');g.save();g.translate(ox+200,oy+1112);g.transform(1,0,-.28,1,0,0);T('林柏均',0,0,'500 36px '+SERIF,'#E9D9A8');g.restore();g.strokeStyle='rgba(201,178,122,.6)';g.lineWidth=1;g.beginPath();g.moveTo(ox+195,oy+1120);g.lineTo(ox+330,oy+1120);g.stroke();T('yeswedo.weiandyang.com',ox+cw-130,oy+1112,'600 19px '+SANS,'#9AA8C8','right');grain(10)},
 // ---------- 新春賀卡 ----------
 cny(){seed=31;marble();const cw=840,ch=1150,ox=(W-cw)/2,oy=90;
  shadowed(()=>{g.fillStyle='#A8182A';g.fillRect(ox,oy,cw,ch)},50,26,.42);const rg=g.createLinearGradient(ox,oy,ox+cw,oy+ch);rg.addColorStop(0,'#B71D2E');rg.addColorStop(1,'#8E1222');g.fillStyle=rg;g.fillRect(ox,oy,cw,ch);fibers(ox,oy,cw,ch,4000,'#FFD0C0');
@@ -389,7 +389,7 @@ cny(){seed=31;marble();const cw=840,ch=1150,ox=(W-cw)/2,oy=90;
  const cx=ox+cw/2+90,cy=oy+470;D._paperCut(cx,cy,300,250);shadowed(()=>{g.beginPath();g.arc(cx,cy,250,0,7);g.fillStyle='#FBF1DC';g.fill()},20,8,.3);g.save();g.beginPath();g.arc(cx,cy,250,0,7);g.clip();fibers(cx-250,cy-250,500,500,800,'#A08050');contain(IM.av,cx-250,cy-215,500,470);g.restore();g.strokeStyle=foil(g,cx-250,cy-250,cx+250,cy+250);g.lineWidth=6;g.beginPath();g.arc(cx,cy,250,0,7);g.stroke();
  D._xiangyun(cx+170,oy+232,.8,false);D._xiangyun(cx-170,oy+700,.8,true);foilText(GZ+'年　新春',cx,oy+858,'900 34px '+SERIF,'center',1);foilText('吉祥如意',cx,oy+940,'900 72px '+SERIF,'center',1.8);foilText('凡事有法度',cx,oy+1010,'900 48px '+SERIF,'center',1.3);
  T(NM+'　敬賀',cx,oy+1056,'700 28px '+SERIF,'#F6DCA8','center');
- T('weiyanglaw.github.io/yeswedo',W/2,oy+ch-58,'600 20px '+SANS,'#F2C9A8','center');grain(10)},
+ T('yeswedo.weiandyang.com',W/2,oy+ch-58,'600 20px '+SANS,'#F2C9A8','center');grain(10)},
 // ---------- 契約書相框 ----------
 contract(){seed=41;velvet('#22304F','#0E1528');const cw=900,ch=1210,ox=(W-cw)/2,oy=70;
  g.save();g.translate(W/2,oy+ch/2);g.rotate(-.01);g.translate(-W/2,-(oy+ch/2));shadowed(()=>{deckle(ox,oy,cw,ch,5);g.fillStyle='#F6F0E2';g.fill()},50,24,.55);g.save();deckle(ox,oy,cw,ch,5);g.clip();const pg=g.createRadialGradient(W/2,oy+ch*.4,100,W/2,oy+ch/2,ch*.75);pg.addColorStop(0,'#FBF7EC');pg.addColorStop(1,'#E6DAC0');g.fillStyle=pg;g.fillRect(ox,oy,cw,ch);fibers(ox,oy,cw,ch,4500,'#8A7450');
@@ -403,7 +403,7 @@ contract(){seed=41;velvet('#22304F','#0E1528');const cw=900,ch=1210,ox=(W-cw)/2,
  g.strokeStyle='#2A2420';g.lineWidth=1.2;g.beginPath();g.moveTo(ox+210,oy+1010);g.lineTo(ox+470,oy+1010);g.stroke();T('立約人',ox+110,oy+1005,'700 26px '+SERIF,'#2A2420');g.save();g.translate(ox+250,oy+1000);g.transform(1,0,-.25,1,0,0);T('小明',0,0,'500 50px '+SERIF,'#1F2E6A');g.restore();
  T('見證',ox+110,oy+1080,'700 26px '+SERIF,'#2A2420');T('德威陽島',ox+215,oy+1080,'700 30px '+SERIF,'#2A2420');T('中華民國一一五年十一月二十六日',ox+110,oy+1140,'500 24px '+SERIF,'#5A4A3A');
  inkStamp(ox+cw-210,oy+1050,92,[['有法度',.32,.12]],'#B8202C',-.2);
- T('weiyanglaw.github.io/yeswedo',ox+cw-80,oy+ch-60,'600 18px '+SANS,'#8A6A2A','right');g.restore();grain(11)},
+ T('yeswedo.weiandyang.com',ox+cw-80,oy+ch-60,'600 18px '+SANS,'#8A6A2A','right');g.restore();grain(11)},
 // ---------- 金色分享章 ----------
 stamp(){seed=51;velvet('#203666','#0B1430');const bx=110,bw=860;
  // lid (open, seen above)

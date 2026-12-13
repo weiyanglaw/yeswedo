@@ -6,9 +6,9 @@
 //    那個物件立刻換回自己的一份，之後的修改只影響它自己。
 //  - 場景程式自己留著原本那份材質或形狀並直接修改 → 每張畫面檢查，一有變動，用到它的物件換回原本那份。
 //  - 原本那份如果場景程式沒有留著，就讓瀏覽器回收（這才真的省到記憶體）；要用時從共用那份複製一份。
-import { Mesh } from './wy-three-base.js?v=556';
+import { Mesh, PARENT } from './wy-three-base.js?v=556';
 let inRender = false;
-export const setInRender = v => { inRender = v };
+export const setInRender = v => { inRender = v; if (PARENT) try { PARENT.__wySlimIn = v } catch (e) { } };
 
 function unshare(o) {
   o.__sh = false;
@@ -17,8 +17,13 @@ function unshare(o) {
   o.__m0 = o.__g0 = null;
 }
 // 物件的 material／geometry 改成經過這裡（存在 __m／__g），畫圖時照常拿共用那份
+/* v566：跟島上共用同一套 3D 程式時，不再由每一頁改共用的 Mesh 原型（會讓關掉的頁整頁留在記憶體裡）。
+   原型改法由主網站只裝一次，這一頁只登記自己的處理函式；關掉這一頁時主網站把登記拿掉 */
+if (PARENT && Mesh.prototype.__wySlimMain) { try { PARENT.__wySlimHook = { w: window, unshare, drop: v => { if (v && DROP.has(v)) restoreGeo(v) } } } catch (e) { } }
+else {
 Object.defineProperty(Mesh.prototype, 'material', { configurable: true, get() { if (this.__sh && !inRender) unshare(this); return this.__m }, set(v) { if (this.__sh) unshare(this); this.__m = v } });
 Object.defineProperty(Mesh.prototype, 'geometry', { configurable: true, get() { if (this.__sh && !inRender) unshare(this); return this.__g }, set(v) { if (this.__sh) unshare(this); if (v && DROP.has(v)) restoreGeo(v); this.__g = v } });
+}
 
 const MK = ['version', 'opacity', 'transparent', 'visible', 'depthTest', 'depthWrite', 'side', 'emissiveIntensity', 'roughness', 'metalness', 'wireframe', 'alphaTest', 'blending', 'toneMapped', 'colorWrite', 'polygonOffset', 'polygonOffsetFactor', 'polygonOffsetUnits', 'flatShading', 'vertexColors', 'fog', 'envMapIntensity', 'map', 'emissiveMap', 'alphaMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'bumpMap', 'envMap', 'lightMap', 'clearcoat', 'sheen', 'transmission', 'iridescence', 'shininess', 'specularIntensity', 'reflectivity', 'sizeAttenuation', 'dithering', 'premultipliedAlpha', 'alphaHash', 'clipShadows', 'forceSinglePass', 'stencilWrite', 'thickness', 'ior', 'bumpScale', 'aoMapIntensity', 'lightMapIntensity', 'clearcoatRoughness', 'sheenRoughness', 'anisotropy', 'dispersion', 'displacementScale'];
 const MC = ['color', 'emissive', 'specular', 'sheenColor', 'attenuationColor', 'specularColor'];

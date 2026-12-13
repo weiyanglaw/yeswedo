@@ -8,12 +8,12 @@ export function setupFireworks(T, c, api){
  (async()=>{try{const img=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src='ground-logo-cropped.png'});
   const GW=64,GH=Math.round(64*img.height*.8/img.width);const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;const x=cv.getContext('2d');x.drawImage(img,0,0,img.width,img.height*.8,0,0,GW,GH);const p=x.getImageData(0,0,GW,GH).data;
   const pts=[];const S=24/GW;for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=(j*GW+i)*4;if(p[k+3]>100&&(p[k]+p[k+1]+p[k+2])<640)pts.push({x:(i-GW/2)*S,y:(GH/2-j)*S+3,gold:1})}
-  const TW=90,TH=16;const tc=document.createElement('canvas');tc.width=TW;tc.height=TH;const tx=tc.getContext('2d');tx.fillStyle='#000';tx.font='bold 15px Arial,Helvetica,sans-serif';tx.textAlign='center';tx.textBaseline='middle';tx.fillText('WEIYANG',TW/2,TH/2+1);const tp=tx.getImageData(0,0,TW,TH).data;
+  const TW=90,TH=16;const tc=document.createElement('canvas');tc.width=TW;tc.height=TH;const tx=tc.getContext('2d');tx.fillStyle='#000';tx.font='bold 15px WYRound,Arial,Helvetica,sans-serif';tx.textAlign='center';tx.textBaseline='middle';tx.fillText('WEIYANG',TW/2,TH/2+1);const tp=tx.getImageData(0,0,TW,TH).data;
   const TS=.34;for(let j=0;j<TH;j++)for(let i=0;i<TW;i++){const k=(j*TW+i)*4;if(tp[k+3]>110)pts.push({x:(i-TW/2)*TS,y:-GH*S/2+3-3.2-(j-TH/2)*TS,gold:0})}
   // 太密的點抽稀，維持手機效能
   const MAX=1400;targets=pts.length>MAX?pts.filter((_,k)=>k%Math.ceil(pts.length/MAX)===0):pts}catch(e){console.error('fw logo',e)}})();
  const shows=[];
- const tip=document.createElement('div');tip.textContent='截圖分享這一刻';tip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(166px + env(safe-area-inset-top,0px));/* v510：移到名牌與氣象台下面，不重疊 */z-index:60;background:rgba(31,52,96,.88);color:#FFE7A8;font:600 13px/1.2 "Noto Sans TC",sans-serif;padding:8px 12px;border-radius:14px;border:1px solid #F0C75E;opacity:0;transition:opacity .4s;pointer-events:none';document.body.appendChild(tip);
+ const tip=document.createElement('div');tip.textContent='截圖分享這一刻';tip.style.cssText='position:fixed;left:50%;transform:translateX(-50%);top:calc(166px + env(safe-area-inset-top,0px));/* v510：移到名牌與氣象台下面，不重疊 */z-index:60;background:rgba(31,52,96,.88);color:#FFE7A8;font:600 13px/1.2 WYRound,"Noto Sans TC",sans-serif;padding:8px 12px;border-radius:14px;border:1px solid #F0C75E;opacity:0;transition:opacity .4s;pointer-events:none';document.body.appendChild(tip);
  let tipT=0;
  function launch(){if(!targets||(c.inside&&c.inside()))return false;
   const fw=new T.Vector3();camera.getWorldDirection(fw);const hf=fw.clone();hf.y=0;if(hf.lengthSq()<1e-4)hf.set(0,0,-1);hf.normalize();
@@ -56,5 +56,5 @@ export function setupFireworks(T, c, api){
     s.P.geometry.attributes.position.needsUpdate=true;s.P.material.size=1.25+(t<2.3?(1-u)*1.2:0);/* v501：不閃爍 */s.P.material.opacity=t>4.6?Math.max(0,1-(t-4.6)/1.6):1}
    for(const sd of s.side){if(t<sd.at)continue;sd.p.visible=true;const lt=t-sd.at;const a=sd.p.geometry.attributes.position.array;for(let k=0;k<sd.vel.length;k++){const v=sd.vel[k];a[k*3]=v[0]*lt;a[k*3+1]=v[1]*lt-3*lt*lt;a[k*3+2]=v[2]*lt}sd.p.geometry.attributes.position.needsUpdate=true;sd.p.material.opacity=Math.max(0,1-lt/1.8)}
    if(t>6.4){scene.remove(s.P);s.P.geometry.dispose();s.P.material.dispose();for(const sd of s.side){scene.remove(sd.p);sd.p.geometry.dispose();sd.p.material.dispose()}shows.splice(i,1)}}};
- window.__wyFwStep=tick;return tick;
+ return tick;
 }

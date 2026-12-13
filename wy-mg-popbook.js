@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=563';import * as POP from './wy-mg-popup.js?v=561';
+import * as THREE from 'three';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=662';import * as POP from './wy-mg-popup.js?v=662';
 const cvs=(w,h,f)=>globalThis.WYB?WYB.cvs(w,h,f):(c=>{c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c})(document.createElement('canvas'));const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
 export function buildPopBook(name){
@@ -9,8 +9,8 @@ export function buildPopBook(name){
   for(let x=140;x<w-120;x+=90){L.scroll(g,x,34,.45,4,1);L.scroll(g,x,h-34,.45,4,-1)}
   if(title){// ribbon banner
    g.save();g.translate(w/2,h*.16);g.fillStyle='#7A1E2E';g.beginPath();g.moveTo(-300,-48);g.lineTo(300,-48);g.lineTo(340,0);g.lineTo(300,48);g.lineTo(-300,48);g.lineTo(-340,0);g.closePath();g.fill();g.strokeStyle='#F0C46A';g.lineWidth=5;g.stroke();
-   g.fillStyle='#F6D98A';g.font='900 64px "Noto Serif CJK TC"';g.textAlign='center';g.textBaseline='middle';g.fillText(title,0,4);g.restore();
-   if(sub){g.fillStyle='#6A4418';g.font='700 40px "Noto Serif CJK TC"';g.textAlign='center';g.fillText(sub,w/2,h*.9)}}});
+   g.fillStyle='#F6D98A';g.font='900 64px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.textBaseline='middle';g.fillText(title,0,4);g.restore();
+   if(sub){g.fillStyle='#6A4418';g.font='700 40px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.fillText(sub,w/2,h*.9)}}});
  const pageMat=(t,s)=>new THREE.MeshStandardMaterial({map:T(pageC(t,s)),roughness:.85,side:THREE.DoubleSide});
  const cover=L.coverMaps('#145059','#062A30');
  // back cover + page blocks
@@ -30,7 +30,7 @@ export function buildPopBook(name){
  // front cover (opens)
  const fc=new THREE.Group();G.add(fc);{const geo=new RoundedBoxGeometry(PW+.18,PH+.35,.14,3,.05);geo.translate((PW+.18)/2,0,0);const m=new THREE.Mesh(geo,cover);fc.add(m);
   const plate=new THREE.Mesh(new RoundedBoxGeometry(1.9,.62,.06,2,.03),L.GOLD);plate.position.set((PW+.18)/2,-.95,.09);fc.add(plate);
-  const nt=T(cvs(760,248,(g,w,h)=>{g.fillStyle='#E9C062';g.fillRect(0,0,w,h);g.strokeStyle='#8A5A14';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#5A3408';g.font='900 72px "Noto Serif CJK TC"';g.textAlign='center';g.textBaseline='middle';g.fillText(name+'的',w/2,h*.33);g.font='900 66px "Noto Serif CJK TC"';g.fillText('魔法冒險',w/2,h*.72)}));
+  const nt=T(cvs(760,248,(g,w,h)=>{g.fillStyle='#E9C062';g.fillRect(0,0,w,h);g.strokeStyle='#8A5A14';g.lineWidth=8;g.strokeRect(10,10,w-20,h-20);g.fillStyle='#5A3408';g.font='900 72px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.textBaseline='middle';g.fillText(name+'的',w/2,h*.33);g.font='900 66px WYRound,"Noto Serif CJK TC"';g.fillText('魔法冒險',w/2,h*.72)}));
   const ntm=new THREE.Mesh(new THREE.PlaneGeometry(1.8,.58),new THREE.MeshStandardMaterial({map:nt,metalness:.6,roughness:.3}));ntm.position.set((PW+.18)/2,-.95,.125);fc.add(ntm);
   const gem=L.ornateCrystal(.22);gem.position.set((PW+.18)/2,.55,.2);fc.add(gem);fc.userData.gem=gem;const lin=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH),pageMat(null));lin.position.set((PW+.18)/2,0,-.08);lin.rotation.y=Math.PI;fc.add(lin)}
  fc.position.z=.05;

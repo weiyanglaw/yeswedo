@@ -21,9 +21,9 @@ export function start(o) {
   const w = (bx.max.x - bx.min.x) * .86, h = Math.min((bx.max.y - bx.min.y) * .78, w * 1.6);
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); mesh.position.set((bx.min.x + bx.max.x) / 2, bx.max.y - h / 2 - (bx.max.y - bx.min.y) * .08, bx.max.z + .06); mesh.renderOrder = 3; mesh.name = 'wyGlobeNight'; o.scene.add(mesh);
   let logo = null, guest = null, audio = null, cam = false, start0 = null, watched = false, photo = null, last = -1, alive = true;
-  img('office-logo-transparent.png').then(i => logo = i).catch(() => { });
+  img('office-logo-512.png').then(i => logo = i).catch(() => { });
   const nm = (() => { try { const d = window.wyIdCard && window.wyIdCard.cardData && window.wyIdCard.cardData(); return (d && d.name) || '' } catch (e) { return '' } })();
-  if (nm) import('./wy-memo.js?v=545').then(m => m.guestShot()).then(c => { guest = { name: nm, img: c } }).catch(() => { guest = { name: nm } });
+  if (nm) import('./wy-memo.js?v=662').then(m => m.guestShot()).then(c => { guest = { name: nm, img: c } }).catch(() => { guest = { name: nm } });
   const here = () => { try { const G = window.__wyGame, a = G && G.actor(); if (!a || o.inside()) return false; const [x, z] = (G.xy && G.xy[4]) || [42, -82]; return Math.hypot(a.position.x - x, a.position.z - z) < 34 && !(window.wyIsPlaying && window.wyIsPlaying()) } catch (e) { return false } };
   const sound = () => { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } };
   const stop = () => { if (!alive) return; alive = false; try { audio && audio.pause() } catch (e) { } audio = null; if (cam) { try { window.wyCamBack && window.wyCamBack() } catch (e) { } cam = false }
@@ -49,17 +49,17 @@ async function card(city, nm, photo, cv) {
   const bg = g.createRadialGradient(W / 2, 400, 40, W / 2, 600, 1100); bg.addColorStop(0, '#3A3A8A'); bg.addColorStop(.55, '#1B2350'); bg.addColorStop(1, '#0E1230'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.fillStyle = '#FFF4C8'; for (let i = 0; i < 60; i++) { g.globalAlpha = .4 + (i % 3) * .2; g.beginPath(); g.arc((i * 97) % 1040 + 20, (i * 53) % 380 + 30, 3, 0, 7); g.fill() } g.globalAlpha = 1;
   g.lineWidth = 6; g.strokeStyle = '#E8C46A'; g.beginPath(); g.roundRect(26, 26, W - 52, H - 52, 34); g.stroke();
-  try { const lg = await img('office-logo-transparent.png'); g.fillStyle = '#FFF8E8'; g.beginPath(); g.arc(W / 2, 125, 55, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#E8C46A'; g.stroke(); g.drawImage(lg, W / 2 - 46, 79, 92, 92) } catch (e) { }
+  try { const lg = await img('office-logo-512.png'); g.fillStyle = '#FFF8E8'; g.beginPath(); g.arc(W / 2, 125, 55, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#E8C46A'; g.stroke(); g.drawImage(lg, W / 2 - 46, 79, 92, 92) } catch (e) { }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFE7B0'; g.font = '900 60px WYRound'; g.fillText('德威陽環球之夜', W / 2, 238);
   const d = tpNow(); g.fillStyle = '#F4D27C'; g.font = '800 30px WYRound'; g.fillText(`${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}　今晚：${city.n} ${city.en}`, W / 2, 300);
   const px = 140, py = 360, pw = 800, ph = 600; g.fillStyle = '#FFF6E0'; g.beginPath(); g.roundRect(px - 10, py - 10, pw + 20, ph + 20, 30); g.fill(); g.save(); g.beginPath(); g.roundRect(px, py, pw, ph, 22); g.clip();
   try { if (photo) { const p = await img(photo); const s = Math.max(pw / p.width, ph / p.height); g.drawImage(p, px + (pw - p.width * s) / 2, py + (ph - p.height * s) * .46, p.width * s, p.height * s) } else { g.fillStyle = '#1B2350'; g.fillRect(px, py, pw, ph); const s = Math.min(pw / cv.width, ph / cv.height); g.drawImage(cv, px + (pw - cv.width * s) / 2, py, cv.width * s, cv.height * s) } } catch (e) { } g.restore();
   if (nm) { g.fillStyle = '#FFE7B0'; g.font = '900 34px WYRound'; g.fillText('今晚的貴賓　' + nm, W / 2, 1020) }
   g.fillStyle = '#F4D27C'; g.font = '900 32px WYRound'; g.fillText('我的收藏小島在德威陽', W / 2, 1090); g.fillStyle = '#C9B27A'; g.font = '800 24px WYRound'; g.fillText('#我的收藏小島在德威陽', W / 2, 1136);
-  const pl = g.createLinearGradient(0, H - 154, 0, H - 74); pl.addColorStop(0, '#FFE59A'); pl.addColorStop(.6, '#E8B84A'); pl.addColorStop(1, '#C99A3A'); g.fillStyle = pl; g.beginPath(); g.roundRect(80, H - 154, W - 160, 80, 40); g.fill(); g.fillStyle = '#4A2E08'; g.font = '900 25px WYRound'; g.fillText('德威陽・有法度　weiyanglaw.github.io/yeswedo　YES, WE DO!', W / 2, H - 113);
+  const pl = g.createLinearGradient(0, H - 154, 0, H - 74); pl.addColorStop(0, '#FFE59A'); pl.addColorStop(.6, '#E8B84A'); pl.addColorStop(1, '#C99A3A'); g.fillStyle = pl; g.beginPath(); g.roundRect(80, H - 154, W - 160, 80, 40); g.fill(); g.fillStyle = '#4A2E08'; g.font = '900 25px WYRound'; g.fillText('德威陽・有法度　yeswedo.weiandyang.com　YES, WE DO!', W / 2, H - 113);
   const url = c.toDataURL('image/jpeg', .9);
   const d2 = document.createElement('div'); d2.id = 'wyNightCard'; d2.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(10,16,40,.62);display:flex;align-items:center;justify-content:center;padding:12px;font-family:WYRound,"Noto Sans TC",sans-serif';
   d2.innerHTML = `<div style="position:relative;width:min(360px,92vw);background:#FFF8EC;border-radius:22px;padding:14px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;border:3px solid #E6C27A"><b style="font-size:19px;color:#1A2B4C">今晚的紀念卡</b><img src="${url}" alt="" style="max-width:100%;max-height:56vh;border-radius:10px;border:3px solid #E6C27A"><div style="display:flex;gap:10px"><button type="button" data-a="share" style="padding:9px 22px;border-radius:999px;border:2px solid #A8782C;background:linear-gradient(#FFE59A,#F4C552);font:900 15px WYRound;color:#4A2E08">分享</button><button type="button" data-a="close" style="padding:9px 22px;border-radius:999px;border:2px solid #E6C27A;background:#F3E6C8;font:900 15px WYRound;color:#8A5F1E">收下</button></div></div>`;
-  d2.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a && e.target !== d2) return; if (a && a.dataset.a === 'share') { import('./wy-share.js?v=545').then(S => S.shareCanvas(c, '德威陽環球之夜', '德威陽環球之夜')); return } d2.remove() });
+  d2.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a && e.target !== d2) return; if (a && a.dataset.a === 'share') { import('./wy-share.js?v=662').then(S => S.shareCanvas(c, '德威陽環球之夜', '德威陽環球之夜')); return } d2.remove() });
   document.body.appendChild(d2);
 }

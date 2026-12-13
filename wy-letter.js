@@ -70,7 +70,7 @@ function dress(shell, key) {
   panel.classList.add('wyl-pop');
   // 郵票：鋸齒花邊做在島色郵票本身、內側細奶油框、微斜、陰影
   const stamp = document.createElement('div'); stamp.className = 'wyl-stamp';
-  stamp.innerHTML = `<div class="wyl-si"><img src="office-logo-transparent.png" alt=""><span>${isle[0]}</span></div>`;
+  stamp.innerHTML = `<div class="wyl-si"><img src="office-logo-256.png" alt=""><span>${isle[0]}</span></div>`;
   for (const im of panel.querySelectorAll('img[src*="logo"]')) { let p = im.parentElement; for (let k = 0; k < 3 && p && p !== panel && !/德威陽/.test(p.textContent || ''); k++) p = p.parentElement; if (!p || p === panel || im.closest('.wyl-keep')) continue; const t = (p.textContent || '').trim(); if (!/德威陽/.test(t) || t.length >= 90 || p.querySelectorAll('h1,h2,h3,h4').length) continue;
     if (!p.querySelector('button')) { imp(p, { display: 'none' }); continue; }
     for (const c of [...p.children]) if (!c.matches('button') && !c.querySelector('button')) imp(c, { display: 'none' });
@@ -82,7 +82,7 @@ function dress(shell, key) {
   const peek = shell.querySelector('img.peek,[id$="Lin"]'); const peekMode = !!peek;
   const head = document.createElement('div'); head.className = 'wyl-head';
   head.style.cssText = `display:flex;align-items:center;gap:8px;padding-right:${peekMode ? 150 : 50}px;text-align:left`;
-  head.innerHTML = `<img src="office-logo-transparent.png" alt="" style="width:62px;height:62px;margin:-6px -4px -6px -8px;object-fit:contain;flex:none;filter:brightness(.72) saturate(1.2)"><div class="wyl-ht" style="min-width:0;flex:1"><div class="wyl-firm">德威陽國際法律事務所<small>WEI &amp; YANG INTERNATIONAL LAW FIRM</small></div></div>`;
+  head.innerHTML = `<img src="office-logo-256.png" alt="" style="width:62px;height:62px;margin:-6px -4px -6px -8px;object-fit:contain;flex:none;filter:brightness(.72) saturate(1.2)"><div class="wyl-ht" style="min-width:0;flex:1"><div class="wyl-firm">德威陽國際法律事務所<small>WEI &amp; YANG INTERNATIONAL LAW FIRM</small></div></div>`;
   const rule = document.createElement('div'); rule.className = 'wyl-rule';
   rule.style.cssText = `height:3px;background:${GOLD};margin:8px ${peekMode ? 0 : 84}px 6px 0;border-radius:2px`;
   if (heading) { let anc = heading; while (anc.parentElement && anc.parentElement !== panel) anc = anc.parentElement; anc.before(head); head.after(rule);
@@ -106,19 +106,19 @@ function dress(shell, key) {
   if (cb) {
     imp(cb, { position: 'fixed', width: '40px', height: '40px', padding: '0', 'border-radius': '50%', background: '#fff', border: '3.5px solid #F0C96A', 'box-shadow': '0 4px 0 #E0A94A,0 6px 8px rgba(42,26,5,.25)', color: 'transparent', 'font-size': '0', 'z-index': '2147483000', overflow: 'hidden', margin: '0', 'min-width': '0', 'min-height': '0', 'box-sizing': 'border-box' });
     const x = document.createElement('span'); x.textContent = '×';
-    x.style.cssText = "position:absolute;inset:0;color:#8A6424;font:900 22px/33px 'PingFang TC','Noto Sans TC',system-ui;text-align:center;pointer-events:none";
+    x.style.cssText = "position:absolute;inset:0;color:#8A6424;font:900 22px/33px WYRound,'PingFang TC','Noto Sans TC',system-ui;text-align:center;pointer-events:none";
     cb.append(x);
   }
   let px = null, n = 0, placed = false;
   const follow = () => {
     if (!panel.isConnected) { if (px) px.remove(); return; }
-    const hidden = getComputedStyle(shell).display === 'none' || panel.getClientRects().length === 0;
+    const hidden = getComputedStyle(shell).display === 'none' || panel.getClientRects().length === 0 || getComputedStyle(panel).visibility === 'hidden'; /* 12-12 面板暫時 visibility:hidden（本店開蛋文件、獎品舉起來期間）時，搬到 body 的關閉鈕一起藏，不再浮在右側 */
     if (px) px.style.setProperty('visibility', hidden ? 'hidden' : 'visible', 'important');
     if (!hidden) {
       window.__wylT = performance.now(); document.body.classList.add('wyl-open'); const r = panel.getBoundingClientRect(); const z = parseFloat(panel.style.zoom) || 1;
       if ((n++ % 20) === 0) { styleBtns(panel);  }
       if (cb) { if (!px) { px = cb.cloneNode(true); px.removeAttribute('id'); px.removeAttribute('onclick'); px.dataset.wylBody = '1'; px.onclick = e => { e.preventDefault(); e.stopPropagation(); const cur = cb && cb.isConnected ? cb : (closeBtnOf(panel) || closeBtnOf(shell)); if (cur) cur.click(); }; document.body.append(px); cb.style.setProperty('display', 'none', 'important'); if (peekMode) head.style.paddingLeft = '44px'; }
-        px.style.setProperty('left', (peekMode ? Math.max(4, r.left + 14) : Math.min(innerWidth - 48, r.right - 58)) + 'px', 'important'); px.style.setProperty('top', Math.max(4, r.top + 30 * z) + 'px', 'important'); } }
+        px.style.setProperty('left', (peekMode ? Math.max(4, r.left + 14) : Math.min(innerWidth - 48, r.right - 58)) + 'px', 'important'); /* v566 陳老闆：關閉鈕跟郵票太近 → 關閉鈕移到信紙右上角邊框上（一半在框外），跟郵票上下分開 */ { let L0 = peekMode ? Math.max(4, r.left + 14) : Math.min(innerWidth - 48, r.right - 58), T0 = Math.max(4, r.top - 14 * z); /* 不壓到右上角選單鈕：重疊時改放在選單鈕左邊 */ const mb = document.getElementById('wyMenuBtn'); if (mb && mb.getClientRects().length && getComputedStyle(mb).visibility !== 'hidden') { const q = mb.getBoundingClientRect(); if (q.width && L0 < q.right + 6 && L0 + 40 > q.left - 6 && T0 < q.bottom + 22 && T0 + 40 > q.top - 4) L0 = Math.max(4, q.left - 52) } px.style.setProperty('left', L0 + 'px', 'important'); px.style.setProperty('top', T0 + 'px', 'important') } } }
     requestAnimationFrame(follow);
   };
   follow();
@@ -127,18 +127,18 @@ function setVars(panel, isle) { panel.style.setProperty('--wyM', isle[1]); panel
 const LCSS0 = `@keyframes wylPop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:none}}
 @keyframes wylSt{0%{transform:scale(1.9) rotate(-12deg);opacity:0}70%{transform:scale(.94) rotate(6deg);opacity:1}100%{transform:rotate(5deg)}}
 .wyl-pop{animation:wylPop .38s cubic-bezier(.3,1.4,.5,1)}
-[data-wy-letter] .wyl-firm{font:900 17px/1.15 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;white-space:nowrap}
-[data-wy-letter] .wyl-firm small{display:block;font:800 7.6px/1.3 system-ui,sans-serif;color:#B08A4A;letter-spacing:.4px;margin-top:2px;white-space:nowrap}
+[data-wy-letter] .wyl-firm{font:900 17px/1.15 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;white-space:nowrap}
+[data-wy-letter] .wyl-firm small{display:block;font:800 7.6px/1.3 WYRound,system-ui,sans-serif;color:#B08A4A;letter-spacing:.4px;margin-top:2px;white-space:nowrap}
 [data-wy-letter] .wyl-tw{display:flex;align-items:center;gap:6px;margin:4px 82px 8px 0}
 [data-wy-letter] .wyl-title{text-shadow:2px 0 0 #fff,-2px 0 0 #fff,0 2px 0 #fff,0 -2px 0 #fff,2px 2px 0 #fff,-2px 2px 0 #fff,2px -2px 0 #fff,-2px -2px 0 #fff,0 4px 0 var(--wyL2)!important}
-.wyl-stamp{position:absolute;right:16px;top:60px;width:56px;height:64px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(138,100,36,.45)) drop-shadow(0 3px 4px rgba(0,0,0,.25));animation:wylSt .45s .25s both cubic-bezier(.3,1.3,.5,1);transform:rotate(5deg)}
+.wyl-stamp{position:absolute;right:16px;top:50px;width:56px;height:64px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(138,100,36,.45)) drop-shadow(0 3px 4px rgba(0,0,0,.25));animation:wylSt .45s .25s both cubic-bezier(.3,1.3,.5,1);transform:rotate(5deg)}
 .wyl-stamp.wyl-peek{right:96px;top:14px!important}
-.wyl-si{--r:4px;width:100%;height:100%;background:var(--wyM);box-shadow:inset 0 0 0 5px var(--wyM),inset 0 0 0 6.5px #FFF3D6;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF3D6;font:900 13px/1.1 'PingFang TC','Noto Sans TC',system-ui;text-align:center;-webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
+.wyl-si{--r:4px;width:100%;height:100%;background:var(--wyM);box-shadow:inset 0 0 0 5px var(--wyM),inset 0 0 0 6.5px #FFF3D6;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF3D6;font:900 13px/1.1 WYRound,'PingFang TC','Noto Sans TC',system-ui;text-align:center;-webkit-mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r));mask:radial-gradient(var(--r),#0000 97%,#000) round calc(-1.5*var(--r)) calc(-1.5*var(--r))/calc(3*var(--r)) calc(3*var(--r)),linear-gradient(#000 0 0) no-repeat 50%/calc(100% - 3*var(--r)) calc(100% - 3*var(--r))}
 .wyl-si img{width:32px;height:32px;object-fit:contain;filter:brightness(1.7) saturate(.5);margin:-2px 0 0}
-[data-wy-letter] .wyl-foot{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;margin:12px 3px 6px;padding:5px 6px;border-radius:999px;background:linear-gradient(#FFF3D2,#F6E2B0);border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #D2A955;font:800 12.5px 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.3px}
+[data-wy-letter] .wyl-foot{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;margin:12px 3px 6px;padding:5px 6px;border-radius:999px;background:linear-gradient(#FFF3D2,#F6E2B0);border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #D2A955;font:800 12.5px WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.3px}
 [data-wy-letter] .wyl-foot svg{width:18px!important;height:18px!important;position:static!important;flex:none}
 [data-wy-letter] .wyl-tw>svg{width:22px!important;height:22px!important;position:static!important;flex:none;inset:auto!important}
-[data-wy-letter] .wyl-foot a{white-space:nowrap;background:radial-gradient(circle at 50% 30%,#8BE08E,#33B54A 60%,#1E9437);color:#fff!important;text-decoration:none;border-radius:999px;padding:2px 9px;border:2px solid #fff;box-shadow:0 0 0 2px #E6C27A;font:900 12px system-ui,sans-serif;pointer-events:auto}
+[data-wy-letter] .wyl-foot a{white-space:nowrap;background:radial-gradient(circle at 50% 30%,#8BE08E,#33B54A 60%,#1E9437);color:#fff!important;text-decoration:none;border-radius:999px;padding:2px 9px;border:2px solid #fff;box-shadow:0 0 0 2px #E6C27A;font:900 12px WYRound,system-ui,sans-serif;pointer-events:auto}
 [data-wy-letter] .wyl-note{font-size:10.5px!important;color:#8a7a5c!important;text-align:center!important;margin:2px 0 0!important;padding:0!important;background:none!important;border:0!important}
 [data-wy-letter] button.wyl-b1{background:radial-gradient(circle at 50% 28%,var(--wyH),var(--wyM) 55%,var(--wyD))!important;color:#fff!important;border:3px solid #fff!important;border-radius:999px!important;box-shadow:0 0 0 3px #E6C27A,0 5px 0 3px #C99A45!important;font-weight:900!important;text-shadow:0 1px 0 rgba(0,0,0,.18);transition:transform .08s,box-shadow .08s}
 [data-wy-letter] button.wyl-b2{background:#fff!important;border:3px solid #fff!important;border-radius:20px!important;box-shadow:0 0 0 2.5px var(--wyL),0 4px 0 2.5px var(--wyM)!important;transition:transform .08s,box-shadow .08s}
@@ -157,13 +157,13 @@ const LCSS = LCSS0 + `#wy317Box[data-wy-letter]{width:min(92vw,460px)!important;
 #wy317Box[data-wy-letter] video{width:100%!important;max-height:40dvh!important;object-fit:contain;border:3px solid #d4b26f!important;border-radius:10px!important;background:#000!important;box-sizing:border-box}
 #wy317Promo .wy317Spk{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px;border-radius:14px;background:#FFF3D6;border:1.5px solid #E2C88C;text-align:left}
 #wy317Promo .wy317Spk img{width:56px;height:56px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 12%;background:radial-gradient(circle at 35% 30%,#fff,#E8CF98);border:2.5px solid #C9963C}
-#wy317Promo .wy317Spk b{display:block;font:900 15px/1.3 'PingFang TC','Noto Sans TC',system-ui;color:#1A2C66}
-#wy317Promo .wy317Spk span{display:block;font:700 11.5px/1.45 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424}
+#wy317Promo .wy317Spk b{display:block;font:900 15px/1.3 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#1A2C66}
+#wy317Promo .wy317Spk span{display:block;font:700 11.5px/1.45 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424}
 #wy317Promo .wy317Btns{display:flex;gap:8px;margin-top:10px}
-#wy317Promo .wy317Btns a{flex:1;min-height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;text-decoration:none;font:900 15px/1 'PingFang TC','Noto Sans TC',system-ui}
+#wy317Promo .wy317Btns a{flex:1;min-height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;text-decoration:none;font:900 15px/1 WYRound,'PingFang TC','Noto Sans TC',system-ui}
 #wy317Promo .wy317Line{flex:1.4!important;background:linear-gradient(#5BE08F,#06C755);color:#fff;box-shadow:0 4px 0 #04913f}
 #wy317Promo .wy317Invite{background:#FFF8EA;border:2px solid #E2C88C;color:#8A6424}
-#wy317Tabs .wy317Tab{flex:1;min-height:46px;border-radius:23px;font:900 15px/1.2 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;background:#FFF8EA;border:2px solid #E2C88C;cursor:pointer}
+#wy317Tabs .wy317Tab{flex:1;min-height:46px;border-radius:23px;font:900 15px/1.2 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;background:#FFF8EA;border:2px solid #E2C88C;cursor:pointer}
 #wy317Tabs .wy317Tab.on{background:linear-gradient(#FFEFB8,#E9C46A 50%,#C9963C);color:#4A3420;border-color:#C08A2E;box-shadow:0 4px 0 #A47729}`;
 export function setupLetters() {
   window.wyLetterDress = (el, key) => { try { dress(el, key) } catch (e) { console.error('letter', e) } };

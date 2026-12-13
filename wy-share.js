@@ -1,5 +1,5 @@
 // v528 分享（陳老闆 11-26 分享機制定案）：圖片＋網址＋預覽卡；每天第一次分享得金色分享章；選單「分享夾」
-const URL0='https://weiyanglaw.github.io/yeswedo/';
+const URL0='https://yeswedo.weiandyang.com/';
 const TXT='我在德威陽島拿到的，來島上逛逛：';
 const TAG='#我的收藏小島在德威陽';/* v545 固定標籤（12-04 定稿） */
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -11,7 +11,7 @@ function fitPlatform(src){try{const w=src.width,h=src.height;if(!w||!h)return sr
  const c=document.createElement('canvas');c.width=W;c.height=H;const q=c.getContext('2d');const g=q.createLinearGradient(0,0,0,H);g.addColorStop(0,'#FFF8EC');g.addColorStop(1,'#F3E3BF');q.fillStyle=g;q.fillRect(0,0,W,H);
  q.strokeStyle='#C99A45';q.lineWidth=Math.round(W*.008);q.strokeRect(q.lineWidth,q.lineWidth,W-q.lineWidth*2,H-q.lineWidth*2);
  const foot=Math.round(H*(H>W?.075:.1));const pad=Math.round(W*.04);const s=Math.min((W-pad*2)/w,(H-foot-pad*2)/h);const dw=w*s,dh=h*s;q.drawImage(src,(W-dw)/2,pad+(H-foot-pad*2-dh)/2,dw,dh);
- q.fillStyle='#1A2A66';q.textAlign='center';q.textBaseline='middle';q.font='900 '+Math.round(foot*.34)+'px WYRound, sans-serif';q.fillText(TAG,W/2,H-foot*.62);q.font='800 '+Math.round(foot*.24)+'px WYRound, sans-serif';q.fillStyle='#8A6424';q.fillText('weiyanglaw.github.io/yeswedo',W/2,H-foot*.25);return c}catch(e){return src}}
+ q.fillStyle='#1A2A66';q.textAlign='center';q.textBaseline='middle';q.font='900 '+Math.round(foot*.34)+'px WYRound, sans-serif';q.fillText(TAG,W/2,H-foot*.62);q.font='800 '+Math.round(foot*.24)+'px WYRound, sans-serif';q.fillStyle='#8A6424';q.fillText('yeswedo.weiandyang.com',W/2,H-foot*.25);return c}catch(e){return src}}
 export async function shareCanvas(canvas,fname,title){
  canvas=fitPlatform(canvas);
  const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',.9));if(!blob)return;

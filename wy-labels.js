@@ -3,7 +3,7 @@
 // 互動標示：波浪金框、寶石亮色底（跟著地點走）、右下一株金麥穗
 // 省記憶體：只畫手機實際看得到的大小（寬 576），不再畫到 2560；Logo 只解一次縮成小圖共用
 const W = 576;
-const FAM = '"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif';
+const FAM = 'WYRound,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif';
 export const PLACE = {
   castle: ['#3F63B5', '#1A2C66'],   // 寶石藍
   lit: ['#EF9B6B', '#B85733'],      // 珊瑚橘
@@ -28,7 +28,7 @@ function needLogo(cb) {
     const q = logoWait; logoWait = []; q.forEach(f => f(logoURL));
   };
   im.onerror = () => { logoURL = ''; const q = logoWait; logoWait = []; q.forEach(f => f('')); };
-  im.src = 'office-logo-transparent.png';
+  im.src = 'office-logo-512.png';
 }
 const DEFS = `<defs>
 <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFEFB8"/><stop offset=".35" stop-color="#E9C46A"/><stop offset=".7" stop-color="#C08A2E"/><stop offset="1" stop-color="#F3D27A"/></linearGradient>
@@ -74,7 +74,7 @@ function sprig(bx, by, ang, length, sc0) {
   return s;
 }
 // 人物名牌（viewBox 330x150 → 畫布 576x262）
-function personSVG(name, logo) {
+function personSVG(name, logo, noTxt) {
   const x = 60, y = 40, w = 250, h = 64;
   const fs = fitSize(name, 200, 27);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.round(W * 150 / 330)}" viewBox="0 0 330 150">${DEFS}
@@ -82,40 +82,58 @@ function personSVG(name, logo) {
 <g filter="url(#sh)"><path d="${pillP(x - 7, y - 7, w + 14, h + 14)}" fill="url(#gB)"/></g>
 <path d="${pillP(x - 4, y - 4, w + 8, h + 8)}" fill="url(#gA)"/><path d="${pillP(x, y, w, h)}" fill="#8A6424"/>
 <path d="${pillP(x + 2, y + 2, w - 4, h - 4)}" fill="url(#pb)"/><path d="${pillP(x + 10, y + 5, w - 20, h * .42)}" fill="url(#hl)"/>
-<text x="${x + w / 2 + 14}" y="${y + h / 2 + fs * .36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" letter-spacing="1" fill="#5A3D14" font-family='${FAM}'>${esc(name)}</text>
+${noTxt ? '' : `<text x="${x + w / 2 + 14}" y="${y + h / 2 + fs * .36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" letter-spacing="1" fill="#5A3D14" font-family='${FAM}'>${esc(name)}</text>`}
 ${sun(x + w - 2, y + h + 1)}
 <g filter="url(#sh)"><circle cx="${x + 6}" cy="${y + h / 2}" r="45" fill="url(#gB)"/></g><circle cx="${x + 6}" cy="${y + h / 2}" r="42" fill="url(#gA)"/><circle cx="${x + 6}" cy="${y + h / 2}" r="36" fill="#8A6424"/><circle cx="${x + 6}" cy="${y + h / 2}" r="34.5" fill="url(#iv)"/>
 ${logo ? `<image href="${logo}" x="${x + 6 - 27}" y="${y + h / 2 - 27}" width="54" height="54" filter="url(#dk)"/>` : ''}<ellipse cx="${x - 6}" cy="${y + h / 2 - 18}" rx="12" ry="5" fill="#fff" opacity=".7"/></svg>`;
 }
 // 互動標示 v524（陳老闆 11-24 定稿「波浪花邊・變瘦」）：字大小不變、右邊一株小麥穗、細金邊、各島底色；不放 Logo、不加尖角（viewBox 300x96）
-function actionSVG(text, place) {
-  const [c1, c2] = PLACE[place] || PLACE.castle;
+function actionSVG(text, place, noTxt, col) {
+  const [c1, c2] = col ? [col.bg, col.bg] : (PLACE[place] || PLACE.castle);   /* 12-13 fix_about：col＝{bg,fg} 可選換色（目前只有「認識德威陽」用）；沒給就照原樣 */
+  const tf = col ? col.fg : '#FFF8E6', ts = col ? col.fg : c2;
   const x = 22, y = 24, w = 234, h = 46;
   const fs = fitSize(text, 196, 26);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.round(W * 96 / 300)}" viewBox="0 0 300 96">${DEFS}
 <linearGradient id="pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
 <g filter="url(#sh)"><path d="${scalP(x - 3, y - 3, w + 6, h + 6)}" fill="url(#gA)"/></g><path d="${scalP(x, y, w, h)}" fill="url(#pc)"/>
 <path d="${pillP(x + 14, y + 4, w - 28, h * .36)}" fill="url(#hl)" opacity=".45"/>
-<text x="${x + w / 2 - 8}" y="${y + h / 2 + fs * .36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" letter-spacing="1" fill="#FFF8E6" font-family='${FAM}' stroke="${c2}" stroke-width=".6" paint-order="stroke">${esc(text)}</text>
+${noTxt ? '' : `<text x="${x + w / 2 - 8}" y="${y + h / 2 + fs * .36}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="900" letter-spacing="1" fill="${tf}" font-family='${FAM}' stroke="${ts}" stroke-width=".6" paint-order="stroke">${esc(text)}</text>`}
 ${sprig(x + w - 4, y + h + 6, 34, 40, 1.05)}</svg>`;
 }
-function paint(canvas, svg, tex) {
-  const img = new Image();
-  img.onload = () => { const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); g.drawImage(img, 0, 0, canvas.width, canvas.height); if (tex) tex.needsUpdate = true; };
+/* 12-12 陳老闆：全站字型統一。SVG 當圖片畫時讀不到網站字型（會變成手機內建黑體），
+   所以名牌、互動標示的字改在畫布上用昭源環方（WYRound）畫：位置、字級、字距（1）、顏色、描邊、先描邊後填色都與原本 SVG 相同；畫之前先確認字型已載入 */
+const TXT = { person: (name) => { const x = 60, y = 40, w = 250, h = 64, fs = +fitSize(name, 200, 27).toFixed(1); return { vw: 330, vh: 150, text: String(name), fs, x: x + w / 2 + 14, y: y + h / 2 + fitSize(name, 200, 27) * .36, fill: '#5A3D14' }; },
+  action: (text, place, col) => { const c2 = col ? col.fg : (PLACE[place] || PLACE.castle)[1], x = 22, y = 24, w = 234, h = 46, fs = +fitSize(text, 196, 26).toFixed(1); return { vw: 300, vh: 96, text: String(text), fs, x: x + w / 2 - 8, y: y + h / 2 + fitSize(text, 196, 26) * .36, fill: col ? col.fg : '#FFF8E6', stroke: c2 }; } };
+function fontReady(t) {
+  let p; try { p = Promise.all([window.wyFontsReady || 0, document.fonts && document.fonts.load ? document.fonts.load(`900 ${t.fs}px WYRound`, t.text) : 0]) } catch (e) { p = Promise.resolve() }
+  return Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, 4000))]);
+}
+function drawTxt(canvas, t) {
+  const g = canvas.getContext('2d'); g.save(); g.scale(canvas.width / t.vw, canvas.height / t.vh);
+  g.font = `900 ${t.fs}px ${FAM}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+  const ch = [...t.text], ws = ch.map(k => g.measureText(k).width), tot = ws.reduce((a, b) => a + b, 0) + ch.length;
+  const xs = []; let x = t.x - tot / 2; for (let i = 0; i < ch.length; i++) { xs.push(x); x += ws[i] + 1; }
+  if (t.stroke) { g.lineWidth = .6; g.strokeStyle = t.stroke; g.miterLimit = 4; ch.forEach((k, i) => g.strokeText(k, xs[i], t.y)); }
+  g.fillStyle = t.fill; ch.forEach((k, i) => g.fillText(k, xs[i], t.y));
+  g.restore();
+}
+function paint(canvas, svg, tex, t) {
+  const img = new Image(); const ready = t ? fontReady(t) : Promise.resolve();
+  img.onload = () => { ready.then(() => { const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); g.drawImage(img, 0, 0, canvas.width, canvas.height); if (t) drawTxt(canvas, t); if (tex) tex.needsUpdate = true; }); };
   img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 // 回傳 {canvas, aspect, done(tex)}：先給尺寸，圖畫好後自動更新貼圖
 export function personCanvas(name, w = W) {
   const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 150 / 330);
-  return { canvas: c, aspect: c.width / c.height, bind(tex) { needLogo(l => paint(c, personSVG(name, l), tex)); } };
+  return { canvas: c, aspect: c.width / c.height, bind(tex) { needLogo(l => paint(c, personSVG(name, l, 1), tex, TXT.person(name))); } };
 }
-export function actionCanvas(text, place, w = W) {
+export function actionCanvas(text, place, w = W, col) {
   const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 96 / 300);
-  return { canvas: c, aspect: c.width / c.height, bind(tex) { paint(c, actionSVG(text, place), tex); } };
+  return { canvas: c, aspect: c.width / c.height, bind(tex) { paint(c, actionSVG(text, place, 1, col), tex, TXT.action(text, place, col)); } };
 }
 // 直接做好 three.js 貼圖
 export function personTexture(T, name) { const p = personCanvas(name); const t = new T.CanvasTexture(p.canvas); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; p.bind(t); t.userData = { aspect: p.aspect, wyLabel: 'person', wyText: name }; return t; }
-export function actionTexture(T, text, place) { const p = actionCanvas(text, place); const t = new T.CanvasTexture(p.canvas); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; p.bind(t); t.userData = { aspect: p.aspect, wyLabel: 'action' }; return t; }
+export function actionTexture(T, text, place, col) { const p = actionCanvas(text, place, W, col); const t = new T.CanvasTexture(p.canvas); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; p.bind(t); t.userData = { aspect: p.aspect, wyLabel: 'action' }; return t; }
 export const PERSONS = ['林柏均 律師', '夢奇奇飼養者', '薪水掌門人', '哈姆太郎'];
 
 // ---- 全站自動換新（不用改每個舊程式）：舊標示畫字時記下最大那行字，換成新樣式 ----

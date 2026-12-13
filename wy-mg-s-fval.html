@@ -1,11 +1,12 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=563","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
-<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px "Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=662","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script>
+<style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+#tag{position:absolute;top:4%;left:0;right:0;text-align:center;font:900 76px WYRound,"Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif;color:#FFE08A;-webkit-text-stroke:3px #3A2008;paint-order:stroke fill;text-shadow:0 4px 0 #2A1606;letter-spacing:8px}
 #q{position:absolute;left:5%;right:5%;bottom:4%;background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:20px 22px;box-shadow:0 6px 0 #8A6424}
 #nm{position:absolute;top:-30px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:36px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
 #q .t{font-size:44px;line-height:1.45;color:#4A3420;font-weight:800;margin:10px 0 12px}#q .o{font-size:39px;color:#1E5A62;font-weight:800;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:16px;padding:10px 16px;margin-top:10px}
 </style></head><body>
 <div id="ov"><div id="tag">玫瑰花園</div><div id="q"><div id="nm">哈姆太郎</div><div class="t">交往時送對方的名牌包，分手後可以要回來嗎？</div><div class="o">A　分手就一定要還</div><div class="o">B　單純交往送的禮物原則上不能要回</div><div class="o">C　只要有發票就能要回</div></div></div>
+<script src="wy-mg-title.js?v=662"></script>
 <script>
 /* 魔法律有法度：場景頁共用執行器（由主網站控制；一次只開一頁） */
 window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1080),H=+(Q.get('h')||1350);
@@ -46,9 +47,9 @@ window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=ne
  for(const o of window.__logoList){const wp=o.getWorldPosition(new V3());const p=wp.clone().project(cam);if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const ws=o.getWorldScale(new V3());const r=o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z);const pr=wp.clone().add(cam.up.clone().multiplyScalar(r)).project(cam);const rr=Math.abs(pr.y-p.y)+.02;const behind=cam.position.distanceTo(wp)>hd-.5;const ov=p.x+rr>x0&&p.x-rr<x1&&p.y+rr>y0&&p.y-rr<y1;o.material.depthTest=behind&&ov}}requestAnimationFrame(loop)};loop()};
 window.__mgDispose=function(){window.__mgStop=true};
 </script>
-<style>#ov{font-family:'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
+<style>#ov{font-family:WYRound,'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
 <script type="module">await (window.wyFontsReady||Promise.resolve());await (globalThis.WYB&&WYB.ready);
-import {setup} from './wy-mg-ac.js?v=561';
+import {setup} from './wy-mg-ac.js?v=662';
 const A=setup(171);const {THREE,add,S,GL,GEM,PEARL,GOLD,gy,rn,T,cvs,sc}=A;
 /* 11-29 晚 陳老闆選 A 香檳玫瑰金 */A.sky([[0,'#E8CDB4'],[.45,'#F2DCC8'],[.53,'#F8E0D8'],[.6,'#FBD8D4'],[.66,'#FFF0E8'],[1,'#FFF0E8']],['#F6E4D8',90,260]);
 A.lights('#FFF4EC','#C8A890',1.25,'#FFE8D4',1.4,[-14,22,10]);
@@ -133,7 +134,7 @@ for(let k=0;k<7;k++){const g=new THREE.Group();g.position.set(-8+k*2.4+(rn()-.5)
   AN.push(t=>{bub.forEach(([m,dx,dz,r])=>{const q=(t*.35+r)%1;m.position.set(x+dx*(1-q*.6),y0+1.1+q*2.2,z+dz*(1-q*.6));m.material.opacity=1-q})})}
  // 愛心形德威陽 Logo 牌：涼亭正面頂端
  {const x=0,z=-9.75,y=gy(0,-13)+5.75;const D=new THREE.Group();D.position.set(x,y,z);sc.add(D);const fr=new THREE.Mesh(HG2,GLDM);fr.scale.set(1.25,1.25,1);D.add(fr);const inr=new THREE.Mesh(HG2,new THREE.MeshPhysicalMaterial({color:'#FFFFFF',roughness:.3,clearcoat:1}));inr.scale.set(1.05,1.05,1);inr.position.z=.05;D.add(inr);
-  const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;const lg=new THREE.Mesh(new THREE.CircleGeometry(.72,48),new THREE.MeshBasicMaterial({map:lt}));lg.position.set(0,.08,.24);D.add(lg);
+  const lt=new THREE.TextureLoader().load('official-logo-512.png');lt.colorSpace=THREE.SRGBColorSpace;const lg=new THREE.Mesh(new THREE.CircleGeometry(.72,48),new THREE.MeshBasicMaterial({map:lt}));lg.position.set(0,.08,.24);D.add(lg);
   for(let k=0;k<14;k++){const a=k/14*Math.PI*2;const r=bloom(Math.cos(a)*1.25,y+Math.sin(a)*1.1,z-.05,.9,['#E8203A','#FFB0C0'][k%2],k*.7);D.attach(r);r.position.set(Math.cos(a)*1.25,Math.sin(a)*1.1,-.05)}}
 }
 
@@ -204,7 +205,7 @@ A.birds(5,0,15,-18,16,6,'#FFFFFF',1.4,30);A.fallSparkle(30,[-10,10],[-20,6],[1,1
 
 /* 11-30 陳老闆：台子正面中間超大發光 Logo */
 window.__glowLogo=(THREE,sc,pos,face,R)=>{const g=new THREE.Group();g.position.copy(pos);sc.add(g);g.lookAt(face);
- const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
+ const lt=new THREE.TextureLoader().load('official-logo-512.png');lt.colorSpace=THREE.SRGBColorSpace;lt.anisotropy=8;
  const GDm=new THREE.MeshPhysicalMaterial({color:'#F6CF6A',metalness:1,roughness:.15,emissive:new THREE.Color('#8A6010'),emissiveIntensity:.5});
  const gc=document.createElement('canvas');gc.width=gc.height=256;const q=gc.getContext('2d');const gr=q.createRadialGradient(128,128,50,128,128,128);gr.addColorStop(0,'rgba(255,248,215,1)');gr.addColorStop(.4,'rgba(255,226,140,.8)');gr.addColorStop(1,'rgba(255,226,140,0)');q.fillStyle=gr;q.fillRect(0,0,256,256);const gt=new THREE.CanvasTexture(gc);
  const halo=new THREE.Mesh(new THREE.PlaneGeometry(R*4.2,R*4.2),new THREE.MeshBasicMaterial({map:gt,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));halo.position.z=-.02;g.add(halo);
@@ -222,7 +223,7 @@ window.__glowLogo=(THREE,sc,pos,face,R)=>{const g=new THREE.Group();g.position.c
  const bed=new THREE.Mesh(new THREE.ExtrudeGeometry(hs,{depth:.28,bevelEnabled:true,bevelSize:.06,bevelThickness:.05}),new THREE.MeshPhysicalMaterial({color:'#F6EEE6',roughness:.4}));bed.rotation.x=-Math.PI/2;g.add(bed);
  const RM=[new THREE.MeshPhysicalMaterial({color:'#D8142E',roughness:.45,sheen:1,sheenColor:new THREE.Color('#FF8090')}),new THREE.MeshPhysicalMaterial({color:'#B80E24',roughness:.5})];const pg=new THREE.SphereGeometry(.13,12,10);
  for(let i=0;i<140;i++){const u=Math.random(),v=Math.random();const px=(u-.5)*3.4,pz=(v-.5)*2.6;const t2=new THREE.Vector2(px,-pz);if(!hs.getPoints(40).length)break;let inside=false;const P=hs.getPoints(60);for(let a=0,b=P.length-1;a<P.length;b=a++){if(((P[a].y>t2.y)!==(P[b].y>t2.y))&&(t2.x<(P[b].x-P[a].x)*(t2.y-P[a].y)/(P[b].y-P[a].y)+P[a].x))inside=!inside}if(!inside)continue;if(Math.hypot(px,pz+.05)<.62)continue;const r=new THREE.Mesh(pg,RM[i%2]);r.position.set(px,.36+Math.random()*.06,pz);r.scale.set(1,.7,1);g.add(r)}
- const lt=new THREE.TextureLoader().load('official-logo.png');lt.colorSpace=THREE.SRGBColorSpace;const md=new THREE.Group();md.position.set(0,.8,-.05);md.rotation.x=-.45;g.add(md);
+ const lt=new THREE.TextureLoader().load('official-logo-512.png');lt.colorSpace=THREE.SRGBColorSpace;const md=new THREE.Group();md.position.set(0,.8,-.05);md.rotation.x=-.45;g.add(md);
  add(new THREE.CylinderGeometry(.56,.56,.06,48),new THREE.MeshBasicMaterial({color:'#FFFFFF'}),0,0,-.02,md).rotation.x=Math.PI/2;add(new THREE.CircleGeometry(.52,48),new THREE.MeshBasicMaterial({map:lt}),0,0,.015,md);add(new THREE.TorusGeometry(.56,.04,8,48),new THREE.MeshPhysicalMaterial({color:'#F2C860',metalness:1,roughness:.2}),0,0,.02,md)}
 const cam=A.camera([-2.5,14,20],[0,1.8,-10]);A.camPath([[[-9,7,4],[0,8.6,-12]],[[-3,6.5,-1.5],[0,7.2,-13]],[[7,9,-8],[0,5,-14]],[[15,10,4],[0,4,-8]],[[9,11,18],[0,3.5,-6]]],12);;
 A.ham(1.6,-1.0,cam,1.9,'#FFF4F6');/* 11-29 節慶配飾：哈姆太郎戴上島上同款節日配飾 */import('./wy-outfit.js').then(({makeOutfits})=>{try{const OF=makeOutfits(THREE);const h=sc.getObjectByName('wyHam');if(!h)return;const ch=h.children.find(o=>o.isGroup)||h;ch.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(ch);const ws=new THREE.Vector3();ch.getWorldScale(ws);const H=(bb.max.y-bb.min.y)/ws.y;OF.dress('val',2,ch,H);A.AN.push(t=>{for(const f of OF.ANIM){try{f(t)}catch(e){}}})}catch(e){console.error('dress',e)}});window.__mgDCap=5;

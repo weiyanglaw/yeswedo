@@ -1,4 +1,4 @@
-import { buildRefLift } from './wy-lift-ref.js?v=510';
+import { buildRefLift } from './wy-lift-ref.js?v=662';
 // v503 電梯：以原本的電梯為準，只改五樣（陳老闆 2026-11-19）
 // 1. 門楣數字改成放大的扇形指針樓層錶（撐滿門楣深藍條、粗金框、粗圓頭指針、大數字）
 // 2. 門楣藍燈條改暖金柔光，Logo 金框圓徽放在燈條中間（整個在門楣內）
@@ -53,7 +53,7 @@ export function buildFutureLift(T, cabin, floor) {
   }
   // Logo 金框圓徽：門楣燈條中間，往上靠，讓出下方的樓層錶
   if (strip) {
-    const lt = new T.TextureLoader().load('office-logo-transparent.png'); lt.colorSpace = T.SRGBColorSpace;
+    const lt = new T.TextureLoader().load('office-logo-1280.png'); lt.colorSpace = T.SRGBColorSpace;
     const L = new T.Group(); L.position.copy(strip.position); L.position.y += .1; L.position.z += .07; L.rotation.copy(strip.rotation); strip.parent.add(L);
     const rr = .24;
     L.add(new T.Mesh(new T.CircleGeometry(rr + .05, 48), champ));
@@ -69,7 +69,7 @@ export function buildFutureLift(T, cabin, floor) {
     g.fillStyle = '#F4DA9C'; g.beginPath(); g.arc(cx, cy, R, Math.PI, 0); g.closePath(); g.fill();
     g.fillStyle = '#2B4F86'; g.beginPath(); g.arc(cx, cy, R - 24, Math.PI, 0); g.closePath(); g.fill();
     g.fillStyle = '#F4DA9C'; g.fillRect(cx - R, cy - 4, R * 2, 10);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(R * .38)}px Georgia,serif`;
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${Math.round(R * .38)}px WYRound,Georgia,serif`;
     const ang = n => Math.PI / 2 + (2 - n) * Math.PI / 3.4;
     [1, 2, 3].forEach(n => { const a = ang(n), rr = R * .66; g.shadowBlur = n === floor ? 16 : 0; g.shadowColor = 'rgba(255,214,120,.9)'; g.fillStyle = n === floor ? '#FFE3A0' : 'rgba(255,227,160,.5)'; g.fillText(String(n), cx + Math.cos(a) * rr, cy - Math.sin(a) * rr) });
     const dt = new T.CanvasTexture(c); dt.colorSpace = T.SRGBColorSpace;

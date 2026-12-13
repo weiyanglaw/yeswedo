@@ -1,10 +1,10 @@
 // v508 島名大立牌（橋上岸處）＋相機（建築前廣場一側）分開擺；v507 島名立牌＋相機（21:26 定稿，照陳老闆參考圖）：城堡＋四島，各島整支換成島色；相機旁走近浮出「拍照」
 // setupSignCams(T,{scene,groups,xy,center,groundY,walkAllowed,addSolid,actor,inside,onPhoto})
 export function setupSignCams(T,O){
-const env=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.45,'#FFF2D8');gr.addColorStop(.55,'#D8B57E');gr.addColorStop(1,'#9A7A48');g.fillStyle=gr;g.fillRect(0,0,512,256);g.fillStyle='rgba(255,255,255,.95)';for(let k=0;k<6;k++)g.fillRect(k*86+20,20,26,90);const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;return t})();
+const env=window.__wyGoldEnv||(window.__wyGoldEnv=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#FFFFFF');gr.addColorStop(.45,'#FFF2D8');gr.addColorStop(.55,'#D8B57E');gr.addColorStop(1,'#9A7A48');g.fillStyle=gr;g.fillRect(0,0,512,256);g.fillStyle='rgba(255,255,255,.95)';for(let k=0;k<6;k++)g.fillRect(k*86+20,20,26,90);const t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.colorSpace=T.SRGBColorSpace;return t})());/* 12-11 v625 三線（記憶體 8）：與 wy-gym-lux.js 反光圖逐字相同，共用一份（約省 2MB），畫面相同 */;
 const gold=new T.MeshPhysicalMaterial({color:'#F6D693',metalness:.78,roughness:.14,clearcoat:1,clearcoatRoughness:.05,emissive:'#A27A36',emissiveIntensity:.28,envMap:env,envMapIntensity:1.4});
 const ISL=[['城堡','#1E2A4F','castle'],['訴訟島','#5A3420','scale'],['醫療島','#1F4A33','med'],['家庭島','#7E1E2A','home'],['企業島','#3E2160','biz'],['知識島','#3C93B6','know']];
-const logo=new Image();logo.src='./office-logo-transparent.png';const onLogo=[];logo.onload=()=>{onLogo.forEach(f=>f());onLogo.length=0/* v563 標誌只載入一次：畫完就放掉，原稿不再被留住 */};
+const logo=new Image();logo.src='./office-logo-512.png';const onLogo=[];logo.onload=()=>{onLogo.forEach(f=>f());onLogo.length=0/* v563 標誌只載入一次：畫完就放掉，原稿不再被留住 */};
 const add=(p,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o};
 const RB=(w,h,d,r,bev=.04)=>{const s=new T.Shape(),a=-w/2,b=-h/2;s.moveTo(a+r,b);s.lineTo(-a-r,b);s.quadraticCurveTo(-a,b,-a,b+r);s.lineTo(-a,-b-r);s.quadraticCurveTo(-a,-b,-a-r,-b);s.lineTo(a+r,-b);s.quadraticCurveTo(a,-b,a,-b-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:8});g.translate(0,0,-d/2);return g};
 // 立牌外形：下方圓角、上方兩段弧形拱頂（像圖上的牌子）
@@ -32,14 +32,14 @@ function faceBase(g,W,H,col,base){const gr=g.createLinearGradient(0,0,0,H);gr.ad
  g.strokeStyle='#E8C77A';g.lineWidth=3;rr(g,16,16,W-32,H-76,22);g.stroke()}
 function drawFront(c,name,col,dir,base){const g=c.getContext('2d'),W=c.width,H=c.height;faceBase(g,W,H,col,base);
  if(logo.naturalWidth){g.fillStyle='#FFF8EA';rr(g,W/2-38,26,76,76,16);g.fill();g.drawImage(logo,W/2-33,31,66,66)}
- g.textAlign='center';g.textBaseline='middle';const fs=name.length>=5?96:112;g.font='900 '+fs+'px "Noto Serif TC","Noto Serif CJK TC",serif';/* v510 陳老闆定案 E：燙金浮雕字（金屬漸層＋細立體邊），不用光暈，字清楚有質感 */{const tg=g.createLinearGradient(0,166-fs/2,0,166+fs/2);tg.addColorStop(0,'#FFF3C4');tg.addColorStop(.38,'#F2D27A');tg.addColorStop(.55,'#C9A24B');tg.addColorStop(.75,'#F7E3A0');tg.addColorStop(1,'#B8892F');g.save();g.lineJoin='round';g.fillStyle='#0d1a36';g.fillText(name,W/2,169);g.strokeStyle='rgba(60,40,8,.85)';g.lineWidth=3;g.strokeText(name,W/2,166);g.fillStyle=tg;g.fillText(name,W/2,166);g.restore()}
+ g.textAlign='center';g.textBaseline='middle';const fs=name.length>=5?96:112;g.font='900 '+fs+'px WYRound,"Noto Serif TC","Noto Serif CJK TC",serif';/* v510 陳老闆定案 E：燙金浮雕字（金屬漸層＋細立體邊），不用光暈，字清楚有質感 */{const tg=g.createLinearGradient(0,166-fs/2,0,166+fs/2);tg.addColorStop(0,'#FFF3C4');tg.addColorStop(.38,'#F2D27A');tg.addColorStop(.55,'#C9A24B');tg.addColorStop(.75,'#F7E3A0');tg.addColorStop(1,'#B8892F');g.save();g.lineJoin='round';g.fillStyle='#0d1a36';g.fillText(name,W/2,169);g.strokeStyle='rgba(60,40,8,.85)';g.lineWidth=3;g.strokeText(name,W/2,166);g.fillStyle=tg;g.fillText(name,W/2,166);g.restore()}
  const bx=78,by=226,bw=W-156,bh=64;const rg=g.createLinearGradient(0,by,0,by+bh);rg.addColorStop(0,'#F8E3A6');rg.addColorStop(1,'#D9A84E');g.fillStyle=rg;rr(g,bx,by,bw,bh,32);g.fill();
- g.fillStyle='#3D2808';g.font='900 42px "Noto Sans TC","Noto Sans CJK TC",sans-serif';if(!dir){g.fillText('YES, WE DO!',W/2,by+bh/2+2);return}g.fillText('拍照有法度',W/2-dir*26,by+bh/2+2);
+ g.fillStyle='#3D2808';g.font='900 42px WYRound,"Noto Sans TC","Noto Sans CJK TC",sans-serif';if(!dir){g.fillText('YES, WE DO!',W/2,by+bh/2+2);return}g.fillText('拍照有法度',W/2-dir*26,by+bh/2+2);
  const ax=W/2+dir*128,ay=by+bh/2;g.beginPath();g.moveTo(ax+dir*30,ay);g.lineTo(ax-dir*2,ay-20);g.lineTo(ax-dir*2,ay-8);g.lineTo(ax-dir*24,ay-8);g.lineTo(ax-dir*24,ay+8);g.lineTo(ax-dir*2,ay+8);g.lineTo(ax-dir*2,ay+20);g.closePath();g.fill()}
 function drawBack(){const c=document.createElement('canvas');c.width=640;c.height=404;const g=c.getContext('2d'),W=640,H=404;faceBase(g,W,H,'#C9963C');
- g.textAlign='center';g.textBaseline='middle';g.fillStyle='#E8C77A';g.font='900 46px "Noto Sans TC","Noto Sans CJK TC",sans-serif';g.fillText('LINE',W/2,92);
- g.fillStyle='#F6DC9A';g.font='900 112px "Noto Sans TC","Noto Sans CJK TC",sans-serif';g.fillText('@wylaw',W/2,186);
- g.fillStyle='#FFF3D6';g.font='800 36px "Noto Sans TC","Noto Sans CJK TC",sans-serif';g.fillText('德威陽國際法律事務所',W/2,282);return c}
+ g.textAlign='center';g.textBaseline='middle';g.fillStyle='#E8C77A';g.font='900 46px WYRound,"Noto Sans TC","Noto Sans CJK TC",sans-serif';g.fillText('LINE',W/2,92);
+ g.fillStyle='#F6DC9A';g.font='900 112px WYRound,"Noto Sans TC","Noto Sans CJK TC",sans-serif';g.fillText('@wylaw',W/2,186);
+ g.fillStyle='#FFF3D6';g.font='800 36px WYRound,"Noto Sans TC","Noto Sans CJK TC",sans-serif';g.fillText('德威陽國際法律事務所',W/2,282);return c}
 function faceGeo(w,h,r){const s=new T.Shape(),a=-w/2,b=-h/2;s.moveTo(a+r,b);s.lineTo(-a-r,b);s.quadraticCurveTo(-a,b,-a,b+r);s.lineTo(-a,-b-r);s.quadraticCurveTo(-a,-b,-a-r,-b);s.lineTo(a+r,-b);s.quadraticCurveTo(a,-b,a,-b-r);s.lineTo(a,b+r);s.quadraticCurveTo(a,b,a+r,b);const g=new T.ShapeGeometry(s,10);const p=g.attributes.position,uv=g.attributes.uv;for(let k=0;k<p.count;k++)uv.setXY(k,(p.getX(k)+w/2)/w,(p.getY(k)+h/2)/h);return g}
 function buildSign(name,col,dir,base){const G=new T.Group();
  const navyM=new T.MeshStandardMaterial({color:base?shade(base,.55):NAVY,roughness:.38});
@@ -80,7 +80,7 @@ function buildCam(i){const [,col]=ISL[i];const body=new T.MeshStandardMaterial({
  add(C,new T.CylinderGeometry(.08,.08,.12,20),gold,.6,.42,.15);
  return G}
 function bubbleSprite(){const c=document.createElement('canvas');c.width=360;c.height=200;const g=c.getContext('2d');g.fillStyle='#F6D693';g.strokeStyle='#1F2E5C';g.lineWidth=10;g.beginPath();g.roundRect(10,10,340,140,60);g.fill();g.stroke();g.beginPath();g.moveTo(150,148);g.lineTo(180,192);g.lineTo(210,148);g.closePath();g.fill();g.stroke();g.fillStyle='#F6D693';g.fillRect(146,138,68,16);
- g.fillStyle='#1F2E5C';g.font='900 78px "Noto Sans TC","Noto Sans CJK TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('拍照',180,84);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));s.scale.set(1.3,.72,1);s.renderOrder=10;return s}
+ g.fillStyle='#1F2E5C';g.font='900 78px WYRound,"Noto Sans TC","Noto Sans CJK TC",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('拍照',180,84);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;const s=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false}));s.scale.set(1.3,.72,1);s.renderOrder=10;return s}
 
  const NAMES=['德威陽城堡','訴訟法律島','醫療法律島','家庭生活島','企業商務島','法律知識島'];const COLS=[ISL[0][1],ISL[1][1],ISL[2][1],ISL[3][1],ISL[4][1],'#1F5A45'];
  const sets=[];
@@ -161,6 +161,7 @@ function bubbleSprite(){const c=document.createElement('canvas');c.width=360;c.h
   const hit=new T.Mesh(new T.BoxGeometry(1.8,4.6,1.6),new T.MeshBasicMaterial({visible:false}));hit.position.set(0,2.3,0);grp.add(hit);hit.userData.wyPhoto=i;b.userData.wyPhoto=i;
   sets.push({i,grp,b,hit,cm,sign:sg,wp,LD});
  }
+ /* m2 12-10 省記憶體：OB（全島物件外框清單，連著物件本身）、FLAT 只在上面擺立牌、相機時用；擺完清掉，不再抓住之後被合併、收掉的舊零件（約 15MB）。之後的程式都不用它們，畫面不變 */OB.length=0;FLAT.length=0;
  try{window.wyLight&&window.wyLight.refresh&&window.wyLight.refresh()}catch(e){}
  const targets=sets.filter(s=>s.hit).flatMap(s=>[s.hit,s.b]);
  let t=0;

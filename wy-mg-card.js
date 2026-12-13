@@ -1,5 +1,5 @@
 // v528 魔法律成果卡（分享用圖片 1080×1350）：星空大廳＋星座、Logo 獎章、等級緞帶、剩下的圓章、各關小圖示、林柏均簽名
-import {shareCanvas,saveCanvas,folderAdd} from './wy-share.js?v=545';
+import {shareCanvas,saveCanvas,folderAdd} from './wy-share.js?v=662';
 const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function star(g,x,y,r){g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fill()}
@@ -24,7 +24,7 @@ export async function drawResult(d){const W=1080,H=1350,c=document.createElement
  // 各關小圖示
  const S=[...(d.scenes||[]),'總決賽'];const sw=150,x0=W/2-(S.length-1)*sw/2;S.forEach((n,i)=>{const x=x0+i*sw,y=930;const cg=g.createRadialGradient(x-14,y-14,4,x,y,52);cg.addColorStop(0,'#8FD7EA');cg.addColorStop(.7,'#3C93B6');g.fillStyle=cg;g.beginPath();g.arc(x,y,50,0,7);g.fill();g.lineWidth=5;g.strokeStyle='#E2B847';g.stroke();g.fillStyle='#fff';g.font='900 26px WYRound,sans-serif';g.fillText(n.slice(0,2),x,y);g.fillStyle='#2F7FA0';g.font='800 20px WYRound,sans-serif';g.fillText(n,x,y+76)});
  // 日期、簽名、LINE
- g.textAlign='left';g.fillStyle='#8A6424';g.font='800 26px WYRound,sans-serif';g.fillText(d.date||'',110,1120);g.fillText('LINE @wylaw',110,1165);g.font='600 22px WYRound,sans-serif';g.fillText('weiyanglaw.github.io/yeswedo',110,1205);
+ g.textAlign='left';g.fillStyle='#8A6424';g.font='800 26px WYRound,sans-serif';g.fillText(d.date||'',110,1120);g.fillText('LINE @wylaw',110,1165);g.font='600 22px WYRound,sans-serif';g.fillText('yeswedo.weiandyang.com',110,1205);
  g.textAlign='right';g.fillStyle='#1A2A66';g.font='64px WYHand,cursive';g.fillText('林柏均',W-110,1150);g.fillStyle='#6B5A3A';g.font='22px WYHand,cursive';g.fillText('德威陽國際法律事務所',W-110,1200);
  g.textAlign='center';g.fillStyle='rgba(255,255,255,.55)';g.font='400 18px WYRound,sans-serif';g.fillText('趣味測驗，題目為一般說明，個案結果依實際情形判斷',W/2,1318);
  return c}

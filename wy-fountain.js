@@ -60,7 +60,7 @@ export function buildLuxFountain(T, F, GY, movers) {
   const disc = new T.Mesh(new T.CylinderGeometry(.82, .82, .2, 48), new T.MeshStandardMaterial({ color: '#F0C75E', metalness: .65, roughness: .22, emissive: '#6b4d10', emissiveIntensity: .35 })); disc.rotation.x = Math.PI / 2; med.add(disc);
   const rim = new T.Mesh(new T.TorusGeometry(.82, .08, 10, 64), gold); med.add(rim);
   for (let k = 0; k < 20; k++) { const a = k / 20 * Math.PI * 2, L = k % 2 ? .38 : .62; const ray = new T.Mesh(new T.ConeGeometry(.12, L, 4), gold); ray.scale.z = .35; ray.position.set(Math.cos(a) * (.86 + L / 2), Math.sin(a) * (.86 + L / 2), 0); ray.rotation.z = a - Math.PI / 2; med.add(ray) }
-  try { const tex = new T.TextureLoader().load('office-logo-transparent.png'); tex.colorSpace = T.SRGBColorSpace;
+  try { const tex = new T.TextureLoader().load('office-logo-1280.png'); tex.colorSpace = T.SRGBColorSpace;
     for (const sd of [1, -1]) { const face = new T.Mesh(new T.CircleGeometry(.7, 48), new T.MeshBasicMaterial({ color: '#FFF8EC' })); face.position.z = sd * .105; if (sd < 0) face.rotation.y = Math.PI; med.add(face);
       const lg = new T.Mesh(new T.CircleGeometry(.64, 48), new T.MeshBasicMaterial({ map: tex, transparent: true })); lg.position.z = sd * .11; if (sd < 0) lg.rotation.y = Math.PI; med.add(lg) } } catch (e) { }
   med.traverse(tag);

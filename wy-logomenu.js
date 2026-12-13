@@ -22,7 +22,7 @@
  function items(){const L=[['idcard','島民證']];if(J('wyMgResult','null'))L.push(['magic','成果卡']);if(J('wyNewsDone','[]').length)L.push(['news','德威陽日報']);if(String(window.wyFest||'').split(',').includes('cny'))L.push(['cny','新春賀卡']);return L}
  function go(k){close();try{window.wySfx&&window.wySfx('tap')}catch(e){}
   if(k==='idcard')window.wyIdCard&&window.wyIdCard.open();
-  else if(k==='magic')import('./wy-mg-card.js?v=545').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
+  else if(k==='magic')import('./wy-mg-card.js?v=662').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
   else if(k==='news'&&window.wyNews){const nd=J('wyNewsDone','[]');window.wyNews.openNews(nd[nd.length-1],nd.length)}
   else if(k==='cny'&&window.wyNews)window.wyNews.openCny()}
  function open(force){if(document.getElementById('wyLmMenu')){close();return}

@@ -3,7 +3,7 @@ const _CN=n=>{const d='〇一二三四五六七八九';if(n<10)return d[n];if(n<
 
 const C=document.createElement('canvas');C.width=1080;C.height=1350;const g=C.getContext('2d'),W=1080,H=1350;let NM='島民',DT='';
 const IM={};const load=(k,s)=>new Promise(r=>{const i=new Image();i.onload=()=>{IM[k]=i;r()};i.src=s});
-const SERIF='"Noto Serif CJK TC",serif',SANS='"Noto Sans CJK TC",sans-serif',NAVY='#1A2750';
+const SERIF='WYRound,"Noto Serif CJK TC",serif',SANS='WYRound,"Noto Sans CJK TC",sans-serif',NAVY='#1A2750';
 const GOLD=[['#7A4E14',0],['#E9C878',.18],['#FFF6D6',.32],['#C99A44',.48],['#FBE3A0',.64],['#9A6A22',.82],['#E6C068',1]];
 const SILVER=[['#6E7890',0],['#DDE5F0',.22],['#FFFFFF',.36],['#AEB9CC',.52],['#F0F4FA',.7],['#7E889C',1]];
 const ROSE=[['#9C5866',0],['#F2C6CC',.22],['#FFF0EE',.36],['#D9909A',.52],['#F7D6D6',.7],['#94505E',1]];
@@ -51,7 +51,7 @@ function plaque(y,o={}){const st=o.st||GOLD,w=o.w||640,h=96,x=W/2-w/2;
  const pg=g.createLinearGradient(0,y-h/2,0,y+h/2);pg.addColorStop(0,o.bg1||'#25356E');pg.addColorStop(1,o.bg2||'#121B44');g.fillStyle=pg;g.fill();g.restore();g.lineWidth=4;g.strokeStyle=grad(x,y-h/2,x+w,y+h/2,st);g.stroke();
  medal(x+30,y,44,o.disc||NAVY,st,o.key||'g');
  foilT('德威陽・有法度',x+96,y+2,'900 46px '+SERIF,o.tst||GOLD,'left','rgba(0,0,0,.4)');
- T('weiyanglaw.github.io/yeswedo',x+98,y+36,'700 22px '+SANS,o.sub||'#E9D7A8','left');
+ T('yeswedo.weiandyang.com',x+98,y+36,'700 22px '+SANS,o.sub||'#E9D7A8','left');
  T('YES, WE DO!',x+w-20,y+36,'italic 700 20px '+SERIF,o.sub||'#E9D7A8','right')}
 // 可愛小物
 function book(x,y,s,rot,c){g.save();g.translate(x,y);g.rotate(rot);g.scale(s,s);g.fillStyle=shade(c,-.3);rr(-34,-24,68,48,4);g.fill();g.fillStyle='#FFF8E6';g.beginPath();g.moveTo(0,-20);g.quadraticCurveTo(-16,-28,-30,-20);g.lineTo(-30,18);g.quadraticCurveTo(-16,10,0,18);g.quadraticCurveTo(16,10,30,18);g.lineTo(30,-20);g.quadraticCurveTo(16,-28,0,-20);g.fill();g.strokeStyle='#D8C9A8';g.lineWidth=1;for(let k=0;k<4;k++){g.beginPath();g.moveTo(-24,-10+k*7);g.lineTo(-6,-10+k*7);g.moveTo(6,-10+k*7);g.lineTo(24,-10+k*7);g.stroke()}g.fillStyle=grad(-4,-24,4,24,GOLD);g.fillRect(-1.5,-20,3,38);g.restore()}
@@ -71,7 +71,7 @@ function tower(x,y,s,roof='#3E4FA8'){g.save();g.translate(x,y);g.scale(s,s);g.fi
 function scales(cx,cy,s,st=GOLD){g.save();g.translate(cx,cy);g.scale(s,s);const gs=grad(-50,-50,50,50,st);g.strokeStyle=gs;g.fillStyle=gs;g.lineCap='round';g.lineWidth=4;g.beginPath();g.moveTo(0,-36);g.lineTo(0,30);g.stroke();g.lineWidth=7;g.beginPath();g.moveTo(-20,34);g.lineTo(20,34);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(-40,-24);g.quadraticCurveTo(0,-30,40,-24);g.stroke();g.beginPath();g.arc(0,-40,6,0,7);g.fill();[-1,1].forEach(d=>{const px=d*40;g.lineWidth=1.6;g.beginPath();g.moveTo(px,-24);g.lineTo(px-15,6);g.moveTo(px,-24);g.lineTo(px+15,6);g.stroke();g.beginPath();g.moveTo(px-18,6);g.quadraticCurveTo(px,22,px+18,6);g.closePath();g.fill()});g.restore()}
 function wheat(x,y,s,flip,st=GOLD,rot=0){g.save();g.translate(x,y);g.scale(s*(flip?-1:1),s);g.rotate(rot);g.strokeStyle=grad(0,-60,40,60,st);g.lineWidth=2.5;g.beginPath();g.moveTo(0,60);g.quadraticCurveTo(8,0,30,-62);g.stroke();for(let k=0;k<8;k++){const t=k/8,px=t*27+2,py=58-t*118;g.fillStyle=grad(px-10,py-10,px+10,py+10,st);[-1,1].forEach(d=>{g.save();g.translate(px,py);g.rotate(d*-.55+.25);g.beginPath();g.ellipse(d*7,-4,5,10,0,0,7);g.fill();g.restore()})}g.restore()}
 const __SEAL=new Image();__SEAL.src='wy-seal-red.png';/* v535 紅印統一：照搬律師函那顆 */
-function seal(x,y,r){if(__SEAL.complete&&__SEAL.naturalWidth){g.save();g.translate(x,y);const k=r*2.3;g.drawImage(__SEAL,-k/2,-k/2,k,k);g.restore();return}g.save();g.translate(x,y);g.rotate(-.18);g.fillStyle='#B8302C';g.beginPath();for(let k=0;k<20;k++){const a=k/20*Math.PI*2,rr2=r*(k%2?0.94:1.04);g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}g.closePath();g.fill();const sg=g.createRadialGradient(-r*.3,-r*.3,1,0,0,r);sg.addColorStop(0,'rgba(255,255,255,.35)');sg.addColorStop(1,'rgba(0,0,0,.15)');g.fillStyle=sg;g.fill();g.strokeStyle='rgba(255,230,220,.7)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,r*.74,0,7);g.stroke();g.fillStyle='#FFF0E8';g.textAlign='center';g.font='900 '+(r*.42)+'px '+SERIF;g.fillText('有法度',0,r*.12);g.font='700 '+(r*.15)+'px Arial';g.fillText('YES, WE DO!',0,r*.38);g.restore()}
+function seal(x,y,r){if(__SEAL.complete&&__SEAL.naturalWidth){g.save();g.translate(x,y);const k=r*2.3;g.drawImage(__SEAL,-k/2,-k/2,k,k);g.restore();return}g.save();g.translate(x,y);g.rotate(-.18);g.fillStyle='#B8302C';g.beginPath();for(let k=0;k<20;k++){const a=k/20*Math.PI*2,rr2=r*(k%2?0.94:1.04);g.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}g.closePath();g.fill();const sg=g.createRadialGradient(-r*.3,-r*.3,1,0,0,r);sg.addColorStop(0,'rgba(255,255,255,.35)');sg.addColorStop(1,'rgba(0,0,0,.15)');g.fillStyle=sg;g.fill();g.strokeStyle='rgba(255,230,220,.7)';g.lineWidth=1.5;g.beginPath();g.arc(0,0,r*.74,0,7);g.stroke();g.fillStyle='#FFF0E8';g.textAlign='center';g.font='900 '+(r*.42)+'px '+SERIF;g.fillText('有法度',0,r*.12);g.font='700 '+(r*.15)+'px WYRound,Arial';g.fillText('YES, WE DO!',0,r*.38);g.restore()}
 function islandBadge(x,y,r,c,i){g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=10;g.beginPath();g.arc(x,y,r+6,0,7);g.fillStyle=grad(x-r,y-r,x+r,y+r,GOLD);g.fill();g.restore();g.beginPath();g.arc(x,y,r,0,7);const gg=g.createRadialGradient(x-r*.3,y-r*.35,1,x,y,r);gg.addColorStop(0,shade(c,.55));gg.addColorStop(.5,c);gg.addColorStop(1,shade(c,-.35));g.fillStyle=gg;g.fill();logoAt(x,y+1,r*1.25,GOLD,'g');g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.ellipse(x,y-r*.6,r*.9,r*.45,0,0,7);g.fill();g.restore()}
 function lace(x0,y0,x1,y1,n,r=22,c='#FFFFFF',hole='#F3DDE3'){for(let i=0;i<n;i++){const t=(i+.5)/n,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;g.fillStyle=c;g.beginPath();for(let k=0;k<12;k++){const a=k/12*Math.PI*2;g.arc(x+Math.cos(a)*r*.78,y+Math.sin(a)*r*.78,r*.3,0,7)}g.fill();g.beginPath();g.arc(x,y,r*.82,0,7);g.fill();g.fillStyle=hole;for(let k=0;k<6;k++){const a=k/6*Math.PI*2;g.beginPath();g.arc(x+Math.cos(a)*r*.48,y+Math.sin(a)*r*.48,r*.13,0,7);g.fill()}g.beginPath();g.arc(x,y,r*.17,0,7);g.fill()}}
 function cornersMedal(st=GOLD,disc=NAVY,r=34,key='g'){[[PX,PY],[PX+PW,PY],[PX,PY+PH],[PX+PW,PY+PH]].forEach(([x,y])=>medal(x,y,r,disc,st,key))}
@@ -114,7 +114,7 @@ function photoIn(shape,bx,by,bw,bh){g.save();shape();g.clip();const p=IM.photo,s
 function navyBg(){const bg=g.createRadialGradient(W/2,H*.42,80,W/2,H/2,950);bg.addColorStop(0,'#33468E');bg.addColorStop(.6,'#18214E');bg.addColorStop(1,'#0A0F2A');g.fillStyle=bg;g.fillRect(0,0,W,H);
  [['rgba(190,110,230,.35)',150,260,380],['rgba(80,210,220,.28)',950,520,360],['rgba(255,150,200,.25)',140,1150,380]].forEach(([c,cx,cy,r])=>{const gr=g.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)});
  sd=41;for(let i=0;i<200;i++){g.fillStyle=`rgba(255,${220+rnd()*35|0},170,${.3+rnd()*.7})`;g.beginPath();g.arc(rnd()*W,rnd()*H,.5+rnd()*1.8,0,7);g.fill()}}
-function hand(t,x,y,size,col,al='left'){T(t,x,y,'700 '+size+'px "Noto Serif CJK TC",serif',col,al)}
+function hand(t,x,y,size,col,al='left'){T(t,x,y,'700 '+size+'px WYRound,"Noto Serif CJK TC",serif',col,al)}
 
 function premium(tt){
  // 外圈寶石邊
@@ -190,7 +190,7 @@ const D={
   T('FROM：德威陽國際法律事務所',ex+50,ey+eh-66,'700 24px '+SERIF,'#D9BE7C','left');
   // 郵票：Logo
   const sx=ex+ew-150,sy=ey+eh-190;g.save();g.translate(sx,sy);g.rotate(.06);g.fillStyle='#FFF8E6';g.beginPath();for(let k=0;k<=12;k++){g.arc(k*10,0,4,0,Math.PI,true)}g.lineTo(120,140);for(let k=12;k>=0;k--){g.arc(k*10,140,4,0,Math.PI)}g.closePath();g.fill();g.fillStyle='#FFFFFF';g.fillRect(10,12,100,116);g.strokeStyle=grad(10,12,110,128,GOLD);g.lineWidth=4;g.strokeRect(16,18,88,104);g.lineWidth=1;g.strokeRect(21,23,78,94);logoAt(60,56,60,[['#6A3E0C',0],['#B07A26',.3],['#E2B865',.5],['#9A6418',.75],['#6A3E0C',1]],'dg');T('有法度',60,112,'900 17px '+SERIF,'#A8201E');g.restore();
-  {const px0=ex+ew-300,py0=ey+eh-150;g.save();g.globalAlpha=.75;g.strokeStyle='#F2D488';g.lineWidth=3;g.beginPath();g.arc(px0,py0,56,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(px0,py0,46,0,7);g.stroke();T('德威陽島',px0,py0-6,'900 18px '+SERIF,'#F2D488');T(DT,px0,py0+18,'700 14px monospace','#F2D488');for(let k=0;k<4;k++){g.beginPath();for(let x=0;x<=150;x+=6)g.lineTo(px0+60+x,py0-24+k*16+Math.sin(x/12)*4);g.stroke()}g.restore()}
+  {const px0=ex+ew-300,py0=ey+eh-150;g.save();g.globalAlpha=.75;g.strokeStyle='#F2D488';g.lineWidth=3;g.beginPath();g.arc(px0,py0,56,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(px0,py0,46,0,7);g.stroke();T('德威陽島',px0,py0-6,'900 18px '+SERIF,'#F2D488');T(DT,px0,py0+18,'700 14px WYRound,monospace','#F2D488');for(let k=0;k<4;k++){g.beginPath();for(let x=0;x<=150;x+=6)g.lineTo(px0+60+x,py0-24+k*16+Math.sin(x/12)*4);g.stroke()}g.restore()}
   sd=8;dust(60,'#FFE9A8',0);foilT('一封來自德威陽島的信',W/2,96,'900 50px '+SERIF);plaque(1240,{});
  },
  mirror(){ navyBg();
@@ -519,7 +519,7 @@ const D={
   g.save();g.font='900 78px '+SERIF;g.textAlign='right';g.fillStyle='rgba(0,0,0,.4)';g.fillText('今年最懂法律',W-56,1018);g.fillStyle='#FFFFFF';g.fillText('今年最懂法律',W-60,1014);g.font='900 78px '+SERIF;g.fillStyle='rgba(0,0,0,.55)';g.fillText('的島民',W-56,1104);g.fillStyle='#FFD86A';g.fillText('的島民',W-60,1100);g.restore();
   
   // 條碼＋Logo 圓章＋價格
-  g.fillStyle='#FFFFFF';rr(60,1060,190,110,8);g.fill();sd=6;for(let x=72;x<238;x+=3){if(rnd()<.6){g.fillStyle='#111';g.fillRect(x,1072,rnd()<.3?3:1.5,64)}}T('有法度',155,1160,'700 16px monospace','#111');
+  g.fillStyle='#FFFFFF';rr(60,1060,190,110,8);g.fill();sd=6;for(let x=72;x<238;x+=3){if(rnd()<.6){g.fillStyle='#111';g.fillRect(x,1072,rnd()<.3?3:1.5,64)}}T('有法度',155,1160,'700 16px WYRound,monospace','#111');
   medal(W-120,360,62);
   premium(window.__t||0);plaque(1272,{});
  },
@@ -792,7 +792,7 @@ const D={
   g.save();g.font='900 78px '+SERIF;g.textAlign='right';g.fillStyle='rgba(0,0,0,.4)';g.fillText('今年最懂法律',W-56,1018);g.fillStyle='#FFFFFF';g.fillText('今年最懂法律',W-60,1014);g.font='900 78px '+SERIF;g.fillStyle='rgba(0,0,0,.55)';g.fillText('的島民',W-56,1104);g.fillStyle='#FFD86A';g.fillText('的島民',W-60,1100);g.restore();
   
   // 條碼＋Logo 圓章＋價格
-  g.fillStyle='#FFFFFF';rr(60,1060,190,110,8);g.fill();sd=6;for(let x=72;x<238;x+=3){if(rnd()<.6){g.fillStyle='#111';g.fillRect(x,1072,rnd()<.3?3:1.5,64)}}T('有法度',155,1160,'700 16px monospace','#111');
+  g.fillStyle='#FFFFFF';rr(60,1060,190,110,8);g.fill();sd=6;for(let x=72;x<238;x+=3){if(rnd()<.6){g.fillStyle='#111';g.fillRect(x,1072,rnd()<.3?3:1.5,64)}}T('有法度',155,1160,'700 16px WYRound,monospace','#111');
   medal(W-120,360,62);
   premium(window.__t||0);plaque(1272,{});
  },
@@ -868,12 +868,12 @@ const D={
   T('持照人　HOLDER',px,py+ph+64,'700 18px '+SERIF,'#8A6A2A','left');T(''+NM+'',px+170,py+ph+66,'900 34px '+SERIF,NAVY,'left');
   // 入境章（六島）
   const stamp=(x,y,r,c,name,date,rot,shape)=>{g.save();g.translate(x,y);g.rotate(rot);g.globalAlpha=.88;g.strokeStyle=c;g.fillStyle=c;g.lineWidth=4;if(shape==0){g.beginPath();g.arc(0,0,r,0,7);g.stroke();g.lineWidth=1.5;g.beginPath();g.arc(0,0,r-9,0,7);g.stroke()}else{rr(-r*1.2,-r*.8,r*2.4,r*1.6,10);g.stroke();g.lineWidth=1.5;rr(-r*1.2+7,-r*.8+7,r*2.4-14,r*1.6-14,6);g.stroke()}
-   g.save();g.globalAlpha=.85;logoAt(0,-r*.22,r*.7,[[c,0],[c,1]],'c'+c);g.restore();g.font='900 '+(r*.3)+'px '+SERIF;g.textAlign='center';g.fillText(name,0,r*.34);g.font='700 '+(r*.17)+'px monospace';g.fillText(date,0,r*.58);g.restore()};
+   g.save();g.globalAlpha=.85;logoAt(0,-r*.22,r*.7,[[c,0],[c,1]],'c'+c);g.restore();g.font='900 '+(r*.3)+'px '+SERIF;g.textAlign='center';g.fillText(name,0,r*.34);g.font='700 '+(r*.17)+'px WYRound,monospace';g.fillText(date,0,r*.58);g.restore()};
   const NMS=['城堡島','家庭島','企業島','醫療島','訴訟島','知識島'];
   [[bx+bw-170,by+220,80,0,-.2,0],[bx+bw-180,by+420,72,1,.15,1],[bx+bw-160,by+620,78,2,-.1,0],[bx+bw-190,by+810,70,3,.2,1],[bx+180,by+930,70,4,-.12,1],[bx+460,by+950,74,5,.1,0]].forEach(([x,y,r,i,rot,sh])=>stamp(x,y,r,ICOL[i],NMS[i],DT,rot,sh));
   seal(bx+bw-120,by+bh-110,70);
   // 底部機讀列
-  T('P<WEIYANG<<ISLAND<<YES<WE<DO<<<<<<<<<<<<<<',W/2,by+bh-26,'700 22px monospace','#4A5A80');
+  T('P<WEIYANG<<ISLAND<<YES<WE<DO<<<<<<<<<<<<<<',W/2,by+bh-26,'700 22px WYRound,monospace','#4A5A80');
   sd=3;dust(40,'#F6E2A8',0);plaque(1240,{});
  },
 };

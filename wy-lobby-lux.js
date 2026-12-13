@@ -2,7 +2,30 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 // v503 1F 大廳頂級版（依使用者參考圖）：淺蜜沙拋光大理石地板、牆面改成橡木直條板＋米色大理石板＋金條分隔、
 // Logo 牆加暖光光暈（穩定不閃）、櫃台玻璃招牌改成金色發光字＋緩慢流動光（不閃爍）、兩側直立招牌同步柔光、
 // 會客沙發改寶石藍絲絨、茶几改深綠石面金框。配置、互動、電梯位置都不動。
-export function applyLobbyLux(T, root) {
+/* 12-10 A 陳老闆：大面積貼圖只存「最小一格」再重複鋪，像素逐點相同、記憶體更省。
+   先照圖片瘦身程式（wy-half）一模一樣的方法把原圖縮一半（它本來就會這樣縮），再在手機上逐點找出最小重複一格（每一點都要相同、全不透明才採用，否則維持原圖），
+   重複次數同步乘上同一倍數：顯示晶片選縮小版的方式、取樣位置都跟原圖一樣。小格不必再用省一半存法，顏色是 8 位元原色。 */
+const wyMinTile = (T, t, axis) => { try {
+  const src = t && t.image; if (!src || !src.getContext) return t;
+  let W = src.width, H = src.height, c = src;
+  if (Math.max(W, H) >= 512) { const nw = Math.max(1, Math.round(W / 2)), nh = Math.max(1, Math.round(H / 2)); const h = document.createElement('canvas'); h.width = nw; h.height = nh; const g = h.getContext('2d'); g.clearRect(0, 0, nw, nh); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, nw, nh); c = h; W = nw; H = nh }
+  const d = c.getContext('2d').getImageData(0, 0, W, H).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] !== 255) return t;
+  const eq = (a, b) => d[a] === d[b] && d[a + 1] === d[b + 1] && d[a + 2] === d[b + 2];
+  let pw = W, ph = H;
+  if (axis === 'y') { let ok = true; for (let y = 1; y < H && ok; y++) for (let x = 0; x < W; x++) if (!eq((y * W + x) * 4, x * 4)) { ok = false; break } if (ok) ph = 1 }
+  else { for (const p of [1, 2, 4, 8, 16, 32, 64, 128, 256]) { if (p >= W || W % p) continue; let ok = true; for (let y = 0; y < H && ok; y++) for (let x = p; x < W; x++) if (!eq((y * W + x) * 4, (y * W + x % p) * 4)) { ok = false; break } if (ok) { pw = p; break } } }
+  if (pw === W && ph === H) return t;
+  const tc = document.createElement('canvas'); tc.width = pw; tc.height = ph; const id = tc.getContext('2d').createImageData(pw, ph);
+  for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const a = (y * pw + x) * 4, b = (y * W + x) * 4; id.data[a] = d[b]; id.data[a + 1] = d[b + 1]; id.data[a + 2] = d[b + 2]; id.data[a + 3] = 255 }
+  tc.getContext('2d').putImageData(id, 0, 0);
+  const n = new T.CanvasTexture(tc); n.colorSpace = t.colorSpace; n.anisotropy = t.anisotropy; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.magFilter = t.magFilter; n.minFilter = t.minFilter;
+  const mx = W / pw, my = H / ph; if (mx > 1) n.wrapS = T.RepeatWrapping; if (my > 1) n.wrapT = T.RepeatWrapping;
+  n.repeat.set(t.repeat.x * mx, t.repeat.y * my); n.offset.set(t.offset.x * mx, t.offset.y * my); n.userData.wyTileMul = [mx, my]; window.__wyMinTile = (window.__wyMinTile || 0) + 1;
+  t.dispose(); return n } catch (e) { return t } };
+export function applyLobbyLux(T, root, targets) {
+  /* 12-11 三線（v580）：記下原本看得到的物件；最後把「這裡藏起來的」（舊沙發區、舊茶几擺設）從大廳點擊清單拿掉，看不到就點不到 */
+  const vis0 = new Set(); root.traverse(o => { if (o.visible) vis0.add(o) });
   let sd = 1503; const rr = () => ((sd = Math.imul(sd ^ sd >>> 15, 1 | sd) + 0x6D2B79F5 | 0, ((sd ^ sd >>> 14) >>> 0) / 4294967296));
   const tex = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t };
   const M = (c, o = {}) => new T.MeshStandardMaterial({ color: c, roughness: .45, ...o });
@@ -14,7 +37,7 @@ export function applyLobbyLux(T, root) {
   const hex = o => o.material && !Array.isArray(o.material) && o.material.color ? o.material.color.getHexString() : '';
 
   // ---------- 地板：淺蜜沙拋光大理石（同 2F），拿掉細格線 ----------
-  const floorTex = tex(1024, 1024, (g, S) => { const Wr = fn => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore() } };
+  let floorTex = tex(1024, 1024, (g, S) => { const Wr = fn => { for (const ox of [-S, 0, S]) for (const oy of [-S, 0, S]) { g.save(); g.translate(ox, oy); fn(); g.restore() } };
     g.fillStyle = '#F0D6B4'; g.fillRect(0, 0, S, S);
     /* 地板雲霧（灰灰髒髒）已拿掉：使用者 21:06 */
     g.lineCap = 'round'; for (let k = 0; k < 3; k++) { let x = rr() * S, y = rr() * S, a = -.45 + rr() * .3, da = 0; const pts = [[x, y]]; for (let j = 0; j < 110; j++) { da += (rr() - .5) * .05; da *= .9; a += da; x += Math.cos(a) * 15; y += Math.sin(a) * 15; pts.push([x, y]) }
@@ -25,7 +48,7 @@ export function applyLobbyLux(T, root) {
 
   // ---------- 牆面：舊奶油柱子隱藏，改成橡木直條板＋米色大理石＋金條 ----------
   root.traverse(o => { if (o.isMesh && hex(o) === 'f5e8d6') { const p = o.geometry.parameters || {}; if ((p.height || 0) > 6) o.visible = false } });
-  const oakTex = tex(256, 512, (g, W2, H2) => { g.fillStyle = '#C08A52'; g.fillRect(0, 0, W2, H2); for (let x = 0; x < W2; x += 2) { g.fillStyle = `rgba(${120 + rr() * 40},${75 + rr() * 25},${35 + rr() * 15},${.1 + rr() * .18})`; g.fillRect(x, 0, 1 + rr() * 2, H2) } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(90,55,25,.45)'; g.fillRect(k * W2 / 5, 0, 4, H2) } });
+  const oakTex = wyMinTile(T, tex(256, 512, (g, W2, H2) => { g.fillStyle = '#C08A52'; g.fillRect(0, 0, W2, H2); for (let x = 0; x < W2; x += 2) { g.fillStyle = `rgba(${120 + rr() * 40},${75 + rr() * 25},${35 + rr() * 15},${.1 + rr() * .18})`; g.fillRect(x, 0, 1 + rr() * 2, H2) } for (let k = 0; k < 5; k++) { g.fillStyle = 'rgba(90,55,25,.45)'; g.fillRect(k * W2 / 5, 0, 4, H2) } }), 'y');   /* 12-10 A：橡木只有垂直紋、每一列相同 → 只存一列 */
   const mTex = tex(512, 768, (g, W2, H2) => { g.fillStyle = '#E9D5BF'; g.fillRect(0, 0, W2, H2); for (let i = 0; i < 18; i++) { const x = rr() * W2, y = rr() * H2, r = 80 + rr() * 160, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,246,234,.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2) }
     g.lineCap = 'round'; for (let k = 0; k < 4; k++) { let x = rr() * W2, y = H2, a = -Math.PI / 2 - .7 + rr() * .3; const pts = [[x, y]]; for (let j = 0; j < 60; j++) { a += (rr() - .5) * .22; x += Math.cos(a) * 16; y += Math.sin(a) * 16; pts.push([x, y]) } for (const [lw, al] of [[10, .12], [2.2, .8]]) { g.strokeStyle = `rgba(255,252,246,${al})`; g.lineWidth = lw; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke() } } });
   const oakM = M('#FFFFFF', { map: oakTex, roughness: .5, emissive: '#FFFFFF', emissiveMap: oakTex, emissiveIntensity: .25 }), marM = M('#FFFFFF', { map: mTex, roughness: .22, emissive: '#FFFFFF', emissiveMap: mTex, emissiveIntensity: .25 }), coveM = new T.MeshBasicMaterial({ color: '#FFE3A6' });
@@ -59,13 +82,13 @@ export function applyLobbyLux(T, root) {
     let glass = null; rec.traverse(o => { if (!glass && o.isMesh && o.geometry.type === 'CylinderGeometry' && o.material.isMeshPhysicalMaterial && o.geometry.parameters.openEnded) glass = o });
     if (glass) {
       const p = glass.geometry.parameters, R = p.radiusTop - .03;
-      const logo = new Image(); logo.src = 'office-logo-transparent.png';
+      const logo = new Image(); logo.src = 'office-logo-512.png';
       let signC = document.createElement('canvas'); signC.width = 2048; signC.height = 640; let sg = signC.getContext('2d');
       const draw = () => { sg.clearRect(0, 0, 2048, 640); sg.textAlign = 'center'; sg.textBaseline = 'middle';
         if (logo.complete && logo.naturalWidth) sg.drawImage(logo, 1024 - 105, 18, 210, 210);
         // 精品飯店式招牌：明體／襯線字、中等粗細、香檳金字＋淡白金柔光、字距拉開
         const gl = (txt, y, px, w, fam, sp) => { sg.font = `600 ${px}px ${fam}`; try { sg.letterSpacing = sp + 'px' } catch (e) { } sg.shadowColor = 'rgba(255,240,205,.75)'; sg.shadowBlur = 18; sg.fillStyle = '#F3E2B8'; sg.fillText(txt, 1024, y, w); sg.shadowBlur = 0; const gr2 = sg.createLinearGradient(0, y - px / 2, 0, y + px / 2); gr2.addColorStop(0, '#F7E7BE'); gr2.addColorStop(.55, '#D9B46A'); gr2.addColorStop(1, '#C59A4C'); sg.fillStyle = gr2; sg.fillText(txt, 1024, y, w) };
-        const ZH = '"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif', EN = 'Georgia,"Times New Roman",serif';
+        const ZH = 'WYRound,"Noto Serif TC","Songti TC","PMingLiU","MingLiU",serif', EN = 'WYRound,Georgia,"Times New Roman",serif';
         gl('德威陽國際法律事務所', 300, 118, 1800, ZH, 18); gl('WEI & YANG INTERNATIONAL LAW FIRM', 432, 66, 1800, EN, 10); gl('YES, WE DO!', 540, 58, 1000, EN, 14) };
       draw(); logo.onload = () => { draw(); st.needsUpdate = true; signC = null; sg = null /* v563 標誌畫上去後不再需要畫筆：放掉，草稿才能被回收（畫面那份不變） */ };
       const st = new T.CanvasTexture(signC); st.colorSpace = T.SRGBColorSpace;
@@ -94,7 +117,7 @@ export function applyLobbyLux(T, root) {
   // ================= 第二輪：照參考圖補齊 =================
   const add = (geo, m, x, y, z, p = G) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o };
   const RB = (w, h, d, r = .08) => { try { return new RoundedBoxGeometry(w, h, d, 3, Math.min(r, Math.min(w, h, d) * .4)) } catch (e) { return new T.BoxGeometry(w, h, d) } };
-  const logoT = new T.TextureLoader().load('office-logo-transparent.png'); logoT.colorSpace = T.SRGBColorSpace;
+  const logoT = new T.TextureLoader().load('office-logo-1280.png'); logoT.colorSpace = T.SRGBColorSpace;
   // ---------- 接待櫃台：米色大理石櫃身＋深墨綠腰帶＋粗金邊＋正面大 Logo＋WEIYANG ----------
   if (rec) {
     rec.traverse(o => { if (o.isMesh && ['68887d', '355650', '829f91', '304e49'].includes(hex(o))) o.visible = false });
@@ -108,8 +131,8 @@ export function applyLobbyLux(T, root) {
     // 正面大 Logo＋WEIYANG（貼在弧面前方）
     const fc = document.createElement('canvas'); fc.width = 1024; fc.height = 256; const fg = fc.getContext('2d');
     const fT = new T.CanvasTexture(fc); fT.colorSpace = T.SRGBColorSpace;
-    const drawF = () => { fg.clearRect(0, 0, 1024, 256); if (logoT.image && logoT.image.width) fg.drawImage(logoT.image, 150, 18, 220, 220); fg.font = '600 104px Georgia,"Times New Roman",serif'; try { fg.letterSpacing = '10px' } catch (e) { } fg.textBaseline = 'middle'; const gr2 = fg.createLinearGradient(0, 70, 0, 190); gr2.addColorStop(0, '#F6E2AE'); gr2.addColorStop(1, '#B8893C'); fg.fillStyle = gr2; fg.fillText('WEIYANG', 400, 132, 600); fT.needsUpdate = true };
-    drawF(); const li = new Image(); li.src = 'office-logo-transparent.png'; li.onload = () => { logoT.image = li; drawF() };
+    const drawF = () => { fg.clearRect(0, 0, 1024, 256); if (logoT.image && logoT.image.width) fg.drawImage(logoT.image, 150, 18, 220, 220); fg.font = '600 104px WYRound,Georgia,"Times New Roman",serif'; try { fg.letterSpacing = '10px' } catch (e) { } fg.textBaseline = 'middle'; const gr2 = fg.createLinearGradient(0, 70, 0, 190); gr2.addColorStop(0, '#F6E2AE'); gr2.addColorStop(1, '#B8893C'); fg.fillStyle = gr2; fg.fillText('WEIYANG', 400, 132, 600); fT.needsUpdate = true };
+    drawF(); const li = new Image(); li.src = 'office-logo-1280.png'; li.onload = () => { li.onload = null; logoT.image = li; drawF() };   /* 12-10 第2線：畫完就拿掉，原本經由圖片的 onload 一直抓著 1024x256 原稿 */
     const fp = new T.Mesh(new T.PlaneGeometry(3.4, .85), new T.MeshBasicMaterial({ map: fT, transparent: true, depthWrite: false })); fp.position.set(0, 1.07, .9); fp.renderOrder = 14; rec.add(fp);
     // 櫃台後：兩台白色螢幕＋兩張接待椅（面向櫃台內側）
     const monM = M('#F4F6F8', { roughness: .3 }), scrM = new T.MeshBasicMaterial({ color: '#2B5C8E' }), chairM = M('#3E6B5A', { roughness: .55 });
@@ -126,7 +149,7 @@ export function applyLobbyLux(T, root) {
   root.traverse(o => { if (!o.isMesh || !o.material || !o.material.map || !o.material.map.image) return; const im = o.material.map.image; if (!(im.width && im.height > im.width)) return; const wp = new T.Vector3(); o.getWorldPosition(wp); if (Math.abs(wp.z - 3.6) > 4 || wp.y > 3) return;
     const c = document.createElement('canvas'); c.width = 384; c.height = 576; const g = c.getContext('2d'); const t2 = new T.CanvasTexture(c); t2.colorSpace = T.SRGBColorSpace;
     const dr = () => { const gr2 = g.createLinearGradient(0, 0, 0, 576); gr2.addColorStop(0, '#22396E'); gr2.addColorStop(1, '#172A52'); g.fillStyle = gr2; g.fillRect(0, 0, 384, 576); g.strokeStyle = '#E2B85E'; g.lineWidth = 14; g.strokeRect(14, 14, 356, 548); g.lineWidth = 3; g.strokeRect(34, 34, 316, 508);
-      const li2 = logoT.image; if (li2 && li2.width) g.drawImage(li2, 72, 120, 240, 240); g.font = '600 62px Georgia,serif'; g.textAlign = 'center'; g.fillStyle = '#EBC976'; g.fillText('WEIYANG', 192, 440); t2.needsUpdate = true };
+      const li2 = logoT.image; if (li2 && li2.width) g.drawImage(li2, 72, 120, 240, 240); g.font = '600 62px WYRound,Georgia,serif'; g.textAlign = 'center'; g.fillStyle = '#EBC976'; g.fillText('WEIYANG', 192, 440); t2.needsUpdate = true };
     dr(); setTimeout(dr, 1500); setTimeout(dr, 4000); o.material = new T.MeshBasicMaterial({ map: t2 }) });
   // ---------- 豪華沙發：霧藍絲絨、大圓捲扶手、椅背拉扣、金色椅腳、抱枕 ----------
   const velvet = M('#7E98BE', { roughness: .62 }), velvetD = M('#6F89B0', { roughness: .66 }), pillowG = M('#E6C27A', { roughness: .5 }), pillowN = M('#2C4673', { roughness: .55 });
@@ -143,6 +166,8 @@ export function applyLobbyLux(T, root) {
       for (const lz of [.48, -.48]) { add(new T.CylinderGeometry(.06, .04, .36, 10), gold, sx * (w / 2 - .18), .18, lz, g) } }
     add(new T.BoxGeometry(w - .2, .05, .05), gold, 0, .41, .69, g);
     for (const [xx, m] of (w > 2 ? [[-w * .3, pillowG], [0, pillowN], [w * .3, pillowG]] : [[0, pillowG]])) { const pl = add(RB(.55, .5, .18, .08), m, xx, 1.12, -.25, g); pl.rotation.x = -.18 }
+    /* 12-11 三線 v581：舊沙發藏起來後（下面第 214 行從點擊清單拿掉），換上的絲絨沙發要接手原本的互動：點看得到的沙發照樣開「頭條有法度」 */
+    g.traverse(o => { if (o.isMesh) { o.userData.lobbyAction = 'lounge'; if (Array.isArray(targets)) targets.push(o) } });
   }
   // ---------- 茶几：大理石桌面＋金腳＋藍色繡球花；拿掉蛋糕塔 ----------
   root.traverse(o => { if (!o.isMesh) return; for (let q = o; q; q = q.parent) if (q === G || q === rec) return; const wp = new T.Vector3(); o.getWorldPosition(wp); if (Math.hypot(wp.x, wp.z + 3.15) < 1.25 && wp.y > .66 && wp.y < 2.6 && !o.isSprite) o.visible = false;
@@ -186,6 +211,8 @@ export function applyLobbyLux(T, root) {
       else { for (let k = 0; k < 7; k++) { const a = k * .9; add(new T.SphereGeometry(.34, 14, 10), LV[k % 2], Math.cos(a) * .3, 1.85 + (k % 3) * .12, Math.sin(a) * .3, g) } for (let k = 0; k < 9; k++) { const a = k * 2.4, r = .18 + (k % 3) * .14; add(new T.SphereGeometry(.15, 10, 8), FLW[k % FLW.length], Math.cos(a) * r, 2.1 + (k % 3) * .18, Math.sin(a) * r, g) } } } }
 
   // 動畫迴圈（只在大廳可見時更新）
+  floorTex = null;   /* 12-10 第2線：地板用的是複製出來的那份，這份原圖（1024x1024，約 4MB）不再抓著；畫面不變 */
   const t0 = performance.now(); const tick = () => { if (root.parent && root.visible) { const t = (performance.now() - t0) / 1000; for (const f of anim) f(t) } requestAnimationFrame(tick) }; tick();
+  if (Array.isArray(targets)) for (let k = targets.length - 1; k >= 0; k--) { for (let q = targets[k]; q && q !== root; q = q.parent) if (vis0.has(q) && !q.visible) { targets.splice(k, 1); break } }
   return G;
 }

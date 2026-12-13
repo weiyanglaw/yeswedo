@@ -53,13 +53,13 @@ const shelfUnit=(w,h,rows,parent,x,y,z,ry,lit=1)=>{const g=new THREE.Group();g.p
 const r0=(i)=>(i*13)%5;
 
 
-const logoTex=(col='#F3D58E')=>{const c=document.createElement('canvas');c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const im=new Image();im.onload=()=>{const g=c.getContext('2d');g.clearRect(0,0,512,512);const s=Math.min(512/im.width,512/im.height);const w=im.width*s,h=im.height*s;g.drawImage(im,(512-w)/2,(512-h)/2,w,h);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,512,512);t.needsUpdate=true};im.src='office-logo-transparent.png';return t};
+const logoTex=(col='#F3D58E')=>{const c=document.createElement('canvas');c.width=c.height=512;const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const im=new Image();im.onload=()=>{const g=c.getContext('2d');g.clearRect(0,0,512,512);const s=Math.min(512/im.width,512/im.height);const w=im.width*s,h=im.height*s;g.drawImage(im,(512-w)/2,(512-h)/2,w,h);g.globalCompositeOperation='source-in';g.fillStyle=col;g.fillRect(0,0,512,512);t.needsUpdate=true};im.src='office-logo-512.png';return t};
 const ISLE_COL='#1E9AAE';
 const medal=(r,bg,x,y,z,p,rotY=0)=>{const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=rotY;p.add(g);const rim=new THREE.Mesh(new THREE.CylinderGeometry(r+.22,r+.22,.22,56),GLD);rim.rotation.x=Math.PI/2;g.add(rim);
  const face=new THREE.Mesh(new THREE.CircleGeometry(r,56),new THREE.MeshStandardMaterial({color:bg,roughness:.4}));face.position.z=.12;g.add(face);
  const lg=new THREE.Mesh(new THREE.PlaneGeometry(r*2.15,r*2.15),new THREE.MeshBasicMaterial({map:logoTex(),transparent:true,depthWrite:false}));lg.position.set(0,0,.13);g.add(lg);return g};
 const flag=(col,x,y,z,p)=>{add(new THREE.CylinderGeometry(.07,.07,4.2,10),GLD,x,y+2.1,z,p);add(new THREE.SphereGeometry(.16,12,8),GLD,x,y+4.3,z,p);
- const c=document.createElement('canvas');c.width=384;c.height=256;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,384,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const im=new Image();im.onload=()=>{g.drawImage(im,132,34,120,120);g.fillStyle='#F6DC9A';g.font='700 40px Georgia,serif';g.textAlign='center';g.fillText('WEIYANG',192,205);t.needsUpdate=true};im.src='office-logo-transparent.png';
+ const c=document.createElement('canvas');c.width=384;c.height=256;const g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,384,256);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const im=new Image();im.onload=()=>{g.drawImage(im,132,34,120,120);g.fillStyle='#F6DC9A';g.font='700 40px WYRound,Georgia,serif';g.textAlign='center';g.fillText('WEIYANG',192,205);t.needsUpdate=true};im.src='office-logo-512.png';
  return add(new THREE.PlaneGeometry(2.1,1.4),new THREE.MeshStandardMaterial({map:t,side:THREE.DoubleSide,roughness:.6}),x+1.1,y+3.55,z,p)};
 
 const arch=(w,h)=>{const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.lineTo(-w/2,0);return s};
@@ -80,7 +80,7 @@ var mcT;/* v545 陳老闆：魔法陣改用線條形狀畫（原本 1024 大圖�
  const qc=(x0,y0,qx,qy,x1,y1,n=14)=>{const P=[];for(let i=0;i<=n;i++){const t=i/n,u=1-t;P.push([u*u*x0+2*u*t*qx+t*t*x1,u*u*y0+2*u*t*qy+t*t*y1])}return P};
  for(const sx of[-1,1]){const P=[...qc(0,40,sx*45,20,sx*90,40),[sx*90,-40],...qc(sx*90,-40,sx*45,-60,0,-40),[0,40]];poly(P,6,C.w)}
  const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));lg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));lg.setIndex(idx);lg.computeBoundingSphere();
- const tT=tex(1280,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#FFE6A8';g.font='bold 44px serif';g.textAlign='center';g.textBaseline='middle';const txt='YES, WE DO ・ 有法度 ・ ';for(let i=0;i<txt.length;i++)g.fillText(txt[i],(i+.5)/txt.length*w,h/2)});tT.wrapS=THREE.RepeatWrapping;tT.repeat.x=2;
+ const tT=tex(1280,64,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#FFE6A8';g.font='bold 44px WYRound,serif';g.textAlign='center';g.textBaseline='middle';const txt='YES, WE DO ・ 有法度 ・ ';for(let i=0;i<txt.length;i++)g.fillText(txt[i],(i+.5)/txt.length*w,h/2)});tT.wrapS=THREE.RepeatWrapping;tT.repeat.x=2;
  const tg=(()=>{const n=180,r0=PX(425-32),r1=PX(425+32),P=[],U=[],I=[];const L=28;for(let i=0;i<=n;i++){const a=-Math.PI/2+(i/n)*Math.PI*2-(.5/L)*Math.PI*2;P.push(Math.cos(a)*r1,0,Math.sin(a)*r1,Math.cos(a)*r0,0,Math.sin(a)*r0);U.push(i/n,1,i/n,0);if(i<n){const b=i*2;I.push(b,b+1,b+3,b,b+3,b+2)}}const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeBoundingSphere();return G})();
  return (size,o={})=>{const G=new THREE.Group();const k=size;const lm=new THREE.Mesh(lg,new THREE.MeshBasicMaterial(Object.assign({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide},o)));const tm=new THREE.Mesh(tg,new THREE.MeshBasicMaterial(Object.assign({map:tT,transparent:true,depthWrite:false,side:THREE.DoubleSide},o)));for(const m of[lm,tm]){m.scale.set(k,1,k);m.userData.keep=true;G.add(m)}return G}})();
  {const c=new THREE.Group();c.position.set(0,1.02,24.5);P.add(c);
@@ -112,7 +112,7 @@ for(const [b0,b1] of[[A0-2*D,-9.5*D],[9.5*D,A1+2*D]]){add(new THREE.CylinderGeom
 await __y();
 // neon text ribbon just below/around slab (left & right)
 /* v563 只畫一段（900px 一個循環），重複貼滿＝原 4096 寬同一畫面 */const ribT=tex(900,160,(g,w,h)=>{g.clearRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'rgba(80,225,240,.08)');gr.addColorStop(.5,'rgba(80,225,240,.32)');gr.addColorStop(1,'rgba(80,225,240,.08)');g.fillStyle=gr;g.fillRect(0,0,w,h);
- g.fillStyle='rgba(220,253,255,.95)';g.fillRect(0,4,w,5);g.fillRect(0,h-9,w,5);g.font='bold 78px serif';g.textBaseline='middle';let x=30;while(x<w){g.fillText('YES, WE DO',x,h/2+4);x+=560;g.fillText('有法度',x,h/2+4);x+=340}});ribT.wrapS=THREE.RepeatWrapping;ribT.repeat.x=4096/900;
+ g.fillStyle='rgba(220,253,255,.95)';g.fillRect(0,4,w,5);g.fillRect(0,h-9,w,5);g.font='bold 78px WYRound,serif';g.textBaseline='middle';let x=30;while(x<w){g.fillText('YES, WE DO',x,h/2+4);x+=560;g.fillText('有法度',x,h/2+4);x+=340}});ribT.wrapS=THREE.RepeatWrapping;ribT.repeat.x=4096/900;
 for(const [a0,a1] of[[A0-3*D,-9*D],[9*D,A1+3*D]]){const m=add(new THREE.CylinderGeometry(RR1+2.1,RR1+2.1,1.6,64,1,true,a0,a1-a0),new THREE.MeshStandardMaterial({map:ribT,transparent:true,emissive:new THREE.Color('#9FF6FF'),emissiveMap:ribT,emissiveIntensity:DAY?.8:1.4,side:THREE.DoubleSide,depthWrite:false}),0,Y0+5.6,0,RG);m.castShadow=false;m.rotation.x=.03}
 await __y();
 // ---- second floor glass band (R=11) set back
@@ -336,7 +336,7 @@ const bannerT=tex(256,800,(g,w,h)=>{g.fillStyle='#1A7D8E';g.beginPath();g.moveTo
  g.beginPath();g.moveTo(cx,cy+40);g.quadraticCurveTo(cx+40,cy+22,cx+82,cy+40);g.lineTo(cx+82,cy-32);g.quadraticCurveTo(cx+40,cy-52,cx,cy-32);g.closePath();g.stroke();
  for(let i=0;i<3;i++){g.beginPath();g.moveTo(cx-68,cy-14+i*16);g.lineTo(cx-14,cy-20+i*16);g.stroke();g.beginPath();g.moveTo(cx+14,cy-20+i*16);g.lineTo(cx+68,cy-14+i*16);g.stroke()}
  g.beginPath();for(let i=0;i<8;i++){const a=-Math.PI/2+i*Math.PI/4,rr=i%2?8:22;g.lineTo(cx+Math.cos(a)*rr,cy-90+Math.sin(a)*rr)}g.closePath();g.fill();
- g.font='bold 56px serif';g.textAlign='center';g.fillText('有法度',cx,cy+160)});
+ g.font='bold 56px WYRound,serif';g.textAlign='center';g.fillText('有法度',cx,cy+160)});
 const bannerM=new THREE.MeshStandardMaterial({map:bannerT,transparent:true,side:THREE.DoubleSide,roughness:.55,emissive:new THREE.Color('#0A3A44'),emissiveIntensity:.25});
 const banner=(x,y,z,s,ry=0,p=B)=>{const m=add(new THREE.PlaneGeometry(1.9*s,5.9*s),bannerM,x,y,z,p);m.rotation.y=ry;const rod=add(new THREE.CylinderGeometry(.06,.06,2.2*s,12),GLD,x,y+2.95*s+.05,z,p);rod.rotation.z=Math.PI/2;rod.rotation.y=ry};
 {const hb=add(new THREE.PlaneGeometry(2.6,8.0),new THREE.MeshStandardMaterial({map:bannerT,transparent:true,opacity:.95,emissive:new THREE.Color('#ffffff'),emissiveMap:bannerT,emissiveIntensity:DAY?.4:.75,side:THREE.DoubleSide}),4.6,Y0+4.6,R1-.25);hb.castShadow=false;hb.scale.set(.85,.62,1);
@@ -349,7 +349,7 @@ await __y();
 // planters flanking steps + flowers (cyan/blue/white)
 const FL=['#8FE3F0','#C7F3F8','#FFFFFF','#5FBEDD','#A9D6FF','#7FD0E8'];
 const bed=(x,z,w,d,ry=0)=>{const g=new THREE.Group();g.position.set(x,Y0,z);g.rotation.y=ry;P.add(g);add(new RoundedBoxGeometry(w,1.0,d,3,.12),M('#9AA3AE',{metalness:.4,roughness:.3}),0,.5,0,g);add(new THREE.BoxGeometry(w+.05,.06,d+.05),GLD,0,1.0,0,g);let k=0;for(let i=0;i<w*2.4;i++)for(let j=0;j<d*2.2;j++){const fx=-w/2+.3+i*.42+(j%2)*.2,fz=-d/2+.3+j*.45;if(fx>w/2-.25)continue;add(new THREE.IcosahedronGeometry(.24,0),M(FL[(k++)%6],{roughness:.6,flatShading:true,emissive:new THREE.Color(FL[k%6]),emissiveIntensity:DAY?0:.12}),fx,1.25+((i+j)%3)*.09,fz,g).castShadow=false}};
-bed(-9.5,R1+4.5,4.6,1.6);bed(8.0,R1+4.5,4.6,1.6);bed(-13.5,R1+3.2,4.6,2,.25);bed(13.5,R1+3.2,4.6,2,-.25);
+bed(-9.5,R1+4.5,4.6,1.6);bed(9.5,R1+4.5,4.6,1.6);bed(-13.5,R1+3.2,4.6,2,.25);bed(13.5,R1+3.2,4.6,2,-.25);
 await __y();
 // floating crystal orb beside the book (no pedestal)
 {const SL=new THREE.MeshPhysicalMaterial({color:'#2FA6B8',metalness:.4,roughness:.25,clearcoat:.9});const pb=new THREE.Group();pb.position.set(21,Y0,16.5);pb.rotation.y=-.5;P.add(pb);
@@ -418,7 +418,7 @@ await __y();
  const mT=tex(256,128,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);gr.addColorStop(0,'rgba(200,240,255,.55)');gr.addColorStop(1,'rgba(200,240,255,0)');g.fillStyle=gr;g.fillRect(0,0,w,h)});
  for(const [x,z,sw] of[]){const m=new THREE.Mesh(new THREE.PlaneGeometry(sw,3.2),new THREE.MeshBasicMaterial({map:mT,transparent:true,opacity:DAY?.15:.35,depthWrite:false}));m.position.set(x,Y0+1.1,z);P.add(m)}}
 
-const PZ=new THREE.Group();PZ.position.set(-21,Y0,16.5);PZ.rotation.y=.5;P.add(PZ);
+const PZ=new THREE.Group();PZ.position.set(-17.5,Y0,42);PZ.rotation.y=.35;P.add(PZ);/* v566 陳老闆 12-09：六法移到左前草地（從橋上看不被名牌擋、不蓋名牌柱腳、不擋走道） */
 {const SL=new THREE.MeshPhysicalMaterial({color:'#2FA6B8',metalness:.4,roughness:.25,clearcoat:.9});
  add(new THREE.CylinderGeometry(2.6,2.9,.5,48),MARB(2,.3),0,.25,0,PZ);add(new THREE.CylinderGeometry(2.2,2.4,.9,48),SL,0,.95,0,PZ);
  {const t=add(new THREE.TorusGeometry(2.42,.07,8,64),GLD,0,.5,0,PZ);t.rotation.x=Math.PI/2;const t2=add(new THREE.TorusGeometry(2.25,.06,8,64),GLD,0,1.4,0,PZ);t2.rotation.x=Math.PI/2}
@@ -441,10 +441,10 @@ const PZ=new THREE.Group();PZ.position.set(-21,Y0,16.5);PZ.rotation.y=.5;P.add(P
  {const NAMES=['憲法','民法','刑法','商事法','行政法','德威陽','有法度'];
   const fg=new THREE.PlaneGeometry(1.8,2.3,10,1);fg.rotateX(Math.PI/2);{const pp=fg.attributes.position;for(let q=0;q<pp.count;q++){const x=pp.getX(q)+.9;pp.setX(q,x);pp.setY(q,Math.sin(x/1.8*Math.PI)*.18)}fg.computeVertexNormals()}
   const fpv=new THREE.Group();fpv.position.y=.24;bk.add(fpv);const fpm=new THREE.Mesh(fg,pgM);fpm.userData.keep=1;fpm.frustumCulled=false;fpv.add(fpm);
-  const F='"PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",sans-serif',PX=240;
+  const F='WYRound,"PingFang TC","Noto Sans CJK TC","Noto Sans TC","Microsoft JhengHei",sans-serif',PX=240;
   const cv=document.createElement('canvas');cv.width=512;cv.height=512;const cx=cv.getContext('2d');const nt=new THREE.CanvasTexture(cv);nt.colorSpace=THREE.SRGBColorSpace;
-  const G={};const glyph=t=>{if(G[t])return G[t];const W=Math.ceil(PX*t.length*1.05)+30,H=Math.ceil(PX*1.25);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,W,H);g.font=`500 ${PX}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(t,W/2,H/2);
-   const d=g.getImageData(0,0,W,H).data;const A=new Uint8Array(W*H);for(let i=0;i<W*H;i++)A[i]=d[i*4]>127?1:0;const E=[];for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=1){const k=y*W+x;if(A[k]&&(!A[k-1]||!A[k+1]||!A[k-W]||!A[k+W]))E.push([x-W/2,y-H/2])}
+  const G={};const glyph=t=>{if(G[t])return G[t];const W=Math.ceil(PX*t.length*1.05)+30,H=Math.ceil(PX*1.25);const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d',{willReadFrequently:true})/* 12-10 B：下面分段讀回多次 */;g.fillStyle='#000';g.fillRect(0,0,W,H);g.font=`500 ${PX}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText(t,W/2,H/2);
+   /* m2 12-10 省記憶體：像素分段讀（每段 ≤64KB，很快就回收），讀完暫用畫布立刻縮成 1×1 放掉；取到的點完全一樣 */const A=new Uint8Array(W*H);{const rows=Math.max(1,Math.floor(16384/W));for(let y0=0;y0<H;y0+=rows){const sh=Math.min(rows,H-y0);const d=g.getImageData(0,y0,W,sh).data;const o=y0*W;for(let i=0;i<W*sh;i++)A[o+i]=d[i*4]>127?1:0}}c.width=c.height=1;const E=[];for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=1){const k=y*W+x;if(A[k]&&(!A[k-1]||!A[k+1]||!A[k-W]||!A[k+W]))E.push([x-W/2,y-H/2])}
    const sc=Math.min(118/PX,430/(PX*t.length));const dd=9.5/sc;const P=[];const cell=new Map();for(const [x,y] of E){const ax=Math.floor(x/dd),ay=Math.floor(y/dd);let ok=true;for(let a=-1;a<=1&&ok;a++)for(let b=-1;b<=1&&ok;b++){const L=cell.get((ax+a)+','+(ay+b));if(L)for(const [u,v] of L)if((u-x)**2+(v-y)**2<dd*dd){ok=false;break}}if(ok){P.push([x,y]);const k=ax+','+ay;if(!cell.has(k))cell.set(k,[]);cell.get(k).push([x,y])}}
    P.sort((a,b)=>a[0]-b[0]);return G[t]={E,P,sc}};
   const dots=(L,sc,x0,y0,r,col,blur)=>{cx.save();cx.shadowColor=col;cx.shadowBlur=blur;cx.fillStyle=col;cx.beginPath();for(const [x,y] of L){cx.moveTo(x0+x*sc+r,y0+y*sc);cx.arc(x0+x*sc,y0+y*sc,r,0,7)}cx.fill();cx.restore()};
@@ -490,7 +490,7 @@ if(opt.canvas&&window.__lawBook){const bkG=window.__lawBook.bk;const ray=new THR
  opt.canvas.addEventListener('pointerup',e=>{if(!d0||Math.hypot(e.clientX-d0[0],e.clientY-d0[1])>10||performance.now()-d0[2]>600)return;if(document.getElementById('wyLawBookWin'))return;const cam=opt.camNow&&opt.camNow();if(!cam||!P.visible)return;let vis=true;for(let q=P;q;q=q.parent)if(q.visible===false){vis=false;break}if(!vis)return;
   const r=opt.canvas.getBoundingClientRect();v.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(v,cam);const hit=ray.intersectObject(bkG,true)[0];if(!hit||hit.distance>90)return;e.stopPropagation();openLawWin()},true);
  const openLawWin=()=>{const ov=document.createElement('div');ov.id='wyLawBookWin';ov.dataset.isle='know';ov.style.cssText='position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;background:rgba(10,20,40,.35)';
-  ov.innerHTML=`<div class="wylb-p" style="width:min(88vw,380px);max-height:80vh;overflow:auto;padding:18px 20px;font-family:'Noto Sans TC','PingFang TC',sans-serif;position:relative"><h3 style="margin:0 0 10px;font-size:22px;color:#1F5F78;text-align:center">六法全書</h3>
+  ov.innerHTML=`<div class="wylb-p" style="width:min(88vw,380px);max-height:80vh;overflow:auto;padding:18px 20px;font-family:WYRound,'Noto Sans TC','PingFang TC',sans-serif;position:relative"><h3 style="margin:0 0 10px;font-size:22px;color:#1F5F78;text-align:center">六法全書</h3>
   <p style="font-size:16px;line-height:1.7;margin:0 0 12px">想查法條嗎？法務部的「全國法規資料庫」收錄了憲法、民法、刑法到各種行政法規，輸入關鍵字就找得到，還會標示最新修正日期。</p>
   <div style="text-align:center;margin:6px 0 14px"><button type="button" class="wylb-go" style="font-size:17px;font-weight:800;padding:10px 22px;border-radius:999px;border:2px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420">前往查詢</button></div>
   <div style="border:2px dashed #3C93B6;border-radius:16px;padding:12px 14px;font-size:15px;line-height:1.7;color:#1F5F78"><b>德威陽國際法律事務所</b><br>台美雙執照律師、中英日三語服務<br>民刑事、家事、企業與跨國商務，都有法度</div>

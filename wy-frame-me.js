@@ -14,7 +14,7 @@ function tw() { const d = new Date(Date.now() + 8 * 3600e3); return { h: window.
 function cities() { try { return JSON.parse(localStorage.getItem('wyCities') || '[]').filter(k => CITY[k]) } catch (e) { return [] } }
 
 async function shootMe(pose) {
-  const THREE = await import('three'); const { buildChibi } = await import('./chibi-avatar.js?v=563');
+  const THREE = await import('three'); const { buildChibi } = await import('./chibi-avatar.js?v=662');
   const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setPixelRatio(1); R.setSize(720, 900, false); R.outputColorSpace = THREE.SRGBColorSpace; R.setClearColor(0, 0);
   const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight('#FFFFFF', '#C8B8A0', 2.2)); const dl = new THREE.DirectionalLight('#FFF4E0', 1.8); dl.position.set(3, 6, 5); sc.add(dl);
   const cam = new THREE.PerspectiveCamera(30, 720 / 900, .1, 100); cam.position.set(0, 1.3, 8.4); cam.lookAt(0, .95, 0);
@@ -136,7 +136,7 @@ function sheet(o) {
     if (a === 'close') { d.remove(); o.done(); return }
     if (a === 'bg') { const r = await o.next(); if (r) show(r.url, r.msg); return }
     if (a === 'save') { const l = document.createElement('a'); l.href = im.src; l.download = '德威陽相框照.jpg'; document.body.append(l); l.click(); l.remove(); return }
-    if (a === 'share') { try { const b = await (await fetch(im.src)).blob(); const f = new File([b], '德威陽相框照.jpg', { type: b.type }); const t = '我在德威陽 3D 法律探索島做了相框照！https://weiyanglaw.github.io/yeswedo/'; if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: '德威陽｜有法度', text: t }); else if (navigator.share) await navigator.share({ title: '德威陽｜有法度', text: t, url: 'https://weiyanglaw.github.io/yeswedo/' }) } catch (e) { } }
+    if (a === 'share') { try { const b = await (await fetch(im.src)).blob(); const f = new File([b], '德威陽相框照.jpg', { type: b.type }); const t = '我在德威陽 3D 法律探索島做了相框照！https://yeswedo.weiandyang.com/'; if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: '德威陽｜有法度', text: t }); else if (navigator.share) await navigator.share({ title: '德威陽｜有法度', text: t, url: 'https://yeswedo.weiandyang.com/' }) } catch (e) { } }
   };
 }
 
@@ -153,18 +153,19 @@ function countdown() {
 }
 export async function frameMe(id, opt = {}) {
   if (busy) return; busy = true;
+  try { window.wyAlbum2 && window.wyAlbum2.close && window.wyAlbum2.close() } catch (e) { }   // 12-10：相簿開著時先收起來，不會兩個 × 疊在一起
   let pose = opt.pose || null; try { if (pose) await countdown() } catch (e) { }
   const w = document.createElement('div'); w.id = 'wyCd'; w.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(10,16,40,.6);display:flex;align-items:center;justify-content:center;color:#F6DC9A;font-weight:800;font-size:16px'; w.textContent = '正在把您放進相框…'; document.body.append(w);
   let me = null;
   try {
-    const { renderFrame, releaseFrame } = await import('./wy-frames.js?v=542'); me = await shootMe(pose);
+    const { renderFrame, releaseFrame } = await import('./wy-frames.js?v=662'); me = await shootMe(pose);
     const list = [opt.place != null ? opt.place : place(), ...cities()]; let i = 0;
     const luck = opt.luck !== undefined ? opt.luck : (Math.random() < 1 / 8 ? ['ship', 'mqq', 'star'][Math.floor(Math.random() * 3)] : '');
     const make = async (src, lu) => { const { p, msg } = await photo(me, src, lu); const c = await renderFrame(id, p, nm(), 1.1); const url = c.toDataURL('image/jpeg', .9); releaseFrame(); return { url, msg } };
     const first = await make(list[0], luck); let lastUrl = first.url;
     /* v545 存證寫真館：關掉相框照視窗時，把最後看到的那張收進相簿（方形縮圖）；相簿滿了才問要換哪張 */
     const ISN = ['德威陽城堡', '訴訟法律島', '醫療法律島', '家庭生活島', '企業商務島', '法律知識島'];
-    sheet({ url: first.url, msg: first.msg, more: list.length > 1, next: async () => { i = (i + 1) % list.length; const r = await make(list[i], ''); lastUrl = r.url; return r }, done: () => { me = null; try { const s = list[i]; const isl = typeof s === 'number' ? s : 0; import('./wy-album2.js?v=545').then(A => A.addPhoto(lastUrl, { kind: 'frame', title: '相框照・' + (typeof s === 'number' ? ISN[s] || '德威陽群島' : '環遊世界'), focusY: .5 })) } catch (e) { } } });
+    sheet({ url: first.url, msg: first.msg, more: list.length > 1, next: async () => { i = (i + 1) % list.length; const r = await make(list[i], ''); lastUrl = r.url; return r }, done: () => { me = null; try { const s = list[i]; const isl = typeof s === 'number' ? s : 0; import('./wy-album2.js?v=662').then(A => A.addPhoto(lastUrl, { kind: 'frame', title: '相框照・' + (typeof s === 'number' ? ISN[s] || '德威陽群島' : '環遊世界'), focusY: .5 })) } catch (e) { } } });
   } catch (e) { console.error('frameMe', e) }
   finally { w.remove(); busy = false }
 }

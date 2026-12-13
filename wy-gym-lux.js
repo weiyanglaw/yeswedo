@@ -1,6 +1,27 @@
 // v508 3F 健身房（照陳老闆兩張參考圖）：金框玻璃房、上方深藍招牌只放事務所 Logo、地板沿用 3F 原本地板、器材區鋪綠色運動地墊。
 // 器材：帶螢幕跑步機、啞鈴架（每層大數字牌）、飛輪、可調式訓練椅、龍門架、WEIYANG 健身球、紫色瑜珈墊＋Logo、壺鈴、滾筒、小啞鈴、金框鏡牆、發財樹。
 // 原本的玻璃牆、金框、玻璃門、點擊遊戲選單照舊；舊器材、舊深灰地板、舊綠色小招牌收起。所有光穩定不閃，上下面都錯開高度不重疊。
+/* 12-10 A 陳老闆：大面積貼圖只存「最小一格」再重複鋪，像素逐點相同、記憶體更省。
+   先照圖片瘦身程式（wy-half）一模一樣的方法把原圖縮一半（它本來就會這樣縮），再在手機上逐點找出最小重複一格（每一點都要相同、全不透明才採用，否則維持原圖），
+   重複次數同步乘上同一倍數：顯示晶片選縮小版的方式、取樣位置都跟原圖一樣。小格不必再用省一半存法，顏色是 8 位元原色。 */
+const wyMinTile = (T, t, axis) => { try {
+  const src = t && t.image; if (!src || !src.getContext) return t;
+  let W = src.width, H = src.height, c = src;
+  if (Math.max(W, H) >= 512) { const nw = Math.max(1, Math.round(W / 2)), nh = Math.max(1, Math.round(H / 2)); const h = document.createElement('canvas'); h.width = nw; h.height = nh; const g = h.getContext('2d'); g.clearRect(0, 0, nw, nh); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, nw, nh); c = h; W = nw; H = nh }
+  const d = c.getContext('2d').getImageData(0, 0, W, H).data;
+  for (let i = 3; i < d.length; i += 4) if (d[i] !== 255) return t;
+  const eq = (a, b) => d[a] === d[b] && d[a + 1] === d[b + 1] && d[a + 2] === d[b + 2];
+  let pw = W, ph = H;
+  if (axis === 'y') { let ok = true; for (let y = 1; y < H && ok; y++) for (let x = 0; x < W; x++) if (!eq((y * W + x) * 4, x * 4)) { ok = false; break } if (ok) ph = 1 }
+  else { for (const p of [1, 2, 4, 8, 16, 32, 64, 128, 256]) { if (p >= W || W % p) continue; let ok = true; for (let y = 0; y < H && ok; y++) for (let x = p; x < W; x++) if (!eq((y * W + x) * 4, (y * W + x % p) * 4)) { ok = false; break } if (ok) { pw = p; break } } }
+  if (pw === W && ph === H) return t;
+  const tc = document.createElement('canvas'); tc.width = pw; tc.height = ph; const id = tc.getContext('2d').createImageData(pw, ph);
+  for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const a = (y * pw + x) * 4, b = (y * W + x) * 4; id.data[a] = d[b]; id.data[a + 1] = d[b + 1]; id.data[a + 2] = d[b + 2]; id.data[a + 3] = 255 }
+  tc.getContext('2d').putImageData(id, 0, 0);
+  const n = new T.CanvasTexture(tc); n.colorSpace = t.colorSpace; n.anisotropy = t.anisotropy; n.wrapS = t.wrapS; n.wrapT = t.wrapT; n.magFilter = t.magFilter; n.minFilter = t.minFilter;
+  const mx = W / pw, my = H / ph; if (mx > 1) n.wrapS = T.RepeatWrapping; if (my > 1) n.wrapT = T.RepeatWrapping;
+  n.repeat.set(t.repeat.x * mx, t.repeat.y * my); n.offset.set(t.offset.x * mx, t.offset.y * my); n.userData.wyTileMul = [mx, my]; window.__wyMinTile = (window.__wyMinTile || 0) + 1;
+  t.dispose(); return n } catch (e) { return t } };
 export function applyGymLux(T, ctx) {
   const gym = ctx.gym; if (!gym || gym.userData.wyLux) return; gym.userData.wyLux = 1;
   const targets = ctx.targets || [];
@@ -33,7 +54,7 @@ export function applyGymLux(T, ctx) {
   const rod = (a, b, r, m, p = CUR) => { const av = new T.Vector3(...a), bv = new T.Vector3(...b), v = bv.clone().sub(av); const o = new T.Mesh(new T.CylinderGeometry(r, r, v.length(), 14), m); o.position.copy(av.add(bv).multiplyScalar(.5)); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), v.normalize()); p.add(o); return o };
   const grp = (x, z, ry = 0) => { const g = new T.Group(); g.position.set(x, 0, z); g.rotation.y = ry; G.add(g); CUR = g; return g };
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return { t, g, c } };
-  const logoImg = new Image(); const logoUsers = []; logoImg.onload = () => logoUsers.forEach(f => f()); logoImg.src = 'office-logo-transparent.png';
+  const logoImg = new Image(); const logoUsers = []; logoImg.onload = () => logoUsers.forEach(f => f()); logoImg.src = 'office-logo-512.png';
   // ── 綠色運動地墊（只鋪器材區，比 3F 地板高一點，不重疊閃爍）
   { const sh = new T.Shape(), w = 4.2, d = 4.9 + EXT, r = .3, a = -w / 2, b = -d / 2; sh.moveTo(a + r, b); sh.lineTo(-a - r, b); sh.quadraticCurveTo(-a, b, -a, b + r); sh.lineTo(-a, -b - r); sh.quadraticCurveTo(-a, -b, -a - r, -b); sh.lineTo(a + r, -b); sh.quadraticCurveTo(a, -b, a, -b - r); sh.lineTo(a, b + r); sh.quadraticCurveTo(a, b, a + r, b);
     const gq = new T.ExtrudeGeometry(sh, { depth: .03, bevelEnabled: false }); gq.rotateX(-Math.PI / 2); add(gq, M('#4FB98A', { roughness: .85 }), -7.39, .012, 4.43 + EXT / 2);
@@ -54,7 +75,7 @@ export function applyGymLux(T, ctx) {
     box(1.12, .32, 0, .14, .32, .98, dark2); box(-1.08, .3, 0, .2, .36, 1.0, dark2);
     for (const z of [-.42, .42]) { rod([-1.0, .35, z], [-1.25, 1.75, z * .9], .06, silver); rod([-1.25, 1.55, z * .9], [-.55, 1.55, z * 1.05], .045, dark) }
     const con = new T.Group(); con.position.set(-1.28, 1.95, 0); con.rotation.z = -.35; g.add(con); box(0, 0, 0, .14, .62, 1.02, dark2, con);
-    const s = canvasTex(512, 300, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9FD3F5'); gr.addColorStop(.55, '#CFEAF8'); gr.addColorStop(.56, '#6FBF7E'); gr.addColorStop(1, '#4E9A5C'); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.fillStyle = '#8C8F96'; c.beginPath(); c.moveTo(210, 168); c.lineTo(302, 168); c.lineTo(420, 300); c.lineTo(92, 300); c.fill(); c.fillStyle = '#F6DC9A'; c.fillRect(250, 190, 12, 26); c.fillRect(248, 240, 16, 34); c.fillStyle = '#1F2E5C'; c.fillRect(0, 0, W, 52); c.fillStyle = '#F2D28A'; c.font = '700 34px Georgia,serif'; c.textAlign = 'center'; c.fillText('WEIYANG', W / 2, 38) });
+    const s = canvasTex(512, 300, (c, W, H) => { const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#9FD3F5'); gr.addColorStop(.55, '#CFEAF8'); gr.addColorStop(.56, '#6FBF7E'); gr.addColorStop(1, '#4E9A5C'); c.fillStyle = gr; c.fillRect(0, 0, W, H); c.fillStyle = '#8C8F96'; c.beginPath(); c.moveTo(210, 168); c.lineTo(302, 168); c.lineTo(420, 300); c.lineTo(92, 300); c.fill(); c.fillStyle = '#F6DC9A'; c.fillRect(250, 190, 12, 26); c.fillRect(248, 240, 16, 34); c.fillStyle = '#1F2E5C'; c.fillRect(0, 0, W, 52); c.fillStyle = '#F2D28A'; c.font = '700 34px WYRound,Georgia,serif'; c.textAlign = 'center'; c.fillText('WEIYANG', W / 2, 38) });
     const sc = add(new T.PlaneGeometry(.9, .52), new T.MeshBasicMaterial({ map: s.t }), .075, 0, 0, con); sc.rotation.y = Math.PI / 2;
     box(-1.14, 1.62, 0, .12, .1, .5, M('#E5484D'), g) }
   // ── 啞鈴架（四層，每層一面大數字牌）
@@ -64,7 +85,7 @@ export function applyGymLux(T, ctx) {
     shelf.forEach(([y, n], i) => { box(0, y, (i - 1.5) * -.09, 1.72, .05, .38, dark2, g);
       for (let k = 0; k < 4; k++) { const x = -.6 + k * .4, r = .1 + (3 - i) * .012; const db = new T.Group(); db.position.set(x, y + r + .03, (i - 1.5) * -.09); g.add(db); rod([0, 0, -.18], [0, 0, .18], .03, silver, db);
         for (const z of [-.17, .17]) { const h = add(new T.CylinderGeometry(r, r, .12, 6), rubber, 0, 0, z, db); h.rotation.x = Math.PI / 2 } }
-      const lab = canvasTex(160, 90, (c, W, H) => { c.fillStyle = '#F0CF84'; c.fillRect(0, 0, W, H); c.fillStyle = '#1F2E5C'; c.font = '800 58px Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, W / 2 - 14, H / 2 + 2); c.font = '700 30px Georgia,serif'; c.fillText('kg', W - 34, H / 2 + 12) });
+      const lab = canvasTex(160, 90, (c, W, H) => { c.fillStyle = '#F0CF84'; c.fillRect(0, 0, W, H); c.fillStyle = '#1F2E5C'; c.font = '800 58px WYRound,Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n, W / 2 - 14, H / 2 + 2); c.font = '700 30px WYRound,Georgia,serif'; c.fillText('kg', W - 34, H / 2 + 12) });
       add(new T.PlaneGeometry(.34, .19), new T.MeshBasicMaterial({ map: lab.t }), .98, y, (i - 1.5) * -.09 + .2, g).rotation.y = .5 }) }
   // ── 飛輪單車（黑銀＋金色飛輪，WEIYANG），面向後牆鏡子
   { const g = grp(-7.45, 4.95, Math.PI);
@@ -80,14 +101,14 @@ export function applyGymLux(T, ctx) {
     box(0, .06, 0, .14, .08, 1.5, silver); box(0, .06, .62, .6, .08, .12, silver); box(0, .06, -.62, .6, .08, .12, silver);
     rod([0, .1, .2], [0, .48, .2], .05, silver); rod([0, .1, -.3], [0, .48, -.3], .05, silver);
     box(0, .56, .32, .42, .12, .62, rubber); const bk = box(0, .78, -.36, .42, .12, .92, rubber); bk.rotation.x = -.42;
-    const lt = canvasTex(256, 64, (c, W, H) => { c.fillStyle = '#F2D28A'; c.font = '700 40px Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WEIYANG', W / 2, H / 2) });
+    const lt = canvasTex(256, 64, (c, W, H) => { c.fillStyle = '#F2D28A'; c.font = '700 40px WYRound,Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WEIYANG', W / 2, H / 2) });
     const lp = add(new T.PlaneGeometry(.36, .09), new T.MeshBasicMaterial({ map: lt.t, transparent: true }), 0, .85, -.45, g); lp.rotation.x = -Math.PI / 2 + .42 }
   // ── 龍門架（後角落）
   { const g = grp(-8.75, 7.4, Math.PI / 2);
     for (const x of [-.78, .78]) { box(x, 1.3, 0, .14, 2.6, .14, silver); box(x, .05, 0, .3, .1, .9, dark2); for (let i = 0; i < 8; i++) box(x, .25 + i * .1, -.18, .26, .08, .2, dark) }
     box(0, 2.62, 0, 1.7, .14, .14, silver); box(0, 1.9, 0, 1.5, .06, .06, dark); rod([-.4, 1.6, .15], [.4, 1.6, .15], .03, dark2) }
   // ── WEIYANG 健身球
-  CUR = G; { const ballT = canvasTex(512, 256, (c, W, H) => { c.fillStyle = '#C4C8CE'; c.fillRect(0, 0, W, H); c.fillStyle = '#5B6270'; c.font = '700 44px Georgia,serif'; c.textAlign = 'center'; c.fillText('WEIYANG', W * .25, H * .55); c.fillText('WEIYANG', W * .75, H * .55) });
+  CUR = G; { const ballT = canvasTex(512, 256, (c, W, H) => { c.fillStyle = '#C4C8CE'; c.fillRect(0, 0, W, H); c.fillStyle = '#5B6270'; c.font = '700 44px WYRound,Georgia,serif'; c.textAlign = 'center'; c.fillText('WEIYANG', W * .25, H * .55); c.fillText('WEIYANG', W * .75, H * .55) });
     add(new T.SphereGeometry(.42, 32, 22), new T.MeshStandardMaterial({ map: ballT.t, metalness: .35, roughness: .3 }), -6.75, .47, 2.3) }
   // ── 紫色瑜珈墊＋Logo、壺鈴、滾筒、小啞鈴
   { const g = grp(-6.25, 4.9, 0);
@@ -145,12 +166,12 @@ export function applyGymLux(T, ctx) {
       rod([.09, 1.5, sgn * (w - .14)], [.09, 2.7, sgn * (w - .14)], .03, goldB, D); rod([-.09, 1.5, sgn * (w - .14)], [-.09, 2.7, sgn * (w - .14)], .03, goldB, D) }
     CUR = G;
     // 門口地墊（深藍金邊＋WEIYANG），放在玻璃房外面，比地板高一點
-    { const mt = canvasTex(512, 256, (c, W, H) => { c.fillStyle = '#1F2E5C'; c.fillRect(0, 0, W, H); c.strokeStyle = '#EFCB7E'; c.lineWidth = 12; c.strokeRect(10, 10, W - 20, H - 20); c.fillStyle = '#F2D28A'; c.font = '700 74px Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WEIYANG', W / 2, H / 2 + 4) });
+    { const mt = canvasTex(512, 256, (c, W, H) => { c.fillStyle = '#1F2E5C'; c.fillRect(0, 0, W, H); c.strokeStyle = '#EFCB7E'; c.lineWidth = 12; c.strokeRect(10, 10, W - 20, H - 20); c.fillStyle = '#F2D28A'; c.font = '700 74px WYRound,Georgia,serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('WEIYANG', W / 2, H / 2 + 4) });
       const m = add(new T.PlaneGeometry(1.5, .75), new T.MeshStandardMaterial({ map: mt.t, roughness: .8 }), X1 + .62, .018, zc); m.rotation.x = -Math.PI / 2; m.rotation.z = Math.PI / 2 }
     // 玻璃下半段：方格金腰板（在玻璃內側 5 公分，不貼玻璃）
     const kick = canvasTex(512, 128, (c, W, H) => { c.fillStyle = '#E9CB86'; c.fillRect(0, 0, W, H); c.strokeStyle = '#B88E45'; c.lineWidth = 6; for (let x = 0; x < W; x += 64) { c.strokeRect(x + 6, 10, 52, H - 20) } c.fillStyle = 'rgba(255,255,255,.35)'; for (let x = 0; x < W; x += 64) c.fillRect(x + 14, 18, 36, 8) });
-    kick.t.wrapS = T.RepeatWrapping;
-    const kp = (x, z, len, ry) => { const t = kick.t.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(len / 1.1)), 1); t.wrapS = T.RepeatWrapping; const o = add(new T.BoxGeometry(len, .78, .03), new T.MeshStandardMaterial({ map: t, metalness: .35, roughness: .35 }), x, .6, z); o.rotation.y = ry; box(x, 1.02, z, ry ? .05 : len, .05, ry ? len : .05, goldB) };
+    kick.t.wrapS = T.RepeatWrapping; kick.t = wyMinTile(T, kick.t, 'x'); const kickMul = (kick.t.userData.wyTileMul || [1, 1])[0];   /* 12-10 A：踢腳板每 64 點重複 → 只存一格，鋪的次數同步乘上 */
+    const kp = (x, z, len, ry) => { const t = kick.t.clone(); t.needsUpdate = true; t.repeat.set(Math.max(1, Math.round(len / 1.1)) * kickMul, 1); t.wrapS = T.RepeatWrapping; const o = add(new T.BoxGeometry(len, .78, .03), new T.MeshStandardMaterial({ map: t, metalness: .35, roughness: .35 }), x, .6, z); o.rotation.y = ry; box(x, 1.02, z, ry ? .05 : len, .05, ry ? len : .05, goldB) };
     kp((X0 + X1) / 2, Z0 + .06, X1 - X0 - .3, 0); kp((X0 + X1) / 2, Z1 - .06, X1 - X0 - .3, 0);
     kp(X0 + .06, (Z0 + Z1) / 2, Z1 - Z0 - .3, Math.PI / 2);
     kp(X1 - .06, (Z0 + zA) / 2, zA - Z0 - .3, Math.PI / 2); kp(X1 - .06, (zB + Z1) / 2, Z1 - zB - .3, Math.PI / 2);
@@ -160,12 +181,17 @@ export function applyGymLux(T, ctx) {
       for (const y of [.2, 4.4]) { add(new T.CylinderGeometry(.2, .2, .14, 24), goldD, x, y, z); add(new T.TorusGeometry(.17, .03, 8, 24), goldB, x, y + (y < 1 ? .12 : -.12), z).rotation.x = Math.PI / 2 } } }
 
   // ── v508 金色改成反光金屬（跟電梯、島上屋頂一樣：亮面塗層＋環境反光），不會越做越暗
-  { const envT = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.45, '#FFF2D8'); gr.addColorStop(.55, '#D8B57E'); gr.addColorStop(1, '#9A7A48'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(255,255,255,.95)'; for (let k = 0; k < 6; k++) g.fillRect(k * 86 + 20, 20, 26, 90); const t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.colorSpace = T.SRGBColorSpace; return t })();
+  { const envT = window.__wyGoldEnv || (window.__wyGoldEnv = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#FFFFFF'); gr.addColorStop(.45, '#FFF2D8'); gr.addColorStop(.55, '#D8B57E'); gr.addColorStop(1, '#9A7A48'); g.fillStyle = gr; g.fillRect(0, 0, 512, 256); g.fillStyle = 'rgba(255,255,255,.95)'; for (let k = 0; k < 6; k++) g.fillRect(k * 86 + 20, 20, 26, 90); const t = new T.CanvasTexture(c); t.mapping = T.EquirectangularReflectionMapping; t.colorSpace = T.SRGBColorSpace; return t })()); /* 12-11 v625 三線（記憶體 8）：跟 wy-signcam.js 的反光圖逐字相同（同尺寸、同色標、同光條），全站共用一份，少一份畫布貼圖＋一份反光計算圖（約 2MB），畫面相同 */;
     const goldP = new T.MeshPhysicalMaterial({ color: '#F6D693', metalness: .75, roughness: .14, clearcoat: 1, clearcoatRoughness: .05, emissive: '#A27A36', emissiveIntensity: .32, envMap: envT, envMapIntensity: 1.35 });
     const isGold = m => m && m.isMeshStandardMaterial && !m.map && m.color && (() => { const h = m.color.getHSL({}); return h.h > .08 && h.h < .14 && h.s > .45 && h.l > .45 })();
     gym.traverse(o => { if (o.isMesh && isGold(o.material)) o.material = goldP }) }
   CUR = G;
   // 全部新器材都是同一個健身房遊戲入口
   G.traverse(o => { if (o.isMesh) { o.userData.wy3Action = 'fitness'; targets.push(o) } });
+  /* 12-11 三線 v581：上面永久收起來的舊器材、舊斜開玻璃門、舊門框條（本身或健身房內的上層 visible=false，之後沒有任何地方再打開）從點擊清單拿掉——看不到就點不到。
+     只看健身房裡面這一段（健身房本身跟著樓層顯示／隱藏不算）；看不見材質的點擊框（物件本身 visible=true）照留。 */
+  const inGym = o => { for (let q = o.parent; q; q = q.parent) if (q === gym) return true; return false };
+  const hidInGym = o => { for (let q = o; q && q !== gym; q = q.parent) if (!q.visible) return true; return false };
+  for (let i = targets.length - 1; i >= 0; i--) { const o = targets[i]; if (o && inGym(o) && hidInGym(o)) targets.splice(i, 1) }
   return G;
 }
