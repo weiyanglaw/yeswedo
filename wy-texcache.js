@@ -7,6 +7,8 @@ const orig = THREE.TextureLoader.prototype.load;
 if (!THREE.TextureLoader.prototype.__wyCached) {
   THREE.TextureLoader.prototype.__wyCached = true;
   THREE.TextureLoader.prototype.load = function (url, onLoad, onProgress, onError) {
+    /* v566 知識島各頁（自己的載入器）不放進全站共用快取：否則關掉的頁面圖片與整頁程式會一直留在記憶體裡 */
+    if (this.constructor !== THREE.TextureLoader || this.__wyLocal) return orig.call(this, url, onLoad, onProgress, onError);
     let key; try { key = new URL((this.path || '') + url, document.baseURI).pathname } catch (e) { key = url }
     const tex = new THREE.Texture();
     let e = cache.get(key);
@@ -14,7 +16,7 @@ if (!THREE.TextureLoader.prototype.__wyCached) {
     if (e && e.source && e.source.data && e.source.data.__mfStub) { cache.delete(key); e = null }
     if (!e) {
       e = { source: null, wait: [], fail: [] }; cache.set(key, e);
-      orig.call(this, url, t => { e.source = t.source; const w = e.wait; e.wait = null; w.forEach(f => f()) }, onProgress, err => { cache.delete(key); const f = e.fail; e.fail = null; f.forEach(x => x(err)) });
+      orig.call(this, url, t => { e.source = t.source; const w = e.wait; e.wait = null; e.fail = null; /* v566 載好後不再留著失敗時的回呼 */ w.forEach(f => f()) }, onProgress, err => { cache.delete(key); const f = e.fail; e.fail = null; f.forEach(x => x(err)) });
     }
     const done = () => { tex.source = e.source; tex.needsUpdate = true; if (onLoad) onLoad(tex) };
     if (e.source) { tex.source = e.source; tex.needsUpdate = true; setTimeout(() => { if (onLoad) onLoad(tex) }, 0) } else { e.wait.push(done); e.fail && e.fail.push(err => { if (onError) onError(err) }) }

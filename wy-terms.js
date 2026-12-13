@@ -14,7 +14,7 @@ const TERMS = [
   ['禁止行為', '使用者不得有下列行為：<ol><li>重製、擷取、下載或還原本網站之程式碼、3D 模型、圖像、音樂、音效或其他素材，或進行反組譯、逆向工程。</li><li>以程式、爬蟲或其他自動化方式存取本網站，或以任何方式干擾、破壞本網站之正常運作。</li><li>將本網站或其內容改作、重新包裝後公開散布，或架設與本網站相同或近似之網站。</li><li>冒用本所、本所律師或本網站角色之名義，或以本網站內容誹謗、侮辱他人。</li><li>其他違反法令或本聲明之行為。</li></ol>'],
   ['著作權及標誌', '本網站之角色（林律師、夢奇奇飼養者、哈姆太郎、薪水掌門人）之名稱、形象及設定、德威陽漫畫、圖像、3D 模型、音樂、音效、文字、程式及網站設計，其著作權及相關權利均屬本所或各該創作者所有；「德威陽」「有法度 YES, WE DO!」及本所 Logo 為本所之標誌，本所律師林柏均之姓名及肖像亦受法律保護。未經本所書面同意，不得重製、改作、散布、公開傳輸、公開展示或作商業使用；但依下一點分享者，不在此限。'],
   ['分享內容', '本網站提供之律師函、紀念照、圖卡、桌布及其他可儲存或分享之內容（下稱分享內容），使用者得於個人非商業目的下儲存、分享或作為裝置桌布使用，但應遵守下列事項：<ol><li>分享內容均為趣味性質，不具任何法律效力，不構成本所之通知、證明、意見或承諾，亦不得作為主張任何權利或義務之依據。</li><li>不得以分享內容表示或暗示與本所或本所律師有委任、合作、推薦或代言關係。</li><li>不得刪除、遮蓋或變更分享內容上之本所名稱、Logo 及標示，亦不得改作後再行散布。</li><li>不得將分享內容用於商業目的，或用於不法、誹謗、冒用他人身分等不當用途。</li></ol>'],
-  ['使用者責任', '使用者違反法令或本聲明，致本所、本所律師、員工或網站創作者受有損害或遭第三人請求者，使用者應負賠償責任，並負擔因此所生之一切費用，包括訴訟費用及律師費用。'],
+  ['使用者責任', '使用者違反法令或本聲明，致本所、本所律師、員工或網站創作者受有損害或遭第三人請求者，使用者應負賠償責任，並負擔因此所生之一切費用，包括訴訟費用及委任專業人士處理之合理費用。'],
   ['第三人標示及連結', '本網站所提及之第三人名稱、商品或商標，均屬各該權利人所有，僅供趣味情境使用，不代表與該權利人有任何合作或代言關係。本網站連結之外部網站，非本所所控制，本所對其內容不負任何責任。'],
   ['聲明之修改', '本所得修改本聲明，修改後之內容自公布於本網站時起生效；使用者於修改後繼續使用本網站，視為同意修改後之內容。'],
   ['其他', '本聲明任一條款經認定無效或不能執行者，不影響其他條款之效力。本所未行使或延遲行使本聲明之任何權利，不構成權利之拋棄。'],
@@ -32,7 +32,7 @@ export function setupTerms() {
   #wyTermsNote a{color:#1A2B4C;font-weight:700;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
   #wyTerms{position:fixed;inset:0;z-index:2147483300;display:none;align-items:center;justify-content:center;background:#1A2B4C99;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
   #wyTerms.on{display:flex}
-  #wyTerms .card{width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;background:#FFF8EC;border-radius:18px;box-shadow:0 0 0 3px #D9B56A,0 18px 40px #0006;overflow:hidden;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2D3142}
+  #wyTerms .card{width:min(440px,100%);max-height:100%;display:flex;flex-direction:column;background:#FFF8EC;border-radius:18px;box-shadow:0 0 0 3px #D9B56A,0 18px 40px #0006;overflow:hidden;font-family:WYRound,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2D3142}
   #wyTerms .bar{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#1A2B4C;color:#F3D9A4}
   #wyTerms .bar img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
   #wyTerms .bar b{display:block;font-size:14px;letter-spacing:1px}#wyTerms .bar small{display:block;font-size:10px;opacity:.85}
@@ -48,7 +48,7 @@ export function setupTerms() {
   note.innerHTML = '按下開始探索，即表示您已閱讀並同意<br><a role="button" tabindex="0">《使用說明與免責聲明》</a>';
   btn.insertAdjacentElement('afterend', note);
   const ov = document.createElement('div'); ov.id = 'wyTerms';
-  ov.innerHTML = `<div class="card"><div class="bar"><img src="office-logo-transparent.png" alt="德威陽"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div>
+  ov.innerHTML = `<div class="card"><div class="bar"><img src="office-logo-256.png" alt="德威陽"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div>
    <h3>使用說明與免責聲明</h3><p class="lead">歡迎蒞臨有法度群島。<br>按下「開始探索」即表示您已閱讀、瞭解並同意下列各點：</p>
    <div class="body">${TERMS.map(([t, s], i) => `<div class="it"><span>${NUM[i]}、</span><div><b>${t}</b>${s}</div></div>`).join('')}</div>
    <button class="ok" type="button">我知道了</button></div>`;

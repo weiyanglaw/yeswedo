@@ -135,36 +135,36 @@ function iconSVG(kind, s = 64) {
   return `<svg viewBox="0 0 64 64" width="${s}" height="${s}">${inner}</svg>`;
 }
 const css = `
-#wyWX{position:fixed;inset:0;z-index:135;display:none;align-items:center;justify-content:center;padding:10px;background:#0e1a3aa0;font-family:system-ui,'Noto Sans TC',sans-serif}
+#wyWX{position:fixed;inset:0;z-index:135;display:none;align-items:center;justify-content:center;padding:10px;background:#0e1a3aa0;font-family:WYRound,system-ui,'Noto Sans TC',sans-serif}
 #wyWX .c{width:min(95vw,430px);max-height:94dvh;overflow:auto;background:#fff;border:2px solid #d3aa67;border-radius:18px;box-shadow:0 18px 55px #0008}
 #wyWX .br{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid #ecd3a8;position:sticky;top:0;background:#fff;z-index:2}
 #wyWX .br img{width:34px;height:34px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
 #wyWX .br div{flex:1}#wyWX .br b{display:block;font-size:15px;color:#1f3b2f}#wyWX .br small{font-size:10.5px;color:#a07d45}
 #wyWX .x{border:0;background:#e9f3ee;color:#1f5a43;font-size:20px;width:36px;height:36px;border-radius:10px;font-weight:700}
 #wyWX .bd{padding:10px 12px 12px}
-#wyWX h3{margin:0 0 8px;font:900 21px 'Noto Serif TC',serif;color:#1F2E5C;text-align:center}
-#wyWX .rtabs{display:flex;gap:5px;margin:0 0 7px}.rtab{flex:1;border:2px solid #E6C27A;background:#FFF8EA;border-radius:11px;padding:5px 0;font:800 13px system-ui;color:#1F2E5C;white-space:nowrap}.rtab.on{background:#1F2E5C;color:#F6DC9A;border-color:#1F2E5C}.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
-#wyWX .chip{flex:0 0 auto;border:2px solid #E6C27A;background:#FFF8EA;border-radius:13px;padding:5px 8px;display:flex;align-items:center;gap:3px;font:800 13px system-ui;color:#1F2E5C}
+#wyWX h3{margin:0 0 8px;font:900 21px WYRound,'Noto Serif TC',serif;color:#1F2E5C;text-align:center}
+#wyWX .rtabs{display:flex;gap:5px;margin:0 0 7px}.rtab{flex:1;border:2px solid #E6C27A;background:#FFF8EA;border-radius:11px;padding:5px 0;font:800 13px WYRound,system-ui;color:#1F2E5C;white-space:nowrap}.rtab.on{background:#1F2E5C;color:#F6DC9A;border-color:#1F2E5C}.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
+#wyWX .chip{flex:0 0 auto;border:2px solid #E6C27A;background:#FFF8EA;border-radius:13px;padding:5px 8px;display:flex;align-items:center;gap:3px;font:800 13px WYRound,system-ui;color:#1F2E5C}
 #wyWX .chip.on{background:#1F2E5C;color:#F6DC9A}
 #wyWX .studio{border-radius:16px;overflow:hidden;border:3px solid #E6C27A;background:linear-gradient(#24376B,#1A2852)}
-#wyWX .bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#E6C27A;font:900 17px 'Noto Serif TC',serif;color:#1F2E5C}
-#wyWX .bar small{font:800 12px system-ui;color:#5a4314}
+#wyWX .bar{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;background:#E6C27A;font:900 17px WYRound,'Noto Serif TC',serif;color:#1F2E5C}
+#wyWX .bar small{font:800 12px WYRound,system-ui;color:#5a4314}
 #wyWX .stage{display:flex;align-items:flex-end;gap:6px;padding:8px 8px 0}
 #wyWX .anchor{width:104px;flex:none;display:block}
 #wyWX .screen{flex:1;margin-bottom:10px;background:#FFF8EA;border:3px solid #E6C27A;border-radius:14px;padding:8px;display:flex;align-items:center;gap:6px}
-#wyWX .big{font:900 32px Georgia,serif;color:#1F2E5C;line-height:1}
-#wyWX .cond{font:900 16px system-ui;color:#1F2E5C;margin-top:3px}
-#wyWX .hl{font:800 12px system-ui;color:#46507A;margin-top:2px}
-#wyWX .tip{margin:0 8px 10px;background:#fff;border-radius:13px;padding:9px 11px;font:800 15.5px/1.5 system-ui;color:#1F2E5C;border:3px solid #E6C27A}
+#wyWX .big{font:900 32px WYRound,Georgia,serif;color:#1F2E5C;line-height:1}
+#wyWX .cond{font:900 16px WYRound,system-ui;color:#1F2E5C;margin-top:3px}
+#wyWX .hl{font:800 12px WYRound,system-ui;color:#46507A;margin-top:2px}
+#wyWX .tip{margin:0 8px 10px;background:#fff;border-radius:13px;padding:9px 11px;font:800 15.5px/1.5 WYRound,system-ui;color:#1F2E5C;border:3px solid #E6C27A}
 #wyWX .tip b{display:block;color:#A8476F;font-size:12.5px}
 #wyWX .wy{margin-top:10px;background:#FDE3C8;border:1px solid #E9B98A;border-left:5px solid #C6A25D;border-radius:10px;padding:9px 10px;color:#5A3216;font-weight:600;font-size:13px;line-height:1.5}
 #wyWX .wy>b{display:block;font-size:16px;font-weight:800;margin-bottom:3px;color:#8A3D10}
 #wyWX .wy:after{content:"${LINE}";display:block;margin-top:5px;padding-top:4px;border-top:1px dashed currentColor;font-size:13px;font-weight:700;color:#8A3D10}
 #wyWX .note{font-size:11px;color:#7a7f8c;text-align:center;margin-top:6px}
-#wyWXr{position:fixed;left:10px;top:calc(76px + env(safe-area-inset-top,0px));z-index:96;transform:translateX(-120%);transition:transform .45s cubic-bezier(.2,.9,.3,1.15);display:flex;align-items:center;gap:8px;background:#1F2E5C;border:3px solid #E6C27A;border-radius:18px;padding:6px 12px 6px 6px;max-width:300px;font-family:system-ui,'Noto Sans TC',sans-serif}
+#wyWXr{position:fixed;left:10px;top:calc(76px + env(safe-area-inset-top,0px));z-index:96;transform:translateX(-120%);transition:transform .45s cubic-bezier(.2,.9,.3,1.15);display:flex;align-items:center;gap:8px;background:#1F2E5C;border:3px solid #E6C27A;border-radius:18px;padding:6px 12px 6px 6px;max-width:300px;font-family:WYRound,system-ui,'Noto Sans TC',sans-serif}
 #wyWXr.on{transform:none}#wyWXr img{width:44px;height:44px;border-radius:50%;background:#FFF8EA;object-fit:cover;object-position:top}
-#wyWXr b{display:block;color:#F6DC9A;font:900 14px 'Noto Serif TC',serif}#wyWXr span{color:#fff;font:800 13px system-ui}
-#wyWxLine{margin-top:3px;font:800 12px system-ui;color:#1F5A43;cursor:pointer}
+#wyWXr b{display:block;color:#F6DC9A;font:900 14px WYRound,'Noto Serif TC',serif}#wyWXr span{color:#fff;font:800 13px WYRound,system-ui}
+#wyWxLine{margin-top:3px;font:800 12px WYRound,system-ui;color:#1F5A43;cursor:pointer}
 `;
 let box, city = '台北', rib;
 try { city = localStorage.getItem('wy-wx-city') || '台北' } catch (e) { }
@@ -179,7 +179,7 @@ function ensure() {
 function render() {
   const now = new Date(), P = pickLine(now), W = wx(city), st = STAFF[P.k] || STAFF.sun;
   const ttl = P.f ? FEST_NAME[P.f] + '｜' : '';
-  box.innerHTML = `<div class="c"><div class="br"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="x" data-a="close" aria-label="關閉">×</button></div>
+  box.innerHTML = `<div class="c"><div class="br"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="x" data-a="close" aria-label="關閉">×</button></div>
   <div class="bd"><h3>德威陽法律氣象台</h3>
   <div class="rtabs">${REG.map(([r]) => `<button class="rtab${r === reg ? ' on' : ''}" data-r="${r}">${r}</button>`).join('')}</div>
   <div class="chips">${(REG.find(x => x[0] === reg) || REG[0])[1].map(n => { const w = wx(n); return `<button class="chip${n === city ? ' on' : ''}" data-c="${n}">${iconSVG(ICON(w.code), 22)}${n} ${w.t}°</button>` }).join('')}</div>
@@ -195,7 +195,7 @@ export function setupWeather(O) {
   ensure();
   // v508：原本把天氣放在 #hud 裡，但新版左上名牌是 game-ui 的 .guBadge，#hud 被藏起來所以看不到；改成名牌正下方一顆可點的天氣小膠囊
   const st = document.createElement('button'); st.id = 'wyWxChip'; st.type = 'button'; st.textContent = '法律氣象台 讀取中…';
-  st.style.cssText = 'position:fixed;z-index:61;left:14px;top:calc(env(safe-area-inset-top,0px) + 84px);display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid #E0B64E;background:#FFFDF3F2;color:#1A2B4C;font:800 13px "Huninn","PingFang TC","Noto Sans TC",system-ui;box-shadow:0 3px 10px #0003;cursor:pointer';
+  st.style.cssText = 'position:fixed;z-index:61;left:14px;top:calc(env(safe-area-inset-top,0px) + 84px);display:none;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:2px solid #E0B64E;background:#FFFDF3F2;color:#1A2B4C;font:800 13px WYRound,"Huninn","PingFang TC","Noto Sans TC",system-ui;box-shadow:0 3px 10px #0003;cursor:pointer';
   document.body.append(st); st.addEventListener('click', () => openWeather());
   const place = () => { const b = document.querySelector('.guBadge'); if (b) { const r = b.getBoundingClientRect(); if (r.height) st.style.top = (r.bottom + 6) + 'px' } };
   (function vis() { let ok = true; try { ok = !O.ready || O.ready() } catch (e) { } const b = document.querySelector('.guBadge'); const bv = !b || getComputedStyle(b).opacity !== '0'; st.style.display = ok && bv ? 'flex' : 'none'; if (ok) place(); setTimeout(vis, 600) })();

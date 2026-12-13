@@ -23,6 +23,5 @@ export function zfix509(T, scenes) {
         o.userData.wyZ509 = 1; done.add(i); break;
       }
     });
-    if (done.size) console.log('zfix509', k, [...done]);
   }
 }

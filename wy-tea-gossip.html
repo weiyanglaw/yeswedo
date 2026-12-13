@@ -1,29 +1,29 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>八卦不算加班（預覽）</title>
 <style>
-body{margin:0;min-height:100dvh;background:#2b3a55;font-family:"Noto Sans TC",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;color:#FFF3D6}
-.open{padding:16px 22px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#4A2F0C;font:900 17px sans-serif;box-shadow:0 3px 0 #8A6424}
+body{margin:0;min-height:100dvh;background:#2b3a55;font-family:WYRound,"Noto Sans TC",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;color:#FFF3D6}
+.open{padding:16px 22px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#4A2F0C;font:900 17px WYRound,sans-serif;box-shadow:0 3px 0 #8A6424}
 #wyGos{position:fixed;inset:0;z-index:99;background:radial-gradient(#1a2c66cc,#081224f2);display:flex;align-items:center;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom));animation:gIn .3s ease}
 @keyframes gIn{from{opacity:0;transform:scale(.97)}}
 .card{position:relative;width:min(94vw,440px);display:flex;flex-direction:column;gap:10px;padding:14px;box-sizing:border-box;border-radius:24px;background:repeating-linear-gradient(#FFFBF2 0 27px,#F1E2C4 27px 28px);border:4px solid #E9C46A;box-shadow:0 0 0 3px #FFF6DC inset,0 0 0 7px #C9963C,0 14px 40px #0008}
 .hd{display:flex;align-items:center;gap:10px;padding-right:78px;min-height:58px}.hd img{width:50px;height:50px;object-fit:contain}
-.hd small{display:block;font:800 12.5px sans-serif;color:#8A6424}.hd b{display:block;font:900 clamp(21px,6vw,25px)/1.2 sans-serif;color:#1A2C66;white-space:nowrap}
-.stamp{position:absolute;top:10px;right:52px;width:54px;height:62px;transform:rotate(6deg);background:#3F63B5;border:3px dashed #fff;outline:3px solid #3F63B5;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF3D6;font:900 10px sans-serif}
+.hd small{display:block;font:800 12.5px WYRound,sans-serif;color:#8A6424}.hd b{display:block;font:900 clamp(21px,6vw,25px)/1.2 WYRound,sans-serif;color:#1A2C66;white-space:nowrap}
+.stamp{position:absolute;top:10px;right:52px;width:54px;height:62px;transform:rotate(6deg);background:#3F63B5;border:3px dashed #fff;outline:3px solid #3F63B5;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#FFF3D6;font:900 10px WYRound,sans-serif}
 .stamp img{width:30px;height:30px;object-fit:contain}
-.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 20px/1 sans-serif;box-shadow:0 3px 0 #8A6424}
+.x{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 20px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424}
 .line{height:3px;border-radius:3px;background:linear-gradient(90deg,#C9963C,#F3D27A,#C9963C)}
 .sofa{position:relative;border-radius:18px;padding:14px 12px 0;background:linear-gradient(#FFF6F2,#F8E4E2);border:3px solid #D4B26F;overflow:hidden;min-height:330px;display:flex;flex-direction:column}
-.bub{position:relative;background:#fff;border-radius:18px;padding:14px 16px;border:2.5px solid #1A2C66;box-shadow:0 4px 0 #1A2C6622;color:#1A2C66;font:800 16px/1.65 sans-serif;min-height:5em;word-break:normal;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
+.bub{position:relative;background:#fff;border-radius:18px;padding:14px 16px;border:2.5px solid #1A2C66;box-shadow:0 4px 0 #1A2C6622;color:#1A2C66;font:800 16px/1.65 WYRound,sans-serif;min-height:5em;word-break:normal;overflow-wrap:anywhere;line-break:strict;text-wrap:balance}
 .bub:after{content:"";position:absolute;left:var(--tx,30%);bottom:-13px;width:22px;height:22px;background:#fff;border-right:2.5px solid #1A2C66;border-bottom:2.5px solid #1A2C66;transform:rotate(45deg)}
-.bub small{display:block;font:900 12px sans-serif;color:#C9963C;margin-bottom:2px;letter-spacing:.08em}
+.bub small{display:block;font:900 12px WYRound,sans-serif;color:#C9963C;margin-bottom:2px;letter-spacing:.08em}
 .pals{margin-top:auto;display:flex;justify-content:space-around;align-items:flex-end;padding-top:22px;position:relative}
 .pals:before{content:"";position:absolute;left:4%;right:4%;bottom:0;height:46px;border-radius:22px 22px 0 0;background:linear-gradient(#F2B8C2,#E39CAB);box-shadow:inset 0 6px 0 #F9D6DD}
 .pals img{position:relative;width:26%;max-width:96px;transition:transform .35s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
 .pals img.talk{transform:translateY(-10px) scale(1.12) rotate(-4deg)}
 .pals img.lean{transform:rotate(7deg)}
-.who{position:absolute;bottom:52px;left:0;right:0;text-align:center;font:900 12px sans-serif;color:#1A2C66}
-.btns{display:flex;gap:8px}.btns button{flex:1;min-height:46px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#4A2F0C;font:900 16px sans-serif;box-shadow:0 3px 0 #8A6424}
+.who{position:absolute;bottom:52px;left:0;right:0;text-align:center;font:900 12px WYRound,sans-serif;color:#1A2C66}
+.btns{display:flex;gap:8px}.btns button{flex:1;min-height:46px;border-radius:999px;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#4A2F0C;font:900 16px WYRound,sans-serif;box-shadow:0 3px 0 #8A6424}
 .btns .alt{background:#FFFBF2;border:2px solid #D4B26F;box-shadow:0 3px 0 #D4B26F}
-.sig{padding:7px;border-radius:12px;background:#F3E3BE;text-align:center;color:#8A6424;font:800 13px sans-serif}
+.sig{padding:7px;border-radius:12px;background:#F3E3BE;text-align:center;color:#8A6424;font:800 13px WYRound,sans-serif}
 .typing i{display:inline-block;width:8px;height:8px;margin:0 3px;border-radius:50%;background:#1A2C66;animation:dot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes dot{50%{opacity:.25;transform:translateY(-3px)}}
 </style><style>body.emb{background:transparent!important}body.emb .open{display:none}body.emb #wyGos{background:transparent!important;animation:none;padding:0}</style></head><body><button class="open" onclick="openGos()">點粉色沙發（八卦不算加班）</button>

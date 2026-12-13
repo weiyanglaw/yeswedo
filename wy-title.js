@@ -11,9 +11,9 @@ const css = `
 #wyTitleA2 .f1{position:absolute;inset:4px;border-radius:12px;border:1.3px solid #f3d58a}
 #wyTitleA2 .f2{position:absolute;inset:7px;border-radius:9px;border:.7px solid #fff3c8aa}
 #wyTitleA2 .cn{position:absolute;width:15px;height:15px}
-#wyTitleA2 .t{position:absolute;left:10px;right:10px;top:17px;text-align:center;font:900 18px/1 "WYSerifB","Noto Serif TC","Songti TC",serif;letter-spacing:1.5px;color:#fffaf0;text-shadow:0 2px 0 var(--s);white-space:nowrap;overflow:hidden}
+#wyTitleA2 .t{position:absolute;left:10px;right:10px;top:17px;text-align:center;font:900 18px/1 WYRound,"WYSerifB","Noto Serif TC","Songti TC",serif;letter-spacing:1.5px;color:#fffaf0;text-shadow:0 2px 0 var(--s);white-space:nowrap;overflow:hidden}
 #wyTitleA2 .t b{font-size:13.5px;color:#ffe7a0;margin-right:6px;font-weight:900}
-#wyTitleA2 .s{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 8px/1 "WYSerifS","Noto Serif TC",serif;letter-spacing:2.2px;color:#fff0c8;white-space:nowrap}
+#wyTitleA2 .s{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 8px/1 WYRound,"WYSerifS","Noto Serif TC",serif;letter-spacing:2.2px;color:#fff0c8;white-space:nowrap}
 #wyTitleA2 .lg{position:absolute;left:50%;top:-15px;margin-left:-15px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#f3e2b8);border:1.5px solid #c9963c;box-shadow:0 0 0 2px #fff8e6,0 0 0 3px #d9b46a,0 3px 6px #0003;display:grid;place-items:center}
 #wyTitleA2 .lg img{width:22px;height:auto}
 #wyTitleA2 .sun{position:absolute;right:-8px;top:-10px;width:24px;height:24px}
@@ -30,12 +30,12 @@ body.wyA2On .gu.guSnd{top:calc(170px + env(safe-area-inset-top,0px))!important}
 #wyMenuBtn{width:42px!important;height:42px!important;right:calc(7px + env(safe-area-inset-right,0px))!important;top:calc(22px + env(safe-area-inset-top,0px))!important;overflow:visible}
 #wyMenuBtn i{left:3.5px!important;top:3.5px!important;width:35px!important;height:35px!important}
 #wyMenuBtn i::before{left:10px!important;right:10px!important;top:16.5px!important;height:2.4px!important;box-shadow:0 -6px 0 #8A6424,0 6px 0 #8A6424!important}
-#wyMenuBtn::after{content:"選單";position:absolute;left:50%;top:49px;transform:translateX(-50%);white-space:nowrap;padding:0 6px;border-radius:99px;background:#1A2B4Cd9;border:1px solid #D9B56A;font:10px/1.5 system-ui;color:#FFE7B0;letter-spacing:1px}
+#wyMenuBtn::after{content:"選單";position:absolute;left:50%;top:49px;transform:translateX(-50%);white-space:nowrap;padding:0 6px;border-radius:99px;background:#1A2B4Cd9;border:1px solid #D9B56A;font:10px/1.5 WYRound,system-ui;color:#FFE7B0;letter-spacing:1px}
 #wyMenuPanel{position:fixed;z-index:68;right:calc(12px + env(safe-area-inset-right,0px));top:calc(84px + env(safe-area-inset-top,0px));min-width:180px;border:6px solid transparent;border-radius:22px;background:linear-gradient(#FFFBF2,#FFFBF2) padding-box,linear-gradient(#FFEFB8,#E9C46A 35%,#C08A2E 70%,#F3D27A) border-box;box-shadow:inset 0 0 0 1.5px #8A6424,0 8px 20px rgba(20,12,0,.4);padding:6px;display:none}
-#wyMenuPanel button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 14px;font:900 16px/1.2 'PingFang TC','Noto Sans TC',system-ui;color:#4A3420;border-bottom:1.5px dashed #E2C88C;cursor:pointer}
+#wyMenuPanel button{display:block;width:100%;text-align:left;border:0;background:none;padding:13px 14px;font:900 16px/1.2 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#4A3420;border-bottom:1.5px dashed #E2C88C;cursor:pointer}
 #wyMenuPanel button:last-child{border-bottom:0}
 #wyLiftFab{position:fixed;z-index:58;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(150px + env(safe-area-inset-bottom,0px));width:68px;height:68px;border-radius:50%;border:0;padding:0;background:linear-gradient(#FFEFB8,#E9C46A 35%,#C08A2E 70%,#F3D27A);box-shadow:0 4px 0 #A47729,0 8px 14px rgba(0,0,0,.3);display:none;cursor:pointer}
-#wyLiftFab i{position:absolute;left:5px;top:5px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF8EA,#F3E2B8);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 14px/1.1 'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;font-style:normal}
+#wyLiftFab i{position:absolute;left:5px;top:5px;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF8EA,#F3E2B8);display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 14px/1.1 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;font-style:normal}
 #wyLiftFab i b{font-size:15px;letter-spacing:-1px;color:#1A2C66}
 
 `;

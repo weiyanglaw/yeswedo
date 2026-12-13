@@ -1,7 +1,9 @@
 // v534 匿名統計（陳老闆 11-30／12-01 定：用 PostHog，要看較詳細的分析）。
 // 只記「發生了什麼事」（例如進了哪座島、扭了扭蛋、按了哪個 LINE 按鈕），不記真名、電話、Email、LINE 資料。
 // 程式包一層 wyTrack()，以後換統計平台只改這個檔。沒有填 WY_POSTHOG_KEY 時完全不載入、不送任何資料。
-const KEY = window.WY_POSTHOG_KEY || '', HOST = window.WY_POSTHOG_HOST || 'https://us.i.posthog.com';
+/* 12-11 陳老闆：試玩網址 yeswedo.weiandyang.com/vvvip 進來的手機記為試玩（存在這支手機），統計一律不送 */
+const TRIAL = (() => { try { return localStorage.getItem('wyTrial') === '1' } catch (e) { return false } })();
+const KEY = TRIAL ? '' : (window.WY_POSTHOG_KEY || ''), HOST = window.WY_POSTHOG_HOST || 'https://us.i.posthog.com';
 const q = []; let ph = null;
 window.wyTrack = (ev, props) => { try { if (ph) ph.capture(ev, props || {}); else if (KEY) q.push([ev, props || {}]) } catch (e) { } };
 if (KEY && !navigator.doNotTrack?.startsWith?.('1')) {
