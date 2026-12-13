@@ -27,6 +27,8 @@ export function apply(T, scene) {
   scene.traverse(o => {
     if (!o.isMesh || walls.includes(o) || o.parent?.name === 'wyBizFuture') return; const m = o.material; if (!m || Array.isArray(m) || m.map || !m.color || m.transparent) return;
     bb.setFromObject(o); bb.getSize(s); if (s.y < .3 && (s.x > 15 || s.z > 15)) return;
+    /* 12-11 方案 N：地板指定顏色（#A89BC4），保留不換；但仍佔掉原本輪到它的那一格色票，其他家具的配色維持跟原本一模一樣 */
+    if (m.userData && m.userData.wyKeepColor) { if (!done.has(m)) { pi++; done.set(m, m) } return }
     m.color.getHSL(hsl, T.SRGBColorSpace); if (hsl.l < .84) return;
     if (!done.has(m)) { const n = m.clone(); n.color.copy(PAL[pi++ % PAL.length]); done.set(m, n) } o.material = done.get(m);
   });

@@ -35,7 +35,7 @@
  const TABS=[['seat','調解桌上有誰'],['time','什麼時候能調'],['door','三種訴訟都能談嗎']];
  let box,view,tab='seat',pick={};
  function css(){return '<style>'+
-  '#wyMediation{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;font-size:15.5px;line-height:1.5;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
+  '#wyMediation{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;font-size:15.5px;line-height:1.5;display:none;font-family:WYRound,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
   '#wyMediation *{box-sizing:border-box}'+
   '#wyMediation .md-brand{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#fffaf1;border-bottom:1px solid #ecd3a8}'+
   '#wyMediation .md-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #d3aa67;border-radius:9px}'+
@@ -122,14 +122,14 @@
   }
   if(Object.keys(seen).every(t=>seen[t].size>0))h+='<div class="md-done"><b>談得攏，才是真的有法度</b>法院調解成立，與確定判決有同一效力。條件怎麼談、怎麼寫進調解筆錄，交給德威陽把關。</div>';
   view.innerHTML=h;
-  view.querySelectorAll('[data-k]').forEach(b=>{const kk=b.dataset.k;b.classList.toggle('seen',seen[tab].has(kk));b.classList.toggle('on',kk===k);b.onclick=()=>{pick[tab]=kk;seen[tab].add(kk);render()}});
+  view.querySelectorAll('[data-k]').forEach(b=>{const kk=b.dataset.k;b.classList.toggle('seen',seen[tab].has(kk));b.classList.toggle('on',kk===k);b.onclick=()=>{pick[tab]=kk;seen[tab].add(kk);render();if(Object.keys(seen).every(t=>seen[t].size>0))try{window.wySeenDone&&window.wySeenDone('mediation')}catch(e){}}});
   const i=TABS.findIndex(t=>t[0]===tab);
   box.querySelector('#mdPrev').style.visibility=i>0?'visible':'hidden';
   const nx=box.querySelector('#mdNext');nx.textContent=i<TABS.length-1?'下一頁':'返回法院';
  }
  function build(){
   box=document.createElement('div');box.id='wyMediation';
-  box.innerHTML=css()+'<div class="md-brand"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="md-x" data-close="1" aria-label="關閉">×</button></div>'+
+  box.innerHTML=css()+'<div class="md-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="md-x" data-close="1" aria-label="關閉">×</button></div>'+
    '<div class="md-title"><h1>皇家調解廳</h1><p>訴訟島｜不一定要判出輸贏，也能把事情解決</p></div>'+
    '<div class="md-tabs">'+TABS.map(t=>'<button data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div class="md-body" id="mdView"></div>'+
    '<div class="md-foot"><button id="mdPrev">上一頁</button><button id="mdNext" class="go"></button></div>'+

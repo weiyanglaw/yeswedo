@@ -14,7 +14,7 @@ export function apply3FLux(T, ctx) {
   const marbleTex = (base, vein) => tex(512, 512, (g, S) => { g.fillStyle = base; g.fillRect(0, 0, S, S); for (let i = 0; i < 14; i++) { const x = rr() * S, y = rr() * S, r = 60 + rr() * 140, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,250,240,.25)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2) }
     g.lineCap = 'round'; for (let k = 0; k < 3; k++) { let x = rr() * S, y = S, a = -Math.PI / 2 - .6 + rr() * .3; const pts = [[x, y]]; for (let j = 0; j < 50; j++) { a += (rr() - .5) * .18; x += Math.cos(a) * 14; y += Math.sin(a) * 14; pts.push([x, y]) } for (const [lw, al] of [[9, .12], [2, .8]]) { g.strokeStyle = vein.replace('A', al); g.lineWidth = lw; g.beginPath(); pts.forEach(([px, py], i) => i ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke() } } });
   const wallMar = marbleTex('#EAD7C0', 'rgba(255,252,246,A)'); wallMar.wrapS = wallMar.wrapT = T.RepeatWrapping;
-  const floorMar = marbleTex('#F4DEC0', 'rgba(255,250,240,A)'); floorMar.wrapS = floorMar.wrapT = T.RepeatWrapping;
+  let floorMar = marbleTex('#F4DEC0', 'rgba(255,250,240,A)'); floorMar.wrapS = floorMar.wrapT = T.RepeatWrapping;
 
   // ================= 一、走廊與大門 =================
   if (mats.ivory) { mats.ivory.map = wallMar; mats.ivory.color.set('#FFFFFF'); mats.ivory.roughness = .25; mats.ivory.emissive = new T.Color('#FFFFFF'); mats.ivory.emissiveMap = wallMar; mats.ivory.emissiveIntensity = .42; mats.ivory.needsUpdate = true }
@@ -32,7 +32,7 @@ export function apply3FLux(T, ctx) {
   for (let k = 0; k < 9; k++) { const b = add(new T.SphereGeometry(.07, 10, 8), gold, DX + .1, TOP + .12, DZ - HW + k * (2 * HW) / 8, A); b.scale.x = .5 }
   for (const s2 of [-1, 1]) for (const y of [.15, TOP + .12]) { const r = add(new T.CylinderGeometry(.24, .24, .1, 20), gold, DX + .1, y, DZ + s2 * (HW + .17), A); r.rotation.z = Math.PI / 2; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; const p = add(new T.SphereGeometry(.09, 10, 8), gold, DX + .14, y + Math.sin(a) * .2, DZ + s2 * (HW + .17) + Math.cos(a) * .2, A); p.scale.x = .5 } }
   // 門頂扇形冠＋Logo（在天花板下）
-  const lt = new T.TextureLoader().load('office-logo-transparent.png'); lt.colorSpace = T.SRGBColorSpace;
+  const lt = new T.TextureLoader().load('office-logo-1280.png'); lt.colorSpace = T.SRGBColorSpace;
   // 門框內側一圈暖光（穩定）
   const glowM = new T.MeshBasicMaterial({ color: '#FFE2A0', transparent: true, opacity: .75 });
   for (const s2 of [-1, 1]) add(new T.BoxGeometry(.04, TOP - .1, .05), glowM, DX + .15, TOP / 2, DZ + s2 * (HW + .07), A); add(new T.BoxGeometry(.04, .05, 2 * HW), glowM, DX + .15, TOP - .02, DZ, A);
@@ -49,13 +49,15 @@ export function apply3FLux(T, ctx) {
     if (Math.hypot(x, z + 4.0) < 1.15 && y < 3.2) return true;                           // 原本主管椅
     if ((Math.hypot(x + 1.55, z - 1.6) < .95 || Math.hypot(x - 1.55, z - 1.6) < .95) && y < 2.4) return true; // 原本客椅
     return false };
-  const hideCh = ch => { ch.visible = false; const L = ctx.contents; if (L) { const ix = L.indexOf(ch); if (ix >= 0) L.splice(ix, 1) } };
+  /* 12-11 三線（v580）：整組收起來的（桌上筆電、文件等）裡面的點擊目標一併從 3F 點擊清單拿掉；本身就是隱形點擊板的單一物件不動 */
+  const unTarget = ch => { const L = ctx.targets; if (!L || ch.isMesh || (ch.userData && ch.userData.chibi)) return;   /* 人物（林律師本人，另有程式隨機叫出來）不動 */ const S = new Set(); ch.traverse(o => { if (o !== ch) S.add(o) }); for (let k = L.length - 1; k >= 0; k--) if (S.has(L[k])) L.splice(k, 1) };
+  const hideCh = ch => { ch.visible = false; unTarget(ch); const L = ctx.contents; if (L) { const ix = L.indexOf(ch); if (ix >= 0) L.splice(ix, 1) } };
   for (const ch of root.children) { if (ch === arrival || ch.isSprite || ch.isLight) continue; if (ch.isMesh) { if (hideIf(ch)) hideCh(ch); continue }
     if (ch.isGroup) { let lbl = false; ch.traverse(o => { if (o.isSprite) lbl = true }); if (!lbl && hideIf(ch)) hideCh(ch) } }
   // 地板：淺色拋光大理石（不加雲霧）
   root.traverse(o => { if (!o.isMesh || !o.material || !o.material.color) return; const k = o.material.color.getHexString();
     if (k === 'c9c1b5') o.visible = false;
-    if (k === 'd9d1c4' && (o.geometry.parameters || {}).width === 20) { const t = floorMar.clone(); t.needsUpdate = true; t.repeat.set(4, 3.5); o.material = M('#FFFFFF', { map: t, roughness: .15 }) }
+    if (k === 'd9d1c4' && (o.geometry.parameters || {}).width === 20) { const t = floorMar.clone(); t.needsUpdate = true; t.repeat.set(4, 3.5 * ((o.geometry.parameters || {}).depth || 17.5) / 17.5); o.material = M('#FFFFFF', { map: t, roughness: .15 }) }
     // 牆面：淡霧藍（不深）
     if (['eadfc9', 'eaddc7'].includes(k) && ((o.geometry.parameters || {}).height || 0) > 5) o.material = M('#DDD2EE', { roughness: .5 }) });
   const O = new T.Group(); O.name = 'wyLinOffice'; root.add(O); O.visible = false; if (ctx.contents) ctx.contents.push(O);
@@ -80,7 +82,7 @@ export function apply3FLux(T, ctx) {
   const BK = ['#5C7FB0', '#B46E78', '#7FAE95', '#E6C27A'].map(c => M(c, { roughness: .55 })); for (let k = 0; k < 4; k++) add(new T.BoxGeometry(.9, .12, .62), BK[k], 2.6, 1.42 + k * .12, -.5, D);
   add(new T.BoxGeometry(1.0, .03, .7), M('#F7EFE0'), .4, 1.37, .1, D); add(new T.BoxGeometry(1.4, .06, .9), M('#C5CBD0', { metalness: .4, roughness: .3 }), -1.4, 1.39, -.3, D);
   add(new T.CylinderGeometry(.08, .08, .34, 10), gold, 1.4, 1.52, -.6, D);
-  { const nc = document.createElement('canvas'); nc.width = 512; nc.height = 128; const ng = nc.getContext('2d'); ng.fillStyle = '#22477A'; ng.fillRect(0, 0, 512, 128); ng.strokeStyle = '#F2C86A'; ng.lineWidth = 10; ng.strokeRect(6, 6, 500, 116); ng.fillStyle = '#F7D98C'; ng.font = '600 64px "Noto Serif TC",serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.fillText('林柏均 律師', 256, 68);
+  { const nc = document.createElement('canvas'); nc.width = 512; nc.height = 128; const ng = nc.getContext('2d'); ng.fillStyle = '#22477A'; ng.fillRect(0, 0, 512, 128); ng.strokeStyle = '#F2C86A'; ng.lineWidth = 10; ng.strokeRect(6, 6, 500, 116); ng.fillStyle = '#F7D98C'; ng.font = '600 64px WYRound,"Noto Serif TC",serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.fillText('林柏均 律師', 256, 68);
     const nt = new T.CanvasTexture(nc); nt.colorSpace = T.SRGBColorSpace; add(new T.BoxGeometry(1.8, .42, .14), gold, -.2, 1.55, DD / 2 - .55, D); add(new T.PlaneGeometry(1.7, .4), new T.MeshBasicMaterial({ map: nt }), -.2, 1.55, DD / 2 - .47, D) }
   // 主管椅：焦糖鑽石紋皮革中背主管椅（使用者：不要擋到後面書牆，但要高級）
   { const c = new T.Group(); c.position.set(0, 0, -4.0); O.add(c); c.scale.setScalar(1.3);
@@ -99,7 +101,7 @@ export function apply3FLux(T, ctx) {
   // ================= v507 三、老闆休息區：動森風豪華寶石綠沙發＋雙層大理石圓茶几＋圓胖單人椅＋專屬地毯 =================
   // 原本的 L 型沙發在 v503 被上面的 hideIf 誤藏（群組原點落在主管桌範圍）。舊沙發、舊圓桌、舊花紋地毯一律收起，改放這一組。
   { root.updateMatrixWorld(true); const bx = new T.Box3(), cc = new T.Vector3();
-    const drop = ch => { ch.visible = false; const L = ctx.contents; if (L) { const ix = L.indexOf(ch); if (ix >= 0) L.splice(ix, 1) } };
+    const drop = ch => { ch.visible = false; unTarget(ch); const L = ctx.contents; if (L) { const ix = L.indexOf(ch); if (ix >= 0) L.splice(ix, 1) } };
     let sofaSign = null, sofaHit = null;
     for (const ch of [...root.children]) { if (ch === O || ch === A || ch === arrival) continue;
       let act = ''; ch.traverse(o => { if (o.userData && o.userData.wy3Action) act = o.userData.wy3Action });
@@ -157,5 +159,6 @@ export function apply3FLux(T, ctx) {
     if (sofaSign) sofaSign.position.set(8.7, 2.6, 2.0);
     LG.traverse(o => { if (o.isMesh) o.userData.wy3Action = 'wy260:sofa' });
     if (ctx.targets) LG.traverse(o => { if (o.isMesh) ctx.targets.push(o) }); }
+  floorMar = null;   /* 12-10 第2線：地板用的是複製出來的那份，這份原圖不再抓著；畫面不變 */
   return { A, O };
 }

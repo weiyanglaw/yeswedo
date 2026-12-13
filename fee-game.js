@@ -20,9 +20,9 @@
    wy:'確認案件適用的訴訟程序與裁判費，審閱處分與訴願決定，規劃起訴的主張與證據。'}
  };
  const ORDER=['civil','criminal','admin'];
- let box,tab='civil';
+ let box,tab='civil',fv=new Set();
  function css(){return '<style>'+
-  '#wyFee{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;font-size:15.5px;line-height:1.5;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
+  '#wyFee{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;font-size:15.5px;line-height:1.5;display:none;font-family:WYRound,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
   '#wyFee *{box-sizing:border-box}'+
   '#wyFee .fe-brand{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#fffaf1;border-bottom:1px solid #ecd3a8}'+
   '#wyFee .fe-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #d3aa67;border-radius:9px}'+
@@ -70,15 +70,15 @@
  }
  function build(){
   box=document.createElement('div');box.id='wyFee';
-  box.innerHTML=css()+'<div class="fe-brand"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="fe-x" data-close="1" aria-label="關閉">×</button></div>'+
+  box.innerHTML=css()+'<div class="fe-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="fe-x" data-close="1" aria-label="關閉">×</button></div>'+
    '<div class="fe-title"><h1>有法度，也要有額度？</h1><p>訴訟島｜收費處</p></div>'+
    '<div class="fe-body"><div class="fe-vs"><div class="court"><b>裁判費</b>向法院起訴、上訴時，繳給法院的費用。</div></div>'+
    '<div class="fe-tabs">'+ORDER.map(k=>'<button type="button" data-t="'+k+'">'+TABS[k].name+'</button>').join('')+'</div><div class="fe-panel" id="fePanel"></div></div>'+
    
    '<div class="fe-small">民事以因財產權起訴計算；實際金額以法院核定為準。</div>';
   document.body.appendChild(box);
-  box.querySelectorAll('.fe-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  box.querySelectorAll('.fe-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();fv.add(tab);if(fv.size===ORDER.length)try{window.wySeenDone&&window.wySeenDone('fee')}catch(e){}});
   box.addEventListener('click',e=>{if(e.target.closest('[data-close]'))box.style.display='none'});
  }
- window.wyFeeOpen=function(){if(!box)build();tab='civil';box.style.display='block';render();const old=document.getElementById('wyLitigationInfo433');if(old)old.style.display='none'};
+ window.wyFeeOpen=function(){if(!box)build();tab='civil';fv=new Set(['civil']);box.style.display='block';render();const old=document.getElementById('wyLitigationInfo433');if(old)old.style.display='none'};
 })();

@@ -24,7 +24,7 @@ function css() {
   if (styled) return; styled = true;
   const st = document.createElement('style');
   st.textContent = `
-.wyc{background:transparent!important;border:0!important;box-shadow:none!important;padding:52px 30px 14px!important;overflow:visible!important;max-height:none!important;width:min(92vw,380px)!important;font:15px/1.6 "PingFang TC","Noto Sans TC",system-ui,sans-serif!important;color:#5A3D14!important}
+.wyc{background:transparent!important;border:0!important;box-shadow:none!important;padding:52px 30px 14px!important;overflow:visible!important;max-height:none!important;width:min(92vw,380px)!important;font:15px/1.6 WYRound,"PingFang TC","Noto Sans TC",system-ui,sans-serif!important;color:#5A3D14!important}
 .wyc-out{position:relative;padding:8px;border-radius:40px;background:#FFFDF7;box-shadow:0 8px 22px rgba(20,12,0,.45)}
 .wyc-gold{padding:6px;border-radius:33px;background:${GOLD}}
 .wyc-in{border-radius:28px;background:linear-gradient(#FFFBF2,#F6E7C9);padding:46px 16px 16px;box-shadow:inset 0 3px 0 rgba(255,255,255,.8);}
@@ -56,7 +56,7 @@ export function restyle(el, opt = {}) {
   el.classList.add('wyc'); el.innerHTML = '';
   const out = document.createElement('div'); out.className = 'wyc-out';
   out.innerHTML = `<div class="wyc-gold"><div class="wyc-in"><h3></h3><div class="wyc-sub">${SUB}</div><div class="wyc-dots">${'<span></span>'.repeat(5)}</div><div class="wyc-rows"></div><div class="wyc-keep"></div></div></div>
-<div class="wyc-crest"><div><div><img src="office-logo-transparent.png" alt="德威陽 Logo"></div></div></div>${bigSun}<div class="wyc-wl">${wheat(220)}</div><div class="wyc-wr">${wheat(220)}</div>`;
+<div class="wyc-crest"><div><div><img src="office-logo-256.png" alt="德威陽 Logo"></div></div></div>${bigSun}<div class="wyc-wl">${wheat(220)}</div><div class="wyc-wr">${wheat(220)}</div>`;
   out.querySelector('h3').textContent = title;
   const R = out.querySelector('.wyc-rows');
   rows.forEach(r => { const d = document.createElement('div'); d.className = 'wyc-row'; d.innerHTML = sunIcon(20) + '<span></span>'; d.querySelector('span').innerHTML = r.html; R.append(d); });

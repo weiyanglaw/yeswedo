@@ -244,7 +244,48 @@ export function drawFace(ctx, o = {}) {
 }
 
 const SHARED_FACES = {};
-export function buildChibi(THREE, profile = {}) {
+/* 12-11 一線 v601：員工人物（buildChibi 第三參數 {share:true}）逐值相同的形狀全站共用一份（規則同開場 geoshare 的 dd：種類、每個資料陣列逐位元相同、沒被改過、沒被省記憶體程式放掉）。
+   共用份的 dispose 加保護：還有沒被標 wyDead 的人物在用、而且資料已被省記憶體程式放掉（無法重新上傳）時不放；其餘照常（重新上傳資料完整，不會壞）。
+   之後沒有任何程式改人物形狀的頂點（只在 build 當下改，改過的 version≠0 本來就不共用）；手勢特效、節日換裝的零件都是新建的，不在共用份裡。 */
+const GPOOL = new Map(), GUSE = new WeakMap(), GSTAT = { shared: 0, pooled: 0, blocked: 0, freed: 0 }; try { window.__wyChibiGeo = GSTAT } catch (e) { }
+const cwd = a => a.byteLength % 4 === 0 ? new Uint32Array(a.buffer, a.byteOffset, a.byteLength / 4) : new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+const cPlain = g => { if (!g || !g.isBufferGeometry) return false; if (g.morphAttributes && Object.keys(g.morphAttributes).length) return false; if (g.userData && Object.keys(g.userData).length) return false; for (const n in g.attributes) { const a = g.attributes[n]; if (!a || a.isInterleavedBufferAttribute || a.isInstancedBufferAttribute || !a.array || !a.array.length || a.version !== 0 || a.__mfQueued) return false } if (g.index && (!g.index.array || !g.index.array.length || g.index.version !== 0 || g.index.__mfQueued)) return false; return true };
+const cIntact = g => { for (const n in g.attributes) { const a = g.attributes[n]; if (!a || !a.array || !a.array.length || a.__mfQueued) return false } if (g.index && (!g.index.array || !g.index.array.length || g.index.__mfQueued)) return false; return true };
+const cEqA = (x, y) => { if (!x || !y || x.itemSize !== y.itemSize || x.normalized !== y.normalized || x.array.constructor !== y.array.constructor || x.array.length !== y.array.length) return false; const u = cwd(x.array), w = cwd(y.array); for (let i = 0; i < u.length; i++) if (u[i] !== w[i]) return false; return true };
+const cSame = (a, b) => { if (a.type !== b.type) return false; const ka = Object.keys(a.attributes).sort(), kb = Object.keys(b.attributes).sort(); if (ka.join() !== kb.join()) return false; for (const n of ka) if (!cEqA(a.attributes[n], b.attributes[n])) return false; if (!!a.index !== !!b.index) return false; if (a.index && !cEqA(a.index, b.index)) return false; if (a.drawRange.start !== b.drawRange.start || a.drawRange.count !== b.drawRange.count || a.name !== b.name) return false; return JSON.stringify(a.groups) === JSON.stringify(b.groups) };
+const cKey = g => { let h = 2166136261 >>> 0; const u = cwd(g.attributes.position ? g.attributes.position.array : new Uint8Array(0)); for (let i = 0; i < u.length; i++) { h ^= u[i]; h = Math.imul(h, 16777619) >>> 0 } return g.type + '|' + Object.keys(g.attributes).sort().map(n => n + g.attributes[n].array.length).join(',') + '|' + (g.index ? g.index.array.length : 0) + '|' + h };
+function cGuard(g, key) {
+  const D = g.dispose;
+  g.dispose = function () {
+    const U = GUSE.get(this); let live = false;
+    if (U) for (const w of U) { const m = w.deref ? w.deref() : w; if (!m || m.geometry !== this) continue; let dead = false; for (let q = m; q; q = q.parent) if (q.userData && q.userData.wyDead) { dead = true; break } if (!dead) { live = true; break } }
+    if (live && !cIntact(this)) { GSTAT.blocked++; return }
+    const L = GPOOL.get(key); if (L) { const i = L.indexOf(this); if (i >= 0) L.splice(i, 1) } GSTAT.freed++; return D.call(this);
+  };
+}
+function cShare(root, skip) {
+  const mk = o => (typeof WeakRef !== 'undefined' ? new WeakRef(o) : o);
+  root.traverse(o => {
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.morphTargetInfluences) return; if (skip && skip.has(o)) return; const g = o.geometry; if (!g) return;
+    let h = g;
+    if (!GUSE.has(g)) { if (!cPlain(g)) return; const k = cKey(g); let L = GPOOL.get(k); if (!L) GPOOL.set(k, L = []);
+      for (let i = L.length - 1; i >= 0; i--) if (!cIntact(L[i])) L.splice(i, 1);
+      h = L.find(c => cSame(c, g)) || null;
+      if (!h) { h = g; L.push(g); GUSE.set(g, []); cGuard(g, k); GSTAT.pooled++ } }
+    if (h !== g) { if (!h.boundingSphere && g.boundingSphere) h.boundingSphere = g.boundingSphere.clone(); if (!h.boundingBox && g.boundingBox) h.boundingBox = g.boundingBox.clone(); o.geometry = h; GSTAT.shared++ }
+    const UL = GUSE.get(h); if (UL.length > 64 && UL.length % 32 === 0) for (let i = UL.length - 1; i >= 0; i--) { const m = UL[i].deref ? UL[i].deref() : UL[i]; if (!m || m.geometry !== h) UL.splice(i, 1) } UL.push(mk(o));
+  });
+}
+/* 12-11 一線 v601：選角結束後，沒有任何人物在用的表情組（每組 4 張 512×256 畫布）放掉；在用的（沒被標 wyDead 的人物）一律不動 */
+const FREG = [];
+export function pruneChibiFaces() {
+  const used = new Set();
+  for (let i = FREG.length - 1; i >= 0; i--) { const e = FREG[i]; const r = e.deref ? e.deref() : e; if (!r) { FREG.splice(i, 1); continue } let dead = false; for (let q = r; q; q = q.parent) if (q.userData && q.userData.wyDead) { dead = true; break } if (dead) { FREG.splice(i, 1); continue } if (r.__wyFaceSet) used.add(r.__wyFaceSet) }
+  let n = 0;
+  for (const k of Object.keys(SHARED_FACES)) { const s = SHARED_FACES[k]; if (!s || used.has(s)) continue; delete SHARED_FACES[k]; for (const x in s) { try { s[x].dispose() } catch (e) { } } n++ }
+  return { sets: n, MB: +(n * 4 * FACE_W * FACE_H * 4 / 1048576).toFixed(1), left: Object.keys(SHARED_FACES).length };
+}
+export function buildChibi(THREE, profile = {}, opt = null) {
   const root = new THREE.Group();
   const bounce = new THREE.Group(); root.add(bounce);
   const body = new THREE.Group(); bounce.add(body);
@@ -284,18 +325,30 @@ export function buildChibi(THREE, profile = {}) {
   const faces = SHARED_FACES;
   const hasCanvas = typeof document !== 'undefined';
   function faceTextures(girl, f, skin) {
-    const key = (girl ? 'g' : 'b') + JSON.stringify(f || {}) + skin;
-    if (faces[key] || !hasCanvas) return faces[key];
-    const set = {};
-    for (const expr of ['normal', 'blink', 'happy', 'wink']) {
-      const c = document.createElement('canvas'); c.width = FACE_W; c.height = FACE_H;
+    /* 12-10 B：表情內容只由這些設定決定；設定一樣只是寫的先後順序不同，原本會被當成不同的臉多畫一組（4 張 512x256），改成依名稱排序後比對，內容相同就共用 */
+    const F0 = f || {}; const key = (girl ? 'g' : 'b') + JSON.stringify(Object.keys(F0).sort().map(k => [k, F0[k]])) + skin;
+    if (!hasCanvas) return faces[key];
+    const EX = ['normal', 'blink', 'happy', 'wink'];
+    /* 12-12 陳老闆：共用的這組臉，原稿可能已被省記憶體程式換成空殼（只剩顯示晶片那一份）。
+       賀卡、島民證、相框、合照、紀念照是另開畫面拍一次，拿到空殼就變成沒有臉 → 這時另畫一組半尺寸（256x128）的臉給這一次用，
+       不放回共用；拍完跟著場景釋放。島上原本那組完全不動 */
+    const ok = s0 => s0 && EX.every(e => { const d = s0[e] && s0[e].source && s0[e].source.data; return d && d.__wyFace === 1 });
+    if (faces[key] && ok(faces[key])) return faces[key];
+    const half = !!faces[key], set = {};
+    for (const expr of EX) {
+      const c = document.createElement('canvas'); c.width = FACE_W; c.height = FACE_H; c.__wyFace = 1;
       drawFace(c.getContext('2d'), { girl, expr, f: f || {}, skin });
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; set[expr] = t;
+      let im = c; if (half) { im = document.createElement('canvas'); im.width = FACE_W / 2; im.height = FACE_H / 2; im.__wyFace = 1; const g = im.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, im.width, im.height); c.width = c.height = 1 }
+      const t = new THREE.CanvasTexture(im); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; set[expr] = t;
     }
-    return faces[key] = set;
+    if (!half) faces[key] = set;
+    return set;
   }
   let head = null, faceMat = null, faceSet = null, sway = [], fx = [], armR = null, armL = null;
   let gSide = 1, gReach = 0, gDir = null, gElb = null, gHandPos = null, gGrow = 0, hopT = -1, waveT = -1, mood = null, moodUntil = 0, nowT = 0, gT = -1, gId = null, gFx = [], gThumb = null;
+  /* 12-12 跑步踏步（動森式）：左右腳（腿＋鞋）各記一組原位；stride() 依步伐相位抬腳、前後擺，身體隨步伐上下輕彈、手臂反向擺 */
+  let legs = [], strPh = 0, strK = 0, strBob = 0;
+  let chT = -1, chO = null; /* 12-12 扭蛋得獎「獎品舉過頭」（陳老闆 18:28 定稿甲）：chT 開始時間，chO 獎品／圓盤 */
 
   function build(p) {
     while (body.children.length) body.remove(body.children[0]);
@@ -319,9 +372,11 @@ export function buildChibi(THREE, profile = {}) {
     const trimM = fit.robe ? mat(fit.trim) : null;
     // ---- 腳（短短的）＋鞋 ----
     const legC = (fit.dress || fit.gown || fit.qipao || fit.skirt) ? (fit.tights || skin) : fit.yukata ? skin : robe ? '#2B2B33' : fit.bottom;
+    legs = [];
     for (const s of [-1, 1]) {
-      mesh(cap(0.095, 0.04), mat(legC), body, 0.12 * s, 0.17, 0);
-      mesh(sph(0.12), mat(fit.shoes || '#2B2321', 0.4), body, 0.12 * s, 0.075, 0.035, 1, 0.62, 1.32);
+      const lg = mesh(cap(0.095, 0.04), mat(legC), body, 0.12 * s, 0.17, 0);
+      const sh = mesh(sph(0.12), mat(fit.shoes || '#2B2321', 0.4), body, 0.12 * s, 0.075, 0.035, 1, 0.62, 1.32);
+      legs.push([s, lg, sh, lg.position.y, lg.position.z, sh.position.y, sh.position.z]);
     }
     // ---- 身體（圓滾滾）----
     if (fit.gown || fit.qipao) {
@@ -1235,7 +1290,7 @@ export function buildChibi(THREE, profile = {}) {
     }
     if (fit.fortuneScroll && !p.prop) { // 財神娘娘：右手外側一幅打開的紅色長卷軸，金字「招財進寶」
       const g = new THREE.Group(); g.position.set(0.9, 0.55, 0.2); g.rotation.set(0, -0.4, 0.05); body.add(g); const G = GLD();
-      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 512; const q = cv.getContext('2d'); q.fillStyle = '#C8282E'; q.fillRect(0, 0, 160, 512); q.strokeStyle = '#E8C46A'; q.lineWidth = 6; q.strokeRect(10, 10, 140, 492); q.fillStyle = '#F6D27A'; q.font = '900 92px "Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; ['招', '財', '進', '寶'].forEach((c, k) => q.fillText(c, 80, 70 + k * 118)); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(0.3, 0.96), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, side: THREE.DoubleSide }), g, 0, 0, 0) }
+      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 160; cv.height = 512; const q = cv.getContext('2d'); q.fillStyle = '#C8282E'; q.fillRect(0, 0, 160, 512); q.strokeStyle = '#E8C46A'; q.lineWidth = 6; q.strokeRect(10, 10, 140, 492); q.fillStyle = '#F6D27A'; q.font = '900 92px WYRound,"Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; ['招', '財', '進', '寶'].forEach((c, k) => q.fillText(c, 80, 70 + k * 118)); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(0.3, 0.96), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.5, side: THREE.DoubleSide }), g, 0, 0, 0) }
       for (const y of [0.5, -0.5]) { mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.38, 12), G, g, 0, y, -0.01).rotation.z = Math.PI / 2; for (const s of [-1, 1]) mesh(sph(0.035, 10, 8), G, g, 0.2 * s, y, -0.01) }
       fx.push(t => { g.rotation.z = 0.05 + Math.sin(t / 1100) * 0.05 });
     }
@@ -1271,7 +1326,7 @@ export function buildChibi(THREE, profile = {}) {
       for (let k = 0; k < 8; k++) { const r = mesh(new THREE.TorusGeometry(0.2, 0.006, 4, 24, Math.PI), mat('#B8202C', 0.5), lg, 0, -0.08, 0, 1.15, 1, 1, false); r.rotation.y = k / 8 * Math.PI; r.rotation.z = Math.PI / 2 }
       mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.06, 24), G, lg, 0, 0.13, 0); mesh(new THREE.CylinderGeometry(0.12, 0.1, 0.06, 24), G, lg, 0, -0.29, 0);
       for (let k = 0; k < 7; k++) mesh(new THREE.CylinderGeometry(0.01, 0.006, 0.24, 5), mat('#E8323E', 0.5), lg, -0.05 + k * 0.016, -0.45, 0);
-      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const q = cv.getContext('2d'); q.fillStyle = '#F6D27A'; q.font = '900 96px "Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('福', 64, 68); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), lg, 0, -0.07, 0.24, 1, 1, 1, false) }
+      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 128; cv.height = 128; const q = cv.getContext('2d'); q.fillStyle = '#F6D27A'; q.font = '900 96px WYRound,"Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('福', 64, 68); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(0.16, 0.16), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), lg, 0, -0.07, 0.24, 1, 1, 1, false) }
       fx.push(t => { LM.emissiveIntensity = 0.35 + 0.15 * Math.sin(t / 450) });
     }
     if (fit.mochiMill && !p.prop) { // 玉兔：身旁一座搗麻糬的石臼（白色石臼、金色箍、臼裡一團麻糬），旁邊立著一支紅漆大杵，杵會上下搗
@@ -1342,7 +1397,7 @@ export function buildChibi(THREE, profile = {}) {
     if (fit.coatDetail) { // 醫師白袍細節：左胸刺繡Logo＋藍色刺繡名字、右胸識別證伸縮夾、白色釦子、領片車線、袖口車線、翻領上的小徽章
       const N = mat('#1F2E5C', 0.4);
       if (THREE.TextureLoader && fit.logo) { const lt = new THREE.TextureLoader().load(fit.logo); lt.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.CircleGeometry(0.058, 28), mat('#FFFFFF', 0.5), body, -0.12, 0.43, 0.262, 1, 1, 1, false).rotation.y = -0.15; const em = mesh(new THREE.CircleGeometry(0.052, 28), new THREE.MeshStandardMaterial({ map: lt, transparent: true, roughness: 0.5 }), body, -0.12, 0.43, 0.264, 1, 1, 1, false); em.rotation.y = -0.15 }
-      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d'); q.fillStyle = '#1F2E5C'; q.font = 'italic 700 34px "Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(fit.coatName || '德威陽', 128, 34); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const nm = mesh(new THREE.PlaneGeometry(0.16, 0.04), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), body, -0.12, 0.36, 0.272, 1, 1, 1, false); nm.rotation.y = -0.15 }
+      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 64; const q = cv.getContext('2d'); q.fillStyle = '#1F2E5C'; q.font = 'italic 700 34px WYRound,"Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(fit.coatName || '德威陽', 128, 34); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const nm = mesh(new THREE.PlaneGeometry(0.16, 0.04), new THREE.MeshBasicMaterial({ map: tx, transparent: true }), body, -0.12, 0.36, 0.272, 1, 1, 1, false); nm.rotation.y = -0.15 }
       const rl = new THREE.Group(); rl.position.set(0.12, 0.47, 0.26); rl.rotation.y = 0.15; rl.scale.setScalar(1.5); body.add(rl); mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.012, 20), mat(fit.reelColor || '#2EA86A', 0.3), rl, 0, 0, 0, 1, 1, 1, false).rotation.x = Math.PI / 2; mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.06, 4), mat('#3A3A44', 0.4), rl, 0, -0.04, 0.004, 1, 1, 1, false);
       const id = new THREE.Group(); id.position.set(0, -0.11, 0.006); rl.add(id); mesh(new THREE.BoxGeometry(0.06, 0.085, 0.004), mat('#FFFFFF', 0.4), id, 0, 0, 0, 1, 1, 1, false); mesh(new THREE.BoxGeometry(0.06, 0.016, 0.005), mat('#1F2E5C', 0.4), id, 0, 0.032, 0, 1, 1, 1, false); mesh(new THREE.BoxGeometry(0.024, 0.028, 0.005), mat('#BFD8EE', 0.4), id, -0.012, 0.0, 0.001, 1, 1, 1, false); for (const y of [-0.004, -0.018, -0.03]) mesh(new THREE.BoxGeometry(0.02, 0.004, 0.005), mat('#9AA4B0', 0.5), id, 0.016, y, 0.001, 1, 1, 1, false);
       { const PC = mat(fit.pipe || '#1F2E5C', 0.4); for (const s2 of [-1, 1]) { const pp = mesh(new THREE.BoxGeometry(0.012, 0.3, 0.012), PC, body, 0.16 * s2, 0.52, 0.25, 1, 1, 1, false); pp.rotation.z = 0.42 * s2; pp.rotation.x = -0.12; const pk = mesh(new THREE.BoxGeometry(0.12, 0.012, 0.012), PC, body, s2 * 0.17, 0.25, 0.315, 1, 1, 1, false); pk.rotation.y = s2 * 0.45 } }
@@ -1478,7 +1533,7 @@ export function buildChibi(THREE, profile = {}) {
       mesh(new THREE.BoxGeometry(0.355, 0.47, 0.168), mat('#FFF8EA', 0.7), g, 0.01, 0, 0);
       mesh(new THREE.BoxGeometry(0.4, 0.52, 0.03), C, g, 0, 0, 0.1); mesh(new THREE.BoxGeometry(0.4, 0.52, 0.03), C, g, 0, 0, -0.1); mesh(new THREE.BoxGeometry(0.032, 0.52, 0.23), C, g, -0.184, 0, 0);
       for (const [x, y] of [[0.17, 0.23], [0.17, -0.23]]) { mesh(new THREE.BoxGeometry(0.075, 0.075, 0.012), G, g, x, y, 0.121, 1, 1, 1, false); mesh(new THREE.BoxGeometry(0.075, 0.075, 0.012), G, g, x, y, -0.121, 1, 1, 1, false) }
-      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320; const q = cv.getContext('2d'); q.fillStyle = fit.lawBook; q.fillRect(0, 0, 256, 320); q.strokeStyle = '#E2B65A'; q.lineWidth = 6; q.strokeRect(14, 14, 228, 292); q.fillStyle = '#E8C46A'; q.font = '900 62px "Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.fillText('六法', 128, 130); q.fillText('全書', 128, 210); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(0.38, 0.5), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.45 }), g, 0, 0, 0.117, 1, 1, 1, false) }
+      if (typeof document !== 'undefined') { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 320; const q = cv.getContext('2d'); q.fillStyle = fit.lawBook; q.fillRect(0, 0, 256, 320); q.strokeStyle = '#E2B65A'; q.lineWidth = 6; q.strokeRect(14, 14, 228, 292); q.fillStyle = '#E8C46A'; q.font = '900 62px WYRound,"Noto Serif CJK TC",serif'; q.textAlign = 'center'; q.fillText('六法', 128, 130); q.fillText('全書', 128, 210); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; mesh(new THREE.PlaneGeometry(0.38, 0.5), new THREE.MeshStandardMaterial({ map: tx, roughness: 0.45 }), g, 0, 0, 0.117, 1, 1, 1, false) }
       for (const y of [0.18, 0, -0.18]) mesh(new THREE.BoxGeometry(0.012, 0.025, 0.2), G, g, -0.203, y, 0, 1, 1, 1, false);
     }
     if (fit.quill && !p.prop) { // 書記官：比人還高的金色羽毛筆（右手外側）＋左手一卷長長的紀錄卷軸
@@ -1780,7 +1835,7 @@ export function buildChibi(THREE, profile = {}) {
       mesh(new THREE.BoxGeometry(0.04, 0.02, 0.016), mat('#C9A24D', 0.3, { metalness: 0.6 }), card, 0, 0.1, 0, 1, 1, 1, false);
       if (typeof document !== 'undefined') {
         const cv = document.createElement('canvas'); cv.width = 128; cv.height = 32; const cx = cv.getContext('2d');
-        cx.fillStyle = '#F3D9A4'; cx.font = 'bold 22px sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('VISITOR', 64, 17);
+        cx.fillStyle = '#F3D9A4'; cx.font = 'bold 22px WYRound,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('VISITOR', 64, 17);
         const tt = new THREE.CanvasTexture(cv); tt.colorSpace = THREE.SRGBColorSpace;
         const tp = new THREE.Mesh(new THREE.PlaneGeometry(0.14, 0.035), new THREE.MeshBasicMaterial({ map: tt, transparent: true })); tp.position.set(0, -0.075, 0.0085); card.add(tp);
       }
@@ -1797,13 +1852,42 @@ export function buildChibi(THREE, profile = {}) {
     }
   }
 
-  build(profile);
+  build(profile); if (opt && opt.share) try { cShare(root) } catch (e) { }
+  root.__wyFaceSet = faceSet; try { if (FREG.length > 300) for (let i = FREG.length - 1; i >= 0; i--) if (FREG[i].deref && !FREG[i].deref()) FREG.splice(i, 1); FREG.push(typeof WeakRef !== 'undefined' ? new WeakRef(root) : root) } catch (e) { }
   root.userData.wyChibi = 1; /* v522 人物不給防閃處理碰（避免臉、皮膚被畫到頭髮上面，看起來像禿頭） */
   const setExpr = e => { if (faceMat && faceSet && faceMat.map !== faceSet[e]) { faceMat.map = faceSet[e]; faceMat.needsUpdate = true; } };
   return {
     group: root,
-    update(p) { build(p); },
+    update(p) { build(p); root.__wyFaceSet = faceSet; if (opt && opt.share) try { const S = new Set(); for (const m of gFx) m.traverse(o => S.add(o)); if (gThumb) gThumb.traverse(o => S.add(o)); cShare(root, S) } catch (e) { } },   /* 12-11 二線：換裝時若手勢特效還在，特效零件（結束會自己 dispose）不進共用 */
     hop() { hopT = 0; mood = 'happy'; moodUntil = nowT + 1100; },
+    /* 12-12 獎品舉過頭（定稿甲）：原地小跳 0.3 秒＋落地壓扁彈回；雙手原長 0.24（不加長、不換手），肩點移到身體上（y .40），斜上約 13°，往上揮兩下後停住；
+       獎品 item（任意大小的 Object3D）從頭頂蹦出（0.3 秒彈一下停住）浮在頭頂上方慢轉，背後奶油白圓盤＋細金邊（不透明 .85、清楚邊緣）。cheerEnd() 收回 */
+    cheer(item, camPos) {
+      this.cheerEnd(); hopT = -1; waveT = -1; chT = nowT || 1; mood = 'happy'; moodUntil = 1e15;
+      root.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); let sk = 0;
+      let yaw = 0; if (camPos) { const lc = camPos.clone().applyMatrix4(inv); yaw = Math.atan2(lc.x, lc.z) } /* 轉身面向鏡頭（動森拿到東西會轉向畫面） */
+      if (head) { const s0 = head.children.find(o => o.isMesh); if (s0) sk = new THREE.Box3().setFromObject(s0).applyMatrix4(inv).max.y; }
+      let top = sk || 2; if (head) head.traverse(o => { if (!o.isMesh || !o.visible) return; const b = new THREE.Box3().setFromObject(o).applyMatrix4(inv); if (b.max.y < sk + 0.25) top = Math.max(top, b.max.y) });
+      top -= bounce.position.y;
+      const g = new THREE.Group(); g.visible = false; root.add(g); const inner = new THREE.Group(); g.add(inner);
+      /* 12-12 21:55 陳老闆：圓盤＝頭寬約 60%、實色不透明＋細金邊、照場景色調（不發白光）；獎品縮進圓盤內 */
+      /* 12-12 修：頭寬改用幾何外框換到人物本身座標量（原本世界外框再轉回，人物斜站時被放大到約 1.4 倍，圓盤變得比頭還大） */
+      let hw = 1.5; if (head) { const s0 = head.children.find(o => o.isMesh); if (s0) { if (!s0.geometry.boundingBox) s0.geometry.computeBoundingBox(); const hb = s0.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, s0.matrixWorld)); hw = (hb.max.x - hb.min.x) || hw } }
+      const D = hw * 0.6, F = D * 0.8;
+      if (item) { inner.add(item); item.updateMatrixWorld(true); const ib = new THREE.Box3().setFromObject(item); const ih = (ib.max.y - ib.min.y) || 1, iw = Math.max(ib.max.x - ib.min.x, ib.max.z - ib.min.z) || 1;
+        const k = F / Math.hypot(Math.min(iw, ih), Math.max(iw, ih)) * 1.15; /* 整件放進圓盤（對角線約等於圓盤內徑） */ item.scale.multiplyScalar(k); item.position.set(-((ib.min.x + ib.max.x) / 2) * k, -((ib.min.y + ib.max.y) / 2) * k, -((ib.min.z + ib.max.z) / 2) * k);
+        item.traverse(o => { if (o.isMesh) o.castShadow = false }) }
+      const cv = document.createElement('canvas'); cv.width = cv.height = 256; { const x = cv.getContext('2d'); x.fillStyle = '#C9A66B'; x.beginPath(); x.arc(128, 128, 127, 0, 7); x.fill(); x.fillStyle = '#FFF8EA'; x.beginPath(); x.arc(128, 128, 120, 0, 7); x.fill() }
+      const dt = new THREE.CanvasTexture(cv); dt.colorSpace = THREE.SRGBColorSpace;
+      const disc = new THREE.Sprite(new THREE.SpriteMaterial({ map: dt, transparent: true, opacity: 1, alphaTest: 0.5, depthWrite: false })); disc.userData.wyCheerDisc = 1; disc.scale.setScalar(D); disc.position.z = -0.35; disc.renderOrder = -1; g.add(disc);
+      chO = { g, inner, disc, dt, cy: top + 0.1 + D / 2, yaw };
+    },
+    cheerEnd() {
+      if (chT < 0 && !chO) return; chT = -1; mood = null; moodUntil = 0;
+      for (const a of [armL, armR]) if (a) { a.position.y = 0.57; a.rotation.z = a === armR ? (armR.userData.rest || 0) : 0; }
+      bounce.position.y = 0; bounce.scale.set(1, 1, 1); body.rotation.y = 0;
+      if (chO) { root.remove(chO.g); chO.disc.material.dispose(); chO.dt.dispose(); chO.inner.traverse(o => { o.geometry && o.geometry.dispose() }); chO = null }
+    },
     wave() { waveT = 0; mood = 'wink'; moodUntil = nowT + 1400; },
     gesture(id, opt) { gSide = (opt && opt.side) || 1; gId = id; gT = 0; mood = id === 'heart' ? 'happy' : id === 'thumb' ? 'wink' : 'happy'; moodUntil = nowT + (id === 'dance' ? 2400 : 1800); waveT = -1;
       const T3 = window.THREE_REF || THREE;
@@ -1826,10 +1910,22 @@ export function buildChibi(THREE, profile = {}) {
       if (id === 'clap') { for (let i = 0; i < 6; i++) add(() => { const sh = new THREE.Shape(); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, r = k % 2 ? 0.04 : 0.11; k ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(r, 0) } sh.closePath();
         const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: 0xFFE27A, transparent: true, side: THREE.DoubleSide })); m.userData = { k: 'spark', i }; m.visible = false; return m }) }
     },
+    /* 12-12 跑步踏步：ph＝步伐相位（每 π 一步；0→π 左腳在空中、π 落地；π→2π 右腳在空中、2π 落地），k＝跑步程度 0~1。
+       腳抬起 0.075、前後擺 ±0.07，身體在兩步之間彈高、落地時最低，手臂與同側腳反向擺 */
+    stride(ph, k) {
+      strPh = ph; strK = k; const sn = Math.sin(ph), cs = Math.cos(ph);
+      for (const [s, lg, sh, ly, lz, hy, hz] of legs) {
+        const up = (s < 0 ? Math.max(0, sn) : Math.max(0, -sn)) * 0.075 * k, sw = (s < 0 ? -cs : cs) * 0.07 * k;
+        lg.position.y = ly + up; lg.position.z = lz + sw; sh.position.y = hy + up; sh.position.z = hz + sw; sh.rotation.x = -up * 3;
+      }
+      strBob = Math.abs(sn) * 0.05 * k; bounce.position.y = Math.abs(Math.sin(nowT / 330)) * 0.035 * (1 - k) + strBob;
+      bounce.rotation.z = Math.sin(ph) * 0.045 * k;
+      if (gT < 0 && waveT < 0 && hopT < 0 && chT < 0) { if (armL) armL.rotation.x = -cs * 0.45 * k; if (armR) armR.rotation.x = cs * 0.45 * k }
+    },
     tick(t) {
       nowT = t;
       const ph = Math.sin(t / 330);
-      bounce.position.y = Math.abs(ph) * 0.035;
+      bounce.position.y = Math.abs(ph) * 0.035 * (1 - strK) + strBob;
       bounce.scale.set(1 + 0.025 * (1 - Math.abs(ph)), 1 - 0.03 * (1 - Math.abs(ph)), 1 + 0.025 * (1 - Math.abs(ph)));
       if (head) head.rotation.z = Math.sin(t / 950) * 0.06;
       sway.forEach(([o, s], i) => { if (s === 9) o.rotation.z = -0.45 + Math.sin(t / 260) * 0.25; else if (s === 0) o.rotation.x = Math.sin(t / 400) * 0.15; else o.rotation.z = Math.sin(t / 400 + i) * 0.12 * s; });
@@ -1869,6 +1965,28 @@ export function buildChibi(THREE, profile = {}) {
         body.position.y = Math.sin(k * Math.PI) * 0.35; body.rotation.y = k * Math.PI * 2;
         if (armL && armR) { armL.rotation.z = -Math.sin(k * Math.PI) * 1.6; armR.rotation.z = Math.sin(k * Math.PI) * 1.6; }
         if (k >= 1) { hopT = -1; body.position.y = 0; body.rotation.y = 0; }
+      }
+      if (chT >= 0) {                // 12-12 獎品舉過頭（定稿甲），見 cheer()
+        const d = t - chT, cl = x => x < 0 ? 0 : x > 1 ? 1 : x, ez = x => 1 - Math.pow(1 - cl(x), 3), sm = x => { x = cl(x); return x * x * (3 - 2 * x) };
+        // 跳：0–120 蹲、120–420 跳（0.3 秒）、420–620 落地壓扁再彈回（一次，不抖）
+        let y = 0, sy = 1;
+        if (d < 120) sy = 1 - 0.08 * sm(d / 120);
+        else if (d < 420) { const p = (d - 120) / 300; y = 0.32 * Math.sin(Math.PI * p); sy = 0.92 + 0.08 * sm(p / 0.25) + 0.05 * Math.sin(Math.PI * p); }
+        else if (d < 620) { const q = (d - 420) / 200; sy = 1 - 0.11 * (q < 0.3 ? sm(q / 0.3) : 1 - sm((q - 0.3) / 0.7)); }
+        const sx = 1 + (1 - sy) * 0.6;
+        const yw = chO ? chO.yaw * ez(d / 200) : 0;
+        bounce.position.y = y; bounce.scale.set(sx, sy, sx); body.position.y = 0; body.rotation.y = yw; if (head) head.rotation.z = 0;
+        // 手：原長，肩點 .57→.40（在身體上），轉到斜上約 13°（1.16）；600–1400 往上揮兩下（先放低約 28° 再舉回），之後停住
+        const a = ez(d / 150); let r = 1.16 * a;
+        if (d > 600 && d < 1400) r -= 0.5 * (1 - Math.cos(Math.PI * 2 * ((d - 600) / 400))) / 2;
+        for (const [arm, s] of [[armL, -1], [armR, 1]]) if (arm) { arm.position.y = 0.57 - 0.17 * a; arm.rotation.z = s * r; arm.rotation.x = 0; arm.scale.setScalar(1); }
+        // 獎品：300 起從頭頂蹦出（300 毫秒、彈一下停住），之後輕浮、慢轉
+        if (chO) { const u = (d - 300) / 300; chO.g.visible = u > 0; chO.disc.visible = u > 0;
+          const bk = x => { x = cl(x); const c1 = 2.2, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2) };
+          const pop = bk(u), fl = d > 700 ? Math.sin((d - 700) / 520) * 0.03 : 0;
+          chO.g.scale.setScalar(Math.max(0.001, 0.2 + 0.8 * Math.min(1.12, pop)));
+          chO.g.position.set(Math.sin(chO.yaw) * 0.1, y + chO.cy - 0.55 * (1 - pop) * (u < 1 ? 1 : 0) + fl, Math.cos(chO.yaw) * 0.1); chO.g.rotation.y = chO.yaw;
+          chO.inner.rotation.y = 0.3 + Math.max(0, d - 300) / 1000 * 0.7; }
       }
       // 表情
       if (mood && t < moodUntil) setExpr(mood);

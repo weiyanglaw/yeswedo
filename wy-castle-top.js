@@ -49,7 +49,7 @@ export function setupCastleTop(T,R,api={}){
  {const s=new T.Shape();s.moveTo(-2.75,0);s.lineTo(2.75,0);s.lineTo(0,1.55);s.lineTo(-2.75,0);const pg=new T.ExtrudeGeometry(s,{depth:1.2,bevelEnabled:false});const pd=add(pg,IVORY,0,Y0+FH*3+.8,BZ-.75);
   const o=new T.Shape();o.moveTo(-2.85,0);o.lineTo(2.85,0);o.lineTo(0,1.65);o.lineTo(-2.85,0);const h=new T.Path();h.moveTo(-2.5,.12);h.lineTo(2.5,.12);h.lineTo(0,1.42);h.lineTo(-2.5,.12);o.holes.push(h);add(new T.ExtrudeGeometry(o,{depth:.1,bevelEnabled:false}),GOLD,0,Y0+FH*3+.78,BZ+.47)}
  // 布幔（燕尾）：用正式 Logo（含 WEIYANG），大而清楚
- const LOGOIMG=new Image();LOGOIMG.src='weiyang-logo-tight-v102.png';const onLogo=[];LOGOIMG.onload=()=>onLogo.forEach(f=>f());
+ const LOGOIMG=new Image();LOGOIMG.src='weiyang-logo-tight-v102-1280.png';const onLogo=[];LOGOIMG.onload=()=>onLogo.forEach(f=>f());
  {const bt=ctex(512,1024,(c)=>{});const draw=()=>{const c=bt.image.getContext('2d');c.clearRect(0,0,512,1024);c.fillStyle='#24386A';c.beginPath();c.moveTo(0,0);c.lineTo(512,0);c.lineTo(512,900);c.lineTo(256,1010);c.lineTo(0,900);c.closePath();c.fill();
    c.strokeStyle='#EDBF5E';c.lineWidth=14;c.beginPath();c.moveTo(14,0);c.lineTo(14,893);c.lineTo(256,994);c.lineTo(498,893);c.lineTo(498,0);c.stroke();
    if(LOGOIMG.complete&&LOGOIMG.naturalWidth){const w=430,h=w*LOGOIMG.naturalHeight/LOGOIMG.naturalWidth;c.drawImage(LOGOIMG,256-w/2,140,w,h)}bt.needsUpdate=true};draw();onLogo.push(draw);
@@ -64,7 +64,7 @@ export function setupCastleTop(T,R,api={}){
   {const dm=add(new T.ExtrudeGeometry(arch(W,H),{depth:.32,bevelEnabled:false}),NAVY,0,DY,dz-.18);if(dm&&dm.userData)dm.userData.wyDoor={w:W,h:H+W/2,isle:0,bottom:true,zf:.32}}
   const fr=add(new T.TorusGeometry(W/2+.1,.07,8,40,Math.PI),GOLD,0,DY+H,dz+.16);box(.14,H,.14,GOLD,-(W/2+.1),DY+H/2,dz+.16);box(.14,H,.14,GOLD,(W/2+.1),DY+H/2,dz+.16);
   box(.07,H+W/2-.08,.1,GOLD,0,DY+(H+W/2)/2,dz+.16);
-  const lt=new T.TextureLoader().load('office-logo-transparent.png');lt.colorSpace=T.SRGBColorSpace;
+  const lt=new T.TextureLoader().load('office-logo-1280.png');lt.colorSpace=T.SRGBColorSpace;
   for(const sx of[-1,1]){const mx=sx*W/4;tor(.43,.07,GOLD,mx,DY+H+.05,dz+.17);add(new T.CircleGeometry(.4,40),LOGOM,mx,DY+H+.05,dz+.18);
    box(.08,1.0,.1,GOLD,sx*.13,DY+1.25,dz+.2);sph(.07,GOLD,sx*.13,DY+1.77,dz+.2,g,8);sph(.07,GOLD,sx*.13,DY+.73,dz+.2,g,8);
    const px=sx*W/4,py=DY+.55,pw=W/2-.36,ph=.65;box(pw,.05,.06,GOLD,px,py-ph/2,dz+.16);box(pw,.05,.06,GOLD,px,py+ph/2,dz+.16);box(.05,ph,.06,GOLD,px-pw/2,py,dz+.16);box(.05,ph,.06,GOLD,px+pw/2,py,dz+.16)}

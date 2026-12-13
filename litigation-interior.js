@@ -161,7 +161,7 @@ export function createLitigationInterior(root,T){
   const ctx=c.getContext('2d');ctx.clearRect(0,0,512,160);
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#FFF7E8';
   ctx.shadowColor='rgba(71,34,12,.38)';ctx.shadowBlur=5;
-  ctx.font='900 112px "Noto Sans TC","Microsoft JhengHei",sans-serif';ctx.fillText(str,256,82);
+  ctx.font='900 112px WYRound,"Noto Sans TC","Microsoft JhengHei",sans-serif';ctx.fillText(str,256,82);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
   return new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:T.DoubleSide});
  }
@@ -170,7 +170,7 @@ export function createLitigationInterior(root,T){
   const stem=cylinder(.27,.37,.95,x,2.17,-1.10,softGold,'hierarchy',24);stem.userData.litigationPanel=panel;
   const ring=mesh(new T.TorusGeometry(1.68,.19,12,48),softGold,x,3.40,-.96,'hierarchy');ring.userData.litigationPanel=panel;
   const disc=cylinder(1.52,1.52,.18,x,3.40,-.99,material(panelColors[i],.07,.72),'hierarchy',48);disc.rotation.x=Math.PI/2;disc.userData.litigationPanel=panel;
-  const textMesh=mesh(new T.PlaneGeometry(3.02,1.00),plaqueText(panelNames[i]),x,3.40,-.825,'hierarchy');textMesh.userData.litigationPanel=panel;
+  /* 12-12 陳老闆核准：審級圓牌字放大 1.35 倍（字高約 0.6→0.8 米，四角仍在金圈內；文字、顏色、字型、圓牌不變） */const textMesh=mesh(new T.PlaneGeometry(3.02*1.35,1.00*1.35),plaqueText(panelNames[i]),x,3.40,-.825,'hierarchy');textMesh.userData.litigationPanel=panel;
   // A pointed sun silhouette: one coherent radial mesh, not dozens of rod-like cylinders.
   const verts=[],spikes=12,cy=5.83,outer=.52,inner=.34;
   for(let j=0;j<spikes*2;j++){
@@ -386,7 +386,7 @@ export function createLitigationInterior(root,T){
  const backing=material('#995B57',.05,.87);
  mesh(new T.BoxGeometry(7.8,5.4,.28),gold,0,0,0,'civil',logoGroup);
  mesh(new T.BoxGeometry(7.48,5.06,.10),backing,0,0,.22,'civil',logoGroup);
- const official=new T.TextureLoader().load('./office-logo-transparent.png');official.colorSpace=T.SRGBColorSpace;
+ const official=new T.TextureLoader().load('./office-logo-1280.png');official.colorSpace=T.SRGBColorSpace;
  const officialMat=new T.MeshBasicMaterial({map:official,transparent:true,side:T.DoubleSide,depthWrite:false});
  mesh(new T.PlaneGeometry(5.10,5.10),officialMat,0,0,.31,'civil',logoGroup);
  // Upholstery detailing follows original chair positions, without additional seats in the courtroom.
@@ -472,7 +472,7 @@ export function createLitigationInterior(root,T){
   rodBetween([x-1.12,3.25,z+.1],[x+1.30,4.54,z+.1],.23,deep,'civil');
   const head=rodBetween([x+.92,4.92,z+.1],[x+1.77,4.15,z+.1],.58,gold,'civil');
   head.material=gold;
-  for(const obj of root.children.slice(gavelStart))if(obj.isMesh)obj.position.y+=2.08;
+  for(const obj of root.children.slice(gavelStart))if(obj.isMesh){obj.position.y+=2.08;obj.userData.wyGavel=1;}/* 12-11：提示太陽貼在法槌上 */
  }
  // v453: Rebalance the existing furnishings toward the visitor without changing the camera,
  // palette, geometry, count, or the fixed judge bench. Apply shifts once to complete root-level

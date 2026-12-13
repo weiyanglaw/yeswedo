@@ -23,7 +23,7 @@
 #wyBlimpOv .tip button{border:1.5px solid #E8C46A;background:transparent;color:#F7DFA0;border-radius:14px;font:800 13px WYRound;padding:4px 10px}
 #wyBlimpOv h2{margin:4px 0 2px;font-size:28px;color:#C8102E;font-weight:900}
 #wyBlimpToast{position:fixed;left:50%;top:18%;transform:translateX(-50%);background:#1B2F6B;color:#F7DFA0;border:2px solid #E8C46A;border-radius:20px;padding:10px 18px;font:800 16px WYRound,sans-serif;z-index:2147482600;pointer-events:none}
-#wyBlimpHint{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(11,20,48,.88);color:#F7DFA0;border:1.5px solid #E8C46A;border-radius:16px;padding:7px 14px;font:800 15px WYRound,sans-serif;z-index:9400;white-space:nowrap;pointer-events:none}`;
+#wyBlimpHint{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(11,20,48,.88);color:#F7DFA0;border:1.5px solid #E8C46A;border-radius:16px;padding:7px 14px;font:800 15px WYRound,sans-serif;z-index:9400;white-space:nowrap;pointer-events:none}body.wyModal #wyBlimpHint,body.gu-guide #wyBlimpHint,body.b4card #wyBlimpHint{opacity:0!important}`;
   const css = () => { if (!document.getElementById('wyBlimpCss')) { const s = document.createElement('style'); s.id = 'wyBlimpCss'; s.textContent = CSS; document.head.appendChild(s) } };
   const sfx = k => { try { window.wySfx && window.wySfx(k) } catch (e) { } };
   function toast(t) { const d = document.createElement('div'); d.id = 'wyBlimpToast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1700) }
@@ -52,7 +52,7 @@
     const o = document.createElement('div'); o.id = 'wyBlimpOv';
     o.innerHTML = `<div class="card"><h2>恭喜獲得！</h2><p style="margin:6px 0 10px">謝謝您看完林律師的採訪</p><div class="gifts"><div><img src="gift-tvframe.jpg?v=542" alt="">德威陽電視台相框</div><div><img src="gift-mic.jpg?v=542" alt="">金色麥克風</div></div><span class="btn" data-a="h" style="font-size:16px;padding:9px 16px">拿在手上</span><span class="btn" data-a="p" style="font-size:16px;padding:9px 16px">去拍照</span><br><span class="btn g" data-a="x">關閉</span></div>`;
     document.body.appendChild(o); confetti(); sfx('shine');
-    o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('點自己的角色，就能播一則快訊') } else if (b.dataset.a === 'p') import('./wy-frame-me.js?v=545').then(m => m.frameMe('fr-tv')) });
+    o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('點自己的角色，就能播一則快訊') } else if (b.dataset.a === 'p') import('./wy-frame-me.js?v=662').then(m => m.frameMe('fr-tv')) });
   }
   // ---------- 表演 ----------
   function spotNow() {

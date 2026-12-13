@@ -9,7 +9,7 @@ let A = null;
 export async function assets(art) {
   if (A && (!art || A.art === art)) return A;
   await Promise.all(['900 40px WYMing', '800 40px WYRound', '500 30px WYRound'].map(f => document.fonts.load(f, '法律人格鑑定書德威陽有法度合約顯微鏡您的重視文字細節與權利義務國際事務所核發')));
-  const logo = await L('office-logo-transparent.png'), icon = await L('wy-cert-scope.svg'), idc = await L('wy-idc-seal.png'), castle = await L(art || 'wy-cert-castle_engr.png');
+  const logo = await L('office-logo-1280.png'), icon = await L('wy-cert-scope.svg'), idc = await L('wy-idc-seal.png'), castle = await L(art || 'wy-cert-castle_engr.png');
   // 律師函紅印外圈（照搬 wy-opening.js）
   const s = 480, ring = document.createElement('canvas'); ring.width = ring.height = s;
   { const g = ring.getContext('2d'); const k = logo.naturalWidth / 2048; g.drawImage(logo, 439 * k, 333 * k, 1200 * k, 1200 * k, 0, 0, s, s); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(s / 2, s / 2, s * .333, 0, Math.PI * 2); g.fill(); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#C8342B'; g.fillRect(0, 0, s, s) }
@@ -135,7 +135,7 @@ function drawCert(g, mode, opt) {
   }
   if (opt.text !== false && isM) { g.fillStyle = '#fff'; g.fillRect(W / 2 - 260, 1726, 520, 3) }
   // 紅印（照搬律師函）
-  if (opt.seal && isC) { g.save(); g.globalCompositeOperation = 'multiply'; g.translate(opt.sx ?? 1160, opt.sy ?? 1190); g.rotate(-8 * Math.PI / 180); g.globalAlpha = .9 * (opt.sealA ?? 1); g.fillStyle = '#C8342B'; const sc = opt.ss ?? .95; g.drawImage(A.ring, -104 * sc, -104 * sc, 208 * sc, 208 * sc); const fit = (t, f, w, y) => { g.font = f; const m = g.measureText(t).width || w; g.save(); g.translate(0, y); g.scale(w / m, 1); g.fillText(t, 0, 0); g.restore() }; fit('有法度', '900 ' + (34 * sc) + 'px WYMing', 96 * sc, -15 * sc); fit('YES, WE DO!', '700 ' + (13.5 * sc) + 'px Arial,sans-serif', 81 * sc, 14 * sc); g.restore() }
+  if (opt.seal && isC) { g.save(); g.globalCompositeOperation = 'multiply'; g.translate(opt.sx ?? 1160, opt.sy ?? 1190); g.rotate(-8 * Math.PI / 180); g.globalAlpha = .9 * (opt.sealA ?? 1); g.fillStyle = '#C8342B'; const sc = opt.ss ?? .95; g.drawImage(A.ring, -104 * sc, -104 * sc, 208 * sc, 208 * sc); const fit = (t, f, w, y) => { g.font = f; const m = g.measureText(t).width || w; g.save(); g.translate(0, y); g.scale(w / m, 1); g.fillText(t, 0, 0); g.restore() }; fit('有法度', '900 ' + (34 * sc) + 'px WYMing', 96 * sc, -15 * sc); fit('YES, WE DO!', '700 ' + (13.5 * sc) + 'px WYRound,Arial,sans-serif', 81 * sc, 14 * sc); g.restore() }
 }
 export function build(opt) {
   const color = mk(), metal = mk(), bump = mk();

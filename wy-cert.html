@@ -8,7 +8,7 @@ const __ART=new URLSearchParams(location.search).get('art')||undefined;
 import * as THREE from 'three';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import {assets,build,PW,PH} from './wy-cert-paper.js';
+import {assets,build,PW,PH} from './wy-cert-paper.js?v=662';
 import {buildStamp} from './wy-stamp.js?v=541';
 await assets(__ART);
 const R=new THREE.WebGLRenderer({canvas:document.getElementById('cv'),antialias:true,preserveDrawingBuffer:true});R.capabilities.maxTextureSize=Math.min(R.capabilities.maxTextureSize,window.__wyTexCap||1024);/* 記憶體：貼圖最大 1024 */
@@ -32,7 +32,7 @@ const P0=paperMesh(L0,.002),P1=paperMesh(L1,.004),P2=paperMesh(L2,.006);
 // thickness/shadow under paper
 {const sh=new THREE.Mesh(new THREE.PlaneGeometry(PWu+.12,PHu+.12),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.set(.06,.001,.08);S.add(sh)}
 // red seal plane
-let SEAL;{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const {ring}=await assets();g.translate(256,256);g.rotate(-8*Math.PI/180);g.globalAlpha=1;g.fillStyle='#B8281F';const sc=2.3;g.drawImage(ring,-104*sc,-104*sc,208*sc,208*sc);g.textAlign='center';g.textBaseline='middle';const fit=(t,f,w,y)=>{g.font=f;const m=g.measureText(t).width||w;g.save();g.translate(0,y);g.scale(w/m,1);g.fillText(t,0,0);g.restore()};fit('有法度','900 '+(34*sc)+'px WYMing',96*sc,-15*sc);fit('YES, WE DO!','700 '+(13.5*sc)+'px Arial,sans-serif',81*sc,14*sc);
+let SEAL;{const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');const {ring}=await assets();g.translate(256,256);g.rotate(-8*Math.PI/180);g.globalAlpha=1;g.fillStyle='#B8281F';const sc=2.3;g.drawImage(ring,-104*sc,-104*sc,208*sc,208*sc);g.textAlign='center';g.textBaseline='middle';const fit=(t,f,w,y)=>{g.font=f;const m=g.measureText(t).width||w;g.save();g.translate(0,y);g.scale(w/m,1);g.fillText(t,0,0);g.restore()};fit('有法度','900 '+(34*sc)+'px WYMing',96*sc,-15*sc);fit('YES, WE DO!','700 '+(13.5*sc)+'px WYRound,Arial,sans-serif',81*sc,14*sc);
  SEAL=new THREE.Mesh(new THREE.PlaneGeometry(1.23,1.23),new THREE.MeshBasicMaterial({map:T(c,1),transparent:true,toneMapped:false,depthWrite:false}));SEAL.rotation.x=-Math.PI/2;
  SEAL.position.set((1150/PW-.5)*PWu,.01,(1395/PH-.5)*PHu);S.add(SEAL)}
 // ---------- embosser ----------

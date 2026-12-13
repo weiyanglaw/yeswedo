@@ -6,7 +6,9 @@ import {createJustice} from './justice.js?v=510';
 export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
  /* ---------- 頂級版：程式繪製材質（非圖片、非 AI） ---------- */
  const pmrem=new THREE.PMREMGenerator(renderer);
- const envTex=pmrem.fromScene(new RoomEnvironment(),.04).texture;pmrem.dispose();
+ const envRT=pmrem.fromScene(new RoomEnvironment(),.04);const envTex=envRT.texture;pmrem.dispose();
+ /* 12-09 陳老闆：知識島期間把這張反射圖（4MB）先收起來，回島時現場重算一份、照原樣放回同一張圖裡（金色不會變暗） */
+ try{litEnvReg({rt:envRT,THREE,renderer,lit:1,mk:()=>{const p=new THREE.PMREMGenerator(renderer);const re=new RoomEnvironment();const n=p.fromScene(re,.04);p.dispose();try{re.dispose&&re.dispose()}catch(e){}return n}})}catch(e){console.error('litEnv',e)}/* 12-11 v604 C：離館放掉、進館重算（見檔尾 litEnvReg） */
  function rnd(seed){let s=seed;return()=>((s=Math.imul(s^s>>>15,1|s)+0x6D2B79F5|0,((s^s>>>14)>>>0)/4294967296))}
  function canvasTex(draw,size=1024,repeat=1){const c=document.createElement('canvas');c.width=c.height=size;draw(c.getContext('2d'),size);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.anisotropy=8;return t}
  function marble(base,veins,seed,veinAlpha=.35){return canvasTex((g,S)=>{const r=rnd(seed);g.fillStyle=base;g.fillRect(0,0,S,S);
@@ -78,6 +80,36 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
  });
  /* 沿用原本燈光，只讓主光投下柔和陰影 */
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
- scene.traverse(l=>{if(l.isDirectionalLight){l.castShadow=true;l.shadow.mapSize.set(2048,2048);Object.assign(l.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:80});l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.0004;l.shadow.normalBias=.04;l.shadow.radius=8;}});
+ scene.traverse(l=>{if(l.isDirectionalLight){l.castShadow=true;l.shadow.mapSize.set((()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:2048,(()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:2048);Object.assign(l.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:80});l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.0004;l.shadow.normalBias=.04;l.shadow.radius=8;}});
  return {version:'v460',statue:newStatue};
+}
+/* 12-11 v604 C（陳老闆同意）：訴訟館反光圖（768×1024 半精度，約 6MB）離館 2.5 秒後放掉（同 leaveOffice 放館內貼圖的時間點）；
+   進館時在大門轉場裡（柔光蓋滿、切進館內那一刻）現場重算，照原樣放回同一張圖（同知識島 wy-world.js __wyEnvRT 的 off／mk 做法），
+   算完才進館、館內第一個畫面才畫、柔光才淡開；畫面與現在完全一樣。放掉期間從 __wyEnvRT 清單拿掉，知識島來回不會替它白算一份。
+   拆館重蓋（wy-rebuild）：館已拆（__wyGone）時不重算，新館建構時登記新的一份，舊的一併放掉；統計 window.__wyLitEnv = { parks, ups, ms } */
+function litEnvReg(E){
+ const L=window.__wyEnvRT||(window.__wyEnvRT=[]);
+ const C=window.__wyLitEnv||(window.__wyLitEnv=litEnvCtl());
+ for(let k=L.length-1;k>=0;k--)if(L[k].lit&&L[k]!==E){try{L[k].rt.dispose()}catch(e){}L.splice(k,1)}
+ if(C.e&&C.e!==E){try{C.e.rt.dispose()}catch(e){}}
+ C.e=E;C.outT=0;L.push(E);
+}
+function litEnvCtl(){
+ const C={e:null,outT:0,parks:0,ups:0,ms:0};let cp=null;
+ const list=()=>window.__wyEnvRT||(window.__wyEnvRT=[]);
+ const gone=()=>{try{const r=window.__wyRooms&&window.__wyRooms[1];return !!(r&&r.__wyGone)}catch(e){return false}};
+ const inLit=()=>{try{const G=window.__wyGame;return !!(G&&G.inside()&&+G.room()===1)}catch(e){return false}};
+ C.park=()=>{const e=C.e;if(!e||e.park)return;if(!e.off){try{e.rt.dispose()}catch(x){}e.off=1}e.park=1;const A=list(),k=A.indexOf(e);if(k>=0)A.splice(k,1);C.parks++};
+ C.up=()=>{const e=C.e;if(!e||!e.park||gone())return;const t0=performance.now();const R=e.renderer,T=e.THREE,SM=R.shadowMap,nu=SM.needsUpdate;
+  try{if(e.off){const n=e.mk();
+    if(!cp){const m=new T.ShaderMaterial({uniforms:{s:{value:null}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}',depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false});const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const s=new T.Scene();s.add(q);cp={m,s,c:new T.OrthographicCamera(-1,1,1,-1,0,1)}}
+    cp.m.uniforms.s.value=n.texture;const pv=R.getRenderTarget(),ac=R.autoClear;R.autoClear=true;R.setRenderTarget(e.rt);R.render(cp.s,cp.c);R.setRenderTarget(pv);R.autoClear=ac;cp.m.uniforms.s.value=null;n.dispose();e.off=0}
+   e.park=0;if(!list().includes(e))list().push(e);C.ups++;C.ms=+(performance.now()-t0).toFixed(1)}
+  finally{SM.needsUpdate=nu/* 重算用的兩次 render 不吃掉島上待更新的影子 */}};
+ /* 進館：真的切進館內（大門轉場已走到柔光蓋滿 __wyInDoor，或沒有大門流程）那一刻同步重算，原本的進館接著做；進館後再確認一次（任何路徑進來都不會用到放掉的圖） */
+ const hook=()=>{const H=window.__wyHallHooks;if(!H||!H.wrapEnter)return false;H.wrapEnter((o,self,a)=>{const i=+a[0];if(i===1&&(window.__wyInDoor||!window.wyDoors))try{C.up()}catch(x){console.error('litEnv up',x)}const r=o.apply(self,a);if(i===1&&inLit())try{C.up()}catch(x){console.error('litEnv up',x)}return r});return true};
+ if(!hook()){const t=setInterval(()=>{if(hook())clearInterval(t)},500)}
+ /* 離館：不在訴訟館滿 2.5 秒、而且不在大門轉場中才放（離館淡出、進別館途中都不碰） */
+ setInterval(()=>{try{const e=C.e;if(!e||e.park)return;if(inLit()||window.__wyInDoor||window.__wyDoorBusy||!window.__wyGame){C.outT=0;return}const n=performance.now();if(!C.outT){C.outT=n;return}if(n-C.outT>=2500)C.park()}catch(x){}},500);
+ return C;
 }

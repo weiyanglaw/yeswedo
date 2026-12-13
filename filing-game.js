@@ -15,7 +15,7 @@
  const SIT=["想跟對方要錢、要東西", "收到法院寄來的起訴狀", "判決結果不服", "被騙、被打，想追究", "提告後檢察官不起訴", "不服政府的罰單或處分"];
  let box,pick=-1,seen=new Set();
  function css(){return '<style>'+
-  '#wyFiling{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;font-size:15.5px;line-height:1.5;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
+  '#wyFiling{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;font-size:15.5px;line-height:1.5;display:none;font-family:WYRound,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
   '#wyFiling *{box-sizing:border-box}'+
   '#wyFiling .fi-brand{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#fffaf1;border-bottom:1px solid #ecd3a8}'+
   '#wyFiling .fi-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #d3aa67;border-radius:9px}'+
@@ -55,7 +55,7 @@
  function render(stamp){
   const docs=box.querySelector('#fiDocs');
   docs.innerHTML=DOCS.map((d,i)=>'<button type="button" class="fi-doc'+(seen.has(i)?' seen':'')+(i===pick?' on':'')+'" data-i="'+i+'"><i></i><b>'+SIT[i]+'</b>'+(seen.has(i)?'<span class="fi-stamp'+(stamp&&i===pick?' hit':'')+'">收文</span>':'')+'</button>').join('');
-  docs.querySelectorAll('.fi-doc').forEach(b=>b.onclick=()=>{pick=Number(b.dataset.i);seen.add(pick);render(true)});
+  docs.querySelectorAll('.fi-doc').forEach(b=>b.onclick=()=>{pick=Number(b.dataset.i);seen.add(pick);render(true);if(seen.size===DOCS.length)try{window.wySeenDone&&window.wySeenDone('filing')}catch(e){}});
   const c=box.querySelector('#fiCard');
   if(pick<0){c.innerHTML='<div class="fi-hintcard">點一個狀況，看看該遞哪一份書狀</div>';return}
   const d=DOCS[pick];
@@ -63,7 +63,7 @@
  }
  function build(){
   box=document.createElement('div');box.id='wyFiling';
-  box.innerHTML=css()+'<div class="fi-brand"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="fi-x" data-close="1" aria-label="關閉">×</button></div>'+
+  box.innerHTML=css()+'<div class="fi-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="fi-x" data-close="1" aria-label="關閉">×</button></div>'+
    '<div class="fi-title"><h1>一狀在手，法度我有！</h1><p>訴訟島｜收狀處</p></div>'+
    '<div class="fi-body"><div class="fi-intro">書狀是向法院、檢察署或機關表達主張的正式文件，名稱各有用途，遞錯或逾期都可能影響權益。</div><div class="fi-desk"><div class="fi-hint">收狀窗口｜你遇到哪一種狀況？</div><div class="fi-docs" id="fiDocs"></div></div><div id="fiCard"></div></div>'+
    '<div class="fi-small">期限依案件類型與送達情形可能不同，個案仍須評估。</div>';

@@ -24,7 +24,7 @@
  let box,stage='intro',st=0,cs=-1,bag=[],tcs=-1,tbag=[],it=0;
  const INTRO=[['mq','咦？訴訟島怎麼會有美國的陪審團？'],['wy','因為我是台灣律師，也是美國紐約州律師。'],['mq','所以美國的法庭，林律師也很熟！']];
  function css(){return '<style>'+
- '#wyJustice{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
+ '#wyJustice{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,430px);max-height:95dvh;overflow:auto;background:#fff5e5;border:3px solid #d6a65e;border-radius:18px;box-shadow:0 14px 44px #0007;color:#442a22;display:none;font-family:WYRound,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
  '#wyJustice *{box-sizing:border-box}'+
  '#wyJustice .j-brand{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#fffaf1;border-bottom:1px solid #ecd3a8}'+
  '#wyJustice .j-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #d3aa67;border-radius:9px}'+
@@ -150,7 +150,7 @@
  function skipIntro(){jcT.forEach(clearTimeout);jcT=[];const q=x=>box.querySelector(x);if(!q('.jc-stage'))return;q('.jc-ch.mq').classList.add('in');q('.jc-ch.wy').classList.add('in');['#jcB0','#jcB1'].forEach(x=>q(x).classList.remove('on'));q('#jcB2').classList.add('on');q('.jc-next').classList.add('on')}
  function build(){
   box=document.createElement('div');box.id='wyJustice';
-  box.innerHTML=css()+'<style>#wyJustice .j-title{background:none!important;border:0!important;box-shadow:none!important;padding:0 16px 4px!important;margin:0!important}#wyJustice .j-title p{background:none!important;color:#9A6B3A!important;font-size:14.5px!important;margin:0!important;padding:0!important}</style>'+'<div class="j-brand"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="j-x" data-close="1" aria-label="關閉">×</button></div>'+
+  box.innerHTML=css()+'<style>#wyJustice .j-title{background:none!important;border:0!important;box-shadow:none!important;padding:0 16px 4px!important;margin:0!important}#wyJustice .j-title p{background:none!important;color:#9A6B3A!important;font-size:14.5px!important;margin:0!important;padding:0!important}</style>'+'<div class="j-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="j-x" data-close="1" aria-label="關閉">×</button></div>'+
    '<div class="j-title"><h1>正義女神的兩條路</h1><p>訴訟島｜美國訴訟入門</p></div><div class="j-body" id="jBody"></div><div class="j-small">制度說明為一般性介紹，美國各州規定不盡相同，個案仍須評估。</div>';
   document.body.appendChild(box);
   box.addEventListener('click',e=>{
@@ -164,7 +164,7 @@
    else if(k==='inext')it++;
    else if(k==='go')st++;
    else if(k==='home')stage='home';
-   render();if(k!=='go')box.scrollTop=0;else{const w=box.querySelector('.j-wy');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'})}
+   render();if((stage==='us'&&st>=5)||(stage==='tw'&&st>=3))try{window.wySeenDone&&window.wySeenDone('usa')}catch(e){}if(k!=='go')box.scrollTop=0;else{const w=box.querySelector('.j-wy');if(w)w.scrollIntoView({block:'nearest',behavior:'smooth'})}
   });
  }
  window.wyJusticeOpen=function(){if(!box)build();stage='intro';it=0;st=0;box.style.display='block';render();const old=document.getElementById('wyLitigationInfo433');if(old)old.style.display='none'};

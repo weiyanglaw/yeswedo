@@ -59,7 +59,7 @@ function render() {
     body = (pend ? `<div class="bar"><img src="${pend.img}" alt=""><div>相簿滿了（${MAX}張）<br><span>點一張舊的換成新的，最舊的已先圈好</span></div></div>` : '') +
       (L.length ? `<div class="grid">${(pend ? own : L).map((p, i) => `<button type="button" class="cell ${pend && i === sel ? 'sel' + (i === own.length - 1 ? ' old' : '') : ''}" data-a="${pend ? 'pick' : 'open'}" data-i="${i}" data-id="${p.id}"><img src="${p.img}" alt=""></button>`).join('')}</div>` : '<div class="tip">開蛋的紀念照、相框照都會收在這裡</div>') +
       (pend ? '<div class="btns"><button type="button" class="b1" data-a="swap">換掉這張</button><button type="button" class="b2" data-a="skip">新的不存</button></div>' : `<div class="btns"><button type="button" class="b2" data-a="close">關閉</button></div>`) }
-  el.innerHTML = `<div class="hd"><img src="office-logo-transparent.png" alt=""><b>存證寫真館</b><button type="button" class="x" data-a="close" aria-label="關閉">×</button></div>${big || pend ? '' : `<div class="tabs"><button type="button" class="tab ${mode === 'photo' ? 'on' : ''}" data-a="tp">照片</button><button type="button" class="tab ${mode === 'frame' ? 'on' : ''}" data-a="tf">相框</button></div>`}<div class="bd">${body}</div>`;
+  el.innerHTML = `<div class="hd"><img src="office-logo-256.png" alt=""><b>存證寫真館</b><button type="button" class="x" data-a="close" aria-label="關閉">×</button></div>${big || pend ? '' : `<div class="tabs"><button type="button" class="tab ${mode === 'photo' ? 'on' : ''}" data-a="tp">照片</button><button type="button" class="tab ${mode === 'frame' ? 'on' : ''}" data-a="tf">相框</button></div>`}<div class="bd">${body}</div>`;
   el.style.display = 'flex' }
 function act(a, b) {
   if (a === 'close' || a === 'skip') return close();
@@ -71,7 +71,7 @@ function act(a, b) {
   if (a === 'fr') { const F = frames().find(f => f.id === b.dataset.id); if (!F || !F.own) return; close(); try { window.wyFrameMe && window.wyFrameMe(F.id) } catch (e) { } return }
   if (a === 'share') { const p = all().find(x => x.id === big); if (p) shareCard(p) }
 }
-export function openAlbum(tab) { ensure(); mode = tab === 'frame' ? 'frame' : 'photo'; big = null; pend = null; sel = -1; render() }
+export function openAlbum(tab) { /* 12-10 陳老闆：相簿打開時先把選單收起來，選單的 × 不會疊在相簿的 × 上（只留一個 ×） */ try { document.querySelectorAll('.guMenu.on').forEach(x => x.classList.remove('on')) } catch (e) { }  ensure(); mode = tab === 'frame' ? 'frame' : 'photo'; big = null; pend = null; sel = -1; render() }
 /* 加一張照片：沒滿直接存；滿了打開相簿讓訪客選要換掉哪張（只在剛拍完相框照或開蛋結束時呼叫） */
 export async function addPhoto(src, meta = {}, done) {
   let sq; try { sq = await toSquare(src, meta.focusY ?? .45) } catch (e) { if (done) done(); return }
@@ -84,7 +84,7 @@ async function shareCard(p) {
   const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const gold = !!p.rare;
   const bg = g.createRadialGradient(W / 2, 240, 40, W / 2, 500, 1100); if (gold) { bg.addColorStop(0, '#FFF3C4'); bg.addColorStop(.4, '#F4C552'); bg.addColorStop(1, '#B8862E') } else { bg.addColorStop(0, '#2B4B8F'); bg.addColorStop(.45, '#17295A'); bg.addColorStop(1, '#0E1A3B') } g.fillStyle = bg; g.fillRect(0, 0, W, H);
   g.lineWidth = 6; g.strokeStyle = gold ? '#FFF6DD' : '#E8C46A'; g.beginPath(); g.roundRect(26, 26, W - 52, H - 52, 34); g.stroke();
-  try { const lg = await img('office-logo-transparent.png'); g.fillStyle = '#FFF8E8'; g.beginPath(); g.arc(W / 2, 140, 60, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#E8C46A'; g.stroke(); g.drawImage(lg, W / 2 - 50, 90, 100, 100) } catch (e) { }
+  try { const lg = await img('office-logo-512.png'); g.fillStyle = '#FFF8E8'; g.beginPath(); g.arc(W / 2, 140, 60, 0, 7); g.fill(); g.lineWidth = 5; g.strokeStyle = '#E8C46A'; g.stroke(); g.drawImage(lg, W / 2 - 50, 90, 100, 100) } catch (e) { }
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = gold ? '#4A2E08' : '#FFE7B0'; g.font = '900 52px WYRound'; g.fillText('德威陽國際法律事務所', W / 2, 250);
   g.fillStyle = gold ? '#6B4410' : '#F4D27C'; g.font = '800 30px WYRound'; g.fillText(p.title || '存證寫真館', W / 2, 308);
   const nm = (() => { try { const d = window.wyIdCard && window.wyIdCard.cardData && window.wyIdCard.cardData(); return (d && d.name) || '' } catch (e) { return '' } })();
@@ -93,8 +93,8 @@ async function shareCard(p) {
   if (p.items && p.items.length) { g.fillStyle = gold ? '#4A2E08' : '#FFE7B0'; g.font = '900 32px WYRound'; g.fillText(p.items.slice(0, 3).join('・'), W / 2, 1200) }
   try { const se = await img('wy-seal-red.png'); g.save(); g.translate(W - 170, 470); g.rotate(-.24); g.drawImage(se, -85, -85, 170, 170); g.restore() } catch (e) { }
   if (gold) { g.save(); g.translate(150, 150); g.rotate(-.66); g.fillStyle = '#C8342B'; g.fillRect(-190, -26, 380, 52); g.fillStyle = '#FFE7B0'; g.font = '900 30px WYRound'; g.fillText('本店限定', 0, 2); g.restore() }
-  g.fillStyle = gold ? '#4A2E08' : '#F4D27C'; g.font = '800 26px WYRound'; g.fillText('weiyanglaw.github.io/yeswedo　LINE @wylaw', W / 2, 1272);
-  try { const S = window.wyShare || (await import('./wy-share.js?v=545')); await S.shareCanvas(c, '德威陽存證寫真館', '德威陽存證寫真館') } catch (e) { console.error('album share', e) }
+  g.fillStyle = gold ? '#4A2E08' : '#F4D27C'; g.font = '800 26px WYRound'; g.fillText('yeswedo.weiandyang.com　LINE @wylaw', W / 2, 1272);
+  try { const S = window.wyShare || (await import('./wy-share.js?v=662')); await S.shareCanvas(c, '德威陽存證寫真館', '德威陽存證寫真館') } catch (e) { console.error('album share', e) }
 }
 export { shareCard };
-window.wyAlbum2 = { openAlbum, addPhoto, toSquare, shareCard };
+window.wyAlbum2 = { openAlbum, addPhoto, toSquare, shareCard, close: () => { if (el && el.style.display !== 'none') close() } };   // 12-10：拍相框照前先收相簿（一次一件事）

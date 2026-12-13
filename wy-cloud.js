@@ -1,9 +1,11 @@
-import {jbCss,JB_HEAD,JB_SPARK} from './wy-jbox.js?v=541';
+import {jbCss,JB_HEAD,JB_SPARK} from './wy-jbox.js?v=662';
 // v534 小雲端存檔＋LINE 保存（陳老闆 12-01 定）：
 // 遊戲資料（遊戲裡的名字、角色、裝備、扭蛋、章…）有變動就自動存到雲端；
 // 「用 LINE 保存」綁定後，換手機時開場按「用 LINE 找回」即可。LINE 只要用戶識別碼，不拿名稱頭像、不加任何好友、不連 @wylaw。
 // 沒有設定雲端網址（window.WY_CLOUD）時整個功能自動關閉，網站照常運作。
-const API = (window.WY_CLOUD || '').replace(/\/+$/, '');
+/* 12-11 陳老闆：用試玩網址 /vvvip 進來過的手機（試玩者、陳老闆本人測試）一律不存雲端，跟統計一樣不留紀錄 */
+const WY_TRIAL = (() => { try { return localStorage.getItem('wyTrial') === '1' } catch (e) { return false } })();
+const API = WY_TRIAL ? '' : (window.WY_CLOUD || '').replace(/\/+$/, '');
 const KK = 'wyCloudKey', META = 'wyCloudMeta';
 const SKIP = new Set([KK, META, 'wy-test-skip', 'wy507Album']);   // 相簿照片太大不上雲端（照片可存到手機相簿）
 const MAXV = 32 * 1024, on = !!API;
@@ -109,7 +111,7 @@ async function checkInbox() {
   if (window.wyOpeningOn || !ls.get('wy-opened') || document.getElementById('creator')?.offsetParent) { setTimeout(checkInbox, 8000); return }
   const j = await inbox(false); if (!j.unseen) return; sessionStorage.setItem('wyInboxShown', '1');
   let me = null; try { me = JSON.parse(ls.get('wyPersona') || 'null') } catch (e) { }
-  let combo = () => ''; try { combo = (await import('./wy-persona.js?v=553')).combo } catch (e) { }
+  let combo = () => ''; try { combo = (await import('./wy-persona.js?v=662')).combo } catch (e) { }
   const V = j.visits.slice(0, 6); const best = me ? V.find(v => v.ptype === me.main) || V[0] : V[0];
   const row = v => `<div style="display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:9px 10px;box-shadow:0 0 0 2px #EADDC2;margin-top:8px;text-align:left"><b style="flex:none;width:38px;height:38px;border-radius:50%;background:#1A2750;color:#F2D488;display:flex;align-items:center;justify-content:center">${esc((v.name || '友').slice(0, 1))}</b><div><b style="font-size:15px">${esc(v.name)}・${esc(v.pname)}</b>${me ? `<div style="font-size:12.5px;color:#6B5A3A;line-height:1.45">${esc(combo(me.main, v.ptype))}</div>` : ''}</div></div>`;
   dlg(`<h3>分享夾</h3><p>有 ${j.unseen} 位朋友來鑑定了</p>${best && me ? `<div style="background:#1A2750;color:#F5E7CA;border-radius:16px;padding:10px 12px;text-align:left;box-shadow:0 0 0 3px #C9A66B inset"><small style="color:#D9BE7C;margin:0">跟您最合</small><b style="display:block;color:#F2D488;font-size:17px">${esc(best.name)}・${esc(best.pname)}</b><span style="font-size:13.5px">${esc(combo(me.main, best.ptype))}</span></div>` : ''}${V.filter(v => v !== best || !me).map(row).join('')}<button class="b g" data-a="x">好</button>`);

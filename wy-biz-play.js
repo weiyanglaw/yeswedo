@@ -233,7 +233,7 @@ const SETS={
  let ZONE="gov",SET=SETS.gov.R;
 
  function css(){return '<style>'+
-  '#wyBizPlay{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:95dvh;overflow:auto;background:#F6F3FB;border:3px solid #B7A4DE;border-radius:18px;box-shadow:0 14px 44px #0007;color:#2C2340;font-size:15.5px;line-height:1.5;display:none;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
+  '#wyBizPlay{position:fixed;z-index:131;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,440px);max-height:95dvh;overflow:auto;background:#F6F3FB;border:3px solid #B7A4DE;border-radius:18px;box-shadow:0 14px 44px #0007;color:#2C2340;font-size:15.5px;line-height:1.5;display:none;font-family:WYRound,-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC",sans-serif;-webkit-overflow-scrolling:touch}'+
   '#wyBizPlay *{box-sizing:border-box}'+
   '#wyBizPlay .md-brand{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#FCFAFF;border-bottom:1px solid #D8CDEE}'+
   '#wyBizPlay .md-brand img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border:2px solid #B7A4DE;border-radius:9px}'+
@@ -296,7 +296,7 @@ const SETS={
  }
  function build(){
   box=document.createElement('div');box.id='wyBizPlay';
-  box.innerHTML=css().replace('</style>',EXTRA+'</style>')+'<div class="md-brand"><img alt="德威陽國際法律事務所" src="./office-logo-transparent.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="md-x" data-close="1" aria-label="關閉">×</button></div>'+
+  box.innerHTML=css().replace('</style>',EXTRA+'</style>')+'<div class="md-brand"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div><button class="md-x" data-close="1" aria-label="關閉">×</button></div>'+
    '<div class="md-title"><h1>運籌帷幄有法度</h1><p>企業島｜公司決策的每一步，都要站得住腳</p></div>'+
    '<div class="md-body" id="mrView" style="border-radius:12px;margin-top:8px"></div>'+
    '<div class="md-foot"><button id="mrPrev">看其他選擇</button><button id="mrNext" class="go"></button></div>'+

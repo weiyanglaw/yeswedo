@@ -2,7 +2,7 @@
 // 全站唯一的「滑動方向」玩法；不打分數，只給稱號＋最佳紀錄（公斤）；德威陽框＋分享卡
 // 用法：import {openLift} from './wy-3f-lift.js';
 const LINE = 'LINE @wylaw ｜ weiandyang.com';
-const LOGO = './office-logo-transparent.png', LIN = './full-wyF.png';
+const LOGO = './office-logo-512.png', LIN = './full-wyF.png';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pickI = (n, last) => { let i; do { i = Math.floor(Math.random() * n) } while (i === last && n > 1); return i };
 let ac = null;
@@ -28,7 +28,7 @@ const arw = d => `<svg viewBox="0 0 24 24" width="24" height="24" style="transfo
 const LIMIT = 15, KEY = 'wy3LiftBest';
 
 const CSS = `
-#wy3L{position:fixed;inset:0;z-index:134;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+#wy3L{position:fixed;inset:0;z-index:134;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:WYRound,system-ui,'Noto Sans TC',sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
 #wy3L .c{position:relative;width:min(97vw,440px);margin-top:56px;background:#fff;border:3px solid #d9b25f;border-radius:22px;box-shadow:0 0 0 6px #f3d48c55,0 20px 60px #0009;box-sizing:border-box;max-height:calc(100vh - 70px);overflow:auto}
 #wy3L .br{display:flex;align-items:center;gap:9px;padding:7px 10px;border-bottom:1px solid #ecd3a8}
 #wy3L .br img{width:32px;height:32px;object-fit:contain;border:2px solid #d3aa67;border-radius:9px}
@@ -38,7 +38,7 @@ const CSS = `
 @keyframes lNod{40%{transform:translateY(-12px)}}@keyframes lShake{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes lYay{30%{transform:translateY(-20px) rotate(-8deg)}60%{transform:translateY(0) rotate(8deg)}}
 #wy3L .x{position:fixed;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700;box-shadow:0 2px 6px #0004;z-index:6}
 #wy3L .bd{padding:8px 11px 11px}
-#wy3L h3{margin:2px 0 6px;text-align:center;font:900 24px 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
+#wy3L h3{margin:2px 0 6px;text-align:center;font:900 24px WYRound,'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3L .say{background:#eef7f2;border:2px solid #9fd2b9;border-radius:14px;padding:7px 11px;font-size:16px;font-weight:700;color:#17402f;line-height:1.45;margin:8px 0 0;min-height:46px;box-sizing:border-box}
 #wy3L .say b{display:block;font-size:12.5px;color:#5277CC}
 #wy3L .say.pop{animation:lPop .35s cubic-bezier(.3,1.5,.5,1)}@keyframes lPop{0%{transform:scale(.9);opacity:.3}100%{transform:none;opacity:1}}
@@ -48,11 +48,11 @@ const CSS = `
 #wy3L .big{width:100%;padding:13px;border-radius:14px;border:2px solid #c6a25d;background:#5277CC;color:#fff3d6;font-size:20px;font-weight:900;box-shadow:0 4px 0 #c6a25d;margin-top:8px}
 #wy3L .row3{display:flex;gap:8px;margin-top:8px}#wy3L .row3 button{flex:1;padding:11px 6px;border-radius:12px;font-weight:900;font-size:15.5px;border:1.5px solid #c6a25d;background:#fff;color:#3E5FAE}
 #wy3L .end{text-align:center;background:linear-gradient(#fff8e1,#fff);border:2px solid #f0c95a;border-radius:14px;padding:8px 10px}
-#wy3L .end b{display:block;font:900 26px 'Noto Serif TC',serif;color:#b0782a;margin-bottom:2px}
+#wy3L .end b{display:block;font:900 26px WYRound,'Noto Serif TC',serif;color:#b0782a;margin-bottom:2px}
 #wy3L .end p{margin:0;font-size:15.5px;line-height:1.55;color:#3a3a2c;font-weight:700}
-#wy3L .rec{display:inline-block;margin-top:5px;padding:3px 12px;border-radius:999px;background:#e0503f;color:#fff;font:900 15px system-ui;animation:lPop .5s cubic-bezier(.3,1.6,.5,1)}
+#wy3L .rec{display:inline-block;margin-top:5px;padding:3px 12px;border-radius:999px;background:#e0503f;color:#fff;font:900 15px WYRound,system-ui;animation:lPop .5s cubic-bezier(.3,1.6,.5,1)}
 #wy3L .start{text-align:center;padding:6px 4px}#wy3L .start p{font-size:16.5px;font-weight:700;color:#2c4a3e;line-height:1.6;margin:6px 0}
-#wy3L .demo{display:flex;justify-content:center;gap:8px;margin:6px 0}#wy3L .demo i{width:40px;height:40px;border-radius:10px;background:#1f3b57;color:#f6dc9a;font:900 26px system-ui;font-style:normal;display:flex;align-items:center;justify-content:center;border:2px solid #e0b64e}
+#wy3L .demo{display:flex;justify-content:center;gap:8px;margin:6px 0}#wy3L .demo i{width:40px;height:40px;border-radius:10px;background:#1f3b57;color:#f6dc9a;font:900 26px WYRound,system-ui;font-style:normal;display:flex;align-items:center;justify-content:center;border:2px solid #e0b64e}
 
 #wy3L .gym{position:relative;height:400px;border-radius:16px;overflow:hidden;border:3px solid #c9963c;background:linear-gradient(#e9eef2 0 64%,#b98a5c 64% 100%);touch-action:none;cursor:grab}
 #wy3L .gym:before{content:"";position:absolute;left:8%;right:8%;top:70px;height:150px;border-radius:8px;background:linear-gradient(120deg,#ffffff88,#cfd9e388 40%,#ffffff55);border:4px solid #c9963c55}
@@ -60,39 +60,39 @@ const CSS = `
 #wy3L .mat{position:absolute;left:50%;bottom:22px;width:240px;height:30px;margin-left:-120px;border-radius:50%;background:#1F2E5C55}
 #wy3L .plate{position:absolute;left:50%;top:10px;transform:translateX(-50%);height:52px;padding:0 10px;min-width:200px;box-sizing:border-box;white-space:nowrap;border-radius:12px;background:linear-gradient(#fff3c8,#e0b64e 55%,#c9963c);border:2px solid #8a5a14;box-shadow:0 3px 0 #0003,inset 0 1px 0 #fff;z-index:20;display:flex;align-items:center;justify-content:center;gap:6px;pointer-events:none}
 #wy3L .plate.gold{background:linear-gradient(#fff,#ffe48a 50%,#f3c64f);box-shadow:0 0 22px #f3c64f,0 3px 0 #0003}
-#wy3L .plate i{width:38px;height:38px;border-radius:9px;background:#1f3b57;color:#f6dc9a;font:900 26px system-ui;font-style:normal;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
+#wy3L .plate i{width:38px;height:38px;border-radius:9px;background:#1f3b57;color:#f6dc9a;font:900 26px WYRound,system-ui;font-style:normal;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .12s}
 #wy3L .plate i.ok{background:#5277CC;color:#fff;transform:scale(.88)}
 #wy3L .plate i.cur{box-shadow:0 0 0 3px #fff,0 0 10px #f3c64f}
 #wy3L .plate.bad{animation:bad .35s ease}@keyframes bad{25%{transform:translateX(calc(-50% - 8px))}75%{transform:translateX(calc(-50% + 8px))}}
-#wy3L .tm{position:absolute;left:12px;top:70px;font:900 18px system-ui;color:#5a3a10;z-index:6}
-#wy3L .kg{position:absolute;right:12px;top:70px;font:900 16px 'Noto Serif TC',serif;color:#1F2E5C;z-index:6;background:#fffc;padding:2px 8px;border-radius:8px;border:2px solid #e0b64e}
+#wy3L .tm{position:absolute;left:12px;top:70px;font:900 18px WYRound,system-ui;color:#5a3a10;z-index:6}
+#wy3L .kg{position:absolute;right:12px;top:70px;font:900 16px WYRound,'Noto Serif TC',serif;color:#1F2E5C;z-index:6;background:#fffc;padding:2px 8px;border-radius:8px;border:2px solid #e0b64e}
 #wy3L .lin{position:absolute;left:50%;bottom:22px;width:150px;height:150px;margin-left:-75px;object-fit:contain;z-index:3;transform-origin:50% 100%;transition:transform .2s}
 #wy3L .lin.strain{animation:strain .2s linear infinite}@keyframes strain{50%{transform:translateX(2px)}}
 #wy3L .lin.wob{animation:wob .4s ease}@keyframes wob{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
 #wy3L .bb{position:absolute;left:50%;bottom:84px;width:0;height:0;z-index:4;transition:transform .32s cubic-bezier(.3,1.3,.5,1)}
 #wy3L .bb.up{transform:translateY(-118px)}
 #wy3L .bb .bar{position:absolute;left:-172px;width:344px;top:-5px;height:10px;border-radius:5px;background:linear-gradient(#f4f4f4,#8b8f96);box-shadow:0 2px 0 #0003}
-#wy3L .bb .pl{position:absolute;top:-52px;width:15px;height:104px;border-radius:6px;border:2px solid #0004;box-sizing:border-box;color:#fff3d6;writing-mode:vertical-rl;font:900 10.5px/1 'Noto Serif TC',serif;display:flex;align-items:center;justify-content:center;letter-spacing:-.5px;box-shadow:inset 0 0 0 2px #fff3;animation:plIn .35s cubic-bezier(.3,1.6,.5,1)}
+#wy3L .bb .pl{position:absolute;top:-52px;width:15px;height:104px;border-radius:6px;border:2px solid #0004;box-sizing:border-box;color:#fff3d6;writing-mode:vertical-rl;font:900 10.5px/1 WYRound,'Noto Serif TC',serif;display:flex;align-items:center;justify-content:center;letter-spacing:-.5px;box-shadow:inset 0 0 0 2px #fff3;animation:plIn .35s cubic-bezier(.3,1.6,.5,1)}
 #wy3L .bb .pl.g{background:linear-gradient(#fff3c8,#d9a84e)!important;color:#5a3a10;box-shadow:0 0 12px #f3c64f}
 @keyframes plIn{0%{transform:scale(.2) translateY(-60px);opacity:0}100%{transform:none;opacity:1}}
-#wy3L .boom{position:absolute;left:50%;bottom:190px;z-index:8;transform:translateX(-50%);font:900 34px 'Noto Serif TC',serif;color:#d2443f;text-shadow:0 2px 0 #fff,0 0 12px #fff;pointer-events:none;white-space:nowrap;animation:bm .8s ease forwards}
+#wy3L .boom{position:absolute;left:50%;bottom:190px;z-index:8;transform:translateX(-50%);font:900 34px WYRound,'Noto Serif TC',serif;color:#d2443f;text-shadow:0 2px 0 #fff,0 0 12px #fff;pointer-events:none;white-space:nowrap;animation:bm .8s ease forwards}
 @keyframes bm{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.2)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-40px)}}
 #wy3L .gym.shk{animation:shk .25s linear}@keyframes shk{25%{transform:translateY(4px)}75%{transform:translateY(-3px)}}
 #wy3L .spk{position:absolute;width:10px;height:10px;border-radius:50%;background:#ffe48a;box-shadow:0 0 8px #f3c64f;z-index:7;pointer-events:none;animation:spk .7s ease-out forwards}
 @keyframes spk{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-#wy3L .bub{position:absolute;right:10px;top:150px;max-width:126px;padding:6px 9px;border-radius:12px;background:#fff;border:2px solid #9fd2b9;font:900 14px/1.4 system-ui;color:#17402f;z-index:9;animation:lPop .35s cubic-bezier(.3,1.5,.5,1)}
-#wy3L .bub small{display:block;font:800 11px system-ui;color:#5277CC}
+#wy3L .bub{position:absolute;right:10px;top:150px;max-width:126px;padding:6px 9px;border-radius:12px;background:#fff;border:2px solid #9fd2b9;font:900 14px/1.4 WYRound,system-ui;color:#17402f;z-index:9;animation:lPop .35s cubic-bezier(.3,1.5,.5,1)}
+#wy3L .bub small{display:block;font:800 11px WYRound,system-ui;color:#5277CC}
 #wy3L .tbar{position:absolute;left:12px;right:12px;bottom:8px;height:8px;border-radius:5px;background:#fff5;overflow:hidden;z-index:20}#wy3L .tbar u{display:block;height:100%;background:linear-gradient(90deg,#f3c64f,#e8913a);width:100%}
-#wy3L .hint{position:absolute;left:0;right:0;top:104px;text-align:center;font:900 16px system-ui;color:#1F2E5C;z-index:6;pointer-events:none}
+#wy3L .hint{position:absolute;left:0;right:0;top:104px;text-align:center;font:900 16px WYRound,system-ui;color:#1F2E5C;z-index:6;pointer-events:none}
 #wy3L .plate i.cur{animation:cur .8s ease-in-out infinite}@keyframes cur{50%{transform:scale(1.15)}}
-#wy3L .word{position:absolute;left:50%;top:102px;transform:translateX(-50%);white-space:nowrap;text-align:center;z-index:21;pointer-events:none;font:900 20px 'Noto Serif TC',serif;color:#c43a5c;background:#fffe;border:2px solid #f0b5c4;border-radius:12px;padding:3px 12px}#wy3L .word:empty{display:none}#wy3L .word small{display:block;font:800 12px system-ui;color:#6a5a3a}
+#wy3L .word{position:absolute;left:50%;top:102px;transform:translateX(-50%);white-space:nowrap;text-align:center;z-index:21;pointer-events:none;font:900 20px WYRound,'Noto Serif TC',serif;color:#c43a5c;background:#fffe;border:2px solid #f0b5c4;border-radius:12px;padding:3px 12px}#wy3L .word:empty{display:none}#wy3L .word small{display:block;font:800 12px WYRound,system-ui;color:#6a5a3a}
 #wy3L .hand{position:absolute;left:50%;top:230px;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#fff;border:4px solid #e0b64e;box-shadow:0 0 16px #f3c64f;z-index:22;pointer-events:none;animation:hand 1.1s ease-in-out infinite}
 #wy3L .hand:after{content:"";position:absolute;inset:10px;border-radius:50%;background:#e0b64e}
 @keyframes hand{0%{transform:translate(0,0);opacity:0}15%{opacity:1}75%{transform:translate(var(--hx),var(--hy));opacity:1}100%{transform:translate(var(--hx),var(--hy));opacity:0}}
 #wy3L .cards{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:7px}
 #wy3L .cards div{border-radius:10px;padding:5px 8px;color:#fff3d6;text-align:left}
 #wy3L .cards div.no{filter:grayscale(1) opacity(.4)}
-#wy3L .cards b{display:block;font:900 15px 'Noto Serif TC',serif}#wy3L .cards small{font:800 11.5px system-ui;color:#ffe9b0}
+#wy3L .cards b{display:block;font:900 15px WYRound,'Noto Serif TC',serif}#wy3L .cards small{font:800 11.5px WYRound,system-ui;color:#ffe9b0}
 `;
 let box = null, raf = 0, timers = [];
 const T = (f, ms) => timers.push(setTimeout(f, ms));
@@ -105,7 +105,7 @@ function ensure() {
 function stopAll() { cancelAnimationFrame(raf); timers.forEach(clearTimeout); timers = [] }
 function close() { stopAll(); S = null; box.style.display = 'none'; box.innerHTML = '' }
 function shell(title, inner) {
-  box.innerHTML = `<div class="c"><div class="br"><img alt="德威陽國際法律事務所" src="${LOGO}"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div><div class="bd"><h3>${title}</h3>${inner}</div></div><img class="peek" id="lLin" alt="林律師" src="${LIN}"><button class="x" data-a="close" aria-label="關閉">×</button>`;
+  box.innerHTML = `<div class="c"><div class="br"><img alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div><div class="bd"><h3>${title}</h3>${inner}</div></div><img class="peek" id="lLin" alt="林律師" src="${LIN}"><button class="x" data-a="close" aria-label="關閉">×</button>`;
   box.style.display = 'flex'; place();
 }
 function place() { if (!box || box.style.display === 'none') return; const c = box.querySelector('.c'); if (!c) return; const r = c.getBoundingClientRect(); const p = box.querySelector('#lLin'), x = box.querySelector('.x'); if (p) { p.style.left = (r.right - 102) + 'px'; p.style.top = (r.top - 74) + 'px' } if (x) { x.style.left = (r.left + 8) + 'px'; x.style.top = (r.top - 46) + 'px' } }
@@ -180,7 +180,7 @@ function finish() {
     <button class="big" data-a="again">再舉一次</button>
     <div class="wy"><b>德威陽怎麼幫您？</b>${esc(HELP[lastH = pickI(HELP.length, lastH)])}</div>
     <div class="row3"><button data-a="share">分享成績卡</button><button data-a="close">回辦公室</button></div>
-    <div class="say" id="lSay"><b>林律師</b>每一片都是實打實的經歷。</div>`); lin(n >= 5 ? 'yay' : 'nod')
+    <div class="say" id="lSay"><b>林律師</b>每一片都是實打實的經歷。</div>`); lin(n >= 5 ? 'yay' : 'nod'); try{window.wySeenDone&&window.wySeenDone('gym')}catch(e){}
   }, 1100);
 }
 async function share() {
@@ -189,12 +189,12 @@ async function share() {
   const img = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src });
   const [lg, ln] = await Promise.all([img(LOGO), img(LIN)]);
   g.fillStyle = '#fff'; g.beginPath(); g.arc(160, 150, 80, 0, 7); g.fill(); if (lg) g.drawImage(lg, 95, 85, 130, 130); if (ln) g.drawImage(ln, 600, 60, 240, 277);
-  g.textAlign = 'center'; g.fillStyle = '#f6dc9a'; g.font = '900 64px "Noto Serif TC",serif'; g.fillText('專業的重量', 450, 410);
-  g.font = '900 120px Georgia,serif'; g.fillText((R ? R.w : 20) + ' 公斤', 450, 560);
-  g.fillStyle = '#fff3d6'; g.font = '800 38px system-ui'; g.fillText('你能幫德威陽的林柏均律師舉起更多資歷嗎？', 450, 640, 800);
-  g.fillStyle = '#e0b64e'; g.font = '800 30px system-ui'; g.fillText('林柏均律師｜台美雙執照｜前上市公司法務長｜中英日三語', 450, 710, 800);
-  g.fillStyle = '#fff3d6'; g.font = '800 38px system-ui'; g.fillText('德威陽國際法律事務所', 450, 800); g.font = '700 30px system-ui'; g.fillText(LINE, 450, 845);
+  g.textAlign = 'center'; g.fillStyle = '#f6dc9a'; g.font = '900 64px WYRound,"Noto Serif TC",serif'; g.fillText('專業的重量', 450, 410);
+  g.font = '900 120px WYRound,Georgia,serif'; g.fillText((R ? R.w : 20) + ' 公斤', 450, 560);
+  g.fillStyle = '#fff3d6'; g.font = '800 38px WYRound,system-ui'; g.fillText('你能幫德威陽的林柏均律師舉起更多資歷嗎？', 450, 640, 800);
+  g.fillStyle = '#e0b64e'; g.font = '800 30px WYRound,system-ui'; g.fillText('林柏均律師｜台美雙執照｜前上市公司法務長｜中英日三語', 450, 710, 800);
+  g.fillStyle = '#fff3d6'; g.font = '800 38px WYRound,system-ui'; g.fillText('德威陽國際法律事務所', 450, 800); g.font = '700 30px WYRound,system-ui'; g.fillText(LINE, 450, 845);
   const url = c.toDataURL('image/jpeg', .9);
-  try { const b = await (await fetch(url)).blob(); const f = new File([b], '德威陽專業的重量.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '德威陽｜專業的重量', text: '我在德威陽 3D 探索島幫林柏均律師舉起專業的重量！ https://weiyanglaw.github.io/yeswedo/' }); return } } catch (e) { if (e && e.name === 'AbortError') return }
+  try { const b = await (await fetch(url)).blob(); const f = new File([b], '德威陽專業的重量.jpg', { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '德威陽｜專業的重量', text: '我在德威陽 3D 探索島幫林柏均律師舉起專業的重量！ https://yeswedo.weiandyang.com/' }); return } } catch (e) { if (e && e.name === 'AbortError') return }
   const a = document.createElement('a'); a.href = url; a.download = '德威陽專業的重量.jpg'; document.body.append(a); a.click(); a.remove();
 }

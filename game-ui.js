@@ -3,7 +3,7 @@
 // 城堡室內維持原本介面（城堡之後大改版）。
 (function(){
  const $=id=>document.getElementById(id);
- const F='"Huninn","PingFang TC","Noto Sans TC",sans-serif';
+ const F='WYRound,"Huninn","PingFang TC","Noto Sans TC",sans-serif';
  const THEME={0:['#2E4A7A','#1A2B4C','#0E1A31'],1:['#E07A3A','#B4511C','#7A3410'],2:['#2F8A6A','#1B6149','#0C3A2B'],3:['#B44A6A','#85304B','#5A1C30'],4:['#7A55A8','#553878','#2E1D45'],5:['#3E9A8A','#2A7468','#164840']};
  const OUT_HINT={0:'往大門走就能進入',1:'往大門走就能進入',2:'往大門走就能進入',3:'往大門走就能進入',4:'往大門走就能進入',5:'往大門走就能進入'};
  const SLOGAN={1:'打官司也要有法度',2:'病歷在手有法度',3:'家和萬事有法度',4:'生意做大有法度'};
@@ -64,6 +64,7 @@
  body.gu-play #controls{right:16px!important;bottom:calc(26px + env(safe-area-inset-bottom,0px))!important;width:150px;height:140px;flex-direction:row!important}
  body.gu-play #controls button{position:absolute;padding:0!important;font-family:${F}!important;font-weight:400!important;cursor:pointer;transition:transform .1s,box-shadow .1s,filter .3s,opacity .3s}
  body.gu-play #interact{right:0;top:0;width:86px;height:86px;border-radius:50%!important;border:4px solid #fff!important;background:radial-gradient(circle at 40% 30%,#FFF4D2,#F2CF7E 45%,#C9963F)!important;box-shadow:0 0 0 3px #B88A3E,0 7px 0 3px #8A6224,0 14px 20px #0004!important;color:#4A2E08!important;font-size:19px!important;letter-spacing:3px}
+ body.gu-play #interact.wyNoEnter{visibility:hidden!important;pointer-events:none!important}
  body.gu-play #interact.glow{animation:guBreathe 2.2s ease-in-out infinite}
  body.gu-play #interact.dim{filter:grayscale(.6) brightness(.95);opacity:.6;animation:none}
  @keyframes guBreathe{0%,100%{filter:drop-shadow(0 0 0 #FFE29A00)}50%{filter:drop-shadow(0 0 12px #FFE29Aee)}}
@@ -76,6 +77,9 @@
  body.gu-play #wyJoyKnob{left:30px!important;top:30px!important;width:52px!important;height:52px!important;background:radial-gradient(circle at 40% 30%,#FFF4D2,#F2CF7E 45%,#C9963F)!important;border:3px solid #fff!important;box-shadow:0 0 0 2px #B88A3E,0 4px 0 2px #8A6224,0 8px 12px #0004!important}
  /* 四館：原本的標題列與按鈕收起 */
  body.gu-room #officeUI>div:first-child,body.gu-room #wyV151Controls,body.gu-room #hint{visibility:hidden!important}
+ /* 12-11 三線：舊島上提示 #hint 遊戲中一律不顯示。原本只靠 gu-out（島上）、gu-room（四館）藏，城堡 setCastle()／搭電梯 setHidden() 會拿掉 gu-out，
+    寬度 >420px 時它就跑出來疊在城堡底部膠囊提示後面 */
+ body.gu-play #hint{display:none!important}body.gu-play:not(.gu-out) #wyFootLinks{display:none!important}
  body.gu-room #officeUI span{visibility:hidden}
  /* 指南打開時，名牌與按鈕讓位 */
  .guSnd{position:fixed;z-index:60;top:calc(98px + env(safe-area-inset-top,0px));right:18px;width:42px;height:42px;border-radius:50%;border:2.5px solid #D9B56A;background:#1A2B4C;display:grid;place-items:center;box-shadow:0 4px 0 #0E1A31,0 6px 14px #0005;transition:opacity .3s,transform .15s;-webkit-tap-highlight-color:transparent}
@@ -148,7 +152,8 @@
   #guSplash .hd span{display:block;margin-top:5px;font-size:10px;color:#FFE7B0;white-space:nowrap;letter-spacing:.5px}
   #guSplash .bar{width:min(230px,62vw);height:10px;border-radius:99px;background:#ffffff1f;border:1.5px solid #D9B56A88;overflow:hidden;margin-top:6px}
   #guSplash .bar b{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#D9A84E,#FFE7A8);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s}#guSplash .barw{position:relative;margin-top:6px}#guSplash .barw .bar{margin-top:0}#guSplash .pw{position:absolute;left:0;bottom:6px;width:100%;height:0;transform:translateX(0);opacity:0;transition:opacity .25s;pointer-events:none}#guSplash.push .pw{opacity:1;animation:guPushX 4s cubic-bezier(.2,.7,.3,1) forwards}#guSplash.push .bar b{transition:none;animation:guPushB 4s cubic-bezier(.2,.7,.3,1) forwards}#guSplash.pushed .pw{animation:none;transform:translateX(100%);transition:transform .25s ease-out,opacity .25s}#guSplash.pushed .bar b{animation:none;transform:scaleX(1);transition:transform .25s ease-out}#guSplash .pw .row{position:absolute;right:100%;bottom:0;display:flex;gap:1px;padding-right:2px}#guSplash .pw .row i{display:block;width:30px;height:30px;background:center/contain no-repeat;filter:drop-shadow(0 2px 3px #0007);animation:guShove .45s ease-in-out infinite alternate}#guSplash .pw .row i:nth-child(2){animation-delay:.11s}#guSplash .pw .row i:nth-child(3){animation-delay:.22s}#guSplash .pw .row i:nth-child(4){animation-delay:.33s}#guSplash.pushed .pw .row i{animation:guYay .5s cubic-bezier(.3,1.7,.5,1) 2}@keyframes guShove{0%{transform:translate(-2px,0) rotate(-8deg)}100%{transform:translate(3px,-3px) rotate(6deg)}}@keyframes guYay{0%{transform:translateY(0)}50%{transform:translateY(-14px)}100%{transform:translateY(0)}}@keyframes guPushB{0%{transform:scaleX(var(--p0,.6))}25%{transform:scaleX(.72)}30%{transform:scaleX(.72)}55%{transform:scaleX(.83)}60%{transform:scaleX(.83)}85%{transform:scaleX(.92)}100%{transform:scaleX(.96)}}@keyframes guPushX{0%{transform:translateX(calc(var(--p0,.6)*100%))}25%{transform:translateX(72%)}30%{transform:translateX(72%)}55%{transform:translateX(83%)}60%{transform:translateX(83%)}85%{transform:translateX(92%)}100%{transform:translateX(96%)}}#guSplash .say3 .pl{position:absolute;left:50%;top:18px;white-space:nowrap;font-size:15px;font-weight:800;color:#1A2B4C;background:#FFF8EC;border:3.5px solid #1A2B4C;border-radius:22px;padding:8px 16px;box-shadow:0 6px 14px #0005;opacity:0;transform:translateX(-50%) scale(.6)}#guSplash .say3 .pl small{display:block;font-size:10px;color:#B07A2A;font-weight:700;letter-spacing:1px;text-align:center}#guSplash.push .say3 .pl{animation:guLine 3s infinite}#guSplash.push .say3 .pl:nth-child(2){animation-delay:1s}#guSplash.push .say3 .pl:nth-child(3){animation-delay:2s}#guSplash.push .say3 .pl.fin{animation:none;opacity:0}#guSplash.pushed .say3 .pl{animation:none;opacity:0}#guSplash.pushed .say3 .pl.fin{opacity:1;transform:translateX(-50%) scale(1);transition:transform .3s cubic-bezier(.3,1.7,.5,1),opacity .15s}@keyframes guLine{0%{opacity:0;transform:translateX(-50%) scale(.6)}6%{opacity:1;transform:translateX(-50%) scale(1.06)}10%,30%{opacity:1;transform:translateX(-50%) scale(1)}33.3%,100%{opacity:0;transform:translateX(-50%) scale(1)}}
-  #guSplash .tip{font-size:11.5px;color:#C9D4EA;letter-spacing:1px}#guSplash .dev{position:absolute;left:18px;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font-size:10px;line-height:1.55;color:#AFBCD6}#guSplash .dev b{display:block;color:#FFE7B0;font-weight:700;margin-bottom:4px}
+  #guSplash .tip{font-size:11.5px;color:#C9D4EA;letter-spacing:1px}/* 12-11 一線（v588 陳老闆核准）：載入畫面小提示，一行不換行，窄畫面字自動縮 */#guSplash .tip2{margin-top:-6px;max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-align:center;font-size:min(12.5px,calc((100vw - 40px) / 24));color:#C9D4EA;letter-spacing:.5px;pointer-events:none}#guSplash .tip2 b{color:#FFE7B0;font-weight:700}
+#guSplash .dev{position:absolute;left:18px;right:18px;bottom:calc(16px + env(safe-area-inset-bottom));text-align:center;font-size:10px;line-height:1.55;color:#AFBCD6}#guSplash .dev b{display:block;color:#FFE7B0;font-weight:700;margin-bottom:4px}
   #guSplash .hd div{transition:filter .3s}#guSplash .hd div.on i{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
   #guSplash .hd.talking div.on:not(.talk){filter:brightness(.62) saturate(.8)}
   #guSplash .hd div.talk i{transform:translateY(-6px) scale(1.14)}
@@ -181,7 +186,7 @@
   const sp=document.createElement('div');sp.id='guSplash';
   let stars='';for(let i=0;i<22;i++)stars+='<i class="sp" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></i>';
   const NM=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'],KEY=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'];
-  sp.innerHTML=stars+'<div class="lg"><img src="office-logo-transparent.png" alt="德威陽"></div><div class="fm">德威陽國際法律事務所</div><div class="tt">YES, WE DO! 有法度</div><div class="hd">'+NM.map(n=>'<div><i></i><span>'+n+'</span></div>').join('')+'</div><div class="say"><b></b></div><div class="barw"><div class="bar"><b></b></div><div class="pw"><div class="row"><i></i><i></i><i></i><i></i></div></div></div><div class="tip">準備法律探索島中…</div><div class="dev">'+((navigator.deviceMemory&&navigator.deviceMemory<4)?'<b>手機記憶體較小可能較慢，可先關掉其他 App，或看<a href="guide.html" style="color:#FFE7B0">文字版導覽</a></b>':'')+'建議 iPhone 11 以上，或 Android 11 以上、記憶體 6GB 以上，用最新版 Safari／Chrome。<br>以上為本站推估，實際以各手機狀況為準。</div>';
+  sp.innerHTML=stars+'<div class="lg"><img src="office-logo-512.png" alt="德威陽"></div><div class="fm">德威陽國際法律事務所</div><div class="tt">YES, WE DO! 有法度</div><div class="hd">'+NM.map(n=>'<div><i></i><span>'+n+'</span></div>').join('')+'</div><div class="say"><b></b></div><div class="barw"><div class="bar"><b></b></div><div class="pw"><div class="row"><i></i><i></i><i></i><i></i></div></div></div><div class="tip">準備法律探索島中…</div>'+(()=>{/* 12-11 一線（v588）：每次載入輪播一句，第一次載入固定第一句，之後依序 */const T=[['林律師小提示：','關閉省電模式，島上更順暢喔！'],['夢奇奇小提示：','看到跳動的小太陽，點它就對了！'],['薪水掌門人小提示：','扭蛋每天都有新貨，記得回來！']];let n=0;try{n=+localStorage.getItem('wy-splash-tip')||0;localStorage.setItem('wy-splash-tip',String(n+1))}catch(e){}const t=T[((n%3)+3)%3];return '<div class="tip2"><b>'+t[0]+'</b>'+t[1]+'</div>'})()+'<div class="dev">'+((navigator.deviceMemory&&navigator.deviceMemory<4)?'<b>手機記憶體較小可能較慢，可先關掉其他 App，或看<a href="guide.html" style="color:#FFE7B0">文字版導覽</a></b>':'')+'建議 iPhone 11 以上，或 Android 11 以上、記憶體 6GB 以上，用最新版 Safari／Chrome。<br>以上為本站推估，實際以各手機狀況為準。</div>';
   document.body.appendChild(sp);
   /* v490：移除開頁瞬間就顯示的靜態遮罩，改由動畫載入畫面接手 */
   requestAnimationFrame(()=>{const pre=document.getElementById('guPre');if(pre)pre.remove()});
@@ -206,7 +211,7 @@
  })();
  /* ---------- 元件 ---------- */
  const badge=document.createElement('div');badge.className='gu guBadge';badge.style.display='none';
- badge.innerHTML='<div class="guEm"><img src="office-logo-transparent.png" alt="德威陽"></div><div class="guTab"><b></b><span></span></div>';
+ badge.innerHTML='<div class="guEm"><img src="office-logo-256.png" alt="德威陽"></div><div class="guTab"><b></b><span></span></div>';
  const tr=document.createElement('div');tr.className='gu guTR';tr.style.display='none';
  /* v492：音效開關獨立成一顆按鈕，放在選單下方，一眼找得到 */
  const snd=document.createElement('button');snd.type='button';snd.className='gu guSnd';snd.style.display='none';snd.setAttribute('aria-label','音效開關');
@@ -223,7 +228,7 @@
   '<div class="guMi" data-m="album"><b>存證寫真館</b><small>開箱紀念照、相框照</small></div>'+
   '<div class="guMi" data-m="sound"><b>音效</b><div class="guSeg"><span data-s="on">開</span><span data-s="off">關</span></div></div>'+'</div>';
  const toast=document.createElement('div');toast.className='gu guToast gone';toast.textContent='搖桿走動　點標示互動';
- const iris=document.createElement('div');iris.className='guIris';iris.innerHTML='<i></i><img src="office-logo-transparent.png" alt="">';
+ const iris=document.createElement('div');iris.className='guIris';iris.innerHTML='<i></i><img src="office-logo-256.png" alt="">';
  const back=document.createElement('div');back.className='gu guBack';back.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#FFE7B0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></i><span>回島上</span>';
  const ICO={guide:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5C9 18 6 18 4 19z"/><path d="M12 6v13.5"/></svg>',snd:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>',sndOff:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9l6 6M22 9l-6 6"/></svg>',cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8h3.5L9 6h6l1.5 2H20v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',letter:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/></svg>'};
  const tiles=document.createElement('div');tiles.className='guTiles';tiles.innerHTML='<div class="guTile" data-t="guide"><i style="background:#2F8A6A">'+ICO.guide+'</i>指南</div><div class="guTile" data-t="sound"><i style="background:#1A2B4C">'+ICO.snd+'</i>音效</div><div class="guTile" data-t="letter"><i style="background:#C8693A">'+ICO.letter+'</i>律師函</div><div class="guTile" data-t="idcard"><i style="background:#3A5BB8"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.3"/><path d="M5.8 16.2c.8-1.6 1.9-2.3 3.2-2.3s2.4.7 3.2 2.3M14 10h4M14 13.5h4"/></svg></i>島民證</div>';
@@ -237,8 +242,8 @@
  tiles.addEventListener('click',e=>{const t=e.target.closest('.guTile');if(!t)return;e.stopPropagation();press(t);const k=t.dataset.t;
   if(k==='sound'){soundOn=!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncSnd();syncMenu();syncTiles();if(soundOn)window.wySfx('tap');return}
   window.wySfx('tap');menu.classList.remove('on');
-  if(k==='guide'){const g=G();g&&g.openGuide(curRoom)}else if(k==='photo'){takePhoto()}else if(k==='letter'){try{window.wyOpening&&window.wyOpening.openLetter()}catch(err){}}else if(k==='idcard'){try{window.wyIdCard&&window.wyIdCard.open()}catch(err){}}else if(k==='folder'){import('./wy-folder.js?v=545').then(m=>m.openFolder()).catch(err=>console.error(err))}});
- back.addEventListener('click',()=>{window.wySfx('tap');if(back.dataset.act==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}else if(back.dataset.act==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle());else window.wyLeaveCastle()}}});
+  if(k==='guide'){const g=G();g&&g.openGuide(curRoom)}else if(k==='photo'){takePhoto()}else if(k==='letter'){try{window.wyOpening&&window.wyOpening.openLetter()}catch(err){}}else if(k==='idcard'){try{window.wyIdCard&&window.wyIdCard.open()}catch(err){}}else if(k==='folder'){import('./wy-folder.js?v=662').then(m=>m.openFolder()).catch(err=>console.error(err))}});
+ back.addEventListener('click',()=>{window.wySfx('tap');if(back.dataset.act==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}else if(back.dataset.act==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()}}});
  document.body.append(badge,tr,snd,menu,toast,iris,back);
  const tab=badge.querySelector('.guTab'),em=badge.querySelector('.guEm');
 
@@ -252,7 +257,7 @@
  const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0006,t+d)};
  function squeak(f,at,vol=.15,dur=.13){const a=ac();if(!a)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*.8,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+dur*.45);o.frequency.exponentialRampToValueAtTime(f*1.15,t+dur);v.frequency.value=34;vg.gain.value=f*.04;v.connect(vg);vg.connect(o.frequency);env(g,t,.005,vol,dur);o.connect(g);g.connect(a.destination);o.start(t);v.start(t);o.stop(t+dur+.03);v.stop(t+dur+.03)}
  function puyo(at,vol=.17){const a=ac();if(!a)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(260,t+.07);o.frequency.exponentialRampToValueAtTime(900,t+.2);f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(3200,t+.2);f.Q.value=8;env(g,t,.01,vol,.26);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3)}
- function mbox(fr,at,vol=.12,dur=.7){const a=ac();if(!a)return;const t=a.currentTime+at;[[1,1],[3.01,.35],[5.4,.12]].forEach(([m,w])=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fr*m;env(g,t,.003,vol*w,dur/(m>1?2.2:1));o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+.05)})}
+ function mbox(fr,at,vol=.12,dur=.7){const a=ac();if(!a)return;const t=a.currentTime+at;[[1,1],[3.01,.35],[5.4,.12]].forEach(([m,w])=>{/* 12-10 B：泛音超過取樣上限（sampleRate/2）就不發聲：原本會被瀏覽器夾到上限並警告，那個頻率人耳本來就聽不到，聽感不變 */if(fr*m>=a.sampleRate/2)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=fr*m;env(g,t,.003,vol*w,dur/(m>1?2.2:1));o.connect(g);g.connect(SFXD||a.destination);o.start(t);o.stop(t+dur+.05)})}
  function sparkle(at,n=6,vol=.05){for(let i=0;i<n;i++)mbox(2000+Math.random()*2600,at+i*.045+Math.random()*.02,vol,.25)}
  function babble(at,base=520,n=4,vol=.1){const a=ac();if(!a)return;for(let i=0;i<n;i++){const t=a.currentTime+at+i*.075,f0=base*(1+((i*7)%5)*.12)*(.9+Math.random()*.25);const o=a.createOscillator(),g=a.createGain(),bp=a.createBiquadFilter();o.type='square';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*1.25,t+.05);bp.type='bandpass';bp.frequency.value=1400+Math.random()*900;bp.Q.value=5;env(g,t,.004,vol,.065);o.connect(bp);bp.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.08)}}
  const SFX={
@@ -265,8 +270,17 @@
   spin(){[784,988,1175,1568].forEach((f,i)=>squeak(f,i*.09,.09,.11));sparkle(.36,5,.04);mbox(2093,.42,.1,.45)},
   done(){[1047,1319,1568,2093,1568,2093,2637].forEach((f,i)=>mbox(f,i*.085,.1,.55));sparkle(.62,8,.045);squeak(1500,.62,.1,.15)}};
  let lastSfx={};
+ /* 12-10 22:01 陳老闆：傳送門進館柔光亮起時補一個輕的進門音效（shine），音量可調；靜音時照樣不播 */let SFXD=null;window.wySfxVol=(k,v)=>{if(!soundOn||!SFX[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const g=a.createGain();g.gain.value=v;g.connect(a.destination);SFXD=g;try{SFX[k]()}finally{SFXD=null}}catch(e){}};
  window.wySfx=k=>{if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state==='suspended')a.resume();SFX[k]()}catch(e){}};
  document.addEventListener('pointerdown',()=>{const a=AC;if(a&&a.state==='suspended')a.resume()},{passive:true});
+ /* 12-12 跑步腳步聲（動森式）：草地沙沙、沙地沙沙、橋面／石頭路／廣場輕敲、急停煞車；四個極小音檔（WAV，各 3～12KB，用現成的 wavBuf 直接解，不經過解碼延遲，落地那一格就響），
+    第一次跑步時才載入；每步音高、左右聲道略變化（左腳偏左、右腳偏右）；靜音時不播 */
+ const STEPF={grass:'wy-step-grass.wav',sand:'wy-step-sand.wav',tap:'wy-step-tap.wav',skid:'wy-skid.wav'},STEPB={};
+ const stepLoad=a=>{for(const k in STEPF)if(STEPB[k]===undefined){STEPB[k]=null;fetch(STEPF[k]+'?v=1').then(r=>r.arrayBuffer()).then(ab=>{STEPB[k]=wavBuf(a,ab)}).catch(()=>{})}};
+ window.wyStepSfx=(k,pan=0)=>{if(!soundOn||!STEPF[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const b=STEPB[k];if(!b){stepLoad(a);return}
+  const s=a.createBufferSource();s.buffer=b;s.playbackRate.value=k==='skid'?1:.94+Math.random()*.12;const g=a.createGain();g.gain.value=k==='skid'?.32:k==='tap'?.2:.26;s.connect(g);
+  if(a.createStereoPanner&&pan){const p=a.createStereoPanner();p.pan.value=pan;g.connect(p);p.connect(a.destination)}else g.connect(a.destination);s.start()}catch(e){}};
+ window.wyStepLoad=()=>{if(!soundOn)return;try{const a=ac();if(a)stepLoad(a)}catch(e){}};
  /* v508 聲音設計（陳老闆定案）：
     大門＝陳老闆本人錄的「Yes, we do!」（全站唯一真人聲）
     電梯到站＝「Yes, we do」節奏的音樂盒旋律（有回音、悠揚）
@@ -310,7 +324,7 @@
  function setOut(){mode='out';snd.style.display='grid';document.body.classList.add('gu-out');document.body.classList.remove('gu-room');badge.style.display='flex';tr.style.display='flex';tr.innerHTML=rbtn('menu','選單',THEME[0],'menu');back.classList.remove('on');toast.classList.add('gone')}
  function setRoom(i){mode='room';snd.style.display='grid';curRoom=i;document.body.classList.remove('gu-out');document.body.classList.add('gu-room');badge.style.display='flex';tr.style.display='flex';
   const c=THEME[i];tr.innerHTML='';tr.style.display='none';back.dataset.act='leave';back.classList.add('on');try{const V=JSON.parse(localStorage.getItem('wy-isles')||'[]');if(!V.includes(i)){V.push(i);localStorage.setItem('wy-isles',JSON.stringify(V))}}catch(e){}
-  flipTo(c,['','訴訟法律島','醫療法律島','家庭生活島','企業商務島'][i],SLOGAN[i]);
+  flipTo(c,['','訴訟法律島','醫療法律島','家庭生活島','企業商務島'][i],SLOGAN[i],!(performance.now()-(window.__wyDoorEnterT||-1e9)<2500))/* 12-10 B：從傳送門走進門進館時，館名翻牌照翻、不出聲（進門只有 YES） */;
   clearTimeout(toastT);toast.textContent='搖桿走動　點標示互動';toast.classList.remove('gone');toastT=setTimeout(()=>toast.classList.add('gone'),3500)}
  window.wyOpenPhoneMenu=()=>{syncMenu();syncTiles();menu.classList.add('on')};const g0=()=>{try{const g=G();return g&&g.floor?g.floor():1}catch(e){return 1}};
  /* v515 陳老闆：城堡也有「回島上」，按鈕全島統一（一直排、貼右邊、音效在最下面） */
@@ -320,12 +334,14 @@
 
  /* ---------- 轉場（圓圈收合，中心停一下 Logo） ---------- */
  let irisBusy=false;
- window.wyIris=function(cb){if(irisBusy||!playing){return cb()}irisBusy=true;const R=Math.hypot(innerWidth,innerHeight)*1.1;const ring=iris.querySelector('i');
-  iris.style.display='block';iris.classList.remove('logo');ring.style.transition='none';ring.style.setProperty('--s',R+'px');void ring.offsetWidth;
-  ring.style.transition='width .38s cubic-bezier(.6,0,.9,.5),height .38s cubic-bezier(.6,0,.9,.5)';ring.style.setProperty('--s','0px');window.wySfx('shine');
+ /* 12-09 陳老闆：進出館改成「短而亮的島色光圈＋Logo」（不變暗、0.6 秒內）；訴訟橘、醫療綠、家庭莓紅、企業紫、城堡金 */
+ const IRC={1:'#F2A866',2:'#74C9A0',3:'#EC8FA4',4:'#AE94E6',castle:'#E6C77F'};
+ window.wyIris=function(cb,k){if(irisBusy||!playing){return cb()}irisBusy=true;/* 12-09 23:40 進出館前後 4 秒背景整理先停，避免進館那幾格卡頓 */try{window.__wyQuietUntil=Math.max(window.__wyQuietUntil||0,performance.now()+4000)}catch(e){}if(k==null){try{k=window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside()?(window.__wyGame.room&&window.__wyGame.room()):null}catch(e){}}const col=IRC[k]||IRC.castle;const R=Math.hypot(innerWidth,innerHeight)*1.1;const ring=iris.querySelector('i');
+  ring.style.boxShadow='0 0 0 250vmax '+col;iris.style.display='block';iris.classList.remove('logo');ring.style.transition='none';ring.style.setProperty('--s',R+'px');void ring.offsetWidth;
+  ring.style.transition='width .22s cubic-bezier(.5,0,.9,.6),height .22s cubic-bezier(.5,0,.9,.6)';ring.style.setProperty('--s','0px');window.wySfx('shine');
   setTimeout(()=>{iris.classList.add('logo');let r;try{r=cb()}catch(e){console.error(e)}
-   setTimeout(()=>{iris.classList.remove('logo');ring.style.transition='width .45s cubic-bezier(.2,.6,.3,1),height .45s cubic-bezier(.2,.6,.3,1)';ring.style.setProperty('--s',R+'px');
-    setTimeout(()=>{iris.style.display='none';irisBusy=false},470)},360)},400)};
+   setTimeout(()=>{iris.classList.remove('logo');ring.style.transition='width .26s cubic-bezier(.2,.6,.3,1),height .26s cubic-bezier(.2,.6,.3,1)';ring.style.setProperty('--s',R+'px');
+    setTimeout(()=>{iris.style.display='none';irisBusy=false},280)},120)},230)};
 
  /* ---------- 按鈕與選單 ---------- */
  function press(el){el.classList.add('down');setTimeout(()=>el.classList.remove('down'),140)}
@@ -333,7 +349,7 @@
   if(a==='menu'){syncMenu();syncTiles();setTimeout(()=>menu.classList.add('on'),90)}
   else if(a==='guide'){const g=G();g&&g.openGuide(curRoom)}
   else if(a==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}
-  else if(a==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle());else window.wyLeaveCastle()}}});
+  else if(a==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()}}});
  function syncMenu(){const ov=window.__wyGame&&window.__wyGame.overview?window.__wyGame.overview():true;menu.querySelectorAll('[data-v]').forEach(s=>s.classList.toggle('on',(s.dataset.v==='overview')===!!ov));menu.querySelectorAll('[data-s]').forEach(s=>s.classList.toggle('on',(s.dataset.s==='on')===soundOn));const sk=window.wySky?window.wySky.mode:'auto';menu.querySelectorAll('[data-k]').forEach(s=>s.classList.toggle('on',s.dataset.k===sk))}
  menu.addEventListener('click',e=>{if(e.target===menu){menu.classList.remove('on');return}
   const mi=e.target.closest('.guMi');if(!mi)return;press(mi);window.wySfx('tap');const m=mi.dataset.m;
@@ -374,10 +390,10 @@
  ph.querySelector('.close').onclick=()=>{window.wySfx('tap');ph.classList.remove('on')};
  ph.querySelector('.again').onclick=()=>{window.wySfx('tap');takePhoto()};
  function rr(x,a,b,w,h,r){x.beginPath();x.roundRect(a,b,w,h,r)}
- async function compose(shotUrl){try{await document.fonts.load('64px "Huninn"')}catch(e){}
-  const FN='"Huninn","PingFang TC","Noto Sans TC",sans-serif';const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
+ async function compose(shotUrl){try{await document.fonts.load('64px WYRound,"Huninn"')}catch(e){}
+  const FN='WYRound,"Huninn","PingFang TC","Noto Sans TC",sans-serif';const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d');
   const img=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
-  const [shot,logo]=await Promise.all([img(shotUrl),img('office-logo-transparent.png')]);
+  const [shot,logo]=await Promise.all([img(shotUrl),img('office-logo-512.png')]);
   x.fillStyle='#FFFBF2';x.fillRect(0,0,1080,1350);x.lineWidth=10;x.strokeStyle='#D9B56A';x.strokeRect(18,18,1044,1314);x.lineWidth=3;x.strokeRect(34,34,1012,1282);
   /* 照片區 */
   x.save();rr(x,60,60,960,826,40);x.clip();const g=x.createLinearGradient(0,60,0,886);g.addColorStop(0,'#BFE3FA');g.addColorStop(.62,'#EAF6FD');g.addColorStop(1,'#FFF1DC');x.fillStyle=g;x.fillRect(60,60,960,826);
@@ -414,28 +430,27 @@
     if(best>=0&&best!==area){const firstTime=area===-1&&!firstShown;area=best;
      if(firstTime){firstShown=true;/* v545 陳老闆：第一次落地，同仁提醒一次「為什麼要再來」 */setTimeout(()=>{try{if(!localStorage.getItem('wyTipDaily')&&window.wyCornerSay){localStorage.setItem('wyTipDaily','1');window.wyCornerSay(1,'每天都能來扭蛋，晚上 9 點企業島還有燈光秀喔！',5200)}}catch(_){}},6500);introUntil=performance.now()+2400;em.classList.remove('guPop');void em.offsetWidth;em.classList.add('guPop');paint(THEME[0],'德威陽｜有法度',window.wyFestGreeting?('YES, WE DO!　'+window.wyFestGreeting):'YES, WE DO!');setTimeout(shine,350);window.wySfx('shine');
       setTimeout(()=>{if(mode==='out')flipTo(THEME[area],g.names[area],OUT_HINT[area])},1900)}
-     else flipTo(THEME[best],g.names[best],OUT_HINT[best])}}
+     else flipTo(THEME[best],g.names[best],OUT_HINT[best],!window.__wyInDoorLock)/* 12-10 B：傳送門進館途中（鎖定中）被傳到另一座島門口時，島名翻牌照翻、不出聲（陳老闆：傳送門只留道具音效、進門只有 YES） */}}
    const it=$('interact');atDoor=-1;if(a&&area>=0&&area<=5){const [x,z]=g.xy[area];/* v497：要真的走到大門前約 5 步才切換；v545 知識島殿堂大門也能按「進入」玩魔法律有法度 */const DZ=area===0?7*(window.WY_CASTLE_S||1):area===5?8.4:8.5;if(Math.hypot(a.position.x-x,a.position.z-(z+DZ))<6)atDoor=area}const dp=$('wyDoorPrompt');if(dp&&dp.style.display!=='none'&&atDoor<0)atDoor=2;
    const NA=atDoor<0?window.wyNearAction:null;/* v498：節慶互動（例如春節求籤）也用金色按鈕 */
-   if(it){const lb=atDoor>=0?'進入':NA?NA.label:'介紹';if(it.textContent!==lb)it.textContent=lb;it.classList.toggle('glow',atDoor>=0||!!NA);it.classList.remove('dim')}
+   if(it){/* 12-12 19:37 陳老闆：拿掉「進入」鈕——走進大門就自動進館；門口時這顆鈕不出現 */it.classList.toggle('wyNoEnter',atDoor>=0);const lb=NA?NA.label:'介紹';if(it.textContent!==lb)it.textContent=lb;it.classList.toggle('glow',!!NA);it.classList.remove('dim')}
    if(performance.now()<introUntil){}else if(NA&&area>=0){const s=tab.querySelector('span');if(s.textContent!==NA.hint)s.textContent=NA.hint}
-   else if(atDoor>=0&&area>=0){const s=tab.querySelector('span');if(s.textContent!=='按金色按鈕進入參觀')s.textContent='按金色按鈕進入參觀'}
    else if(area>=0){const s=tab.querySelector('span');if(s.textContent==='按金色按鈕進入參觀'||/^按金色按鈕(?!進入)/.test(s.textContent))s.textContent=OUT_HINT[area]}}
   else if(room>=1&&room<=4){if(mode!=='room'||curRoom!==room)setRoom(room)}
   else{if(window.wyCastleCanLeave&&window.wyCastleCanLeave()){if(mode!=='castle')setCastle()}else if(mode!=='hidden')setHidden();const it=$('interact'),f=g.floor();if(it){const lb=f===3?'互動':'交談';if(it.textContent!==lb)it.textContent=lb;it.classList.toggle('dim',f===3);it.classList.remove('glow')}}
   /* 指南打開時讓位 */
-  const guideOpen=[...document.querySelectorAll('.wy175Guide,#wyMedicalGuide,#wyFamilyGuide,#wyMainGuide')].some(vis);document.body.classList.toggle('gu-guide',guideOpen);
+  const guideOpen=[...document.querySelectorAll('.wy175Guide,#wyMedicalGuide,#wyFamilyGuide,#wyMainGuide,#wyFloorGuide2,#wyFloorGuide3,#wyTeaGuide')].some(vis);/* 12-11 一線：城堡 2F、3F 指南卡 */document.body.classList.toggle('gu-guide',guideOpen);
   /* 左下角人物出現時，下方提示先讓開 */
   const ch=document.querySelector('.wyCH');const chOn=!!ch&&ch.style.display==='block';if(chOn&&!toast.classList.contains('gone'))toast.classList.add('gone');
   /* 音效：視窗打開、人物探頭 */
   for(const id of POP){const v=vis($(id));if(v&&!popVis[id])window.wySfx('open');popVis[id]=v}
-  const gh=document.querySelector('.wyGH');const ghOn=!!gh&&gh.style.display==='block';if(ghOn&&!ghVis)window.wySfx('pop');ghVis=ghOn;
-  if(chOn&&!chVis)window.wySfx('pop');chVis=chOn;
+  const gh=document.querySelector('.wyGH');const ghOn=!!gh&&gh.style.display==='block';if(ghOn&&!ghVis&&!window.__wyInDoorLock)window.wySfx('pop');ghVis=ghOn;
+  if(chOn&&!chVis&&!window.__wyInDoorLock)window.wySfx('pop');/* 同上：鎖定中人物探頭不出聲 */chVis=chOn;
  }
  setInterval(tick,300);
  /* v553 陳老闆：新手引導（A 信紙對話框，第一次進來才出現，不放略過）：1 搖桿走路 → 2 左上 Logo 選單 → 3 走到大門口就進去 */
  (()=>{let k0=0,shown=false;try{if(localStorage.getItem('wyTut')==='1')return}catch(e){}
-  const STEPS=[{sel:'#wyJoyBase,#joy',t:'用左下角的搖桿走路，<br>去每座島逛逛吧！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到建築的大門口就會進去，<br>點建築也可以喔！'}];
+  const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到大門口就會進去，<br>進去後兩指拉遠看整間！<span class="pz"><i></i><i></i></span>'}];
   const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside());
   const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
 #wyTut .dim{position:fixed;inset:0;background:rgba(14,22,44,.42);transition:opacity .3s}
@@ -446,10 +461,15 @@
 #wyTut .nm{position:absolute;left:50%;top:-18px;transform:translateX(-50%);padding:5px 28px;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap}
 #wyTut .pg{position:absolute;right:14px;bottom:8px;font-size:12.5px;color:#B08A48}
 #wyTut .tap{display:block;margin-top:6px;font-size:12.5px;color:#B08A48;font-weight:700}
+#wyTut .pz{display:block;position:relative;width:96px;height:24px;margin:8px auto 0}
+#wyTut .pz i{position:absolute;top:4px;left:40px;width:16px;height:16px;border-radius:50%;background:#D9A84E;box-shadow:0 0 0 3px #FFE7A8;animation:wyPzL 1.4s ease-in-out infinite}
+#wyTut .pz i+i{animation-name:wyPzR}
+@keyframes wyPzL{50%{transform:translateX(-32px)}}
+@keyframes wyPzR{50%{transform:translateX(32px)}}
 #wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}
    const ov=document.createElement('div');ov.id='wyTut';ov.innerHTML='<div class="dim"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap">點一下繼續</span><span class="pg"></span></div>';document.body.appendChild(ov);
    let mq=null;try{const H=window.wyGetHeads?window.wyGetHeads():{};if(H['夢奇奇飼養者']){mq=document.createElement('img');mq.className='mq';mq.src=H['夢奇奇飼養者'];ov.appendChild(mq)}}catch(e){}
-   let i=0;const put=()=>{const S=STEPS[i],ring=ov.querySelector('.ring'),dim=ov.querySelector('.dim'),box=ov.querySelector('.box');ov.querySelector('.tx').innerHTML=S.t;ov.querySelector('.pg').textContent=(i+1)+'／'+STEPS.length;ov.querySelector('.tap').textContent=i<STEPS.length-1?'點一下繼續':'點一下開始探險！';box.style.animation='none';void box.offsetWidth;box.style.animation='';
+   let i=0;const put=()=>{const S=STEPS[i],ring=ov.querySelector('.ring'),dim=ov.querySelector('.dim'),box=ov.querySelector('.box');ov.querySelector('.tx').innerHTML=S.t;ov.querySelector('.pg').textContent='';/* 12-12 陳老闆：不顯示頁碼 */ov.querySelector('.tap').textContent=i<STEPS.length-1?'點一下繼續':'點一下開始探險！';box.style.animation='none';void box.offsetWidth;box.style.animation='';
     let r=null;if(S.sel)for(const el of document.querySelectorAll(S.sel)){const q=el.getBoundingClientRect();if(q.width>4&&q.height>4&&getComputedStyle(el).visibility!=='hidden'){r=q;break}}
     if(r&&r.width){const R=Math.max(r.width,r.height)/2+10,cx=r.left+r.width/2,cy=r.top+r.height/2;ring.style.display='block';dim.style.opacity=0;Object.assign(ring.style,{left:(cx-R)+'px',top:(cy-R)+'px',width:2*R+'px',height:2*R+'px'});
      if(cy>innerHeight/2){box.style.top='';box.style.bottom=(innerHeight-cy+R+28)+'px'}else{box.style.bottom='';box.style.top=(cy+R+30)+'px'}}

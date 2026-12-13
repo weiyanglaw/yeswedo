@@ -16,7 +16,7 @@ export function createNewFairytaleCastle(parent, THREE) {
  const block=(w,h,d,x,y,z,m)=>{let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);root.add(o);return o};
  const cylinder=(rt,rb,h,x,y,z,m,n=32)=>{let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,n),m);o.position.set(x,y,z);root.add(o);return o};
  const arch=(x,y,z,r,t,m)=>{let o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,36,Math.PI),m);o.position.set(x,y,z);root.add(o);return o};
- const officialLogoTexture=new THREE.TextureLoader().load('weiyang-logo-tight-v102.png');
+ const officialLogoTexture=new THREE.TextureLoader().load('weiyang-logo-tight-v102-1280.png');
  officialLogoTexture.colorSpace=THREE.SRGBColorSpace;
  const logoMaterial=new THREE.MeshBasicMaterial({map:officialLogoTexture,transparent:true,side:THREE.DoubleSide,depthWrite:false});
  const roof=(x,z,r,baseY,height,flag=false)=>{let c=new THREE.Mesh(new THREE.ConeGeometry(r,height,36),navy);c.position.set(x,baseY+height/2,z);root.add(c);

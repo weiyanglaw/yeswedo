@@ -15,7 +15,7 @@ function tone(f, t = 0, d = .12, v = .08) { try { ac = ac || new (window.AudioCo
 const fanfare = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .1, .22, .07));
 const ding = () => { tone(1568, 0, .16, .05); tone(2093, .05, .2, .035) };
 const CSS = `
-#wy3M{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:system-ui,'Noto Sans TC',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+#wy3M{position:fixed;inset:0;z-index:132;display:none;align-items:center;justify-content:center;padding:10px;background:radial-gradient(circle at 50% 30%,#5277CCdd,#16244Af0);font-family:WYRound,system-ui,'Noto Sans TC',sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #wy3M .stars{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #wy3M .stars i{position:absolute;top:-20px;width:10px;height:10px;background:#f3d48c;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:.75;animation:wyStar linear infinite}
 @keyframes wyStar{to{transform:translateY(110vh) rotate(160deg)}}
@@ -32,7 +32,7 @@ const CSS = `
 @keyframes wyWave{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
 #wy3M .x{position:absolute;left:8px;top:-46px;box-shadow:0 2px 6px #0004;border:0;background:#e9f3ee;color:#3E5FAE;font-size:20px;width:34px;height:34px;border-radius:10px;font-weight:700}
 #wy3M .bd{padding:8px 10px 10px}
-#wy3M .rib{position:relative;margin:2px 14px 8px;background:linear-gradient(#f8e3a6,#d9a84e);color:#3d2808;text-align:center;font:900 17.5px/1.25 'Noto Serif TC','Songti TC',serif;padding:7px 8px;border-radius:8px;box-shadow:0 3px 0 #a87b2c}
+#wy3M .rib{position:relative;margin:2px 14px 8px;background:linear-gradient(#f8e3a6,#d9a84e);color:#3d2808;text-align:center;font:900 17.5px/1.25 WYRound,'Noto Serif TC','Songti TC',serif;padding:7px 8px;border-radius:8px;box-shadow:0 3px 0 #a87b2c}
 #wy3M .rib:before,#wy3M .rib:after{content:"";position:absolute;top:8px;width:18px;height:100%;background:#c99436;z-index:-1}
 #wy3M .rib:before{left:-12px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}#wy3M .rib:after{right:-12px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 #wy3M .row{display:flex;gap:8px;align-items:stretch}
@@ -41,7 +41,7 @@ const CSS = `
 #wy3M .cards{flex:1;display:grid;grid-template-rows:repeat(4,1fr);gap:7px;min-width:0}#wy3M .cd b,#wy3M .cd small{overflow:hidden;text-overflow:clip}
 #wy3M .cd{background:#fff;border:2px solid #e2c27e;border-radius:13px;padding:5px 7px;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(16px) scale(.9);transition:all .45s cubic-bezier(.3,1.5,.5,1);box-shadow:0 3px 0 #ecd6a4}
 #wy3M .cd.on{opacity:1;transform:none}
-#wy3M .cd b{white-space:nowrap;font:900 16px/1.28 'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
+#wy3M .cd b{white-space:nowrap;font:900 16px/1.28 WYRound,'Noto Serif TC','Songti TC',serif;color:#3E5FAE}
 #wy3M .cd small{font-size:12.5px;color:#7a6440;margin-top:3px;line-height:1.35;font-weight:700}
 #wy3M .wy{margin-top:9px;background:#FDE3C8;border:1px solid #E9B98A;border-left:6px solid #C6A25D;border-radius:12px;padding:10px 12px;color:#5A3216;font-weight:700;font-size:15.5px;line-height:1.5;transition:box-shadow .6s}
 #wy3M .wy.glow{box-shadow:0 0 0 4px #f3d48c,0 0 22px #f3c64faa}
@@ -51,7 +51,7 @@ const CSS = `
 #wy3M .btns button{flex:1;padding:12px 6px;border-radius:12px;font-weight:900;font-size:17px;border:1.5px solid #c6a25d;touch-action:manipulation}
 #wy3M .a{background:#5277CC;color:#fff3d6;box-shadow:0 3px 0 #c6a25d}#wy3M .b{background:#fff;color:#3E5FAE}
 /* 法庭時裝秀 */
-#wy3M h3{margin:2px 0 2px;text-align:center;font:900 25px 'Noto Serif TC',serif;color:#3E5FAE}
+#wy3M h3{margin:2px 0 2px;text-align:center;font:900 25px WYRound,'Noto Serif TC',serif;color:#3E5FAE}
 #wy3M .sub{text-align:center;font-size:15px;font-weight:700;color:#4c6a5e;margin:0 0 8px}
 #wy3M .gg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 #wy3M .gw{perspective:600px;border:0;background:none;padding:0;touch-action:manipulation}
@@ -60,10 +60,10 @@ const CSS = `
 #wy3M .gw .fa,#wy3M .gw .ba{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid #e2c27e;display:flex;flex-direction:column;align-items:center;justify-content:center}
 #wy3M .gw .fa{background:linear-gradient(#f4fbf7,#e3f3ea)}
 #wy3M .gw .fa svg{width:76px;height:84px}
-#wy3M .gw .fa span{font:900 15px system-ui;color:#5277CC;margin-top:2px}
+#wy3M .gw .fa span{font:900 15px WYRound,system-ui;color:#5277CC;margin-top:2px}
 #wy3M .gw .ba{transform:rotateY(180deg);background:#fff;padding:6px;text-align:center}
-#wy3M .gw .ba b{font:900 20px 'Noto Serif TC',serif;color:#1F2E5C}
-#wy3M .gw .ba i{font-style:normal;font:900 14px system-ui;margin:2px 0 3px;padding:1px 8px;border-radius:999px;color:#fff}
+#wy3M .gw .ba b{font:900 20px WYRound,'Noto Serif TC',serif;color:#1F2E5C}
+#wy3M .gw .ba i{font-style:normal;font:900 14px WYRound,system-ui;margin:2px 0 3px;padding:1px 8px;border-radius:999px;color:#fff}
 #wy3M .gw .ba small{font-size:13px;font-weight:700;line-height:1.35;color:#4c5a54}
 #wy3M .gw.me .ba{border-color:#d9a84e;box-shadow:0 0 0 3px #f3d48c}
 #wy3M .say{display:flex;align-items:center;gap:8px;margin:8px 0 0;min-height:52px}
@@ -82,7 +82,7 @@ function ensure() {
 function close() { const v = box.querySelector('video'); if (v) v.pause(); box.classList.remove('open'); box.style.display = 'none'; box.innerHTML = '' }
 function frame(inner) {
   const stars = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 7.3 + 3) % 100}%;animation-duration:${9 + (i * 37 % 7)}s;animation-delay:-${i * 1.3}s;transform:scale(${.6 + (i % 4) * .2})"></i>`).join('');
-  box.innerHTML = `<div class="stars">${stars}</div><div class="cur l"></div><div class="cur r"></div><div class="c"><div class="br"><img class="lg" alt="德威陽國際法律事務所" src="${LOGO}"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div><img class="peek" alt="林律師" src="${LIN}"><button class="x" data-a="close" aria-label="關閉">×</button><div class="bd">${inner}</div></div>`;
+  box.innerHTML = `<div class="stars">${stars}</div><div class="cur l"></div><div class="cur r"></div><div class="c"><div class="br"><img class="lg" alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div><img class="peek" alt="林律師" src="${LIN}"><button class="x" data-a="close" aria-label="關閉">×</button><div class="bd">${inner}</div></div>`;
   box.classList.remove('open'); box.style.display = 'flex'; box.offsetWidth; requestAnimationFrame(() => box.classList.add('open')); fanfare();
 }
 export function openVideo() {
