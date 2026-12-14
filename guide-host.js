@@ -53,7 +53,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
     駐點：訴訟館＝夢奇奇飼養者、醫療館＝薪水掌門人、家事館＝哈姆太郎、企業館＝林律師。頭像用現有 Q 版圖 ph-lit-staff0~3.png（0 林律師、1 夢奇奇飼養者、2 哈姆太郎、3 薪水掌門人）。
     對話框沿用全站同仁對話框（wy-staffbox.js 對 .wyGHCloud 的金框奶油底、寶藍緞帶名牌、兩側小太陽），字型 WYRound。這一次不跑原本的宣傳介紹人，避免兩個人搶同一塊位置；之後再按指南按鈕打開，照舊是宣傳介紹人。 */
  const TIP_KEY={lit:'wy-guide-litigation-v482',med:'wy-guide-medical-v165',fam:'wy-guide-family-v165',biz:'wy-guide-business-v413',castle:'wy-guide-castle-v196',c2:'wy-guide-2f-v1',c3:'wy-guide-3f-v1',ctea:'wy-guide-tea-v1'};/* 12-11 陳老闆：城堡指南卡（wyMainGuide）由夢奇奇飼養者探頭，台詞相同；12-11 一線：城堡 2F（含茶水間）、3F 指南卡（index 的 wyFloorGuide2／wyFloorGuide3）同樣由夢奇奇飼養者探頭 */
- const TIP_WHO={lit:1,med:3,fam:2,biz:0,castle:1,c2:1,c3:1};const TIP_LINE='要互動的話，<br>記得點跳動的<span style="white-space:nowrap">小太陽喔！</span>';/* 12-11 陳老闆：分兩行固定斷在逗號後，「小太陽喔！」不拆開 */
+ const TIP_WHO={lit:1,med:3,fam:2,biz:0,castle:1,c2:1,c3:1};const TIP_LINE='<span style="white-space:nowrap">記得點跳動的小太陽喔！</span><br><span style="white-space:nowrap">左右滑還能轉頭看整間！</span>';/* 22:0x 陳老闆：左右滑的教學併在小太陽這句後面一起講，不另外分開 *//* 14:5x 陳老闆：排成兩行，第二行整句不拆 *//* 12-11 陳老闆：分兩行固定斷在逗號後，「小太陽喔！」不拆開 */
  const tipPending={};for(const k in TIP_KEY){let seen=false;try{seen=localStorage.getItem(TIP_KEY[k])==='yes'}catch(e){}tipPending[k]=!seen}
  const tcss=document.createElement('style');tcss.textContent=`
  .wyGT{position:fixed;pointer-events:none;overflow:hidden;display:none}
@@ -63,10 +63,22 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
  .wyGT.out img{transform:translateY(var(--gtH,140px));transition:transform .4s ease-in}
  .wyGHCloud.wyGTCloud{max-width:220px}
  .wyGHCloud.wyGTCloud span{font-size:14.5px;line-height:1.45;font-weight:800}
- body.wyEggOn .wyGT{visibility:hidden!important}`;document.head.appendChild(tcss);
+ /* 12-13 13:11 陳老闆：「點小太陽」對話框太肥太大，整體縮小（樣式不變：金框奶油底、寶藍緞帶、兩側小太陽） */
+ .wyGHCloud.wyGTCloud{max-width:196px!important;padding:20px 12px 9px!important;border-width:3px!important;border-radius:22px!important}
+ .wyGHCloud.wyGTCloud span{font-size:12.5px!important;line-height:1.4!important}
+ .wyGHCloud.wyGTCloud>small{font-size:12.5px!important;padding:4px 22px!important;top:-16px!important}
+ .wyGHCloud.wyGTCloud::before{width:24px!important;height:24px!important;top:-17px!important;left:calc(50% - 90px)!important}
+ .wyGHCloud.wyGTCloud::after{width:24px!important;height:24px!important;top:-17px!important;left:calc(50% + 66px)!important}
+ body.wyEggOn .wyGT{visibility:hidden!important}
+ /* 12-14 陳老闆：A 型：全身、不切，出場動作跟全站一樣（跳出來） */
+ .wyGT{overflow:visible!important}
+ .wyFigOn .wyc-sun,.wyFigOn .wyc-glow{visibility:hidden!important}/* 人站在卡片右上角時，角落小太陽讓位，人不踩在太陽上 */
+ .wyGT img{height:100%!important;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));transition:none!important;transform:translateY(40%) scale(.5)!important;opacity:0}
+ .wyGT.up img{transform:none!important;opacity:1;animation:wyFAin .55s cubic-bezier(.3,1.6,.5,1) both}
+ .wyGT.out img{transition:transform .35s ease-in,opacity .35s!important;transform:translateY(40%) scale(.6)!important;opacity:0}`;document.head.appendChild(tcss);
  const tipFig=document.createElement('div');tipFig.className='wyGT';tipFig.innerHTML='<img alt="">';document.body.appendChild(tipFig);
  const tipCloud=document.createElement('div');tipCloud.className='wyGHCloud wyGTCloud';tipCloud.innerHTML='<small></small><span></span>';document.body.appendChild(tipCloud);
- let tipCfg=null,tipTimers=[];
+ let tipCfg=null,tipTimers=[],tipWho=1;
 /* 12-11 二線：指南卡讓位（探頭提醒、宣傳介紹人共用）。wy-cards.js 樣式表有 .wyc{overflow:visible!important;max-height:none!important}，行內一般值蓋不過，這裡一律行內 !important。
    步驟：還原原本行內值→量卡片自然高度→可用高度＝視窗高−保留區−底部留白（含瀏海／Home 條安全區）→超過才設 max-height＋卡片內部捲動（橫向 hidden，避免右上光暈造成橫捲）→以設完後的實際高度重算 top，讓卡片頂端落在保留區下方、底端不出畫面。卡片收起時（unfitCard）還原。 */
  const FIT_P=['top','max-height','overflow','overflow-x','overflow-y','overscroll-behavior','-webkit-overflow-scrolling','box-sizing'],FIT_BOTTOM=10,FIT_MIN=200;
@@ -83,39 +95,40 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
   if(r.top<top0){const t=parseFloat(getComputedStyle(el).top)||vh/2;S.setProperty('top',(t+top0-r.top).toFixed(1)+'px','important')}
   el.__wyFitKey=key;return true}
  function unfitCard(el){if(!el||!el.__wyFit)return;fitRestore(el);el.__wyFit=null;el.__wyFitKey=null}
- function tipReserve(){const r=tipCfg.el.getBoundingClientRect(),d=gtDims(),cl=r.left+16+d.w+6,cw=Math.max(140,Math.min(220,gtRight()-cl));tipCloud.style.width=cw+'px';const h=tipCloud.offsetHeight||84;return Math.max(d.h-d.sink,48+h+22)+8+gtHudBottom()/* 探頭高度、對話框（卡片上方 48px＋高 h＋緞帶名牌與小太陽 22px）取大者，再加 8px；從頂端 HUD 下緣起算 */}
+ function tipReserve(){const r=tipCfg.el.getBoundingClientRect(),d=gtDims(),fx=gtFrameR()+34-d.w,cw=Math.max(140,Math.min(220,fx-6-(r.left+10)));tipCloud.style.width=cw+'px';const h=tipCloud.offsetHeight||84;return Math.max(d.h-d.sink,48+h+22)+8+gtHudBottom()/* 探頭高度、對話框（卡片上方 48px＋高 h＋緞帶名牌與小太陽 22px）取大者，再加 8px；從頂端 HUD 下緣起算 */}
  function tipFit(){return tipCfg?fitCard(tipCfg.el,tipReserve()):true}
  /* 12-11 陳老闆：探頭不得切頭。A＝頭與雙手趴在卡片上緣（手壓在卡緣上，身體藏在卡片後）；B＝整個人站在卡片上緣。?peek=a|b 或 window.__wyPeekStyle 切換；陳老闆定 B（預設）。
     HAND＝各頭像手掌下緣在圖高中的比例（0 林律師、1 夢奇奇飼養者、2 哈姆太郎、3 薪水掌門人）；IMH＝104px 寬時的圖高。 */
  const GT_HAND=[.88,.92,.88,.9],GT_W=[89,110,105,81],GT_H=[108,110,105,121];/* 12-11 陳老闆：四人臉一樣大（臉寬約 80px，依各圖膚色範圍量臉寬換算）；統一寬或統一高都會讓方圖或有髮髻的薪水掌門人顯得小隻 */
  function gtStyle(){try{const q=new URLSearchParams(location.search).get('peek');if(q)return q.toLowerCase()==='a'?'a':'b'}catch(e){}return window.__wyPeekStyle==='a'?'a':'b'}
- function gtDims(){const i=TIP_WHO[tipCfg.key],w=GT_W[i];const H=GT_H[i];return gtStyle()==='b'?{h:H,w,sink:4}:{h:Math.ceil(H*GT_HAND[i]),w,sink:12}}
+ function gtDims(){const i=tipWho,z=window.wyFigSize?window.wyFigSize(i):{w:GT_W[i],h:GT_H[i]};return {h:z.h,w:z.w,sink:6}}/* 12-14 陳老闆：A 型全身、同比例 */
  /* 上方 HUD（回島上、樓層名牌、Logo 等固定在畫面頂端的元件）最下緣，對話框不得蓋到 */
  /* 12-11 陳老闆：探頭的人和對話框不得蓋到畫面上的按鈕、館名牌。gtFixed＝畫面上固定的小元件（按鈕、名牌；排除指南卡本身和探頭）；
     gtRight＝畫面右側按鈕列的左緣（對話框右緣不得超過）；gtHudBottom＝探頭區（人的左緣到 gtRight）上方元件的最下緣（卡片頂端讓到它下面） */
  function gtFixed(){const L=[];for(const e of document.body.querySelectorAll('body > *, body > * > *')){if(e===tipFig||e===tipCloud||e.contains(tipFig)||e.contains(tipCloud)||(tipCfg&&(e===tipCfg.el||e.contains(tipCfg.el)||tipCfg.el.contains(e))))continue;let cs;try{cs=getComputedStyle(e)}catch(x){continue}if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden'||+cs.opacity<.05)continue;const r=e.getBoundingClientRect();if(r.width<8||r.height<8||r.width>innerWidth*.85||r.height>200)continue;L.push(r)}return L}
  function gtRight(){const r=tipCfg.el.getBoundingClientRect();let x=r.right-10;for(const b of gtFixed())if(b.left>innerWidth*.6&&b.top<r.top+20&&b.left-8<x)x=b.left-8;return x}
- function gtHudBottom(){const r=tipCfg.el.getBoundingClientRect(),x0=r.left+10,x1=gtRight();let b=0;for(const e of gtFixed()){if(e.left>innerWidth*.6&&e.left-8>=x1-1)continue;/* 右側按鈕列已由 gtRight 讓開 */if(e.right<x0||e.left>x1||e.top>innerHeight*.45)continue;b=Math.max(b,e.bottom)}return b}
+ function gtHudBottom(){const r=tipCfg.el.getBoundingClientRect(),x0=r.left+10,x1=gtFrameR()+34;/* 12-14 A 型：人站在右上角，右側按鈕列也要讓開 */let b=0;for(const e of gtFixed()){if(e.right<x0||e.left>x1||e.top>innerHeight*.45)continue;b=Math.max(b,e.bottom)}return b}
+ function gtFrameT(d){const o=tipCfg.el.querySelector('.wyc-out');const q=o&&o.getBoundingClientRect();return q&&q.width>10?q.top:d}
+ function gtFrameR(){const e=tipCfg.el,o=e.querySelector('.wyc-out');const q=o&&o.getBoundingClientRect();return q&&q.width>10?q.right:e.getBoundingClientRect().right}/* 12-14 卡片外框右緣（.wyc 本身左右各有 30px 透明留白） */
  function gtTop(el,r){const c=el.querySelector('.wyc-crest');if(c){const q=c.getBoundingClientRect();if(q.height>10)return q.top+q.height/2}return r.top}/* 卡片外框上緣＝頂端圓徽中線（卡片元素本身上方還有透明留白，不能用它的 top） */
- function tipPlace(){if(!tipCfg)return;const r0=tipCfg.el.getBoundingClientRect(),d=gtDims(),r={left:r0.left,right:r0.right,top:gtTop(tipCfg.el,r0)};const fx=r.left+16;tipFig.style.left=fx+'px';tipFig.style.width=d.w+'px';tipFig.style.height=d.h+'px';tipFig.style.setProperty('--gtH',d.h+'px');tipFig.style.top=(r.top+d.sink-d.h)+'px';
-  const cl=fx+d.w+6,cw=Math.max(140,Math.min(220,gtRight()-cl));tipCloud.style.left=cl+'px';tipCloud.style.width=cw+'px';tipCloud.style.top='0px';const h=tipCloud.offsetHeight||84;tipCloud.style.top=(r.top-48-h)+'px'/* 對話框放在指南卡頂端圓徽（高出卡片 42px）上方，不蓋圓徽 */}
- function tipShow(cfg){const k=cfg.key;if(!tipPending[k])return false;const el=cfg.el;if(el.getBoundingClientRect().width<10)return false;
+ function tipPlace(){if(!tipCfg)return;const r0=tipCfg.el.getBoundingClientRect(),d=gtDims(),r={left:r0.left,right:r0.right,top:gtTop(tipCfg.el,r0)};const fx=gtFrameR()+34-d.w;tipFig.style.left=fx+'px';tipFig.style.width=d.w+'px';tipFig.style.height=d.h+'px';tipFig.style.setProperty('--gtH',d.h+'px');tipFig.style.top=(gtFrameT(r.top)+18-d.h)+'px';/* 12-14 腳踩卡片外框右上角（圓角處往下 10px） */
+  const cw=Math.max(140,Math.min(220,fx-6-(r.left+10))),cl=fx-6-cw;tipCloud.style.left=cl+'px';tipCloud.style.width=cw+'px';tipCloud.style.top='0px';const h=tipCloud.offsetHeight||84;tipCloud.style.top=(r.top-48-h)+'px'/* 對話框放在指南卡頂端圓徽（高出卡片 42px）上方，不蓋圓徽 */}
+ function tipShow(cfg,promo){const k=cfg.key;if(!promo&&!tipPending[k])return false;const el=cfg.el;if(el.getBoundingClientRect().width<10)return false;
   /* 指南卡上方要留出探頭和對話框的位置：先放好台詞量對話框實際高度，再由 fitCard 讓卡片下移、太高就卡片內捲動（12-11 二線） */
   tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=cfg;
-  const im=tipFig.querySelector('img');im.src='ph-lit-staff'+TIP_WHO[k]+'.png';
-  tipCloud.querySelector('small').textContent=NAMES[TIP_WHO[k]];tipCloud.querySelector('span').innerHTML=TIP_LINE;
+  tipWho=promo?promo.who:TIP_WHO[k];const im=tipFig.querySelector('img');im.src=window.wyFigSrc?window.wyFigSrc(tipWho):'ph-lit-staff'+tipWho+'.png';
+  tipCloud.querySelector('small').textContent=NAMES[tipWho];tipCloud.querySelector('span').innerHTML=promo?promo.line:TIP_LINE;
   tipFig.className='wyGT';tipCloud.classList.remove('on');tipCloud.style.display='block';
   if(!tipFit()){tipCfg=null;tipCloud.style.display='none';return false}/* 畫面太矮放不下：這次不探頭，保留到下次 */
-  tipPending[k]=false;
+  if(!promo)tipPending[k]=false;
   const z=parseInt(getComputedStyle(el).zIndex)||95;tipFig.style.zIndex=z+1;tipCloud.style.zIndex=z+1;
-  tipFig.style.display='block';tipPlace();
+  tipFig.style.display='block';try{el.classList.add('wyFigOn')}catch(e){}tipPlace();
   /* 12-11 陳老闆：指南卡有進場動畫、之後還會被 fitCard 移位；探頭每格跟著卡片實際位置走，確保一直站在卡片上緣（卡片收起即停） */
   {const cfg0=cfg;let last='';const follow=()=>{if(tipCfg!==cfg0)return;const r=cfg0.el.getBoundingClientRect(),k=r.left+'|'+r.top+'|'+r.width;if(k!==last){last=k;tipPlace()}requestAnimationFrame(follow)};requestAnimationFrame(follow)}
-  tipTimers.push(setTimeout(()=>tipFig.classList.add('peek'),350));
-  tipTimers.push(setTimeout(()=>{tipFig.classList.remove('peek');tipFig.classList.add('up')},850));
+  tipTimers.push(setTimeout(()=>tipFig.classList.add('up'),350));
   tipTimers.push(setTimeout(()=>{tipFit();tipPlace();tipCloud.classList.add('on')},1100));/* 字型載入後對話框高度若變，重算 */
   return true}
- function tipHide(cfg){if(!tipCfg||(cfg&&tipCfg!==cfg))return;tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=null;tipCloud.classList.remove('on');tipFig.classList.remove('peek','up');tipFig.classList.add('out');
+ function tipHide(cfg){if(!tipCfg||(cfg&&tipCfg!==cfg))return;{const e0=tipCfg.el;setTimeout(()=>{try{if(!tipCfg||tipCfg.el!==e0)e0.classList.remove('wyFigOn')}catch(e){}},450)}tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=null;tipCloud.classList.remove('on');tipFig.classList.remove('peek','up');tipFig.classList.add('out');
   tipTimers.push(setTimeout(()=>{tipFig.style.display='none';tipCloud.style.display='none'},450))}
  function pick(k){if(!bags[k]||!bags[k].length)bags[k]=[...WY_HOST_LINES[k]].sort(()=>Math.random()-.5);return bags[k].shift()}
  function init(){if(renderer)return;renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});if(window.__wyMFGuard)window.__wyMFGuard(renderer);else(window.__wyMFReg=window.__wyMFReg||[]).push(renderer);renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));renderer.setSize(150,165);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.setClearColor(0,0);
@@ -130,26 +143,14 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
  function clear(){timers.forEach(clearTimeout);timers=[]}
  /* v514 不卡頓：第一次進館時才建立小畫面與人物會停頓約 1 秒，改成載入時先在背景建好，之後重複使用 */
  const chibiCache={};function getChibi(h){return chibiCache[h]||(chibiCache[h]=buildChibi(THREE,{...STAFF[h]}))}
- window.wyGuideWarm=()=>{try{init();for(const h of [1,2,3]){const c=getChibi(h);scene.add(c.group);renderer.setSize(150,165,false);renderer.render(scene,cam);scene.remove(c.group)}}catch(e){console.error('guide warm',e)}};
- function show(cfg){if(tipShow(cfg))return;if(!WY_HOST_LINES[cfg.key])return;/* 城堡只有探頭提醒，沒有宣傳介紹人 */init();clear();active=cfg;const el=cfg.el;let r=el.getBoundingClientRect();if(r.width<10)return;
-  if(!fitCard(el,190)){active=null;return}r=el.getBoundingClientRect();/* 12-11 二線：同 fitCard（行內 !important、以實際高度重算） */
-  const z=parseInt(getComputedStyle(el).zIndex)||95;host.style.zIndex=z-1;cloud.style.zIndex=z+1;
-  host.style.left=(r.left+14)+'px';host.style.top=(r.top-163)+'px';cloud.style.left=Math.min(r.left+150,window.innerWidth-200)+'px';cloud.style.top=(r.top-162)+'px';
-  host.className='wyGH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');
-  if(curHost!==cfg.host){if(chibi)scene.remove(chibi.group);chibi=getChibi(cfg.host);scene.add(chibi.group);curHost=cfg.host}
-  chibi.group.rotation.y=0;chibi.group.position.y=0;
+ window.wyGuideWarm=()=>{return;/* 12-14 介紹人改全身圖，不再需要 3D 預熱 */try{init();for(const h of [1,2,3]){const c=getChibi(h);scene.add(c.group);renderer.setSize(150,165,false);renderer.render(scene,cam);scene.remove(c.group)}}catch(e){console.error('guide warm',e)}};
+ function show(cfg){if(tipShow(cfg))return;if(!WY_HOST_LINES[cfg.key])return;/* 城堡只有探頭提醒，沒有宣傳介紹人 */
+  /* 12-14 19:3x 陳老闆：介紹人改 A 型（全身圖站在指南卡右上角、對話框在左邊），不再用 3D 小畫面 */
   let line=pick(cfg.key);const ind=(window.wyAvatarProfile&&window.wyAvatarProfile.industry)||'';
   if(!industryShown&&ind){industryShown=true;line=WY_INDUSTRY_LINES[ind]||GENERIC}
-  cloud.querySelector('small').textContent=NAMES[cfg.host];cloud.querySelector('small').style.color=NAMEC[cfg.host];cloud.querySelector('span').textContent=line;
-  if(!running){running=true;requestAnimationFrame(loop)}state='hide';
-  const at=(ms,f)=>timers.push(setTimeout(f,ms));
-  at(400,()=>host.classList.add('peek'));
-  at(900,()=>{host.classList.remove('peek');host.classList.add('peek2')});
-  at(1350,()=>{host.classList.remove('peek2');host.classList.add('duck')});
-  at(1650,()=>{host.classList.remove('duck');host.classList.add('up');state='talk';lastBeat=performance.now()+600;chibi.wave()});
-  at(2050,()=>cloud.classList.add('on'));
+  if(tipShow(cfg,{who:cfg.host,line}))active=cfg;
  }
- function hide(){if(!active)return;clear();active=null;state='leave';if(chibi)chibi.wave();cloud.classList.remove('on');host.classList.remove('peek','peek2','duck','up');host.classList.add('out');
+ function hide(){if(!active)return;const a0=active;active=null;tipHide(a0);return;clear();state='leave';if(chibi)chibi.wave();cloud.classList.remove('on');host.classList.remove('peek','peek2','duck','up');host.classList.add('out');
   timers.push(setTimeout(()=>{host.style.display='none';cloud.style.display='none';running=false},650))}
  for(const cfg of list){if(!cfg.el)continue;let vis=false;
   const check=()=>{const v=cfg.el.style.display!=='none'&&cfg.el.isConnected&&getComputedStyle(cfg.el).display!=='none';if(v&&!vis){vis=true;requestAnimationFrame(()=>show(cfg))}else if(!v&&vis){vis=false;tipHide(cfg);if(active===cfg)hide();unfitCard(cfg.el)}};/* 卡片收起：還原原本置中與樣式，下次打開重新計算 */
@@ -192,29 +193,19 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  (window.__wyGHFree=window.__wyGHFree||[]).push(()=>{if(!r||run)return;try{const R=window.__wyMFReg;if(R){const i=R.indexOf(r);if(i>=0)R.splice(i,1)}r.dispose();r.forceContextLoss&&r.forceContextLoss();r.domElement.remove()}catch(e){}r=null;sc=null;cam=null;ch=null;cur=-1});
  function loop(now){if(!run)return;requestAnimationFrame(loop);if(ch){ch.group.rotation.y+=(0.3-ch.group.rotation.y)*.05;ch.tick(now);r.render(sc,cam)}}
  function clear(){timers.forEach(clearTimeout);timers=[]}
- function hide(){clear();cloud.classList.remove('on');host.classList.remove('peek','up');host.classList.add('out');timers.push(setTimeout(()=>{host.style.display='none';cloud.style.display='none';run=false},500))}
+ /* 12-14 19:3x 陳老闆：角落同仁改 B 型（全身圖右下角跳出、對話雲在左上），不再用 3D 小畫面 */
+ function hide(){window.wyFigBHide&&window.wyFigBHide()}
  cloud.querySelector('.x').onclick=hide;
- function say(room,text,ms){const R=ROOM[room];if(!R)return;init();clear();
-  if(cur!==R.host){if(ch)sc.remove(ch.group);ch=buildChibi(THREE,{...STAFF[R.host]});sc.add(ch.group);cur=R.host}
-  cloud.querySelector('small').textContent=NAMES[R.host];cloud.querySelector('small').style.color=NAMEC[R.host];cloud.querySelector('span').textContent=text;try{if(/哈姆/.test(NAMES[cur]))window.wySpeak&&window.wySpeak(NAMES[cur],text)}catch(e){}
-  host.className='wyCH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');if(!run){run=true;requestAnimationFrame(loop)}
-  const at=(t,f)=>timers.push(setTimeout(f,t));at(60,()=>host.classList.add('peek'));at(450,()=>{host.classList.remove('peek');host.classList.add('up');ch.wave()});at(750,()=>cloud.classList.add('on'));if(ms)at(ms,hide);}
- function sayHost(hostIdx,text,ms){init();clear();if(cur!==hostIdx){if(ch)sc.remove(ch.group);ch=buildChibi(THREE,{...STAFF[hostIdx]});sc.add(ch.group);cur=hostIdx}
-  cloud.querySelector('small').textContent=NAMES[hostIdx];cloud.querySelector('small').style.background=NAMEC[hostIdx];cloud.querySelector('span').textContent=text;try{if(/哈姆/.test(NAMES[cur]))window.wySpeak&&window.wySpeak(NAMES[cur],text)}catch(e){}
-  host.className='wyCH';host.style.display='block';cloud.style.display='block';cloud.classList.remove('on');if(!run){run=true;requestAnimationFrame(loop)}
-  const at=(t,f)=>timers.push(setTimeout(f,t));at(60,()=>host.classList.add('peek'));at(450,()=>{host.classList.remove('peek');host.classList.add('up');ch.wave()});at(750,()=>cloud.classList.add('on'));if(ms)at(ms,hide)}
+ const voice=(k,text)=>{try{if(/哈姆/.test(NAMES[k]))window.wySpeak&&window.wySpeak(NAMES[k],text)}catch(e){}};
+ function sayHost(k,text,ms){if(!window.wyFigB)return;window.wyFigB(k,NAMES[k],text,ms||0);voice(k,text)}
+ function say(room,text,ms){const R=ROOM[room];if(!R)return;sayHost(R.host,text,ms)}
  window.wyCornerSay=(hostIdx,text,ms)=>sayHost(hostIdx,text,ms);
  window.wyCornerRemind=room=>{const R=ROOM[room];if(R)say(room,wyPick(WY_REMIND[R.key]),0)};
  window.wyCornerLeave=room=>{const R=ROOM[room];if(!R)return;/* v545 陳老闆：離開館時，推薦還沒去過的島 */let v=[];try{v=JSON.parse(localStorage.getItem('wyVisited')||'[]')}catch(e){}const N=['德威陽城堡','訴訟法律島','醫療法律島','家庭生活島','企業商務島','法律知識島'];const nx=[1,2,3,4,5,0].find(i=>i!==room&&!v.includes(i));say(room,nx!==undefined?N[nx]+'還沒去過，去逛逛吧！':wyPick(WY_LEAVE[R.key]),3200)};
  window.wyCornerHide=hide;
  // v484：不出雲朵的短暫探頭（「德威陽怎麼幫您？」框、結尾慶祝），動作輪流：揮手、點頭、歪頭
  let pk=0,busy=0;
- function peek(room,kind,ms){const R=ROOM[room];if(!R)return;if(cloud.classList.contains('on'))return;if(kind!=='cheer'&&Date.now()<busy)return;if(kind==='cheer')busy=Date.now()+(ms||1500);init();clear();
-  if(cur!==R.host){if(ch)sc.remove(ch.group);ch=buildChibi(THREE,{...STAFF[R.host]});sc.add(ch.group);cur=R.host}
-  host.className='wyCH';host.style.display='block';cloud.style.display='none';if(!run){run=true;requestAnimationFrame(loop)}
-  const at=(t,f)=>timers.push(setTimeout(f,t));at(40,()=>host.classList.add('peek'));
-  at(380,()=>{host.classList.remove('peek');host.classList.add('up');if(kind==='cheer'){host.classList.add('jump');ch.wave()}else{const k=pk++%3;if(k===0)ch.wave();else host.classList.add(k===1?'nod':'tilt')}});
-  at(ms||1500,hide)}
+ function peek(room,kind,ms){const R=ROOM[room];if(!R||!window.wyFigB)return;const fb=document.getElementById('wyFB');if(fb&&fb.classList.contains('talk'))return;if(kind!=='cheer'&&Date.now()<busy)return;if(kind==='cheer')busy=Date.now()+(ms||1500);window.wyFigB(R.host,'','',ms||1500)}
  window.wyCornerPeek=room=>peek(room,'point',1500);
  window.wyCornerCheer=room=>peek(room,'cheer',1900);
  const WY_OUT={1:'逛了好幾座島，打官司的事歡迎 LINE 聯繫我們。',2:'逛了好幾座島，醫療爭議歡迎 LINE 聯繫我們。',3:'逛了好幾座島，家裡的事歡迎 LINE 聯繫我們。',4:'逛了好幾座島，公司的事歡迎 LINE 聯繫我們。'};

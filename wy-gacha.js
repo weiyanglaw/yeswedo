@@ -3,7 +3,7 @@
 // 外圈 6 座橋各一台（雙色、造型統一）＋城堡 2F 本店；每天最多扭 3 台（台北時間半夜重置）
 // 橋上扭到的是未開的蛋，帶進兩端建築由同仁幫忙開；本店扭了直接開
 import { buildMachine, mergeByMaterial, slimUp } from './wy-gacha3d.js?v=662';
-import * as EF from './wy-eggfx.js?v=662';
+import * as EF from './wy-eggfx.js?v=685';
 
 const ISL = { castle: ['城堡', '#5277CC'], lit: ['訴訟島', '#EF9B6B'], med: ['醫療島', '#5CBF9B'], fam: ['家庭島', '#D46F84'], biz: ['企業島', '#9A80D0'], know: ['知識島', '#1E9AAE'] };
 const IDX = ['castle', 'lit', 'med', 'fam', 'biz', 'know'];
@@ -292,11 +292,13 @@ function spinShow(M, egg, done0) {
 /* v542 扭到蛋就問：現在開還是收起來（信紙顏色跟所在島；寫附近那個人的名字） */
 function nearIsle() { try { const a = ctx.actor(); if (!a) return 'castle'; const G = window.__wyGame; if (G && G.inside && G.inside()) { const r = G.room && G.room(); return typeof r === 'number' && r > 0 ? IDX[r] : 'castle' } const p = a.getWorldPosition(new T.Vector3()); let best = 'castle', bd = 1e9; ctx.xy.forEach((q, i) => { const d = Math.hypot(q[0] - p.x, q[1] - p.z); if (d < bd) { bd = d; best = IDX[i] } }); return best } catch (e) { return 'castle' } }
 function askEgg(egg, obj, isle, stamp) {
-  const who = STAFF[nearIsle()] || '夢奇奇飼養者'; const kind = egg.t === 'r' ? '一顆金蛋' : egg.t === 's' ? '一顆珍珠蛋' : '一顆蛋';
-  const c = panel(isle, '扭到蛋了！', `<p class="tx" style="text-align:center">扭到${kind}！${who}就在附近，要現在帶去給${who === '林律師' ? '他' : '她'}開，還是先收起來？</p><p class="tx" style="text-align:center;font-size:12.5px;color:#8A6424">每座島的大家都能幫你開喔。</p>${stamp ? `<div class="note">今天第一次扭蛋，蓋一個有法度章</div>` : ''}<div class="row"><button type="button" class="bt go">現在去開</button><button type="button" class="bt keep">收起來</button></div>`);
+  /* 14:1x 陳老闆：選「傳送去開蛋」直接播最近那一館的傳送門轉場送進館內（不再自己走）；知識島沒有館 → 送城堡。提示寫清楚會被傳送到哪、找誰 */
+  const nk0 = nearIsle(), dk = nk0 === 'know' ? 'castle' : nk0, who = STAFF[dk] || '夢奇奇飼養者'; const kind = egg.t === 'r' ? '一顆金蛋' : egg.t === 's' ? '一顆珍珠蛋' : '一顆蛋';
+  const place = dk === 'castle' ? '德威陽城堡' : (ISLN[dk] || '最近的館') + '館內';
+  const c = panel(dk || isle, `扭到${kind}！`/* 15:5x 主線：郵票島名跟要傳送去的館一致（原本用機台所在的島，醫療機台會標訴訟島） */, `<p class="tx" style="text-align:center">想馬上知道裡面是什麼嗎？<br>傳送門已經幫你開好，<br><span style="white-space:nowrap">一按就直達<b>${place}</b>，</span><br><span style="white-space:nowrap">${who}正在館裡等你當場開蛋！</span></p>${stamp ? `<div class="note">今天第一次扭蛋，蓋一個有法度章</div>` : ''}<div class="row"><button type="button" class="bt go">傳送去開蛋</button><button type="button" class="bt keep">先收起來</button></div>`);
   let decided = false;
   const fin = how => { if (decided) return; decided = true; closePanel(true); try { window.wyCamBack && window.wyCamBack() } catch (e) { }
-    if (how === 'go') { S.eggs.push(egg); save(); if (obj) { folEgg = obj; folEgg.userData.tier = egg.t } eggHint(true); }
+    if (how === 'go') { S.eggs.push(egg); save(); if (obj) { folEgg = obj; folEgg.userData.tier = egg.t } eggHint(true); const di = IDX.indexOf(dk); setTimeout(() => { try { const G = window.__wyGame; if (G && G.enter && !(G.inside && G.inside()) && di >= 0) G.enter(di) } catch (e) { console.error('egg go', e) } }, 450) }
     else { S.stash.push(egg); save(); if (obj) shrinkAway(obj); toast('放進玻璃罩小島的「扭蛋寄放處」了') }
     refreshEgg() };
   c.querySelector('.bt.go').onclick = () => fin('go'); c.querySelector('.bt.keep').onclick = () => fin('keep');
@@ -315,9 +317,9 @@ function eggHint(force) {
 }
 // ---------- 進建築開蛋 ----------
 /* v553 陳老闆：手上有蛋時，附近島嶼大門上方出現一顆小蛋＋「開蛋」，提醒進去開（只在走近 26 公尺內顯示） */
-{ let mk = null, tex = null; const mkTex = () => { const c = document.createElement('canvas'); c.width = 128; c.height = 160; const g = c.getContext('2d'); g.fillStyle = '#FFF8EC'; g.strokeStyle = '#C99A45'; g.lineWidth = 6; g.beginPath(); g.ellipse(64, 66, 40, 50, 0, 0, Math.PI * 2); g.fill(); g.stroke(); const gr = g.createLinearGradient(0, 30, 0, 110); gr.addColorStop(0, '#FFE7A8'); gr.addColorStop(1, '#F4B860'); g.fillStyle = gr; g.beginPath(); g.ellipse(64, 66, 34, 44, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(50, 48, 9, 14, -.4, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1A2B4C'; g.beginPath(); g.roundRect ? g.roundRect(14, 120, 100, 36, 18) : g.rect(14, 120, 100, 36); g.fill(); g.fillStyle = '#FFE7B0'; g.font = '900 24px WYRound,"Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('開蛋', 64, 139); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t };
+{ let mk = null, tex = null; const mkTex = () => { /* 14:1x 陳老闆：原本太小、只寫「開蛋」看不懂 → 放大，改「進館開蛋」＋往下指門的箭頭 */ const c = document.createElement('canvas'); c.width = 240; c.height = 360; const g = c.getContext('2d'); g.fillStyle = '#FFF8EC'; g.strokeStyle = '#C99A45'; g.lineWidth = 7; g.beginPath(); g.ellipse(120, 70, 46, 58, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#F4B860'; g.beginPath(); g.ellipse(120, 70, 39, 51, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.ellipse(104, 50, 10, 16, -.4, 0, Math.PI * 2); g.fill(); g.fillStyle = '#1A2B4C'; g.beginPath(); g.roundRect ? g.roundRect(8, 142, 224, 64, 32) : g.rect(8, 142, 224, 64); g.fill(); g.strokeStyle = '#C9A66B'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#FFE7B0'; g.font = '900 40px WYRound,"Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('進館開蛋', 120, 175); g.fillStyle = '#1A2B4C'; g.strokeStyle = '#FFF8EC'; g.lineWidth = 6; g.beginPath(); g.moveTo(100, 222); g.lineTo(140, 222); g.lineTo(140, 280); g.lineTo(172, 280); g.lineTo(120, 350); g.lineTo(68, 280); g.lineTo(100, 280); g.closePath(); g.stroke(); g.fill(); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t };
   setInterval(() => { try { if (!ctx || !T || !ctx.scene) return; const G = window.__wyGame; const n = (S.eggs || []).length; const out = G && !(G.inside && G.inside()); const D = window.wyDoors && window.wyDoors.doors; if (!n || !out || !D) { if (mk) mk.forEach(m => m.visible = false); return }
-    if (!mk) { tex = tex || mkTex(); mk = []; const P = [...Object.values(D).map(d => [d.center.x, d.center.y || 0, d.center.z]), [0, 0, -107.8]]; for (const q of P) { const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); sp.scale.set(1.6, 2, 1); sp.position.set(q[0], (q[1] || 0) + 6.4, q[2]); sp.userData.y0 = sp.position.y; sp.renderOrder = 20; ctx.scene.add(sp); mk.push(sp) } }
+    if (!mk) { tex = tex || mkTex(); mk = []; const P = [...Object.values(D).map(d => [d.center.x, d.center.y || 0, d.center.z]), [0, 0, -107.8]]; for (const q of P) { const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false })); sp.scale.set(3.0, 4.5, 1); sp.position.set(q[0], (q[1] || 0) + 7.4, q[2]); sp.userData.y0 = sp.position.y; sp.renderOrder = 20; ctx.scene.add(sp); mk.push(sp) } }
     const a = ctx.actor(); const ap = a ? a.getWorldPosition(new T.Vector3()) : null; const t = performance.now() / 1000; mk.forEach((m, i) => { m.visible = !focusM && !!ap && Math.hypot(ap.x - m.position.x, ap.z - m.position.z) < 26; m.position.y = m.userData.y0 + Math.sin(t * 3 + i) * .18 }) } catch (e) { } }, 60) }
 let opening = false; window.__wyEggOpening = false;
 /* v553 陳老闆：開蛋對話進行中，整個畫面先凍結：只有對話框和開蛋文件的按鈕能按，家具、選單都不會被誤點；開完自動解除 */
@@ -346,7 +348,13 @@ function onEnter(island) { // island: 'castle'|'lit'|'med'|'fam'|'biz'|'know'
     if (quickNext) { go(); return }
     const n = S.eggs.length; const mt = METHOD[island] || METHOD.castle;
     const nb = n > 1 ? `你帶了 ${n} 顆蛋！我幫你一顆一顆開！` : '你手上那顆蛋，我幫你開！'; const first = !(MI.seen && MI.nm) ? nb : MI.long ? `${MI.nm}，好久不見！${nb}` : MI.item ? `${MI.nm}，又來啦！上次開到「${MI.item}」，${n > 1 ? `這次帶了 ${n} 顆蛋，一顆一顆來！` : '這顆我也幫你開！'}` : `${MI.nm}，又來啦！${nb}`; memGreeted.add(island);
-    import('./wy-talk.js?v=662').then(m => m.openTalk({ name: staff, lines: { zh: [first, mt[0], mt[1]] }, onEnd: go })).catch(go);
+    /* 14:2x 陳老闆：開蛋不要只有文字 → 前兩句台詞後演約 2 秒（蛋跳到店員面前、金色掃描線掃兩次各嗶一聲、抖三下），再說第三句，接開蛋文件；台詞不改 */
+    const scan = async () => { const G = window.__wyGame; const rv = G && G.roomView && G.roomView(); if (!rv) return false; const root = o => { let q = o; while (q && q.parent) q = q.parent; return q };
+      const SM = (window.__wyStaffModels || []).filter(m => root(m) === rv.scene); if (!SM.length) return false; const ref = folEgg && root(folEgg) === rv.scene ? folEgg.getWorldPosition(new T.Vector3()) : rv.camera.position.clone(); let sm = SM[0], bd = 1e9; for (const m of SM) { const d = m.getWorldPosition(new T.Vector3()).distanceTo(ref); if (d < bd) { bd = d; sm = m } }
+      const sp = sm.getWorldPosition(new T.Vector3()); const own = folEgg && root(folEgg) === rv.scene ? folEgg : null; const ap = own ? own.getWorldPosition(new T.Vector3()) : sp.clone().add(rv.camera.position.clone().sub(sp).setY(0).normalize().multiplyScalar(2));
+      const M = await import('./wy-eggscan.js?v=685'); const e2 = await M.eggScan(T, { scene: rv.scene, camera: rv.camera, egg: own, staffPos: sp, actorPos: ap, colors: egg.c, sfx: null, pan: null, method: ({ castle: 'tablet', lit: 'tablet', med: 'calc', fam: 'laptop', know: 'laptop', biz: 'pen' })[island] || 'tablet' });
+      return () => { try { if (!e2) return; if (e2.userData && e2.userData.scanOwn) { e2.parent && e2.parent.remove(e2); EF.disposeObj && EF.disposeObj(e2); return } const so = e2.userData && e2.userData.scanOrig; if (so && so.parent) { so.parent.attach(e2); if (so.scale) e2.scale.copy(so.scale); if (so.quaternion) e2.quaternion.copy(so.quaternion) } } catch (e) { } } };
+    import('./wy-talk.js?v=662').then(m => m.openTalk({ name: staff, lines: { zh: [first, mt[0]] }, onEnd: async () => { let back = null; try { back = await Promise.race([scan(), new Promise(r => setTimeout(() => r(false), 4000))]) } catch (e) { } m.openTalk({ name: staff, lines: { zh: [mt[1]] }, onEnd: () => { try { back && back() } catch (e) { } go() } }) } })).catch(go);
   };
   setTimeout(wait, quickNext ? 300 : 2600);
 }
@@ -381,7 +389,7 @@ function openEgg(egg, island) {
     S.eggs.splice(S.eggs.indexOf(egg), 1); const r = grant(it, col); memoRun.push({ it }); if (it.cat !== 'cookie' && it.cat !== 'goldcookie') S.mem = Object.assign(S.mem || {}, { item: it.name }); save(); refreshEgg(); applyEquip(); try { window.wyTrack && window.wyTrack('gacha_prize', { cat: it.cat, id: it.id }) } catch (e) { }
     c.querySelector('.egg').outerHTML = prizeHTML(it, r);
     { const ft = c.querySelector('.wyl-foot'); (ft ? h => ft.insertAdjacentHTML('beforebegin', h) : h => c.insertAdjacentHTML('beforeend', h))(`${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">${STAFF[island] || '夢奇奇飼養者'}：${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">放上我的角色</button>' : it.cat !== 'cookie' && it.cat !== 'goldcookie' ? '<button type="button" class="bt w">我的收藏</button>' : ''}<button type="button" class="bt k">好</button></div>`) }
-    const w = c.querySelector('.bt.w'); if (w) w.onclick = () => { (opening = false, window.__wyEggOpening = false); try { (window.wyOpenDome || openWardrobe)() } catch (e) { openWardrobe() } }; { const f = c.querySelector('.bt.f'); if (f) f.onclick = () => { import('./wy-frame-me.js?v=662').then(m => m.frameMe(it.id)) } }
+    const w = c.querySelector('.bt.w'); if (w) w.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-14 陳老闆：按「我的收藏」開蛋卡一起關掉，直接看到收藏小島 */ try { (window.wyOpenDome || openWardrobe)() } catch (e) { openWardrobe() } }; { const f = c.querySelector('.bt.f'); if (f) f.onclick = () => { import('./wy-frame-me.js?v=662').then(m => m.frameMe(it.id)) } }
     if (S.eggs.length) c.querySelector('.bt.k').textContent = `開下一顆（還有 ${S.eggs.length} 顆）`;
     if (!S.eggs.length) { memoMake(island, false); const kb = c.querySelector('.bt.k'); kb.insertAdjacentHTML('afterend', '<button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">分享這一刻</button>'); const sb = c.querySelector('.bt.sm'); if (sb) sb.onclick = () => memoShare(sb) }
     c.querySelector('.bt.k').onclick = () => { (opening = false, window.__wyEggOpening = false); closePanel(); if (S.eggs.length) { quickNext = true; window.__wyEggOpening = true /* 開下一顆之間不讓導覽卡、人物泡泡插進來 */ } setTimeout(() => onEnter(island), 400); setTimeout(() => { try { window.wyCloud && window.wyCloud.firstTip() } catch (e) { } }, 900) };  // v534 第一次扭到：提醒用 LINE 保存（只一次）
@@ -544,7 +552,7 @@ function eggTick(a, p, dt) {
   const tgt = indoor ? null : ctx.xy[ISLE_IX[nearIsle()]]; const look = tgt ? Math.atan2(tgt[0] - folEgg.position.x, tgt[1] - folEgg.position.z) : ry; folEgg.rotation.y += (((look - folEgg.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 4);
   folEgg.userData.eyes.scale.y = (now % 3.2) < .12 ? .12 : 1;
   stepT -= dt; if (stepT <= 0) { stepT = .5; eggHint(false);
-    if (!steps) { steps = EF.makeSteps(10); }
+    if (!steps) { steps = EF.makeSteps(40); }
     if (indoor || !tgt) steps.count = 0; else { if (steps.parent !== a.parent) a.parent.add(steps); EF.placeSteps(steps, p, new T.Vector3(tgt[0], 0, tgt[1]), (x, z) => { try { return ctx.surfaceY(x, z) } catch (e) { return p.y } }) }
     // 知識島：哈姆太郎在建築物外面開
     if (!indoor && !opening && nearIsle() === 'know' && k < 12 && performance.now() > knowCool) { knowCool = performance.now() + 60000; onEnter('know') }
@@ -664,7 +672,7 @@ function sgLayout(M, cam, hw0, prev) {
   /* 機台外形分三段量（底座、玻璃罩、頂上太陽 Logo），比整個外框貼身，旁邊的天空才找得到空位 */
   const MB = machBoxes(cam, g, lux), mrs = MB.mrs.map(b => [b[0] - SG_MPAD, b[1] - SG_MPAD, b[2] + SG_MPAD, b[3] + SG_MPAD]), mr = MB.mr;
   const ap = sgActorPos(); if (ap) { const cr = new T.Vector3().setFromMatrixColumn(cam.matrixWorld, 0).normalize(), cf = cam.getWorldDirection(new T.Vector3()); cf.y = 0; cf.normalize(); const pts = []; for (const sx of [-.8, .8]) for (const sz of [-.8, .8]) for (const sy of [0, 2.6]) pts.push(ap.clone().addScaledVector(cr, sx).addScaledVector(cf, sz).setY(ap.y + sy)); const ar = sgBox(cam, pts); if (ar) bad.push([ar[0] - 6, ar[1] - 6, ar[2] + 6, ar[3] + 6]) }
-  const mcx = mr ? (mr[0] + mr[2]) / 2 : W / 2; 
+  const mcx = mr ? (mr[0] + mr[2]) / 2 : W / 2; window.__wySgDbg = { bad: bad.concat(mrs).map(b => b.map(Math.round)) };
   const gap = r => { if (!mr) return 0; const dx = Math.max(mr[0] - r[2], r[0] - mr[2], 0), dy = Math.max(mr[1] - r[3], r[1] - mr[3], 0); return Math.hypot(dx, dy) };
   const ova = r => { let a = 0; for (const b of mrs) a += Math.max(0, Math.min(r[2], b[2]) - Math.max(r[0], b[0])) * Math.max(0, Math.min(r[3], b[3]) - Math.max(r[1], b[1])); return a };
   /* 第一輪：完全不碰機台；機台大到滿版（鏡頭近、畫面沒空位）→ 第二輪：只有牌子、允許疊在機台上（疊最少的地方，牌子畫在機台前面），按鈕欄、人物、旋鈕按我照樣絕不碰 */
@@ -886,6 +894,7 @@ function featSign(M) {
 const NEAR_OUT = 5.5, NEAR_IN = 3.0, NEAR_OFF = .7, GUARD_MS = 500;
 /* 12-12 08:50 陳老闆定案：按鈕＝扭蛋膠囊（第 6 款）；手指＝E（Q 版白手套＋點擊波紋＋粉紅「按我」小愛心）；位置＝甲（機台斜上方、朝畫面中間那一側） */
 const GLOVE = `<svg class="gl" viewBox="0 0 80 90" aria-hidden="true"><circle class="rp" cx="25.5" cy="6" r="9"/><circle class="rp r2" cx="25.5" cy="6" r="9"/><g stroke="#C99A45" stroke-width="3.2" stroke-linejoin="round" fill="#fff"><path d="M58 40c0-4 3-6.5 6.5-6.5S71 36 71 40v12"/><path d="M46 37c0-4 3-6.5 6.5-6.5S59 33 59 37v8"/><path d="M34 35c0-4 3-6.5 6.5-6.5S47 31 47 35v8"/><rect x="18" y="4" width="15" height="42" rx="7.5"/><path d="M14 46c0-5 3.5-8 8-8h42c5 0 8 4 8 9v8c0 12-8 20-20 20H32c-11 0-18-8-18-18z"/><path d="M14 52c-6-2-10 1-10 6 0 4 3 7 8 8l6 1"/></g><path d="M36 44v7M48 44v6M60 46v6" stroke="#E6C27A" stroke-width="2.2" stroke-linecap="round"/><circle cx="56" cy="60" r="4.2" fill="#FFB8C8"/><path d="M20 74h44l2 6c1 4-2 8-6 8H24c-4 0-7-4-6-8z" fill="#F7D27A" stroke="#C99A45" stroke-width="3"/><circle cx="30" cy="81" r="2" fill="#fff"/><circle cx="42" cy="81" r="2" fill="#fff"/><circle cx="54" cy="81" r="2" fill="#fff"/><path d="M68 4l2.4 5 5 2.4-5 2.4L68 19l-2.4-5.2-5-2.4 5-2.4z" fill="#FFD45A"/></svg>`;
+const FRSVG = `<svg class="fr" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="wyFrT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E2EEF0"/><stop offset=".55" stop-color="#F7F4EC"/><stop offset="1" stop-color="#FDEEDC"/></linearGradient><linearGradient id="wyFrB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C9DEDB"/><stop offset=".5" stop-color="#A7C6C2"/><stop offset="1" stop-color="#C3DAD6"/></linearGradient><linearGradient id="wyFrG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".45" stop-color="#EEC56A"/><stop offset="1" stop-color="#B8893C"/></linearGradient><linearGradient id="wyFrE" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EDE4D3"/></linearGradient></defs><g class="ob"><ellipse cx="100" cy="100" rx="99" ry="38" transform="rotate(-24 100 100)" fill="none" stroke="url(#wyFrG)" stroke-width="3.2"/></g><circle cx="100" cy="100" r="88" fill="url(#wyFrG)"/><circle cx="100" cy="100" r="86.5" fill="url(#wyFrB)"/><circle cx="100" cy="100" r="78.5" fill="url(#wyFrG)"/><circle cx="100" cy="100" r="77" fill="url(#wyFrT)"/><path d="M40 74a64 64 0 0 1 46-46" fill="none" stroke="#FFFFFF" stroke-opacity=".9" stroke-width="3" stroke-linecap="round"/><path d="M40 168l-14-4l6 9l-6 10l18-5zM160 168l14-4l-6 9l6 10l-18-5z" fill="url(#wyFrB)" stroke="url(#wyFrG)" stroke-width="1.4"/><path d="M42 166h116l-4 14h-108z" fill="url(#wyFrB)" stroke="url(#wyFrG)" stroke-width="1.4"/><g transform="translate(100 166)"><path d="M-8-27l3 5l5-7l5 7l3-5l-1 8h-14z" fill="url(#wyFrG)" stroke="#9A6E28" stroke-width=".8"/><circle cx="0" cy="-29" r="1.6" fill="#E0505E"/><path d="M-17 0a17 19 0 0 1 34 0z" fill="url(#wyFrG)" stroke="#9A6E28" stroke-width="1"/><path d="M-17 0a17 16 0 0 0 34 0z" fill="url(#wyFrE)" stroke="#C99A45" stroke-width="1"/><rect x="-18" y="-3" width="36" height="6" rx="3" fill="url(#wyFrG)" stroke="#9A6E28" stroke-width=".8"/><circle cx="-9" cy="0" r="2" fill="#5BB8E6"/><circle cx="0" cy="0" r="2.4" fill="#E0505E"/><circle cx="9" cy="0" r="2" fill="#5BB8E6"/><path d="M-10-12a10 9 0 0 1 8-5" fill="none" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="2" stroke-linecap="round"/></g><g fill="#FFF8DC" stroke="#E2B04E" stroke-width=".6" class="tw"><path d="M130 150l1.6 4l4 1.6l-4 1.6l-1.6 4l-1.6-4l-4-1.6l4-1.6z"/><path d="M68 146l1.4 3.4l3.4 1.4l-3.4 1.4l-1.4 3.4l-1.4-3.4l-3.4-1.4l3.4-1.4z"/><path d="M152 46l1.5 4l4 1.5l-4 1.5l-1.5 4l-1.5-4l-4-1.5l4-1.5z"/><path d="M30 118l1.2 3.2l3.2 1.2l-3.2 1.2l-1.2 3.2l-1.2-3.2l-3.2-1.2l3.2-1.2z"/></g></svg>`; /* 12-14 陳老闆給的框圖簡化版：純向量（約 2KB，不用圖片），不加光暈 */
 const TAPG = `<div class="hd only">${GLOVE}</div>`; /* 12-13 10:57 陳老闆：走近提示拿掉「按我」標籤，只留手套往上點「有法度」 */
 const TAPME = `<div class="hd">${GLOVE}<b>按我<img class="lg" src="office-logo-emb-64.png" alt=""></b></div>`; /* 12-12 09:50 陳老闆：小愛心改事務所 Logo 圖徽（不加圈、不加白底） */
 const PCSS = `#wyPrompt,#wyKnobTap{position:fixed;left:0;top:0;z-index:9150;pointer-events:none;font-family:WYRound,'Noto Sans TC',sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -942,6 +951,42 @@ body.wyGachaFocus .guBadge,body.wyGachaFocus #wyWxChip,body.wyGachaFocus #joy,bo
 #wyPrompt .hd.only b{display:none}
 #wyPrompt .pb{animation:wyPbPulse 1s ease-in-out infinite}
 @keyframes wyPbPulse{0%,100%{transform:scale(1)}45%{transform:scale(1.08)}62%{transform:scale(.96)}}
+/* 12-14 陳老闆定案（專案文件「扭蛋機圓圈徽章定案」）：今日主打、有法度、扭蛋機講話合成一個圓圈；框＝今日主打名牌同一套（米色、金邊、內圈綠線）；樣品一半疊在圓圈上緣；手套橫著指「有法度」 */
+#wyPrompt.cir .in{display:flex;flex-direction:column;align-items:center;gap:0;padding:0;transform-origin:50% 60%}
+#wyPrompt.cir .ss{width:var(--ssz,84px);height:var(--ssz,84px);flex:none;margin-bottom:calc(var(--ssz,84px) * -.42);position:relative;z-index:2}
+#wyPrompt.cir .cc{position:relative;width:150px;height:150px;border-radius:50%;box-sizing:border-box;background:#FFF9EC;border:2px solid #E6C27A;box-shadow:inset 0 0 0 3px #FFF9EC,inset 0 0 0 4.5px #3FB79A,0 3px 0 #C99A45,0 6px 12px rgba(10,20,50,.22);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:26px 6px 8px;text-align:center}
+#wyPrompt.cir .cc:before{content:"";position:absolute;left:-9px;top:-9px;right:-9px;bottom:-9px;border-radius:50%;border:2px dashed #E6C27A;animation:wyCcSpin 24s linear infinite;pointer-events:none}
+@keyframes wyCcSpin{to{transform:rotate(360deg)}}
+#wyPrompt.cir .cc.flip{animation:wyCcFlip .6s cubic-bezier(.3,1.3,.5,1)}
+@keyframes wyCcFlip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+#wyPrompt.cir .k{font:900 13px/1.2 WYRound,'Noto Sans TC',sans-serif;color:#C8312A;white-space:nowrap}
+#wyPrompt.cir .l1{font:900 15px/1.3 WYRound,'Noto Sans TC',sans-serif;color:#1A2B4C;white-space:nowrap}
+#wyPrompt.cir .l1.s{font-size:14px}
+#wyPrompt.cir .cc.big{width:172px;height:172px;padding-top:30px}
+#wyPrompt.cir .sep{width:64px;height:1px;background:#E6C27A;margin:3px 0}
+#wyPrompt.cir .l1 .k{font-size:14px}
+#wyPrompt.cir .rw{position:relative;margin-top:5px}
+#wyPrompt.cir .pb{min-width:0;height:30px;padding:0 14px;border-width:2px;font:900 15px/26px WYRound,'Noto Sans TC',sans-serif;box-shadow:0 3px 0 #A87C34,0 5px 10px rgba(10,20,50,.28)}
+#wyPrompt.cir .pb:before{left:10px;top:4px;width:12px;height:5px}
+#wyPrompt.cir .pb:after{left:6px;right:6px;height:2px;margin-top:-1px}
+#wyPrompt.cir .pb span{text-shadow:-1.5px 0 #fff,1.5px 0 #fff,0 -1.5px #fff,0 1.5px #fff}
+#wyPrompt.cir .rw .hd{position:absolute;left:100%;top:50%;right:auto;margin:-17px 0 0 2px;pointer-events:auto}
+#wyPrompt.cir .rw .gl{width:30px;height:34px;transform:rotate(-90deg);animation:wyTapH .9s ease-in-out infinite}
+@keyframes wyTapH{0%,100%{transform:rotate(-90deg) translateY(4px)}45%,60%{transform:rotate(-90deg) translateY(-3px) scale(.95)}}
+#wyPrompt.cir .cc{width:164px;height:164px;background:none;border:0;box-shadow:none;padding:26px 12px 40px}
+#wyPrompt.cir .cc.big{width:190px;height:190px;padding:28px 12px 56px}
+#wyPrompt.cir .cc:before{display:none}
+#wyPrompt.cir .cc .fr{position:absolute;left:-14%;top:-14%;width:128%;height:128%;z-index:0;pointer-events:none;overflow:visible}
+#wyPrompt.cir .cc>*:not(.fr){position:relative;z-index:1}
+#wyPrompt.cir .cc .ob{transform-origin:100px 100px;animation:wyCcSpin 30s linear infinite}
+#wyPrompt.cir .cc .tw path{animation:wyTw 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+#wyPrompt.cir .cc .tw path:nth-child(2){animation-delay:.45s}#wyPrompt.cir .cc .tw path:nth-child(3){animation-delay:.9s}#wyPrompt.cir .cc .tw path:nth-child(4){animation-delay:1.35s}
+@keyframes wyTw{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
+#wyPrompt.cir .l1{color:#123A5A}
+#wyPrompt.cir .k,#wyPrompt.cir .l1 .k{color:#C8312A}
+#wyPrompt.cir .sep{background:#D9A84E}
+#wyPrompt.cir .l1{color:#1A2B4C}
+#wyPrompt.cir .ss{z-index:3}
 body.wyGachaFocus .gu.guTR,body.wyGachaFocus #wyMenuBtn,body.wyGachaFocus #wyIslePano,body.wyGachaFocus #wyRoomPano,body.wyGachaFocus #wyCastlePano,body.wyGachaFocus .gu.guBack,body.wyGachaFocus #wyLiftFab,body.wyGachaFocus #interact{visibility:hidden!important;pointer-events:none!important}`;
 const lite = (h, k) => { const v = parseInt(h.slice(1), 16); const c = [v >> 16, v >> 8 & 255, v & 255].map(x => Math.round(x + (255 - x) * k)); return '#' + c.map(x => x.toString(16).padStart(2, '0')).join('') };
 let pr = null, stage = null, inActor = null, _pv = null;
@@ -1032,12 +1077,19 @@ function placePrompt() {
   pr.el.style.visibility = ''; x = Math.max(B.l, Math.min(B.r - w, x)); y = Math.max(B.top, Math.min(B.bot - h, y));
   pr.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
 }
-function showPrompt(M) {
+function showPrompt(M, force) {
   pcss(); hidePrompt(); const el = document.createElement('div'); el.id = 'wyPrompt'; const lbl = M.mi === 'store' ? '扭蛋本店' : '有法度'; /* 12-13 陳老闆 04:52 改名；10:46 陳老闆：太長，改「有法度」，下方手套＋按我指著它 */
   const [ca, cb] = M.mi === 'store' ? [ISL.castle[1], ISL.castle[1]] : MACH[M.mi].map(k => ISL[k][1]); el.style.setProperty('--ca', ca); el.style.setProperty('--cb', cb); /* 上半＝這座橋兩座島的代表色原色（左 A 島、右 B 島；本店城堡色），深藍字靠白描邊 */
   let fe = null; try { if (typeof M.mi === 'number' && M.sample) fe = featured(M.mi) } catch (e) { fe = null }
   /* 12-13 09:2x：有今日主打的機台＝整組（樣品位置留空給 3D 樣品、名牌、提示列）；本店照原本 */
-  if (fe) { el.classList.add('grp'); el.innerHTML = `<div class="in"><div class="ss"></div><div class="tg"><i>今日主打：</i>${String(fe.name).replace(/[<>&]/g, '')}</div><div class="rw"><button type="button" class="pb" aria-label="${lbl}"><span>${lbl}</span></button></div>${TAPG}</div>` } /* 10:37 陳老闆定案：整組直排同一中線——樣品→名牌→「來轉我」→最下列白手套往上指＋「按我」 */
+  /* 12-14 陳老闆定案：島外機台一律用圓圈；四種狀態＝平常／第一次（一輩子一次）／這台今天扭過／三台都扭完 */
+  let st = force || 'norm'; if (!force && typeof M.mi === 'number') { today(); if (!S.used.includes(M.mi) && S.used.length < 3) { let hi = false; try { hi = !!localStorage.getItem('wyGachaHi') } catch (e) { } if (!hi) st = 'hi' } }   /* 12-14 15:18 陳老闆：只留第一次那幾句；扭過的、三台扭完都照平常顯示 */
+  if (typeof M.mi === 'number' && (fe || st !== 'norm')) { const esc = t => String(t).replace(/[<>&]/g, ''), btn = `<div class="rw"><button type="button" class="pb" aria-label="${lbl}"><span>${lbl}</span></button>${TAPG}</div>`;
+    const body = st === 'hi' ? `<div class="l1">羨慕吧？</div><div class="l1">我們一天只上三班</div>${fe ? `<div class="sep"></div><div class="l1 s"><span class="k">今日主打：</span>${esc(fe.name)}</div>` : ''}${btn}` : st === 'off' ? `<div class="l1">下班了，</div><div class="l1">明天請早</div>` : `<div class="k">今日主打</div><div class="l1">${esc(fe.name)}</div>${btn}`;
+    el.classList.add('grp', 'cir'); el.innerHTML = `<div class="in">${fe ? '<div class="ss"></div>' : ''}<div class="cc${st === 'norm' ? '' : ' flip'}${st === 'hi' && fe ? ' big' : ''}">${FRSVG}${body}</div></div>`;
+    if (st === 'hi') { try { localStorage.setItem('wyGachaHi', '1') } catch (e) { } }
+    if (st !== 'norm') { M.__mA = { k: st === 'hi' ? 'hop' : 'shake', t0: performance.now() + 250 }; try { window.wySfx && window.wySfx('ding') } catch (e) { } } }
+  else if (fe) { el.classList.add('grp'); el.innerHTML = `<div class="in"><div class="ss"></div><div class="tg"><i>今日主打：</i>${String(fe.name).replace(/[<>&]/g, '')}</div><div class="rw"><button type="button" class="pb" aria-label="${lbl}"><span>${lbl}</span></button></div>${TAPG}</div>` } /* 10:37 陳老闆定案：整組直排同一中線——樣品→名牌→「來轉我」→最下列白手套往上指＋「按我」 */
   else el.innerHTML = `<div class="in"><button type="button" class="pb" aria-label="${lbl}"><span>${lbl}</span></button>${TAPG}</div>`;
   document.body.appendChild(el);
   pr = { M, el, t0: performance.now(), cat: fe ? fe.cat : null }; placePrompt();
@@ -1051,8 +1103,7 @@ window.__wyGachaOccZ = () => { if (!pr || !pr.M || pr.M.cam !== 'world' || !T) r
 function promptGo(M) {
   if (M.mi === 'store') { M.__said = true; const go = () => openStore(); /* 手機觸控按下後瀏覽器會補一個相容 click，面板若同一瞬間打開會被它點到外面而關掉；等 0.3 秒再開 */ setTimeout(() => { if (window.wyOneBusy && window.wyOneBusy('扭蛋', go)) return; go() }, 300); return }
   today(); M.__said = true;
-  if (S.used.includes(M.mi)) { toast('這台今天扭過了，明天再來，或到別座橋看看。'); return }
-  if (S.used.length >= 3) { toast('今天的三台都扭過了，明天見！'); return }
+  if (S.used.includes(M.mi) || S.used.length >= 3) { showPrompt(M, 'off'); if (pr) pr.hold = performance.now() + 3000; return }   /* 12-14 15:26 陳老闆：扭過的那台、三台扭完再轉＝扭蛋機自己說「下班了，明天請早」（取代上方提示條） */
   const go = () => knobStage(M); if (window.wyOneBusy && window.wyOneBusy('扭蛋', go)) return; go();
 }
 /* 鏡頭轉正面 → 旋鈕發光圈＋手套「按我」 */
@@ -1072,8 +1123,13 @@ function endStage(back) { if (!stage) return; const st = stage; stage = null; cl
 function promptTick() {
   if (!ctx || !T || !machines.length) return;
   if (stage) { if (!stage.spin && stage.el) { /* 讓一步的 0.45 秒動畫走完、旋鈕出現後才看有沒有推搖桿走開 */ const a = ctx.actor && ctx.actor(); const G = window.__wyGame; const mv = a && stage.a0 ? Math.hypot(a.position.x - stage.a0.x, a.position.z - stage.a0.z) : 0; const why = mv > .6 ? 'move' : (G && G.inside && G.inside()) ? 'inside' : document.body.classList.contains('wyModal') ? 'modal:' + (window.__wyModalBy || '') : ''; if (why) { window.__wyKnobEnd = why; endStage(true) } else placeKnob() } }
+  /* 12-14：扭蛋機講話時整台動一下（輕跳／左右搖／伸懶腰），不變色 */
+  for (const m of machines) { const A = m.__mA; if (!A) continue; const g = m.g; if (!A.b) A.b = [g.position.y, g.rotation.y, g.rotation.z]; const t = (performance.now() - A.t0) / 1000, D = A.k === 'hop' ? .6 : A.k === 'shake' ? .7 : 1.6; if (t < 0) continue;
+    if (t >= D) { g.position.y = A.b[0]; g.rotation.y = A.b[1]; g.rotation.z = A.b[2]; m.__mA = null; continue }
+    const f = 1 - t / D; if (A.k === 'hop') g.position.y = A.b[0] + Math.sin(Math.PI * t / D) * .35; else if (A.k === 'shake') g.rotation.y = A.b[1] + Math.sin(t * 38) * .12 * f; else g.rotation.z = A.b[2] + Math.sin(t / D * Math.PI * 2) * .06 * f }
   const M = nearMachine();
   for (const m of machines) if (m !== M && m.__said) m.__said = false; /* 走開再走近才再出現 */
+  if (pr && pr.hold && performance.now() < pr.hold && pr.M === M) { placePrompt(); return }
   if (!M || promptBlocked() || M.__said) { hidePrompt(); return }
   if (!pr || pr.M !== M) showPrompt(M); else placePrompt();
 }
@@ -1177,6 +1233,22 @@ export async function setupGacha(o) {
     emote(mine[Math.floor(Math.random() * mine.length)].id, { say: true, reply: false });
   });
   /* 12-12 陳老闆：點扭蛋機台本身完全沒反應（原本射線點機台開面板拿掉）；改成走近出現「☀ 轉扭蛋」按鈕（promptTick） */
+  /* 14:1x 陳老闆：點到機台本身 → 人物走到機台正前方停住（原本走到手指點到的那一點，常在機台側面／後面，走過頭）；點機台旁邊的地面照常走過去 */
+  o.canvas.addEventListener('pointerup', e => {
+    try {
+      if (!d0 || Math.hypot(e.clientX - d0[0], e.clientY - d0[1]) > 10 || performance.now() - d0[2] > 600 || ov || showing) return;
+      const G = window.__wyGame; if (!G || (G.inside && G.inside()) || !window.wyWalkTo) return;
+      const a = o.actor && o.actor(); const cam = o.camNow(); if (!a || !cam) return;
+      const r = o.canvas.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(v, cam);
+      let hitM = null, hd = 1e9; for (const M of machines) { if (M.cam !== 'world' || !M.g.visible) continue; const h = ray.intersectObject(M.hit || M.g, true)[0]; if (h && h.distance < hd) { hd = h.distance; hitM = M } }
+      if (!hitM) return;
+      const c = hitM.g.getWorldPosition(new T.Vector3()); const ap = a.getWorldPosition(new T.Vector3());
+      /* 14:5x 五線實測停在側邊 → 正面方向改用機台自己的正面（machFrame，跟扭蛋鏡頭對準用的同一個方向） */ let dx = ap.x - c.x, dz = ap.z - c.z; try { const { fr } = machFrame(hitM); if (fr && fr.lengthSq() > .5) { dx = fr.x; dz = fr.z } } catch (er2) { }
+      const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; const wa = window.wyWalkAllowed;
+      let best = null; for (const rr of [2.0, 2.4, 2.8, 3.2]) { for (let k = 0; k <= 12 && !best; k++) for (const s of k ? [1, -1] : [1]) { const ang = s * k * Math.PI / 24, cs = Math.cos(ang), sn = Math.sin(ang); const x = c.x + (dx * cs - dz * sn) * rr, z = c.z + (dx * sn + dz * cs) * rr; if (!wa || wa(x, z)) { best = [x, z]; break } } if (best) break }
+      if (best) window.wyWalkTo(best[0], best[1]);
+    } catch (er) { }
+  });
   setTimeout(attach, 400);
   setInterval(() => { try { if (INST && INST.fk !== festKey() && !showing) instBuild(); for (const M of machines) if (typeof M.mi === 'number') featSign(M) } catch (e) { } }, 10 * 60 * 1000);
   return { openMachine, openStore, openWardrobe, openCollection, machines };

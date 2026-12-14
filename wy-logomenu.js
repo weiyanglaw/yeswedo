@@ -19,9 +19,10 @@
  const em=()=>document.querySelector('.guBadge .guEm');
  try{if(localStorage.getItem('wyLmDot'))document.body.classList.add('wyLmDot')}catch(e){}
  const close=()=>{const m=document.getElementById('wyLmMenu');if(m)m.remove()};
- function items(){const L=[['idcard','島民證']];if(J('wyMgResult','null'))L.push(['magic','成果卡']);if(J('wyNewsDone','[]').length)L.push(['news','德威陽日報']);if(String(window.wyFest||'').split(',').includes('cny'))L.push(['cny','新春賀卡']);return L}
+ function items(){const L=[['idcard','島民證'],['collection','我的收藏']];/* 12:3x 陳老闆核准：2F 玻璃罩擺飾拿掉，我的收藏入口放在左上 Logo 選單島民證下面（同一種按鈕） */if(J('wyMgResult','null'))L.push(['magic','成果卡']);if(J('wyNewsDone','[]').length)L.push(['news','德威陽日報']);if(String(window.wyFest||'').split(',').includes('cny'))L.push(['cny','新春賀卡']);return L}
  function go(k){close();try{window.wySfx&&window.wySfx('tap')}catch(e){}
   if(k==='idcard')window.wyIdCard&&window.wyIdCard.open();
+  else if(k==='collection'){try{window.wyOpenDome?window.wyOpenDome():window.wyGachaOpen&&window.wyGachaOpen('collection')}catch(e){}}/* 同主選單「我的收藏」 */
   else if(k==='magic')import('./wy-mg-card.js?v=662').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
   else if(k==='news'&&window.wyNews){const nd=J('wyNewsDone','[]');window.wyNews.openNews(nd[nd.length-1],nd.length)}
   else if(k==='cny'&&window.wyNews)window.wyNews.openCny()}

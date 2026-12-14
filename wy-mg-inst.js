@@ -159,7 +159,7 @@ export function build(sc) {
     }
   }
   // 第五招：會動、形狀各不相同、但材質一樣的東西（例如每根粗細不同、各自搖晃的竹子）：黏成一塊，每個的位置每張畫面照原本更新
-  
+  window.__wyMovDbg = { shadow: !!(window.__wyR && window.__wyR.shadowMap.enabled) };
   if (!window.__wyNoMov) {
     const MV = new Map();
     const addPiece = (o, m, g, part) => {
@@ -180,8 +180,8 @@ export function build(sc) {
     }
     /* 多材質的東西：每一面都要能合，才把整個東西交出去 */
     { const ok = new Map(); for (const c of MV.values()) for (const pc of c.o) { if (!pc.part) continue; const v = ok.get(pc.o) || { n: 0, good: 0 }; v.n++; if (c.o.length <= 1000) v.good++; ok.set(pc.o, v) } for (const c of MV.values()) c.o = c.o.filter(pc => { if (!pc.part) return true; const v = ok.get(pc.o); return v.good === v.n && v.n === (Array.isArray(pc.o.__m) ? pc.o.__g.groups.length : 0) }) }
-    
-    for (const c of MV.values()) { if ((c.o.length < 2 && !(c.o.length === 1 && c.o[0].part)) || c.o.length > 1000) continue; try { movBatch(c, sc); n += c.o.length; gs++ } catch (e) { console.warn('mov', e) } }
+    window.__wyMovDbg = { groups: MV.size, sizes: [...MV.values()].map(c => c.o.length).filter(v => v > 1).slice(0, 20), err: null };
+    for (const c of MV.values()) { if ((c.o.length < 2 && !(c.o.length === 1 && c.o[0].part)) || c.o.length > 1000) continue; try { movBatch(c, sc); n += c.o.length; gs++ } catch (e) { window.__wyMovDbg.err = String(e.stack || e).slice(0, 300); console.warn('mov', e) } }
   }
   // 第三招：剩下同形狀的（兩個以上），也一次畫一批
   dynPass(cands(sc, true, true), 2);

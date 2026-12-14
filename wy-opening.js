@@ -88,7 +88,7 @@ export function setupOpening(T, c){
   const cp=new T.CatmullRomCurve3([V(0,165,140),V(0,120,95),V(-6,48,62),V(a.x+14,20,a.z+30),V(a.x+6,11,a.z+19)],false,'centripetal');
   const ct=new T.CatmullRomCurve3([V(0,0,-56),V(0,0,-56),V(0,2,-30),V(a.x,2,a.z),V(a.x,a.y+1.3,a.z)],false,'centripetal');
   const cam=c.camera.clone();const ts=[0,.35,.6,.8,.92,1];let i=0;
-  const one=()=>{if(!window.__wyLetterCover||i>=ts.length)return;const t=ts[i++];cam.position.copy(cp.getPoint(t));cam.lookAt(ct.getPoint(t));cam.updateMatrixWorld(true);try{R.render(S,cam)}catch(e){}setTimeout(one,350)};one()}catch(e){}}
+  /* 12:0x 主線（陳老闆 11:44：第一次進站蓋章按很久蓋不下去）：原本看信時每 0.35 秒同步畫整個場景一次（共 6 次），第一次進站沒有著色器快取，每次卡住主執行緒約 0.8～1 秒，按「蓋章」要等卡完才有反應（實測長任務 820、1035 毫秒，第二次進站有快取才正常）。改成：還沒蓋章前只用不卡畫面的 compileAsync 先準備畫法（不畫），蓋章後只在影片不能播（要走 3D 起飛）時才照原本在背後畫那幾張；沒有 compileAsync 的瀏覽器蓋章前不做 */const one=()=>{if(!window.__wyLetterCover||i>=ts.length)return;if(!stamped){if(R.compileAsync&&!one.ca){one.ca=1;try{R.compileAsync(S,cam).catch(()=>{})}catch(e){}}setTimeout(one,350);return}{const vv=ov&&ov.querySelector('.vid');if(vv&&!vv.error&&vv.readyState>=2)return}/* 蓋章後正常會接開場影片（3D 暫停、影片結束時白雲蓋著再準備），不必再在慶祝動畫時偷畫；影片壞掉要走 3D 起飛才畫 */const t=ts[i++];cam.position.copy(cp.getPoint(t));cam.lookAt(ct.getPoint(t));cam.updateMatrixWorld(true);try{R.render(S,cam)}catch(e){}setTimeout(one,350)};one()}catch(e){}}
  function flyDown(){const a=c.actor().position,V=(x,y,z)=>new T.Vector3(x,y,z);
   const cp=new T.CatmullRomCurve3([V(0,165,140),V(0,120,95),V(-6,48,62),V(a.x+14,20,a.z+30),V(a.x+6,11,a.z+19)],false,'centripetal');
   const ct=new T.CatmullRomCurve3([V(0,0,-56),V(0,0,-56),V(0,2,-30),V(a.x,2,a.z),V(a.x,a.y+1.3,a.z)],false,'centripetal');
@@ -121,7 +121,7 @@ export function setupOpening(T, c){
   let cl='';const B=[[-8,8,120,-60,-30],[46,4,130,40,-40],[100,14,120,70,-30],[-4,44,140,-70,0],[56,40,150,0,-70],[104,52,130,70,10],[6,84,140,-60,40],[60,92,150,10,70],[100,88,120,70,40],[30,24,110,-20,-60],[76,70,120,50,50],[20,64,120,-50,30]];
   B.forEach(([x,y,sz,dx,dy])=>{cl+=`<div class="cl" data-dx="${dx}" data-dy="${dy}" style="left:${x}%;top:${y}%;width:${sz*2.6}px;height:${sz*1.9}px;margin:-${sz*.95}px 0 0 -${sz*1.3}px"></div>`});
   const H=heads();
-  ov.innerHTML=`<video class="vid" playsinline webkit-playsinline preload="auto" src="wy-opening.mp4?v=556"></video><div class="sky"></div>${cl}<button class="vskip" type="button">跳過</button><div class="letter">${letterHTML(H)}</div><div class="yes"><b>YES, WE DO!</b></div><div class="heads"></div>
+  ov.innerHTML=`<video class="vid" playsinline webkit-playsinline preload="auto" src="wy-opening.mp4?v=557"></video><div class="sky"></div>${cl}<button class="vskip" type="button">跳過</button><div class="letter">${letterHTML(H)}</div><div class="yes"><b>YES, WE DO!</b></div><div class="heads"></div>
    <div class="point">${H[0]?`<img src="${H[0]}" alt="">`:''}<i></i></div><button class="go" type="button">${kind==='letter'?'點一下　蓋上有法度印章':'點一下　簽上您的名字'}</button>`;
   document.body.appendChild(ov);paintRing();
   const a=c.actor().position;c.camera.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}
@@ -157,7 +157,7 @@ export function setupOpening(T, c){
  window.wyOpening={play,skip,openLetter};
  const btn=document.getElementById('startExplore');
  if(btn)btn.addEventListener('click',()=>{if(btn.disabled)return;window.__wyStartT=performance.now();
-  let seen=false;try{/* v510 陳老闆：律師函開場每次進站都播（可按「跳過」）；只有測試程式會略過 */seen=localStorage.getItem('wy-test-skip')==='1'}catch(e){}
+  let seen=false;try{/* v510 陳老闆：律師函開場每次進站都播（可按「跳過」）；只有測試程式會略過 */seen=localStorage.getItem('wy-test-skip')==='1'}catch(e){}/* 13:4x 主線（記住進度／重新選角色）：同分頁重新載入回原位、或選單「重新選角色」回來，不重播律師函與開場（旗標只在這個分頁） */try{if(sessionStorage.getItem('wyNoOp')==='1'){sessionStorage.removeItem('wyNoOp');seen=true}}catch(e){}
   if(seen){setTimeout(addMenu,30);return}
   play();setTimeout(()=>{if(!document.getElementById('creator')?.classList.contains('finished')){if(ov){ov.remove();ov=null}window.__wyLetterCover=false;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');return}const cam=c.camera;cam.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}},30)},true);
 }

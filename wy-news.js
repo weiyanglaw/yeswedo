@@ -19,7 +19,7 @@ async function photo(){try{const li=u=>new Promise(r=>{const i=new Image();i.onl
  if(bg)x.drawImage(bg,40,0,720,560,0,0,1000,778);
  if(im){const h=700,w=im.width*h/im.height;x.drawImage(im,(1000-w)/2,780-h+30,w,h)}
  return c.toDataURL('image/jpeg',.9)}catch(e){return ''}}
-let busy=false;const hasUI=()=>document.querySelector('.guBack.on')||window.__wyMagicOn||document.querySelector('.guMenu.on,#wcSheet.show,#wyOp,#wyIssue,#wyNews');
+let busy=false;const hasUI=()=>document.querySelector('.guBack.on')||window.__wyMagicOn||document.querySelector('.guMenu.on,#wcSheet.show,#wyOp,#wyIssue,#wyNews,#wyTut');/* 01:5x 一次一件事：新手引導還在就先不跳日報／賀卡 */
 /* 12-12 陳老闆：日報／賀卡跳出前再檢查一次——人在館內、正在走大門／傳送門、知識島、全景、其他視窗開著時先不跳，等回到島上空下來再跳（不會不見） */
 function isleFree(){try{const G=window.__wyGame;if(G&&G.inside&&G.inside())return false;if(window.__wyInDoor||window.__wyInDoorLock||window.__wyZeroLock||window.__wyMagicOn||window.__wyMagicBusy||window.__wyDomeOn||window.__wyIsleOff)return false;if(document.body.classList.contains('wyModal')||document.body.classList.contains('gu-guide')||document.body.classList.contains('wy-ipano'))return false;if(window.wyIsPlaying&&window.wyIsPlaying())return false;return !document.getElementById('wyNews')}catch(e){return true}}
 function sheet(title,cv,fname,onShare){if(!isleFree()){setTimeout(()=>sheet(title,cv,fname,onShare),1000);return}const ov=document.createElement('div');ov.id='wyNews';ov.style.cssText='position:fixed;inset:0;z-index:99970;background:rgba(10,16,36,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;opacity:0;transition:opacity .3s';

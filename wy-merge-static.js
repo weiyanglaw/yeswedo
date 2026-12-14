@@ -146,6 +146,7 @@ export function mergeStatic(T, root, opt = {}) {
     const watch = new Set();
     for (const o of G.list) for (let q = o.parent; q && q !== G.parent; q = q.parent) watch.add(q);
     WATCH.push({ me, back, w: [...watch].map(q => [q, q.visible, q.position.x, q.position.y, q.position.z, q.rotation.x, q.rotation.y, q.rotation.z, q.scale.x]) });
+    try { const pb = new T.Box3(); me.userData.wyParts = G.list.map(o => { pb.setFromObject(o); return [pb.min.x, pb.max.x, pb.min.y, pb.max.y, pb.min.z, pb.max.z] }) } catch (e) { }   // 00:3x：合併後的大外框會把家具之間的走道也算成障礙（或太大被略過、人物穿進家具）→ 記下每個原零件的外框，碰撞照原零件算
     for (const o of G.list) o.parent.remove(o);   // 原零件還沒交給顯示晶片，不用另外釋放；形狀可能跟別的物件共用，不 dispose
     after++; merged += G.list.length;
   }

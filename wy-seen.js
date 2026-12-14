@@ -18,9 +18,9 @@ export function setupSeen() {
   const KEYS = ['wyLitAct', 'litigationZone', 'medicalAction', 'familyAction', 'businessZone', 'businessAbout', 'businessReception', 'businessLounge', 'businessTopics', 'businessAction', 'wyKind', 'action',
     'lobbyAction', 'officeZone', 'wy3Action', 'wy337',
     'wyVideoRoom'];   /* 12-11 三線：2F 兩間會議室影片螢幕（wy-hint XKEYS，同一層排在 KEYS 之後＝放最後）；影片照「滿 3 秒」規則 */
-  const keyOf = o => { for (let q = o, d = 0; q && d < 4; q = q.parent, d++) { const u = q.userData; if (!u) continue; for (const k of KEYS) { const v = u[k]; if (v != null && v !== '' && typeof v !== 'object' && typeof v !== 'function' && !(k === 'litigationZone' && v === 'label')) return [k === 'wyLitAct' ? 'litigationZone' : k, String(v)] } } return null };
+  const keyOf = o => { for (let q = o, d = 0; q && d < 4; q = q.parent, d++) { const u = q.userData; if (!u) continue; for (const k of KEYS) { const v = u[k]; if (v != null && v !== '' && typeof v !== 'object' && typeof v !== 'function' && !(k === 'litigationZone' && v === 'label')) { const kk = k === 'wyLitAct' ? 'litigationZone' : k; /* 17:2x 主線：訴訟館兩座拱門拆成 serviceF／serviceB（同 wy-hint） */ if (kk === 'litigationZone' && String(v) === 'service') { let z = 0; try { z = (q.parent || q).position.z } catch (e) { } return [kk, z > 1 ? 'serviceF' : 'serviceB'] } return [kk, String(v)] } } } return null };
   /* 名牌與傢俱是兩個鍵的：一併送（太陽是掛在傢俱那一組的鍵上） */
-  const LIT = { reception: 'reception', filing: 'service', fee: 'service', bench: 'civil', hierarchy: 'hierarchy', mediation: 'mediation', usa: 'usa' };
+  const LIT = { reception: 'reception', filing: 'serviceF', fee: 'serviceB', bench: 'civil', hierarchy: 'hierarchy', mediation: 'mediation', usa: 'usa' };
   const alias = (k, o) => { const L = [k];
     if (k === 'businessZone=8') L.push('businessLounge=true'); else if (k === 'businessLounge=true') L.push('businessZone=8');
     if (o && o.userData && o.userData.wyLitAct && LIT[o.userData.wyLitAct]) { const z = 'litigationZone=' + LIT[o.userData.wyLitAct]; if (z !== k) L.push(z) }

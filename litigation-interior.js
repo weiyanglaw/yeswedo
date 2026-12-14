@@ -382,7 +382,7 @@ export function createLitigationInterior(root,T){
  for(const obj of root.children.slice(judgeReliefStart))if(obj.isMesh){obj.position.y*=1.68;obj.scale.y*=1.68};
  // Genuine unchanged official image on a locally contrasting terracotta backing.
  // Plane faces the entrance (+Z); preserve the official white-backed artwork without recoloring.
- const logoGroup=new T.Group();logoGroup.position.set(0,14.0,-12.85);root.add(logoGroup);
+ const logoGroup=new T.Group();logoGroup.position.set(0,11.5,-12.85);/* 12-13 18:3x 陳老闆：Logo 由 14 米降到 11.5 米（實測臨界點：12 米會被館名牌蓋到、11 米下緣壓到中間法官椅椅背），轉頭鏡頭下全程完整露在館名牌下方 */root.add(logoGroup);
  const backing=material('#995B57',.05,.87);
  mesh(new T.BoxGeometry(7.8,5.4,.28),gold,0,0,0,'civil',logoGroup);
  mesh(new T.BoxGeometry(7.48,5.06,.10),backing,0,0,.22,'civil',logoGroup);
