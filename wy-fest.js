@@ -217,7 +217,7 @@ export function setupFest(T, c, api){
       if(Math.abs(Math.abs(p.x)-3.3)<.05&&p.z>3.9&&p.z<4.7){if((ty==='SphereGeometry'&&Math.abs(pr.radius-.68)<.01)||(ty==='BoxGeometry'&&(Math.abs(pr.width-.9)<.01||Math.abs(pr.width-.95)<.01))){o.visible=false;n++;if(ty==='SphereGeometry'){o.getWorldPosition(v);potW.push([v.x,v.z])}}}
       else if(ty==='BoxGeometry'&&Math.abs(Math.abs(p.x)-2.15)<.05&&Math.abs(pr.width-1.15)<.01&&Math.abs(pr.height-.08)<.01){o.visible=false;b++}});
      const OB=window.__wyWalkObstacles;let cut=0;if(OB&&potW.length)for(let i=OB.length-1;i>=0;i--){const e=OB[i];if(e.kind==='castle'&&e.shape==='circle'&&potW.some(q=>Math.hypot(e.x-q[0],e.z-q[1])<.6)){OB.splice(i,1);cut++}}
-     if(performance.now()-t1<300000)setTimeout(hidePots,n>=6&&b>=2?5000:1000)/* 城堡碰撞表若被重設，5 秒內再停用一次 */};hidePots()}
+     window.__wyFestPotDbg={pots:n,bars:b,solidsOff:cut};if(performance.now()-t1<300000)setTimeout(hidePots,n>=6&&b>=2?5000:1000)/* 城堡碰撞表若被重設，5 秒內再停用一次 */};hidePots()}
    /* Logo 貼圖：直接用廣場地面 Logo（wyPlazaSeal，dome-logo.png）已載入的同一張，不另外載入 */
    {let tries=0;const grab=()=>{const sg=scene.getObjectByName('wyPlazaSeal');let mp=null;if(sg)sg.traverse(o=>{if(!mp&&o.material&&o.material.map&&/dome-logo/.test((o.material.map.image&&(o.material.map.image.src||''))||o.material.map.name||''))mp=o.material.map});
      if(mp){logoM.map=mp;logoM.visible=true;logoM.needsUpdate=true;return}if(++tries<60)setTimeout(grab,1000)};grab()}}

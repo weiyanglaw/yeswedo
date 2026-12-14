@@ -46,15 +46,15 @@ export function setCount(egg, n) {
 }
 // 金色小腳印：一次畫完（InstancedMesh）
 export function makeSteps(n = 8) {
-  const sh = new T.Shape(); sh.absellipse(0, 0, .09, .14, 0, Math.PI * 2); const g = new T.ShapeGeometry(sh, 8); g.rotateX(-Math.PI / 2);
-  const toe = new T.CircleGeometry(.04, 8); toe.rotateX(-Math.PI / 2); toe.translate(0, 0, -.2); const gg = mergeGeometries([NI(g), NI(toe)]);
-  const m = new T.InstancedMesh(gg, new T.MeshBasicMaterial({ color: '#F2C24E', transparent: true, opacity: .85, depthWrite: false }), n); m.count = 0; m.frustumCulled = false; m.renderOrder = 2; return m;
+  const sh = new T.Shape(); sh.absellipse(0, 0, .18, .28, 0, Math.PI * 2); const g = new T.ShapeGeometry(sh, 8); g.rotateX(-Math.PI / 2);
+  const toe = new T.CircleGeometry(.08, 10); toe.rotateX(-Math.PI / 2); toe.translate(0, 0, -.4); /* 14:1x 陳老闆：腳印太小太淡看不懂 → 放大一倍、顏色加深、一路排到館門口 */ const gg = mergeGeometries([NI(g), NI(toe)]);
+  const m = new T.InstancedMesh(gg, new T.MeshBasicMaterial({ color: '#D99A1A', transparent: true, opacity: 1, depthWrite: false }), n); m.count = 0; m.frustumCulled = false; m.renderOrder = 2; return m;
 }
 const _o = new (class { constructor() { this.m = null } })();
 export function placeSteps(mesh, from, to, y) {
   if (!_o.m) _o.m = new T.Object3D(); const d = new T.Vector3(to.x - from.x, 0, to.z - from.z); const L = d.length(); if (L < 3) { mesh.count = 0; return } d.normalize();
-  const side = new T.Vector3(-d.z, 0, d.x); const n = Math.min(mesh.instanceMatrix.count, Math.floor(Math.min(L - 1.5, 7) / .55)); const ang = Math.atan2(d.x, d.z) + Math.PI;
-  for (let i = 0; i < n; i++) { const k = .9 + i * .55; const s = i % 2 ? .13 : -.13; _o.m.position.set(from.x + d.x * k + side.x * s, y(from.x + d.x * k, from.z + d.z * k) + .04, from.z + d.z * k + side.z * s); _o.m.rotation.set(0, ang, 0); _o.m.updateMatrix(); mesh.setMatrixAt(i, _o.m.matrix) }
+  const side = new T.Vector3(-d.z, 0, d.x); const n = Math.min(mesh.instanceMatrix.count, Math.floor(Math.min(L - 1.5, 44) / 1.1)); const ang = Math.atan2(d.x, d.z) + Math.PI;
+  for (let i = 0; i < n; i++) { const k = 1.2 + i * 1.1; const s = i % 2 ? .24 : -.24; _o.m.position.set(from.x + d.x * k + side.x * s, y(from.x + d.x * k, from.z + d.z * k) + .04, from.z + d.z * k + side.z * s); _o.m.rotation.set(0, ang, 0); _o.m.updateMatrix(); mesh.setMatrixAt(i, _o.m.matrix) }
   mesh.count = n; mesh.instanceMatrix.needsUpdate = true;
 }
 // ---------- 開蛋文件（律師函外框；知識島用書院框）----------
