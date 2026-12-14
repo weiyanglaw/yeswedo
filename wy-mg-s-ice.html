@@ -25,7 +25,7 @@ window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=ne
   const hh=mxY-mnY;const eye=new V0(hm.position.x,mnY+hh*.62,hm.position.z);const d=new V0(cam.position.x-eye.x,0,cam.position.z-eye.z).normalize();const D=hh/(.52*Math.tan(cam.fov*Math.PI/360));cam.position.copy(eye).addScaledVector(d,D);cam.position.y=eye.y+hh*.06;const tg=eye.clone().addScaledVector(d,-2);tg.y=cam.position.y;cam.userData.look=tg.toArray();cam.lookAt(tg);cam.setViewOffset(W,H,0,Math.round(H*.2),W,H);cam.updateProjectionMatrix()}
  const PT=window.__mgPath;let CP=null,CL=null,PD=0;
  if(PT){const V=cam.position.constructor;const C3=window.__C3;const fl=cam.userData.look||[0,0,-10];const ks=PT.keys.concat([[cam.position.toArray(),fl]]);CP=new C3(ks.map(k=>new V(...k[0])));CL=new C3(ks.map(k=>new V(...k[1])));PD=PT.dur;window.__mgIntro=PD}
- const ease=u=>.5-.5*Math.cos(Math.PI*u);let skip=false;addEventListener('pointerdown',()=>{skip=true});window.__mgSkipIntro=()=>{skip=true};
+ const ease=u=>.5-.5*Math.cos(Math.PI*u);let skip=false;addEventListener('pointerdown',()=>{if(!window.__wyHold)skip=true})/* 13:4x：還在載入畫面底下準備時的點擊不算跳過運鏡 */;window.__mgSkipIntro=()=>{skip=true};
  if(hm&&!hm.userData.big){hm.scale.multiplyScalar(1.5);hm.userData.big=1}const hb=hm?hm.scale.y:1;
  /* 11-27 哈姆太郎：身體站直面向最後鏡頭；鏡頭到定位後約半秒轉頭抬頭看鏡頭 */
  let hmHead=null,hmYaw=0,hmPitch=0,hmEnd=null;

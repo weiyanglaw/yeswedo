@@ -368,9 +368,9 @@ export function setupZero(T, { scene, game }) {
        道具落下與招牌動作照原速（企業島鋼筆寫完簽名才開始拉長）；光圈出現那一刻播 YES, WE DO!，之後到畫面收起切到目的地這段拉長到錄音播完（留 0.08 秒）才切；
        多出來的時間按比例分給「光圈→收起」與「目的地張開＋開門」兩段 */
     const TR = { stampLogo: .56, keyhole: .52, sign: .68 }[MODE] ?? .35, TB = MODE === 'sign' ? .76 : TR, VO = 1.22, TOT = 2.3; /* 12-10 19:16 陳老闆：進館固定 3.5 秒＝傳送門 2.3 秒＋走進門 1.2 秒；道具動作原速，光圈→收起、張開＋開門兩段等比例壓縮，YES, WE DO! 錄音一定在切畫面前播完（各館錄音都在切畫面前播完：城堡 1.70／1.85、家庭 1.66／1.84、企業 1.82／1.90、訴訟與醫療 1.49／1.79 秒） */
-    const need = Math.max(0, TR + VO - 1.2), rest = Math.max(0, TOT - 1.6 - need), R2 = (1.2 - TB) + need + rest * (1.2 - TB) / (1.6 - TB), R3 = .4 + rest * .4 / (1.6 - TB);
-    const HT = .3 * (1.2 - TB) / R2; /* 10:1x：圓收到最小、Logo 在正中停 0.3 秒（換算成這段的時間單位；收起提早結束，總長 3.5 秒不變） */
-    const tmap = r => r <= TB ? r : r <= TB + R2 ? TB + (r - TB) * (1.2 - TB) / R2 : r <= TB + R2 + R3 ? 1.2 + (r - TB - R2) * .4 / R3 : 1.6 + (r - TB - R2 - R3);
+    const need = Math.max(0, TR + VO - 1.2), rest = Math.max(0, TOT - 1.6 - need), R2 = (1.2 - TB) + need + rest * (1.2 - TB) / (1.6 - TB) + .5 /* 13:3x 陳老闆 13:23：全關後 Logo 停留由 0.3 秒改 0.8 秒，多的 0.5 秒加在這段，進館總長約 4.0 秒 */, R3 = .4 + rest * .4 / (1.6 - TB);
+    /* 14:5x 主線（五線實測：城堡、訴訟、醫療、家庭 Logo 完全沒出現）：原本把 0.8 秒換算成時間單位，超過收起區間（.95～1.2）→ 圓收不起來、Logo 一直透明。改成收起區間最後 .04 單位固定對應實際 0.8 秒（Logo 停留），其餘照原比例 */ const HT = .04, HOLD = .8, R2a = Math.max(.2, R2 - HOLD); /* 13:3x：Logo 在正中停 0.8 秒（收起本身時間不變） */ /* 10:1x：圓收到最小、Logo 在正中停 0.3 秒（換算成這段的時間單位；收起提早結束，總長 3.5 秒不變） */
+    const tmap = r => r <= TB ? r : r <= TB + R2a ? TB + (r - TB) * (1.2 - HT - TB) / R2a : r <= TB + R2a + HOLD ? (1.2 - HT) + (r - TB - R2a) * HT / HOLD : r <= TB + R2 ? 1.2 : r <= TB + R2 + R3 ? 1.2 + (r - TB - R2) * .4 / R3 : 1.6 + (r - TB - R2 - R3);
     let voiced = false;
     /* 12-13 一線 fix_zero：這一格出錯時照「跳過」收尾，不留道具、FX、iris，也不卡住 */
     const bail = e => { if (ended) return; console.error('portal step', e); try { if (!tele) teleport() } catch (e2) { } try { setOpen(d, 1) } catch (e2) { } try { if (ir) ir.remove() } catch (e2) { } finish(); try { done() } catch (e2) { } };
@@ -414,8 +414,9 @@ export function setupZero(T, { scene, game }) {
           // 紅章：蓋下那一刻出現在地上（.31），.52～.76 立起放大成光圈
           const on = seg(t, .3, .36); logo.visible = glow.visible = on > 0;
           if (on > 0) { const st = sm(seg(t, .52, .76)); logo.quaternion.copy(qF).slerp(qS, st); glow.quaternion.copy(logo.quaternion);
-            logo.position.set(pos.x, lerp(gy0 + .08, ring.position.y, st), pos.z); glow.position.copy(logo.position).addScaledVector(toC, .02);
             const s = lerp(2.9, 3.4, st) * (1 + .12 * Math.sin(seg(t, .3, .42) * Math.PI)); logo.scale.set(s, s, 1); glow.scale.set(s * 1.06, s * 1.06, 1);
+            /* 12-13 13:21 陳老闆：紅章立起時一半卡進地面。原因：章以中心轉起來，下半邊轉到地面以下。改成中心高度至少＝地面＋半邊×傾斜量，下緣永遠貼在地面上方 */
+            logo.position.set(pos.x, Math.max(lerp(gy0 + .08, ring.position.y, st), gy0 + .08 + s * .5 * Math.sin(st * Math.PI / 2)), pos.z); glow.position.copy(logo.position).addScaledVector(toC, .02);
             logo.material.opacity = on * (1 - seg(t, .9, 1.05)); glow.material.opacity = .5 * (.85 * (1 - seg(t, .3, .5)) + .35 + .2 * Math.sin(t * 18)) * on * (1 - seg(t, .9, 1.05)) /* 紅章的加亮光暈減半，紅色不會被洗成粉紅；外圈金色光圈照舊 */ }
           ar = seg(t, .56, .82); rs = .55 + .45 * sm(ar);
         }

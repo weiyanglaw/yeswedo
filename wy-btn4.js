@@ -55,7 +55,7 @@ html body.b4card #wyLiftFab,html body.b4card #interact.b4i{visibility:hidden!imp
 html body #interact.b4i{position:fixed!important;bottom:auto!important;left:auto!important;right:${RC(D)}!important;top:${top(2)}!important;${disc(I.intro, D, 42)};color:transparent!important;font-size:0!important;overflow:visible!important;animation:none!important}
 html body #interact.b4i::after{content:"介紹"!important;position:absolute!important;left:50%!important;top:${D + 6}px!important;transform:translateX(-50%)!important;${pill}}
 html body #interact.b4i::before{${sun};right:-7px;top:-7px}
-/* 12-12 19:14 陳老闆：右下「進入／求籤」併入右側同一列——圓心與全站按鈕同一直線、方案四寶藍金框＋內圈金線＋右上小太陽；主動作鍵較大（64px）；不用柔光，提示改輕微放大 */
+/* 12-12 19:14 陳老闆：右下「進入／求籤」併入右側同一列：圓心與全站按鈕同一直線、方案四寶藍金框＋內圈金線＋右上小太陽；主動作鍵較大（64px）；不用柔光，提示改輕微放大 */
 html body.gu-play #interact:not(.b4i){position:fixed!important;left:auto!important;top:auto!important;right:${RC(SLOT)}!important;bottom:calc(91px + env(safe-area-inset-bottom,0px))!important;width:${SLOT}px!important;height:${SLOT}px!important;border-radius:50%!important;border:0!important;background:radial-gradient(circle,transparent 0 27.4px,rgba(233,196,106,.85) 27.6px 28.6px,transparent 28.8px),radial-gradient(circle at 38% 30%,#5A7FD0,#1A2C66 72%)!important;${RING};color:#FFE7A8!important;font:400 17px/1 WYRound,'PingFang TC','Noto Sans TC',system-ui!important;letter-spacing:2px!important;text-indent:2px!important;overflow:visible!important;filter:none!important}
 html body.gu-play #interact:not(.b4i)::before{${sun};right:-7px;top:-7px}
 html body.gu-play #interact.glow:not(.b4i){animation:b4Pulse 2.2s ease-in-out infinite!important}

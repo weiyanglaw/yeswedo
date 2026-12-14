@@ -79,7 +79,7 @@ function ensure() {
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a;
     if (a === 'close') close(); else if (a === 'again') { const v = box.querySelector('video'); if (v) { v.currentTime = 0; v.play().catch(() => { }) } box.querySelector('.wy').classList.remove('glow') } else if (a === 'gown') flip(+b.dataset.i, b) });
 }
-function close() { const v = box.querySelector('video'); if (v) v.pause(); box.classList.remove('open'); box.style.display = 'none'; box.innerHTML = '' }
+function close() { const v = box.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load() }   /* 12-14：關掉就放掉影片緩衝 */ box.classList.remove('open'); box.style.display = 'none'; box.innerHTML = '' }
 function frame(inner) {
   const stars = Array.from({ length: 14 }, (_, i) => `<i style="left:${(i * 7.3 + 3) % 100}%;animation-duration:${9 + (i * 37 % 7)}s;animation-delay:-${i * 1.3}s;transform:scale(${.6 + (i % 4) * .2})"></i>`).join('');
   box.innerHTML = `<div class="stars">${stars}</div><div class="cur l"></div><div class="cur r"></div><div class="c"><div class="br"><img class="lg" alt="德威陽國際法律事務所" src="./office-logo-256.png"><div><b>德威陽國際法律事務所</b><small>Wei &amp; Yang International Law Firm</small></div></div><img class="peek" alt="林律師" src="${LIN}"><button class="x" data-a="close" aria-label="關閉">×</button><div class="bd">${inner}</div></div>`;

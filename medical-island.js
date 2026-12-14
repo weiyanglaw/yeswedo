@@ -16,9 +16,9 @@ export function createMedicalInterior(room,THREE,staffFactory,GLTFLoader){
  const floorRing=add(new THREE.TorusGeometry(12.45,.085,10,96),gold,0,.09,0);
  floorRing.rotation.x=Math.PI/2;
  // Curved segmented interior perimeter, open toward the entrance at +Z.
- const curvedWall=material(0xE6E7E0,0,.78),curvedGlass=new THREE.MeshStandardMaterial({color:0xD6E9E9,transparent:true,opacity:.28,depthWrite:false,roughness:.12,metalness:.04});/* 12-10 陳老闆：改一般玻璃（單面、不加亮膜），外觀幾乎一樣、畫得較快 */
+ const curvedWall=material(0xE6E7E0,0,.78),curvedGlass=new THREE.MeshStandardMaterial({color:0xCDD9E0,transparent:true,opacity:1,depthWrite:true,roughness:.35,metalness:.06});/* 19:5x 一線（陳老闆核准 A）：玻璃牆改霧面不透明——館外背景不再透進來（左右轉頭背景 0%）；顏色取原本 28% 玻璃疊在館底色上的實際色；留 transparent 旗標（opacity 1＝不透明）是為了 wy-med-cozy 不把它當白牆換成壁紙 *//* 12-10 陳老闆：改一般玻璃（單面、不加亮膜），外觀幾乎一樣、畫得較快 */
  const brandWall=material(0xDCE9E1,0,.8);
- for(let k=0;k<42;k++){
+ for(let k=0;k<45;k++){/* 20:4x 一線（醫療館右轉露背景 7%）：原本 42 段只繞 1.87π，右側（x≈+12.5、z≈0）留一道約 24 度、寬約 5 米的缺口（不是門，館外背景直接露出來）→ 同一步距多補 3 段玻璃（第 42～44 段），把圓補滿；原本 0～41 段位置不變 */
   const a0=-Math.PI*.02+k*(Math.PI*1.87/42),a1=-Math.PI*.02+(k+1)*(Math.PI*1.87/42);
   const mid=(a0+a1)/2;
   // Three.js: angle 0 points toward +Z; leave the front-central door approach open.
@@ -39,14 +39,14 @@ export function createMedicalInterior(room,THREE,staffFactory,GLTFLoader){
  box(23.5,.20,.35,material(0xD8E8E6),0,8.45,-9.05);
  box(23.2,.13,.3,gold,0,8.24,-9.01);
  // Full-height navy identity wall with original logo, well ahead of back wall at z=-9.2.
- box(9.2,7.35,.24,material(0x214A4B),0,4.58,-8.90);
- box(8.82,6.97,.10,gold,0,4.58,-8.70);
- box(8.64,6.79,.11,material(0x214A4B),0,4.58,-8.60);
+ box(9.2,7.35,.24,material(0x214A4B),0,3.68,-8.90);/* 21:0x 主線（陳老闆核准）：Logo 牆整組下移 0.9 米，頂 8.26→7.36 低於弧牆頂 7.675，正面 Logo 完整不被標題牌蓋 */
+ box(8.82,6.97,.10,gold,0,3.68,-8.70);
+ box(8.64,6.79,.11,material(0x214A4B),0,3.68,-8.60);
  const tex=new THREE.TextureLoader().load('office-logo-1280.png');tex.colorSpace=THREE.SRGBColorSpace;
- const seal=add(new THREE.PlaneGeometry(5.3,5.3),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false,depthTest:true}),0,4.85,-8.45);
+ const seal=add(new THREE.PlaneGeometry(5.3,5.3),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide,depthWrite:false,depthTest:true}),0,3.95,-8.45);
  seal.renderOrder=15;
  for(const x of [-5.1,5.1]){
-  box(.10,6.9,.18,gold,x,4.58,-8.75);
+  box(.10,6.9,.18,gold,x,3.68,-8.75);
   /* 12-11 B（陳老闆 08:32：線上版那裡是平整的牆）：舊直牆上的框條／壁燈／架子，改成弧牆後會被搬上弧牆浮在玻璃前、書櫃旁（T 字金桿、梯子狀金線）→ 不建立 */
   if(x<0)box(3.35,5.8,.12,velvet,-8.0,4.65,-8.65);
  }

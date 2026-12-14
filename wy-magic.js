@@ -85,7 +85,8 @@ let veilCss = false;
 /* v567 預抓下一關：只把檔案下載進瀏覽器快取（不建場景、不送顯示卡，記憶體不增加），等本關淡入完才開始抓 */
 const frameUrl = (url) => { const g = geom(); return url + (url.includes('?') ? '&' : '?') + `w=${g.VW}&h=${g.VH}&pr=${g.pr.toFixed(2)}&hold=1` };
 const PF = new Set();
-function prefetch(list, delay = 2500) { setTimeout(() => { for (const u of list) { if (!u || PF.has(u) || /^(https?:)?\/\//.test(u)) continue; PF.add(u); try { fetch(u, { credentials: 'same-origin' }).then(r => { if (!r.ok) return; if (/\.html(\?|$)/.test(u)) return r.text().then(t => { const refs = new Set(); t.replace(/(?:src|href)=["']([^"'#:]+\.(?:js|jpg|png|webp|css|json)(?:\?[^"']*)?)["']|from\s*["'](\.\/[^"']+)["']|import\(\s*["'](\.\/[^"']+)["']\s*\)/g, (m, a, b, c) => { refs.add((a || b || c).replace(/^\.\//, '')); return m }); prefetch([...refs], 0) }); return r.arrayBuffer() }).catch(() => { }) } catch (e) { } } }, delay) }
+let pfPend = 0; /* 12-14：下一關還在下載的檔案數；0＝準備好 */
+function prefetch(list, delay = 2500) { pfPend++; setTimeout(() => { try { for (const u of list) { if (!u || PF.has(u) || /^(https?:)?\/\//.test(u)) continue; PF.add(u); pfPend++; try { fetch(u, { credentials: 'same-origin' }).finally(() => { pfPend = Math.max(0, pfPend - 1) }).then(r => { if (!r.ok) return; if (/\.html(\?|$)/.test(u)) return r.text().then(t => { const refs = new Set(); t.replace(/(?:src|href)=["']([^"'#:]+\.(?:js|jpg|png|webp|css|json)(?:\?[^"']*)?)["']|from\s*["'](\.\/[^"']+)["']|import\(\s*["'](\.\/[^"']+)["']\s*\)/g, (m, a, b, c) => { refs.add((a || b || c).replace(/^\.\//, '')); return m }); prefetch([...refs], 0) }); return r.arrayBuffer() }).catch(() => { }) } catch (e) { pfPend = Math.max(0, pfPend - 1) } } } finally { pfPend = Math.max(0, pfPend - 1) } }, delay) }
 function veil(snapSrc, label, zin) {
   if (!veilCss) { veilCss = true; const st = document.createElement('style'); st.textContent = VEIL_CSS; host.appendChild(st) }
   const v = document.createElement('div'); v.className = 'wymg-veil';
@@ -120,7 +121,7 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
   try { const R = MR(); if (R && SH && SH.on) R.capabilities.maxTextureSize = Math.min(SH.mt, window.__wyMgCap) } catch (e) { }
   window.__wyMgCurUrl = url; const g = geom(); const f = document.createElement('iframe');
   f.src = frameUrl(url); (window.__wyBC||(()=>{}))('load ' + url.split('?')[0].replace('wy-mg-', '') + ' ' + g.VW + 'x' + g.VH + ' pr' + g.pr.toFixed(2));
-  f.setAttribute('allow', 'autoplay'); place(f); f.style.opacity = '0'; f.style.position = 'absolute'; f.style.zIndex = '3'; f.style.transition = 'none'; frameWrap.appendChild(f); /* 12-02 新的一頁放在黑幕下面準備（手機有時會讓還沒顯示的畫面露出一角），要開始時改成黑幕慢慢淡掉 */
+  f.setAttribute('allow', 'autoplay'); place(f); f.style.pointerEvents = 'none'; /* 13:4x 主線（陳老闆 iPhone：進月台後鏡頭運鏡完全沒有、直接定住）：根因＝新的一頁在載入畫面底下準備時（透明但在最上層），手指點一下就會觸發該頁的「點一下跳過運鏡」，等很久時一定會點 → 運鏡直接跳到終點。準備期間不接手指，輪到它顯示時才接 */ f.style.opacity = '0'; f.style.position = 'absolute'; f.style.zIndex = '3'; f.style.transition = 'none'; frameWrap.appendChild(f); /* 12-02 新的一頁放在黑幕下面準備（手機有時會讓還沒顯示的畫面露出一角），要開始時改成黑幕慢慢淡掉 */
   await new Promise((res) => { const t1 = performance.now(); const ck = () => { try { if (f.contentWindow && f.contentWindow.__done) return res() } catch (e) { } if (performance.now() - t1 > 60000) return res(); setTimeout(ck, 120) }; f.addEventListener('load', ck, { once: true }) });
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
   (window.__wyBC||(()=>{}))('loaded');
@@ -129,7 +130,7 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
   const left = dimMs - (performance.now() - t0); if (left > 0) await sleep(left);
   if (dv && (running && my === runId)) { try { window.__wyDoorT.loaded = performance.now() } catch (e) { } await dv.ready(); inMs = 1000 } /* 門口：角色講完、門開成一片光、下一關也準備好，光才淡成下一關 */
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
-  try { f.contentWindow.__wyHold = false } catch (e) { }
+  try { f.contentWindow.__wyHold = false } catch (e) { } f.style.pointerEvents = '';
   cur = f; (window.__wyBC||(()=>{}))('active');
   let isl = null;
   /* v565 YES:ZERO：「0」畫滿才張開 */ if (first && ICV && ICV.__full) { try { await ICV.__full() } catch (e) { } }
@@ -258,14 +259,14 @@ function freeFrame(w) { try { const RS = w.__wyRTs; if (RS) { for (const rt of R
 function kill(f) { try { f.contentWindow.__mgStop = true } catch (e) { } try { const h = window.__wySlimHook; if (h && h.w === f.contentWindow) { window.__wySlimHook = null; window.__wySlimIn = false } } catch (e) { } try { freeFrame(f.contentWindow) } catch (e) { } try { const fw = f.contentWindow; ownFree(fw); /* v566 關掉之後若又有東西記到這一頁名下，稍後再清一次，整頁才放得掉 */ setTimeout(() => { try { ownFree(fw) } catch (e) { } }, 1500); setTimeout(() => { try { ownFree(fw) } catch (e) { } }, 5000) } catch (e) { } if (!window.__wyMgShare) try { const c = f.contentDocument && f.contentDocument.querySelector('canvas'); const gl = c && (c.getContext('webgl2') || c.getContext('webgl')); gl && gl.getExtension('WEBGL_lose_context') && gl.getExtension('WEBGL_lose_context').loseContext() } catch (e) { } try { f.src = 'about:blank' } catch (e) { } f.remove(); /* v566 換頁時把上一頁留下的畫法（著色程式）一起丟掉，不再一頁一頁疊 */ if (window.__wyMgShare) try { const R = MR(); R && R.__wyFlushPrograms && R.__wyFlushPrograms() } catch (e) { } }
 
 // 依時間播放有時間軸的頁（開場、樓梯、羽毛筆、結尾）；可略過
-function drive(f, t0, t1, { hold = false, skip = true, rate = 1 } = {}) { const my = runId;
+function drive(f, t0, t1, { hold = false, skip = true, rate = 1 } = {}) { const my = runId; skip = skip && mgSeen; /* 12-14 16:08 陳老闆：第一次進知識島全部看完；第二次以後開場、樓梯才有「略過」（下一關準備好才出現、按住 1 秒）；結尾永遠看完 */ drv++;
   return new Promise((res) => {
-    const w = f.contentWindow; let done = false; let sk = null;
-    const end = () => { if (done) return; done = true; cancelAnimationFrame(raf); if (sk) sk.remove(); res() };
-    if (skip) { sk = $(`<button type="button" class="wymg-skip">略過 ›</button>`); sk.onclick = () => { try { w.__frame(t1) } catch (e) { } end() }; host.appendChild(sk) }
+    const w = f.contentWindow; let done = false; let sk = null; let cnt = true; const unc = () => { if (cnt) { cnt = false; drv = Math.max(0, drv - 1) } };   /* 動畫播完（或停住等按鈕、或離開）就不算播放中 */
+    const end = () => { if (done) return; done = true; unc(); cancelAnimationFrame(raf); if (sk) sk.remove(); res() };
+    if (skip) { sk = $(`<button type="button" class="wymg-skip wait">略過 ›</button>`); let ht = null; const go = () => { try { w.__frame(t1) } catch (e) { } end() }; const st = e => { e.preventDefault(); if (sk.classList.contains('wait') || ht) return; sk.classList.add('hold'); ht = setTimeout(go, 1000) }; const cn = () => { clearTimeout(ht); ht = null; sk.classList.remove('hold') }; sk.addEventListener('pointerdown', st); for (const k of ['pointerup', 'pointerleave', 'pointercancel']) sk.addEventListener(k, cn); host.appendChild(sk) }
     let t = t0, last = performance.now();
     /* v538：手機慢的那一格不跳一大段（每格最多算 1/20 秒），畫面不會前快後慢 */
-    const step = () => { if (done || !(running && my === runId)) return; const now = performance.now(); t += Math.min(.05, (now - last) / 1000) * rate; last = now; if ((t | 0) !== (step.k | 0)) { step.k = t; (window.__wyBC || (() => { }))('drive t' + (t | 0)) } try { w.__frame(Math.min(t, t1)) } catch (e) { } if (t >= t1 && !hold) return end(); raf = requestAnimationFrame(step) };
+    const step = () => { if (done || !(running && my === runId)) { unc(); return } if (sk && sk.classList.contains('wait') && pfPend === 0 && t - t0 > 1.2) sk.classList.remove('wait'); const now = performance.now(); t += Math.min(.05, (now - last) / 1000) * rate; last = now; if ((t | 0) !== (step.k | 0)) { step.k = t; (window.__wyBC || (() => { }))('drive t' + (t | 0)) } try { w.__frame(Math.min(t, t1)) } catch (e) { } if (t >= t1) { unc(); if (!hold) return end() } raf = requestAnimationFrame(step) };
     step();
   });
 }
@@ -273,6 +274,9 @@ function drive(f, t0, t1, { hold = false, skip = true, rate = 1 } = {}) { const 
 function ui() {
   const css = `#wyMagic{position:fixed;inset:0;z-index:8800;background:#060A20;overflow:hidden;touch-action:manipulation}
 #wyMagic .wymg-skip{position:absolute;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:5;font:800 14px WYRound,'Noto Sans TC','PingFang TC',sans-serif;color:#FFE9A8;background:rgba(20,16,40,.55);border:1.5px solid rgba(233,196,106,.8);border-radius:999px;padding:7px 14px}
+#wyMagic .wymg-skip{transition:opacity .5s;touch-action:none;-webkit-user-select:none;user-select:none;background-image:linear-gradient(90deg,rgba(233,196,106,.55),rgba(233,196,106,.55));background-repeat:no-repeat;background-size:0 100%}
+#wyMagic .wymg-skip.wait{opacity:0;pointer-events:none}
+#wyMagic .wymg-skip.hold{background-size:100% 100%;transition:background-size 1s linear}
 #wyMagic .wymg-x{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;width:38px;height:38px;border-radius:50%;border:2px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A);font:900 20px/1 WYRound,sans-serif;color:#4A3420}
 #wyMagic .wymg-wheel{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(30,40,110,.55),rgba(6,10,32,.92));font-family:WYRound,'Noto Sans TC','PingFang TC',sans-serif}
 #wyMagic .wymg-wheel h2{margin:0 0 14px;font:900 26px WYRound,'Noto Serif TC','Songti TC',serif;color:#FFE08A;letter-spacing:3px;text-shadow:0 2px 0 #3A2008}
@@ -285,13 +289,33 @@ function ui() {
 #wyMagic .wymg-end button{font:900 17px WYRound,'Noto Sans TC','PingFang TC',sans-serif;padding:11px 22px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420;box-shadow:0 4px 0 #8A6424}`;
   host = document.createElement('aside'); host.id = 'wyMagic'; host.innerHTML = `<style>${css}</style>`; if (window.__wyMagicLoading || window.__wyMgShare) host.style.background = 'transparent';
   frameWrap = document.createElement('div'); frameWrap.style.cssText = 'position:absolute;inset:0'; host.appendChild(frameWrap);
-  const x = $(`<button type="button" class="wymg-x" aria-label="離開">×</button>`); x.onclick = () => exit(); host.appendChild(x);
+  /* 12-14 陳老闆：知識島影片、轉場、樓梯、結局都不放 ×，一定看完；只有停下來（展開卷宗、答題）時題目卡下方「無法度，先回島上」 */
+  { const st = document.createElement('style'); st.textContent = LV_CSS; host.appendChild(st) } wdStart();
   document.body.appendChild(host);
 }
 
 // 星空轉盤：9 個魔法場景，轉到哪就從哪開始
 /* v565 魔法卷宗（陳老闆 12-08 定案，取代星空轉盤）：卷軸從空中飄下 → 按「展開卷宗」→ 兩軸拉開 → 中間法陣轉、光帶繞 → 光匯中心彈出你的案子。
    用一張預先縮好的卷軸圖（2D 畫面，不佔 3D 顯示記憶體）；原本的轉盤程式保留但不再使用。 */
+/* 12-14 陳老闆（一百分寫法）：停下來時的離開鍵＋哈姆太郎確認；防卡死：畫面上超過 40 秒沒有任何能按的鍵（最長的結局動畫約 30 秒＋10 秒），下方自動出現「無法度，先回島上」 */
+const LV_CSS = `#wyMagic .wymg-lv{display:block;margin:10px auto 0;padding:6px 14px;border:0;background:none;font:800 13px WYRound,'Noto Sans TC','PingFang TC',sans-serif;color:#8A6424;text-decoration:underline;text-underline-offset:3px;pointer-events:auto}
+#wyMagic .wymg-scr .wymg-lv{color:#F6E7C4;margin-top:14px}
+#wyMagic .wymg-ask{position:absolute;inset:0;z-index:8;background:rgba(10,14,30,.45)}
+#wyMagic .wymg-rescue{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));z-index:8;font:900 16px WYRound,'Noto Sans TC','PingFang TC',sans-serif;padding:11px 22px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420;box-shadow:0 4px 0 #8A6424;white-space:nowrap}`;
+function leaveAsk(lastQ) { if (!host || host.querySelector('.wymg-ask')) return; S(11);
+  /* 12-14 19:1x 陳老闆：改用全站共用確認框（A 型，哈姆太郎） */
+  const hid = [...(QK ? QK.querySelectorAll('.card') : [])]; hid.forEach(c => c.style.visibility = 'hidden');
+  const back = () => hid.forEach(c => c.style.visibility = '');
+  if (window.wyAskBox) window.wyAskBox(2, lastQ ? '最後一題了，<br>還有法度把案子結掉嗎？' : '案子還沒結，<br>還有法度再闖一關嗎？', () => { back(); exit() }, () => { S(11); back() });
+  else { back(); exit() } }
+const lvBtn = (lastQ) => { const b = $(`<button type="button" class="wymg-lv">無法度，先回島上</button>`); b.onclick = (e) => { e.stopPropagation(); leaveAsk(lastQ) }; return b };
+let wdT = 0, wdIv = 0;
+let drv = 0; /* 12-14：動畫播放中的數量；播放時保護按鈕不計時 */
+function wdStart() { clearInterval(wdIv); wdT = performance.now(); wdIv = setInterval(() => { if (!host || !host.isConnected) { clearInterval(wdIv); return }
+  const can = [...host.querySelectorAll('button')].some(b => { if (b.classList.contains('wymg-rescue')) return false; const r = b.getBoundingClientRect(), cs = getComputedStyle(b); return r.width > 8 && r.height > 8 && cs.visibility !== 'hidden' && +cs.opacity > .2 && !b.disabled && cs.pointerEvents !== 'none' && !!b.offsetParent });
+  const rb = host.querySelector('.wymg-rescue');
+  if (can || drv > 0) { wdT = performance.now(); if (rb) rb.remove(); return }   /* 12-14 15:58：動畫播放中（結尾等）不出「無法度，先回島上」 */
+  if (!rb && performance.now() - wdT > 40000) { const r = $(`<button type="button" class="wymg-rescue">無法度，先回島上</button>`); r.onclick = () => exit(); host.appendChild(r) } }, 1000) }
 function scrollPick(first) {
   return new Promise((res) => {
     const RM = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches } catch (e) { return false } })();
@@ -325,9 +349,9 @@ function scrollPick(first) {
       raf2 = requestAnimationFrame(draw);
     };
     raf2 = requestAnimationFrame(draw);
-    const go = el.querySelector('.wymg-go');
+    const go = el.querySelector('.wymg-go'); const lv0 = lvBtn(false); go.after(lv0);
     go.onclick = () => {
-      go.disabled = true; go.style.transition = 'opacity .3s'; go.style.opacity = '0'; go.style.pointerEvents = 'none'; S(8); state = 1; ts = performance.now();
+      lv0.remove(); go.disabled = true; go.style.transition = 'opacity .3s'; go.style.opacity = '0'; go.style.pointerEvents = 'none'; S(8); state = 1; ts = performance.now();
       const tot = RM ? 1200 : 3200;
       setTimeout(() => { state = 2; S(12); const c = el.querySelector('.sc-card'); c.querySelector('.sc-m').textContent = SCENES[first] + '！'; c.classList.add('on'); setTimeout(() => { cancelAnimationFrame(raf2); el.remove(); res() }, 1500) }, tot);
     };
@@ -365,7 +389,7 @@ const KCSS = `#wyMagic .qk{position:absolute;inset:0;z-index:4;pointer-events:no
 #wyMagic .card{position:absolute;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;padding:26px 12px 12px;border-radius:26px;background:radial-gradient(#f3e3bf 1.6px,transparent 2px) 0 0/14px 14px,#fffaf0;border:4px solid #E2B847;box-shadow:0 0 0 3px #fff,0 0 0 5.5px #3C93B6,0 8px 16px #0006;pointer-events:auto;animation:qkIn .45s cubic-bezier(.2,.9,.3,1.15) both}
 @keyframes qkIn{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
 #wyMagic .ttl{position:absolute;top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;font-weight:900;font-size:14px;color:#fff;padding:4px 22px;background:linear-gradient(#5bb4d2,#2f7fa0);border-radius:6px;border:2px solid #F3D47C;box-shadow:0 2px 0 #1f5d78;z-index:2}
-#wyMagic .lg{position:absolute;top:-22px;left:12px;width:38px;height:38px;border-radius:50%;background:#fff url(mg-seal.png) center/82% no-repeat;border:3px solid #E2B847;box-shadow:0 2px 6px #0004}
+#wyMagic .lg{position:absolute;top:-26px;left:10px;width:46px;height:46px;border-radius:50%;background:#fff url(mg-seal.png) center/70% no-repeat;border:3px solid #E2B847;box-shadow:0 2px 6px #0004}
 #wyMagic .st{position:absolute;color:#E2B847;font-size:13px}
 #wyMagic .q{font-size:15.5px;font-weight:900;color:#1d2b3a;line-height:1.5}
 #wyMagic .opt{position:relative;display:flex;width:100%;align-items:center;gap:8px;margin-top:7px;padding:8px 10px;border-radius:16px;font:700 14.5px WYRound,sans-serif;color:#21364a;text-align:left;background:linear-gradient(#ffffff,#eaf6f8);border:2px solid #8fcbd6;box-shadow:0 3px 0 #6fb3c0,inset 0 2px 0 #fff;cursor:pointer}
@@ -423,13 +447,13 @@ function clearCard() { kit(); QK.querySelectorAll('.card,.sname').forEach(e => e
 function sceneName(k) { kit(); const e = $(`<div class="sname"><small>德威陽智慧殿堂</small><b>${SCENES[k]}</b><i>${EN[k] || ''}</i></div>`); QK.appendChild(e); setTimeout(() => e.remove(), 2500) }
 // 開場說明：四句台詞輪流從哈姆太郎頭上泡泡冒出；第二句時三顆圓章亮起；下方「開始闖關」＋免責小字
 function intro() { return new Promise((res) => { kit(); seals = 3; showSeals(false); clearCard(); let k = 0; const say = () => { bubble(OPEN_LINES[k]); if (k === 1) { showSeals(true); [...sealEl.children].forEach((e, i) => { e.classList.add('dim'); setTimeout(() => e.classList.remove('dim'), 250 + i * 260) }); S(12) } };
-  say(); const card = $(frameHTML(`<div class="q" style="text-align:center">準備好就開始吧！</div><button type="button" class="go">開始闖關</button><div class="fine">題目為一般說明，個案結果依實際情形判斷。</div>`)); QK.appendChild(card);
+  say(); const card = $(frameHTML(`<div class="q" style="text-align:center">準備好就開始吧！</div><button type="button" class="go">開始闖關</button><div class="fine">題目為一般說明，個案結果依實際情形判斷。</div>`)); card.querySelector('.go').after(lvBtn(false)); QK.appendChild(card);
   const t = setInterval(() => { if (!running) return clearInterval(t); k = (k + 1) % OPEN_LINES.length; say() }, 2600);
   card.querySelector('.go').onclick = () => { clearInterval(t); S(11); bubble(''); card.remove(); res() } }) }
 // 一題：答錯不公布答案，只給提示、扣一個圓章、可以再答；答對出現「答對了！」＋「德威陽可以幫您」
 function askQ(Q, last) { return new Promise((res) => { kit(); clearCard(); bubble(''); showSeals(true);
   const opts = shuffle(Q.o.map((t, i) => [t, i]));
-  const card = $(frameHTML(`<div class="q">${esc(Q.q)}</div>${opts.map(([t, i], j) => `<button type="button" class="opt" data-i="${i}"><b>${'ABC'[j]}</b>${esc(t)}</button>`).join('')}`)); QK.appendChild(card); S(11);
+  const card = $(frameHTML(`<div class="q">${esc(Q.q)}</div>${opts.map(([t, i], j) => `<button type="button" class="opt" data-i="${i}"><b>${'ABC'[j]}</b>${esc(t)}</button>`).join('')}`)); card.appendChild(lvBtn(!!last)); QK.appendChild(card); S(11);
   let miss = 0; card.querySelectorAll('.opt').forEach(o => o.onclick = () => { if (!running) return; const ok = +o.dataset.i === Q.a;
    if (!ok) { S(13); o.classList.add('ng'); miss++; seals--; showSeals(true); if (seals <= 0) { bubble(''); return setTimeout(() => res({ ok: false, miss, dead: true }), 700) } bubble(Q.h, '偷偷提示'); return }
    S(12); bubble(''); o.classList.add('ok'); setTimeout(() => { card.remove(); const c2 = $(frameHTML(`<div class="okt">✦ 答對了！ ✦</div><div class="help"><h4>德威陽可以幫您</h4><p>${esc(Q.x)}</p><p style="color:#2f7fa0">${esc(Q.y)}</p></div><button type="button" class="go">${last ? '往最後一關' : '往下一關'}</button><div class="fine">LINE @wylaw</div>`)); QK.appendChild(c2); c2.querySelector('.go').onclick = () => { S(11); c2.remove(); res({ ok: true, miss }) } }, 650) }) }) }
@@ -441,12 +465,14 @@ function failScreen(opt) { kit(); clearCard(); const dk = $(`<div class="dark"><
 function resultCard(opt, picks, first) { kit(); clearCard(); bubble(''); showSeals(true); const [tn, tc] = TIER[Math.max(1, seals)];
   const data = { score: seals, tier: tn, scenes: picks.map(k => SHORT[k]), date: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10) };
   try { localStorage.setItem('wyMgResult', JSON.stringify(data)) } catch (e) { }
-  const card = $(frameHTML(`<div style="text-align:center"><div style="width:64px;height:64px;margin:0 auto;border-radius:50%;background:#fff url(mg-seal.png) center/80% no-repeat;border:4px solid #E2B847;box-shadow:0 0 14px #ffd76a"></div><div class="rib" style="background:${tc};color:${seals === 2 ? '#2A3A50' : '#fff'};text-shadow:${seals === 3 ? '0 1px 0 #8A5A1C' : 'none'}">${tn}</div><div class="q" style="margin-top:4px">德威陽智慧殿堂五關全部闖過！</div><div class="ico">${picks.map(k => `<span>${SHORT[k].slice(0, 2)}</span>`).join('')}<span>決賽</span></div></div><div class="sig">林柏均</div><div class="row2"><button type="button" class="go share">分享成績</button><button type="button" class="go g2 again">再玩一次</button></div><button type="button" class="go g2 back" style="margin-top:8px">回到島上</button>`)); QK.appendChild(card);
+  const card = $(frameHTML(`<div style="text-align:center"><div style="width:64px;height:64px;margin:0 auto;border-radius:50%;background:#fff url(mg-seal.png) center/80% no-repeat;border:4px solid #E2B847;box-shadow:0 0 14px #ffd76a"></div><div class="rib" style="background:${tc};color:${seals === 2 ? '#2A3A50' : '#fff'};text-shadow:${seals === 3 ? '0 1px 0 #8A5A1C' : 'none'}">${tn}</div><div class="q" style="margin-top:4px">德威陽智慧殿堂五關全部闖過！</div><div class="ico">${picks.map(k => `<span>${SHORT[k].slice(0, 2)}</span>`).join('')}<span>決賽</span></div></div><div class="sig">林柏均</div><div class="row2"><button type="button" class="go share">分享成績</button><button type="button" class="go g2 again">再玩一次</button></div><button type="button" class="go g2 back" style="margin-top:8px">結案有法度，回島上</button>`)); QK.appendChild(card);
   card.querySelector('.back').onclick = () => exit(); card.querySelector('.again').onclick = () => { exit(true, true); setTimeout(() => { try { startMagic(opt) } catch (e) { const z = window.__wyZeroCover; window.__wyZeroCover = null; try { z && z.remove() } catch (x) { } window.__wyMagicOn = false; window.__wyIsleRestore && window.__wyIsleRestore().then(() => { window.__wyIsleOff = 0 }) } }, 300) };
   card.querySelector('.share').onclick = () => import('./wy-mg-card.js?v=662').then(m => m.openResultCard(data)).catch(e => console.error(e));
   if (first) setTimeout(() => { if (running) import('./wy-mg-card.js?v=662').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
 
+let mgSeen = false;
 async function run(opt) {
+  try { mgSeen = localStorage.getItem('wyMgSeen') === '1'; localStorage.setItem('wyMgSeen', '1') } catch (e) { mgSeen = false }
   running = true; const my = ++runId; portUsed = new Set(); QK = null; sealEl = null; seals = 3; ui();
   try { sfx = await import('./wy-mg-sfx.js?v=662') } catch (e) { sfx = null }
   let QM = null; try { QM = await import('./wy-mg-qbank.js?v=540') } catch (e) { console.error('qbank', e) }
@@ -463,16 +489,16 @@ async function run(opt) {
   const all = Object.keys(SCENES).filter(k => !FEST[k]).concat(festOn()); let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=631`)], 0) } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=676`)], 0) } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.html?v=631`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.html?v=676`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=662', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=631`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=662'), 'wy-mg-hall.html?v=662']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=662', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=676`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=662'), 'wy-mg-hall.html?v=662']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
     else { /* v532：跟影片一樣，場景先完整運鏡到哈姆太郎前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;
@@ -506,7 +532,7 @@ async function run(opt) {
   // 星空大廳結尾：林律師短箋只有三個圓章都在才有；最後才出現成果卡
   const nm = (() => { try { return (document.getElementById('visitorName')?.value || '').trim() || '法律探險家' } catch (e) { return '法律探險家' } })();
   f = await load(`wy-mg-hall.html?v=662&nm=${encodeURIComponent(nm)}`, { drv: true }); if (!f) return; S(15);
-  await drive(f, 0, seals === 3 ? 27.5 : 22); if (!(running && my === runId)) return;
+  await drive(f, 0, seals === 3 ? 27.5 : 22, { skip: false }); if (!(running && my === runId)) return;
   let first = false; try { first = !localStorage.getItem('wyMgCleared'); localStorage.setItem('wyMgCleared', '1') } catch (e) { }
   resultCard(opt, picks, first);
 }

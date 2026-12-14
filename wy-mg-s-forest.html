@@ -18,7 +18,7 @@ window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=ne
  const AN=window.__mgAnims||[];F.length=0;/* 11-27：不再原地上下抖動，動態一律由場景指定（飛、飄、落） */
  const PT=window.__mgPath;let CP=null,CL=null,PD=0;
  if(PT){const V=cam.position.constructor;const C3=window.__C3;const fl=cam.userData.look||[0,0,-10];const ks=PT.keys.concat([[cam.position.toArray(),fl]]);CP=new C3(ks.map(k=>new V(...k[0])));CL=new C3(ks.map(k=>new V(...k[1])));PD=PT.dur;window.__mgIntro=PD}
- const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;let skip=false;addEventListener('pointerdown',()=>{skip=true});window.__mgSkipIntro=()=>{skip=true};
+ const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;let skip=false;addEventListener('pointerdown',()=>{if(!window.__wyHold)skip=true})/* 13:4x：還在載入畫面底下準備時的點擊不算跳過運鏡 */;window.__mgSkipIntro=()=>{skip=true};
  const hb=hm?hm.scale.y:1;
  /* 11-27 哈姆太郎：身體站直面向最後鏡頭；鏡頭到定位後約半秒轉頭抬頭看鏡頭 */
  let hmHead=null,hmYaw=0,hmPitch=0,hmEnd=null;
