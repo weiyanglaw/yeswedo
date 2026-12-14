@@ -219,8 +219,9 @@
  menu.innerHTML='<div class="guCard">'+
   '<div class="guMi" data-m="view"><b>視角</b><div class="guSeg"><span data-v="overview">俯瞰</span><span data-v="follow">跟隨</span></div></div>'+
   '<div class="guMi" data-m="sky"><b>天空</b><div class="guSeg"><span data-k="auto">自動</span><span data-k="day">白天</span><span data-k="night">夜晚</span></div></div>'+
-  '<div class="guMi" data-m="help"><b>操作說明</b><small>搖桿、點地面、縮放</small></div>'+
-  '<div class="guHelp">用左下搖桿，或手指點地面，人物就會走過去。<br>一指拖曳旋轉視角，兩指張合縮放。<br>走到大門前，按金色按鈕就能進館。</div>'+
+  '<div class="guMi" data-m="help"><b>操作說明</b><small>搖桿、點地面、轉視角</small></div>'+
+  '<div class="guMi" data-m="rechar"><b>重新選角色</b><small>回到選角畫面換造型</small></div>'+/* 13:4x 主線：重新選角色（沿用選單項目樣式） */
+  '<div class="guHelp">用左下搖桿，或手指點地面，人物就會走過去。<br>一指拖曳旋轉視角。<br>走到大門前，按金色按鈕就能進館。</div>'+
   '<a class="guMi" href="guide.html"><b>文字版導覽</b><small>一頁看懂德威陽</small></a>'+
   '<a class="guMi line" href="https://line.me/R/ti/p/@wylaw" target="_blank" rel="noopener"><b>LINE 諮詢</b><small>@wylaw</small></a>'+
   
@@ -243,7 +244,24 @@
   if(k==='sound'){soundOn=!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncSnd();syncMenu();syncTiles();if(soundOn)window.wySfx('tap');return}
   window.wySfx('tap');menu.classList.remove('on');
   if(k==='guide'){const g=G();g&&g.openGuide(curRoom)}else if(k==='photo'){takePhoto()}else if(k==='letter'){try{window.wyOpening&&window.wyOpening.openLetter()}catch(err){}}else if(k==='idcard'){try{window.wyIdCard&&window.wyIdCard.open()}catch(err){}}else if(k==='folder'){import('./wy-folder.js?v=662').then(m=>m.openFolder()).catch(err=>console.error(err))}});
- back.addEventListener('click',()=>{window.wySfx('tap');if(back.dataset.act==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}else if(back.dataset.act==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()}}});
+ /* 12-14 陳老闆：四館、城堡的「回島上」跟知識島一樣先問一次（避免按錯；出去後才能提早放掉記憶體）。樣式＝同仁對話框（金框奶油底、寶藍緞帶名牌）＋兩顆按鈕 */
+  const askCss=()=>{if(!document.getElementById('wyLeaveAskCss')){const st=document.createElement('style');st.id='wyLeaveAskCss';st.textContent=`#wyLeaveAsk{position:fixed;inset:0;z-index:2147482900;background:rgba(10,14,30,.42);display:flex;align-items:center;justify-content:center;font-family:WYRound,'Noto Sans TC',sans-serif}
+#wyLeaveAsk .bx{position:relative;width:min(300px,84vw);box-sizing:border-box;padding:34px 18px 16px;text-align:center;background:radial-gradient(circle at 12px 12px,#F3E2BC 1.4px,transparent 1.6px) 0 0/18px 18px,#FFF9EC;border:4px solid #E6C27A;border-radius:28px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #F3DDA6,0 6px 0 #C99A45,0 12px 22px rgba(0,0,0,.28);color:#4A3420;animation:wyLaIn .35s cubic-bezier(.3,1.4,.5,1)}
+@keyframes wyLaIn{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+#wyLeaveAsk .nm{position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:6px 30px;background:linear-gradient(#6C8FDB,#4F72C4 55%,#3A5AA8);color:#FFF8EA;font:900 15px/1.2 WYRound,'Noto Sans TC',sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap}
+#wyLeaveAsk .q{font:800 17px/1.55 WYRound,'Noto Sans TC',sans-serif;margin:0 0 14px}
+#wyLeaveAsk button{display:block;width:100%;margin:8px 0 0;padding:10px 0;border-radius:999px;font:900 16px WYRound,'Noto Sans TC',sans-serif;cursor:pointer}
+#wyLeaveAsk .stay{border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420;box-shadow:0 4px 0 #8A6424}
+#wyLeaveAsk .bye{border:2px solid #C99A45;background:#FFFDF6;color:#4A3420}`;document.head.appendChild(st)}};
+  const leaveAsk=(go,castle)=>{if(document.getElementById('wyLeaveAsk'))return;
+   const WHO=castle?1:({1:1,2:3,3:2,4:0}[curRoom]??1);
+   window.wyAskBox(WHO,castle?'茶還沒喝、扭蛋還沒扭，<br>還有法度再逛一下嗎？':({1:'還沒宣判就要退庭？<br>還有法度再聽一下嗎？',2:'醫療糾紛的眉角還沒看完，<br>還有法度再留一下嗎？',3:'家務事還沒聊完，<br>還有法度再坐一下嗎？',4:'合約還沒簽就要走？<br>還有法度再談一下嗎？'}[curRoom]||'還有法度再逛一下嗎？'),go)};
+  /* 12-14 19:1x 陳老闆：全站「有法度／無法度」確認框共用一個（四館、城堡、知識島），A 型人物 */
+  window.wyAskBox=(WHO,q,go,stay)=>{askCss();if(document.getElementById('wyLeaveAsk'))return;const WN=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'][WHO];
+   const w=document.createElement('div');w.id='wyLeaveAsk';w.innerHTML=`<div class="bx"><b class="nm">${WN}</b><div class="q">${q}</div><button type="button" class="stay">有法度</button><button type="button" class="bye">無法度</button></div>`;
+   window.wyFigA&&window.wyFigA(w.querySelector('.bx'),WHO);const tap=()=>{try{window.wySfx('tap')}catch(e){}};
+   w.querySelector('.stay').onclick=()=>{tap();w.remove();stay&&stay()};w.querySelector('.bye').onclick=()=>{tap();w.remove();go()};w.addEventListener('click',e=>{if(e.target===w){w.remove();stay&&stay()}});document.body.appendChild(w)};
+  back.addEventListener('click',()=>{window.wySfx('tap');if(back.dataset.act==='leave'){const g=G();if(g)leaveAsk(()=>window.wyIris(()=>g.leave()),false)}else if(back.dataset.act==='leaveCastle'){if(window.wyLeaveCastle)leaveAsk(()=>{if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()},true)}});
  document.body.append(badge,tr,snd,menu,toast,iris,back);
  const tab=badge.querySelector('.guTab'),em=badge.querySelector('.guEm');
 
@@ -351,11 +369,17 @@
   else if(a==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}
   else if(a==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()}}});
  function syncMenu(){const ov=window.__wyGame&&window.__wyGame.overview?window.__wyGame.overview():true;menu.querySelectorAll('[data-v]').forEach(s=>s.classList.toggle('on',(s.dataset.v==='overview')===!!ov));menu.querySelectorAll('[data-s]').forEach(s=>s.classList.toggle('on',(s.dataset.s==='on')===soundOn));const sk=window.wySky?window.wySky.mode:'auto';menu.querySelectorAll('[data-k]').forEach(s=>s.classList.toggle('on',s.dataset.k===sk))}
+/* 13:4x 主線（陳老闆）：右上主選單「重新選角色」——信紙確認視窗（wy-letter 外框，城堡色）問一次；確定後同分頁重新載入、停在選角畫面（角色、名字、行業照舊填好），不重播律師函與開場；收藏不受影響 */
+ function wyRecharAsk(){if(document.getElementById('wyRecharAsk'))return;const o=document.createElement('div');o.id='wyRecharAsk';o.style.cssText='position:fixed;inset:0;z-index:2147482500;background:#0E1A3199;display:flex;align-items:center;justify-content:center;padding:18px';
+  o.innerHTML='<div class="c" style="position:relative;width:min(340px,92vw);box-sizing:border-box;background:#FFF8EC;border-radius:18px;padding:18px 16px 16px;text-align:center;color:#1A2B4C;font-family:WYRound,Huninn,\'PingFang TC\',\'Noto Sans TC\',sans-serif"><h3 style="margin:2px 0 8px;font-size:19px;font-weight:900">重新選角色</h3><p style="margin:0 0 14px;font-size:15px;line-height:1.6">要回到選角畫面，重新選擇角色嗎？<br>已經得到的收藏都會保留。</p><div style="display:flex;gap:10px"><button type="button" data-a="no" style="flex:1;min-height:46px;border-radius:23px;border:2px solid #E2C88C;background:#FFF8EA;color:#8A6424;font:900 16px WYRound,sans-serif">先不要</button><button type="button" data-a="ok" style="flex:1;min-height:46px;border-radius:23px;border:0;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C9963C);color:#4A3420;font:900 16px WYRound,sans-serif;box-shadow:0 4px 0 #A47729">確定</button></div></div>';
+  document.body.appendChild(o);try{window.wyLetterDress&&window.wyLetterDress(o,'castle')}catch(e){}
+  o.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(e.target===o||(b&&b.dataset.a==='no')){o.remove();return}if(!b||b.dataset.a!=='ok')return;try{window.wySfx&&window.wySfx('tap')}catch(er){}
+   window.__wyPlaceOff=1;try{const pf=JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'null');sessionStorage.setItem('wyPlace',JSON.stringify({v:1,t:Date.now(),mode:'rechar',pf}));sessionStorage.setItem('wyNoOp','1')}catch(er){}location.reload()})}
  menu.addEventListener('click',e=>{if(e.target===menu){menu.classList.remove('on');return}
   const mi=e.target.closest('.guMi');if(!mi)return;press(mi);window.wySfx('tap');const m=mi.dataset.m;
   if(m==='view'){const v=e.target.closest('[data-v]');const id=v?v.dataset.v:(menu.querySelector('[data-v="overview"]').classList.contains('on')?'follow':'overview');const b=$(id);if(b)b.click();setTimeout(syncMenu,60)}
   else if(m==='sky'){const k=e.target.closest('[data-k]');if(k&&window.wySky){window.wySky.set(k.dataset.k);syncMenu()}}
-  else if(m==='help'){menu.querySelector('.guHelp').classList.toggle('on')}
+  else if(m==='help'){menu.querySelector('.guHelp').classList.toggle('on')}else if(m==='rechar'){menu.classList.remove('on');wyRecharAsk()}
   else if(m==='sound'){const s=e.target.closest('[data-s]');soundOn=s?s.dataset.s==='on':!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncMenu();syncSnd();if(soundOn)window.wySfx('tap')}
   else if(m==='home'){menu.classList.remove('on');const h=$('home');if(h)h.click()}
   else if(m==='photo'){menu.classList.remove('on');takePhoto()}
@@ -450,8 +474,8 @@
  setInterval(tick,300);
  /* v553 陳老闆：新手引導（A 信紙對話框，第一次進來才出現，不放略過）：1 搖桿走路 → 2 左上 Logo 選單 → 3 走到大門口就進去 */
  (()=>{let k0=0,shown=false;try{if(localStorage.getItem('wyTut')==='1')return}catch(e){}
-  const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到大門口就會進去，<br>進去後兩指拉遠看整間！<span class="pz"><i></i><i></i></span>'}];
-  const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside());
+  const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到大門口就會進去！<span class="pz"><i></i><i></i></span>'}];
+  const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyNews')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside());
   const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
 #wyTut .dim{position:fixed;inset:0;background:rgba(14,22,44,.42);transition:opacity .3s}
 #wyTut .ring{position:fixed;border-radius:50%;box-shadow:0 0 0 4px #FFE7A8,0 0 0 8px #D9A84E,0 0 0 9999px rgba(14,22,44,.42);animation:wyTutP 1.3s ease-in-out infinite;transition:all .35s cubic-bezier(.3,1.3,.5,1)}
@@ -468,7 +492,7 @@
 @keyframes wyPzR{50%{transform:translateX(32px)}}
 #wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}
    const ov=document.createElement('div');ov.id='wyTut';ov.innerHTML='<div class="dim"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap">點一下繼續</span><span class="pg"></span></div>';document.body.appendChild(ov);
-   let mq=null;try{const H=window.wyGetHeads?window.wyGetHeads():{};if(H['夢奇奇飼養者']){mq=document.createElement('img');mq.className='mq';mq.src=H['夢奇奇飼養者'];ov.appendChild(mq)}}catch(e){}
+   let mq=null;/* 12-14 陳老闆：A 型，夢奇奇飼養者全身站在框右上角 */try{window.wyFigA&&window.wyFigA(ov.querySelector('.box'),1)}catch(e){}
    let i=0;const put=()=>{const S=STEPS[i],ring=ov.querySelector('.ring'),dim=ov.querySelector('.dim'),box=ov.querySelector('.box');ov.querySelector('.tx').innerHTML=S.t;ov.querySelector('.pg').textContent='';/* 12-12 陳老闆：不顯示頁碼 */ov.querySelector('.tap').textContent=i<STEPS.length-1?'點一下繼續':'點一下開始探險！';box.style.animation='none';void box.offsetWidth;box.style.animation='';
     let r=null;if(S.sel)for(const el of document.querySelectorAll(S.sel)){const q=el.getBoundingClientRect();if(q.width>4&&q.height>4&&getComputedStyle(el).visibility!=='hidden'){r=q;break}}
     if(r&&r.width){const R=Math.max(r.width,r.height)/2+10,cx=r.left+r.width/2,cy=r.top+r.height/2;ring.style.display='block';dim.style.opacity=0;Object.assign(ring.style,{left:(cx-R)+'px',top:(cy-R)+'px',width:2*R+'px',height:2*R+'px'});

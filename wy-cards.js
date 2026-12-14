@@ -24,23 +24,23 @@ function css() {
   if (styled) return; styled = true;
   const st = document.createElement('style');
   st.textContent = `
-.wyc{background:transparent!important;border:0!important;box-shadow:none!important;padding:52px 30px 14px!important;overflow:visible!important;max-height:none!important;width:min(92vw,380px)!important;font:15px/1.6 WYRound,"PingFang TC","Noto Sans TC",system-ui,sans-serif!important;color:#5A3D14!important}
-.wyc-out{position:relative;padding:8px;border-radius:40px;background:#FFFDF7;box-shadow:0 8px 22px rgba(20,12,0,.45)}
-.wyc-gold{padding:6px;border-radius:33px;background:${GOLD}}
-.wyc-in{border-radius:28px;background:linear-gradient(#FFFBF2,#F6E7C9);padding:46px 16px 16px;box-shadow:inset 0 3px 0 rgba(255,255,255,.8);}
-.wyc-crest{position:absolute;left:50%;top:-42px;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;background:#FFFDF7;box-shadow:0 4px 10px rgba(42,26,5,.35);display:flex;align-items:center;justify-content:center;z-index:3}
-.wyc-crest>div{width:74px;height:74px;border-radius:50%;background:${GOLD};display:flex;align-items:center;justify-content:center}
-.wyc-crest>div>div{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#FFF8E6,#E8CF98);display:flex;align-items:center;justify-content:center}
-.wyc-crest img{width:46px;height:46px;object-fit:contain;filter:brightness(.72) saturate(1.2)}
+.wyc{background:transparent!important;border:0!important;box-shadow:none!important;padding:44px 30px 12px!important;overflow:visible!important;max-height:none!important;width:min(92vw,360px)!important;font:14px/1.5 WYRound,"PingFang TC","Noto Sans TC",system-ui,sans-serif!important;color:#5A3D14!important}
+.wyc-out{position:relative;padding:7px;border-radius:36px;background:#FFFDF7;box-shadow:0 8px 22px rgba(20,12,0,.45)}
+.wyc-gold{padding:5px;border-radius:30px;background:${GOLD}}
+.wyc-in{border-radius:25px;background:linear-gradient(#FFFBF2,#F6E7C9);padding:38px 14px 12px;box-shadow:inset 0 3px 0 rgba(255,255,255,.8);}
+.wyc-crest{position:absolute;left:50%;top:-35px;transform:translateX(-50%);width:70px;height:70px;border-radius:50%;background:#FFFDF7;box-shadow:0 4px 10px rgba(42,26,5,.35);display:flex;align-items:center;justify-content:center;z-index:3}
+.wyc-crest>div{width:62px;height:62px;border-radius:50%;background:${GOLD};display:flex;align-items:center;justify-content:center}
+.wyc-crest>div>div{width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#FFF8E6,#E8CF98);display:flex;align-items:center;justify-content:center}
+.wyc-crest img{width:38px;height:38px;object-fit:contain;filter:brightness(.72) saturate(1.2)}
 .wyc-glow{position:absolute;right:-48px;top:-52px;width:136px;height:136px;border-radius:50%;background:radial-gradient(circle,rgba(255,220,120,.85) 0%,rgba(255,205,95,.4) 38%,rgba(255,200,90,0) 70%);z-index:4;pointer-events:none}
 .wyc-sun{position:absolute;right:-16px;top:-20px;z-index:5;filter:drop-shadow(0 2px 2px rgba(106,58,0,.35));pointer-events:none}
 .wyc-wl,.wyc-wr{position:absolute;bottom:-4px;z-index:4;pointer-events:none}.wyc-wl{left:-30px}.wyc-wr{right:-30px;transform:scaleX(-1)}
-.wyc h3{margin:0!important;text-align:center;font-size:22px!important;line-height:1.35;font-weight:900;letter-spacing:1px;color:#6B3E12!important}
-.wyc-sub{text-align:center;font-size:13px;color:#8A6424;margin-top:4px}
-.wyc-dots{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}.wyc-dots span{width:8px;height:8px;border-radius:50%;background:#E0B45A}
-.wyc-row{white-space:nowrap;display:flex;gap:7px;align-items:flex-start;margin:var(--wyc-gap,9px) 0;font-weight:700;font-size:var(--wyc-fs,14.5px);line-height:1.45}.wyc-row svg{margin-top:2px}.wyc-row b{color:#6B3E12}
-.wyc button.wyc-go{display:block;margin:16px auto 0!important;width:186px!important;padding:11px 0!important;border-radius:30px!important;border:0!important;font-size:18px!important;font-weight:900!important;color:#5A3D14!important;background:${GOLD}!important;box-shadow:inset 0 0 0 3px #FFF3C8,0 4px 0 #A97C2E,0 6px 8px rgba(42,26,5,.3)!important;cursor:pointer}
-.wyc .wyc-keep{margin-top:8px}`;
+.wyc h3{margin:0!important;text-align:center;font-size:19px!important;line-height:1.35;font-weight:900;letter-spacing:1px;color:#6B3E12!important}
+.wyc-sub{text-align:center;font-size:11.5px;color:#8A6424;margin-top:2px}
+.wyc-dots{display:flex;justify-content:center;gap:5px;margin:7px 0 2px}.wyc-dots span{width:6px;height:6px;border-radius:50%;background:#E0B45A}
+.wyc-row{white-space:nowrap;display:flex;gap:7px;align-items:flex-start;margin:var(--wyc-gap,9px) 0;font-weight:700;font-size:var(--wyc-fs,14.5px);line-height:1.35}.wyc-row svg{margin-top:2px}.wyc-row b{color:#6B3E12}
+.wyc button.wyc-go{display:block;margin:10px auto 0!important;width:170px!important;padding:8px 0!important;border-radius:28px!important;border:0!important;font-size:16px!important;font-weight:900!important;color:#5A3D14!important;background:${GOLD}!important;box-shadow:inset 0 0 0 3px #FFF3C8,0 4px 0 #A97C2E,0 6px 8px rgba(42,26,5,.3)!important;cursor:pointer}
+.wyc .wyc-keep{margin-top:6px}`;
   document.head.append(st);
 }
 // el：原本的介紹卡；opt.points：要換的重點（城堡用新三點）；其他島保留原本內容只換外觀
@@ -65,14 +65,17 @@ export function restyle(el, opt = {}) {
   el.append(out);
   // 舊樣式用 #id!important 寫死顏色，這裡用行內 !important 蓋過去
   const imp = (n, o) => { if (n) for (const k in o) n.style.setProperty(k, o[k], 'important'); };
-  imp(el, { background: 'transparent', border: '0', 'box-shadow': 'none', padding: '52px 30px 14px', overflow: 'visible', 'max-height': 'none', width: 'min(92vw,380px)', color: '#5A3D14' });
-  imp(out.querySelector('h3'), { color: '#6B3E12', 'border-bottom': '0', 'padding-bottom': '0', 'font-size': '19.5px', 'line-height': '1.35', margin: '0', 'text-align': 'center', 'font-weight': '900', 'white-space': 'nowrap', 'letter-spacing': '.5px' });
+  imp(el, { background: 'transparent', border: '0', 'box-shadow': 'none', padding: '44px 30px 12px', overflow: 'visible', 'max-height': 'none', width: 'min(92vw,360px)', color: '#5A3D14' });
+  imp(out.querySelector('h3'), { color: '#6B3E12', 'border-bottom': '0', 'padding-bottom': '0', 'font-size': '17px', 'line-height': '1.3', margin: '0', 'text-align': 'center', 'font-weight': '900', 'white-space': 'nowrap', 'letter-spacing': '.5px' });
   out.querySelectorAll('.wyc-row, .wyc-row span, .wyc-keep, .wyc-keep *').forEach(n => imp(n, { color: '#5A3D14' }));
   out.querySelectorAll('.wyc-row b, .wyc-row strong').forEach(n => imp(n, { color: '#8A4A12', background: 'transparent' }));
   // 一頁看完：重點多的島，字和行距自動縮小（內容不刪）
   // 每座島卡片一樣大：重點區固定高度（最多 7 行），字級一樣
-  el.style.setProperty('--wyc-fs', '14px'); el.style.setProperty('--wyc-gap', '6px'); R.style.minHeight = (8 * 27) + 'px';
+  el.style.setProperty('--wyc-fs', '12.5px'); el.style.setProperty('--wyc-gap', '3px'); R.style.minHeight = (8 * 22) + 'px'; /* 12:3x 陳老闆核准：指南卡縮小變短（字 14→12.5、行距 1.45→1.35、間距 6→3、內距與 Logo 金章、按鈕等比縮），樣式不變 */
   imp(el, { top: '50%', 'max-height': 'none' });
-  if (btn) imp(btn, { display: 'block', margin: '16px auto 0', width: '186px', padding: '11px 0', 'border-radius': '30px', border: '0', 'font-size': '18px', 'font-weight': '900', color: '#5A3D14', background: GOLD, 'box-shadow': 'inset 0 0 0 3px #FFF3C8,0 4px 0 #A97C2E,0 6px 8px rgba(42,26,5,.3)', float: 'none', position: 'static' });
+  if (btn) imp(btn, { display: 'block', margin: '10px auto 0', width: '170px', padding: '8px 0', 'border-radius': '28px', border: '0', 'font-size': '16px', 'font-weight': '900', color: '#5A3D14', background: GOLD, 'box-shadow': 'inset 0 0 0 3px #FFF3C8,0 4px 0 #A97C2E,0 6px 8px rgba(42,26,5,.3)', float: 'none', position: 'static' });
+  /* 12:3x 陳老闆核准：整張（含上方 Logo 金章、右上太陽、下方「開始探索」）一定在手機一個畫面內，不用滑：卡片一出現或畫面大小改變就量，比可見高度（扣上下各 12px）還高就整張等比縮小（以卡片中心縮，位置不變） */
+  const fit = () => { if (!el.isConnected || getComputedStyle(el).display === 'none') return; el.style.scale = ''; const r = el.getBoundingClientRect(); if (!r.height) return; const vh = (window.visualViewport && visualViewport.height) || innerHeight, top = r.top - 20, bot = r.bottom, H = bot - top, need = vh - 24; el.style.scale = H > need ? String(Math.max(.6, need / H)) : '' };
+  try { new ResizeObserver(fit).observe(el) } catch (e) { } addEventListener('resize', fit); try { window.visualViewport && visualViewport.addEventListener('resize', fit) } catch (e) { } el._wycFit = fit;
 }
 export const CASTLE = CASTLE_POINTS;
