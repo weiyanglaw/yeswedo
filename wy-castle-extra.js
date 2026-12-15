@@ -76,17 +76,39 @@ export function setupCastleExtra(THREE, o) {
     /* 12-15 08:4x 陳老闆（閃退、記憶體上限 1MB）：展台上的模型改成一張預先畫好的圖（10 座拼在一張 720×288 小圖，約 0.8MB），不再借用島上整座模型（原本會把 5 座島的素材綁在 2F）；上 2F 才載、離開 2F 就放掉 */
     const SPR = [[0, .49, 1.984], [0, .49, 1.984], [0, .49, 1.984], [0, .434, 2.17], [0, .434, 2.17], [0, .696, 2.108], [0, .729, 2.108], [0, .684, 2.108], [0, .803, 2.108], [0, .624, 2.108]];
     let atlas = null;
+    /* 12-15 12:5x 陳老闆核定 C：展台上方牆面一條淡金橫帶，每座正上方一個英文字；前 5 座（城堡製作過程）用箭頭串起、第 5 座後金色菱形分隔、後 5 座（五座島）；一張 2048×64 圖（約 0.5MB），上 2F 才畫、離開就放掉；人物走近哪座，那格字後面跟著展台燈一起微亮 */
+    const WORDS = ['SKETCH', 'CLAY', 'COLOR', 'SCENE', 'PEOPLE', 'COURT', 'MEDICAL', 'FAMILY', 'BUSINESS', 'KNOWLEDGE'];
+    const BX0 = px(0) + GAP / 2, BW = GAP * N6, BY = 3.6, BH = BW * 64 / 2048; let band = null, bandG = null;
+    const buildBand = () => { if (band) return; try {
+      const cv = document.createElement('canvas'); cv.width = 2048; cv.height = 64; const g = cv.getContext('2d'); const S = 2048 / N6;
+      const draw = () => { g.clearRect(0, 0, 2048, 64);
+        const lg = g.createLinearGradient(0, 0, 2048, 0); lg.addColorStop(0, 'rgba(201,166,107,0)'); lg.addColorStop(.04, 'rgba(201,166,107,.9)'); lg.addColorStop(.96, 'rgba(201,166,107,.9)'); lg.addColorStop(1, 'rgba(201,166,107,0)');
+        g.fillStyle = lg; g.fillRect(0, 54, 2048, 2.5); g.fillRect(0, 8, 2048, 1.2);
+        g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 27px WYRound,"Noto Sans TC",system-ui,sans-serif';
+        for (let i = 0; i < N6; i++) { const cx = S * (i + .5); g.fillStyle = '#1A2B4C'; try { g.letterSpacing = '3px' } catch (e) { } g.fillText(WORDS[i], cx, 32) }
+        g.fillStyle = '#B8862E'; g.strokeStyle = '#B8862E'; g.lineWidth = 3; g.lineCap = 'round'; g.lineJoin = 'round';
+        for (let i = 1; i < 5; i++) { const x = S * i; g.beginPath(); g.moveTo(x - 5, 24); g.lineTo(x + 4, 32); g.lineTo(x - 5, 40); g.stroke() }
+        { const x = S * 5; g.beginPath(); g.moveTo(x, 19); g.lineTo(x + 8, 32); g.lineTo(x, 45); g.lineTo(x - 8, 32); g.closePath(); g.fill(); g.fillRect(x - 1, 8, 2, 9); g.fillRect(x - 1, 47, 2, 8) }
+        for (let i = 6; i < N6; i++) { const x = S * i; g.beginPath(); g.arc(x, 32, 3.2, 0, Math.PI * 2); g.fill() } };
+      draw(); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; tx.anisotropy = 4;
+      try { document.fonts && document.fonts.load('900 27px WYRound').then(() => { if (band) { draw(); tx.needsUpdate = true } }).catch(() => { }) } catch (e) { }
+      band = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false }));
+      band.rotation.y = Math.PI; band.position.set(BX0 - BW / 2, BY, WZ - .06); band.userData.wyNoOcc = 1; band.userData.wyNoMerge = 1; band.renderOrder = 2; G.add(band);
+      bandG = new THREE.Mesh(new THREE.PlaneGeometry(GAP * .92, BH * 1.15), new THREE.MeshBasicMaterial({ color: '#FFE2A0', transparent: true, opacity: 0, depthWrite: false })); bandG.rotation.y = Math.PI; bandG.position.set(px(0), BY, WZ - .05); bandG.userData.wyNoOcc = 1; bandG.userData.wyNoMerge = 1; bandG.renderOrder = 1; G.add(bandG);
+    } catch (e) { console.error('2F band', e) } };
+    const dropBand = () => { if (!band) return; for (const m of [band, bandG]) { if (!m) continue; G.remove(m); m.geometry.dispose(); m.material.map && m.material.map.dispose(); m.material.dispose() } band = bandG = null };
     const buildMinis = () => { if (built || window.__wyNo2FMinis) return; built = true; try {
       new THREE.TextureLoader().load('wy-2f-minis.png', A => { if (!built) { A.dispose(); return } atlas = A; A.colorSpace = THREE.SRGBColorSpace; A.generateMipmaps = false; A.minFilter = THREE.LinearFilter;
       SPR.forEach(([x, y, w], i) => { const d = peds[i]; if (!d || !d.spin) return; const t = A.clone(); t.needsUpdate = true; t.repeat.set(1 / 5, 1 / 2); t.offset.set((i % 5) / 5, i < 5 ? .5 : 0);
         const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: .04, depthWrite: true })); sp.position.set(x, y, 0); sp.scale.set(w, w, 1); sp.userData.wyMini = 1; sp.userData.wyNoOcc = 1; sp.userData.wyNoMerge = 1; d.spin.add(sp) }) });
+      buildBand();
     } catch (e) { window.__wy2FErr = String(e && e.stack || e); console.error('2F peds', e) } }; window.__wy2FBuild = buildMinis;
     /* 12-15 08:2x 陳老闆（閃退）：離開 2F（展台 3 秒沒畫到）就把小模型拿掉、停掉知識島檢查 → 島上的素材不再被 2F 綁住；回 2F 再擺上 */
-    setInterval(() => { if (!built || performance.now() - lastT < 3000) return; built = false; for (const d of peds) { if (!d || !d.spin) continue; for (let i = d.spin.children.length - 1; i >= 0; i--) { const c = d.spin.children[i]; if (c.userData && c.userData.wyMini) { d.spin.remove(c); c.material.map && c.material.map.dispose(); c.material.dispose() } } } if (atlas) { atlas.dispose(); atlas = null } }, 1500);
+    setInterval(() => { if (!built || performance.now() - lastT < 3000) return; built = false; for (const d of peds) { if (!d || !d.spin) continue; for (let i = d.spin.children.length - 1; i >= 0; i--) { const c = d.spin.children[i]; if (c.userData && c.userData.wyMini) { d.spin.remove(c); c.material.map && c.material.map.dispose(); c.material.dispose() } } } if (atlas) { atlas.dispose(); atlas = null } dropBand() }, 1500);
     /* 每格（只在畫到展台時才跑）：慢轉、人物走近亮燈 */
     const apL = new THREE.Vector3(); let lastT = 0;
     peds[0].P.children[2].frustumCulled = false;/* 第一座不在畫面內也要每格跑（慢擺、亮燈） */ peds[0].P.children[2].onBeforeRender = () => { const now = performance.now(), dt = Math.min(.1, (now - (lastT || now)) / 1000); lastT = now; buildMinis(); let ax = 1e9, az = 1e9; try { const a = o.actor && o.actor(); if (a && a.parent) { a.getWorldPosition(apL); roomRoot.worldToLocal(apL); ax = apL.x; az = apL.z } } catch (e) { }
-      for (const d of peds) { d.t = (d.t || 0) + dt; d.spin.rotation.y = window.__wy2FYaw ?? FRONT;/* 12-15 05:35 陳老闆：正面直接朝走道，不轉、不擺 *//* 12-15 05:3x 陳老闆：不擺動，正面直接轉向從電梯走過來的人（約 35 度），經過就看到正面 *//* 12-15 陳老闆：正面朝人，左右慢慢擺約 30 度，不轉到背面 */ const near = Math.hypot(ax - d.P.position.x, az - d.P.position.z) < 2.4 ? 1 : 0; d.k += (near - d.k) * Math.min(1, dt * 4); d.bm.opacity = .02 + .1 * d.k; d.gm.opacity = .12 + .3 * d.k } };
+      for (const d of peds) { d.t = (d.t || 0) + dt; d.spin.rotation.y = window.__wy2FYaw ?? FRONT;/* 12-15 05:35 陳老闆：正面直接朝走道，不轉、不擺 *//* 12-15 05:3x 陳老闆：不擺動，正面直接轉向從電梯走過來的人（約 35 度），經過就看到正面 *//* 12-15 陳老闆：正面朝人，左右慢慢擺約 30 度，不轉到背面 */ const near = Math.hypot(ax - d.P.position.x, az - d.P.position.z) < 2.4 ? 1 : 0; d.k += (near - d.k) * Math.min(1, dt * 4); d.bm.opacity = .02 + .1 * d.k; d.gm.opacity = .12 + .3 * d.k } if (bandG) { let bi = 0, bk = 0; peds.forEach((d, i) => { if (d.k > bk) { bk = d.k; bi = i } }); bandG.position.x = px(bi); bandG.material.opacity = .55 * bk } };
   }
   // 門口暖光（地上一片淡淡的暖黃）
   const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.6), new THREE.MeshBasicMaterial({ color: '#FFC86A', transparent: true, opacity: .28, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.set(-11.6, .06, 17.3); glow.userData.wyNoOcc = 1; roomRoot.add(glow);

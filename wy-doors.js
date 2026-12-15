@@ -207,7 +207,7 @@ export function setupDoors(T, { scene, game }) {
   }
 
   // v508 訴訟島中央大旗：旗桿底下加金色底座，看起來穩穩立在屋頂上
-  function flagBase() { let F = null; scene.traverse(o => { if (o.name === 'WEIYANG_LITIGATION_FLAG') F = o }); if (!F || F.userData.wyBase) return; F.userData.wyBase = true;
+  function flagBase() { let F = null; scene.traverse(o => { if (o.name === 'WEIYANG_LITIGATION_FLAG') F = o }); if (!F || F.userData.wyBase) return; /* 12-15 陳老闆：手機上旗子沒插在屋頂 → 屋頂還沒蓋好就量會失敗，原本失敗後不再重試；改成成功才記號、失敗 1 秒後再量（最多 60 次） */
     const pole = F.children.find(c => c.geometry && c.geometry.type === 'CylinderGeometry'); if (!pole) return; F.updateMatrixWorld(true);
     const pp = pole.getWorldPosition(new T.Vector3()), ph = pole.geometry.parameters.height, bottom = pp.y - ph / 2;
     const ms = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh) { const m = o.material; if (!m || Array.isArray(m) || m.visible === false || (m.transparent && m.opacity < .05)) return; let v = true; for (let q = o; q; q = q.parent) if (!q.visible || q === F) { v = false; break } if (v) ms.push(o) } }); /* v516 進島要順：只留旗桿正下方那一條範圍內的東西來量屋頂高度，結果一樣、快很多 */{ const sp = new T.Sphere(), keep = []; for (const o of ms) { const g = o.geometry; if (!g) continue; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingSphere) { keep.push(o); continue } sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); const dx = Math.abs(sp.center.x - pp.x), dz = sp.center.z < pp.z - 2 ? pp.z - 2 - sp.center.z : sp.center.z > pp.z + 8 ? sp.center.z - pp.z - 8 : 0; if (dx <= sp.radius + .01 && dz <= sp.radius + .01) keep.push(o) } ms.length = 0; ms.push(...keep) }
@@ -220,7 +220,7 @@ export function setupDoors(T, { scene, game }) {
     // 找「一整片平的屋頂」（至少 1 公尺寬）裡最高的那片，避開圓徽這種薄薄的東西
     let best = null; for (let a = 0; a < S.length;) { let b2 = a; while (b2 + 1 < S.length && Math.abs(S[b2 + 1][1] - S[a][1]) <= .05) b2++; if (b2 - a >= 5 && S[a][1] > -1e8 && (!best || S[a][1] > best[0])) best = [S[a][1], S[a][0], S[b2][0]]; a = b2 + 1 }
     let top = null, z0 = null, z1 = null; if (best) { top = best[0]; z0 = best[1]; z1 = best[2] } if (fast) { top = fast[0]; z0 = z1 = fast[1] }
-    if (z0 === null) {  return } const y = top, zc = (z0 + z1) / 2;
+    if (window.__wyFlagTestFail > 0) { window.__wyFlagTestFail--; z0 = null }/* 測試用：模擬手機屋頂還沒蓋好 */ if (z0 === null) { F.userData.wyTry = (F.userData.wyTry || 0) + 1; if (F.userData.wyTry < 60) setTimeout(() => { try { flagBase() } catch (e) { } }, 1000); return } F.userData.wyBase = true; const y = top, zc = (z0 + z1) / 2;
     F.position.y += y - bottom - .05; F.position.z += zc - pp.z; F.matrixAutoUpdate = true; F.updateMatrix(); F.updateMatrixWorld(true); pp.z = zc; 
     const gm = new T.MeshStandardMaterial({ color: '#E2BE72', metalness: .6, roughness: .25, emissive: '#5a4214', emissiveIntensity: .3 });
     const b1 = new T.Mesh(new T.CylinderGeometry(.55, .7, .3, 24), gm); b1.position.set(pp.x, y + .15, pp.z); scene.add(b1);

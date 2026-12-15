@@ -271,7 +271,7 @@
  const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#E7EAF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#E7EAF0"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
  function syncSnd(){snd.innerHTML=soundOn?SND_ON:SND_OFF;snd.classList.toggle('off',!soundOn);snd.setAttribute('aria-pressed',String(soundOn))}
  snd.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncSnd();try{syncMenu()}catch(err){}if(soundOn)window.wySfx('tap')});syncSnd();
- const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};
+ const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};/* 12-15 11:1x 陳老闆：進島的 YES, WE DO! 有時沒聲音 → 手機每次手指點畫面時就把音效喚醒（iPhone 只在手指點的當下准許恢復聲音），傳送門 2 秒後播時才不會被擋 */addEventListener('pointerdown',()=>{try{if(soundOn&&AC&&AC.state!=='running')AC.resume()}catch(e){}},{capture:true,passive:true});
  const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0006,t+d)};
  function squeak(f,at,vol=.15,dur=.13){const a=ac();if(!a)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*.8,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+dur*.45);o.frequency.exponentialRampToValueAtTime(f*1.15,t+dur);v.frequency.value=34;vg.gain.value=f*.04;v.connect(vg);vg.connect(o.frequency);env(g,t,.005,vol,dur);o.connect(g);g.connect(a.destination);o.start(t);v.start(t);o.stop(t+dur+.03);v.stop(t+dur+.03)}
  function puyo(at,vol=.17){const a=ac();if(!a)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(260,t+.07);o.frequency.exponentialRampToValueAtTime(900,t+.2);f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(3200,t+.2);f.Q.value=8;env(g,t,.01,vol,.26);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3)}
@@ -473,7 +473,7 @@
  }
  setInterval(tick,300);
  /* v553 陳老闆：新手引導（A 信紙對話框，第一次進來才出現，不放略過）：1 搖桿走路 → 2 左上 Logo 選單 → 3 走到大門口就進去 */
- (()=>{let k0=0,shown=false;try{if(localStorage.getItem('wyTut')==='1')return}catch(e){}
+ (()=>{let k0=0,shown=false,done=false;try{done=localStorage.getItem('wyTut')==='1'}catch(e){}/* 12-15 12:2x：看過也可從右邊「新手提示」鈕重看 */
   const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到大門口就會進去！<span class="pz"><i></i><i></i></span>'}];
   const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyNews')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside());
   const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
@@ -503,7 +503,23 @@
    ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()},true);
    ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{window.wySfx&&window.wySfx('tap')}catch(_){}i++;if(i>=STEPS.length){try{localStorage.setItem('wyTut','1')}catch(_){}ov.remove();return}put()},true);
    addEventListener('resize',()=>{if(ov.isConnected)put()})};
+  window.wyTutReplay=()=>{if(!document.getElementById('wyTut'))show()};if(done)return;
   const iv=setInterval(()=>{if(shown){clearInterval(iv);return}if(busy()){k0=0;return}if(!k0)k0=performance.now();if(performance.now()-k0>2500){clearInterval(iv);show()}},400)})();
  /* v553 陳老闆：已經在城堡島上，「回城堡」按鈕就藏起來；在其他島、橋上、館內才出現 */
  setInterval(()=>{try{const h=$('home');const G=window.__wyGame;if(!h||!G)return;const A=G.actor&&G.actor();const inside=G.inside&&G.inside();const onC=!inside&&A&&Math.hypot(A.position.x,A.position.z-3.5)<24;h.style.visibility=onC?'hidden':''}catch(e){}},300);
 })();
+
+/* 12-15 13:2x 陳老闆核定：自動存檔提示（照動森新版／薩爾達做法）
+   1. 每次拿到章、扭蛋、存相簿：右上角閃小金勾「已存檔」1.5 秒（不擋畫面）
+   2. 夢奇奇講兩句：第一次拿到東西講一次，之後一天最多一次（當天第一次拿到東西時） */
+(()=>{try{
+ const KEYS={'wy-isles6':1,'wyGacha':1,'wy507Album':1,'wyAlbum2':1,'wyShareStamp':1};
+ const css=document.createElement('style');css.textContent=`#wySaved{position:fixed;z-index:2147482000;right:calc(84px + env(safe-area-inset-right,0px));top:calc(22px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:6px;padding:5px 12px 5px 6px;border-radius:99px;background:#FFF6E2;border:1.5px solid #D9B56A;color:#1A2B4C;font:800 12px/18px WYRound,'PingFang TC','Noto Sans TC',system-ui;letter-spacing:1px;box-shadow:0 3px 8px rgba(0,0,0,.2);opacity:0;transform:translateY(-6px);transition:opacity .25s,transform .25s;pointer-events:none}
+#wySaved.on{opacity:1!important;transform:none!important}#wySaved i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#FFF1C0,#E9C46A 60%,#B8862E);box-shadow:0 0 0 1.5px #8C6420;display:flex;align-items:center;justify-content:center}#wySaved i:after{content:"";width:7px;height:4px;border:solid #1A2B4C;border-width:0 0 2.2px 2.2px;transform:translateY(-1px) rotate(-45deg)}`;document.head.appendChild(css);
+ let el=null,tm=0;const flash=()=>{if(!el){el=document.createElement('div');el.id='wySaved';el.innerHTML='<i></i>已存檔';document.body.appendChild(el)}void el.offsetWidth;setTimeout(()=>el.classList.add('on'),30);clearTimeout(tm);tm=setTimeout(()=>el.classList.remove('on'),1500)};
+ const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+ const say=()=>{let last=null;try{last=localStorage.getItem('wySaveTipDay')}catch(e){}if(last===day())return;try{orig.call(localStorage,'wySaveTipDay',day())}catch(e){}setTimeout(()=>{try{window.wyCornerSay&&window.wyCornerSay(1,'<span style="white-space:nowrap">收藏都自動存好囉！</span><span style="white-space:nowrap">換手機就用 LINE 找回。</span>',6500)}catch(e){}},1800)};
+ const orig=Storage.prototype.setItem;/* 原生寫入（給 say 記日期用） */let mine=null;
+ const wrap=()=>{const under=Storage.prototype.setItem;if(under===mine)return;mine=function(k,v){let grew=false;if(this===window.localStorage&&KEYS[k]){try{const o=this.getItem(k);grew=String(v).length>(o?o.length:0)}catch(e){}}under.call(this,k,v);if(grew){try{flash();say()}catch(e){}}};Storage.prototype.setItem=mine};
+ wrap();setInterval(wrap,2000);/* 別的程式（wy-stats）晚一點也包一層，被蓋掉就再包回最外層 */
+}catch(e){console.error('saved tip',e)}})();

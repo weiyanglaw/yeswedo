@@ -53,7 +53,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
     駐點：訴訟館＝夢奇奇飼養者、醫療館＝薪水掌門人、家事館＝哈姆太郎、企業館＝林律師。頭像用現有 Q 版圖 ph-lit-staff0~3.png（0 林律師、1 夢奇奇飼養者、2 哈姆太郎、3 薪水掌門人）。
     對話框沿用全站同仁對話框（wy-staffbox.js 對 .wyGHCloud 的金框奶油底、寶藍緞帶名牌、兩側小太陽），字型 WYRound。這一次不跑原本的宣傳介紹人，避免兩個人搶同一塊位置；之後再按指南按鈕打開，照舊是宣傳介紹人。 */
  const TIP_KEY={lit:'wy-guide-litigation-v482',med:'wy-guide-medical-v165',fam:'wy-guide-family-v165',biz:'wy-guide-business-v413',castle:'wy-guide-castle-v196',c2:'wy-guide-2f-v1',c3:'wy-guide-3f-v1',ctea:'wy-guide-tea-v1'};/* 12-11 陳老闆：城堡指南卡（wyMainGuide）由夢奇奇飼養者探頭，台詞相同；12-11 一線：城堡 2F（含茶水間）、3F 指南卡（index 的 wyFloorGuide2／wyFloorGuide3）同樣由夢奇奇飼養者探頭 */
- const TIP_WHO={lit:1,med:3,fam:2,biz:0,castle:1,c2:1,c3:1};const TIP_LINE='<span style="white-space:nowrap">記得點跳動的小太陽喔！</span><br><span style="white-space:nowrap">左右滑還能轉頭看整間！</span>';/* 22:0x 陳老闆：左右滑的教學併在小太陽這句後面一起講，不另外分開 *//* 14:5x 陳老闆：排成兩行，第二行整句不拆 *//* 12-11 陳老闆：分兩行固定斷在逗號後，「小太陽喔！」不拆開 */
+ const TIP_WHO={lit:1,med:3,fam:2,biz:0,castle:1,c2:1,c3:1};const TIP_LINE='<span style="white-space:nowrap">記得點跳動的小太陽喔！</span><span style="white-space:nowrap">左右滑還能轉頭看整間！</span>';/* 22:0x 陳老闆：左右滑的教學併在小太陽這句後面一起講，不另外分開 *//* 14:5x 陳老闆：排成兩行，第二行整句不拆 *//* 12-11 陳老闆：分兩行固定斷在逗號後，「小太陽喔！」不拆開 */
  const tipPending={};for(const k in TIP_KEY){let seen=false;try{seen=localStorage.getItem(TIP_KEY[k])==='yes'}catch(e){}tipPending[k]=!seen}
  const tcss=document.createElement('style');tcss.textContent=`
  .wyGT{position:fixed;pointer-events:none;overflow:hidden;display:none}
@@ -117,7 +117,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
   /* 指南卡上方要留出探頭和對話框的位置：先放好台詞量對話框實際高度，再由 fitCard 讓卡片下移、太高就卡片內捲動（12-11 二線） */
   tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=cfg;
   tipWho=promo?promo.who:TIP_WHO[k];const im=tipFig.querySelector('img');im.src=window.wyFigSrc?window.wyFigSrc(tipWho):'ph-lit-staff'+tipWho+'.png';
-  tipCloud.querySelector('small').textContent=NAMES[tipWho];tipCloud.querySelector('span').innerHTML=promo?promo.line:TIP_LINE;
+  tipCloud.querySelector('small').textContent=NAMES[tipWho];tipCloud.querySelector('span').innerHTML=promo?promo.line:(k==='c2'?'<span style="white-space:nowrap">歡迎來到老闆的視線範圍！</span>'+(Object.keys(TIP_KEY).some(x=>x!=='c2'&&!tipPending[x])?'':TIP_LINE):TIP_LINE);/* 12-15 14:1x 陳老闆核定：2F 併入「老闆的視線範圍」；別層看過小太陽提示的只講第一句，第一次看到的講三句 */
   tipFig.className='wyGT';tipCloud.classList.remove('on');tipCloud.style.display='block';
   if(!tipFit()){tipCfg=null;tipCloud.style.display='none';return false}/* 畫面太矮放不下：這次不探頭，保留到下次 */
   if(!promo)tipPending[k]=false;
@@ -160,7 +160,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
 }
 
 // v483: 角落小人物（主動提醒 LINE、離開館揮手）。從畫面左下角探頭，雲朵附「LINE 聯繫我們」按鈕。
-const ROOM={1:{key:'lit',host:1},2:{key:'med',host:3},3:{key:'fam',host:2},4:{key:'biz',host:3}};
+const ROOM={1:{key:'lit',host:1},2:{key:'med',host:3},3:{key:'fam',host:2},4:{key:'biz',host:0}};/* 12-15 11:1x 陳老闆：企業島是林律師，出館提示也由林律師講 */
 export const WY_REMIND={lit:['要打官司還是先調解？德威陽 LINE 先評估。','美國的官司，林律師具備紐約州律師資格，LINE 先聊。','跨國訴訟，林律師中英日三語都能直接談。'],med:['醫療爭議越早整理病歷越有利，LINE 先約諮詢。','健保案件，經驗豐富。LINE 先約諮詢。','外籍病患與家屬，中英日三語都能直接談。'],fam:['離婚、扶養、遺囑的安排，LINE 先約個諮詢。','跨國婚姻與海外財產，中英日三語都能直接談。'],biz:['合約審閱、公司治理、營業秘密，LINE 聊聊您的公司。','英文、日文合約，林律師可以直接審閱。','跨國合作，中英日三語都能直接談。']};
 export const WY_LEAVE={lit:['法院的事，德威陽天天在跑。','台灣、美國的官司，下次一起看。'],med:['醫療糾紛，有專業的人陪著談。','中英日三語，隨時等您回來。'],fam:['家裡的事，也能好好處理。','跨國的家事，也能好好處理。'],biz:['生意的事，合約先顧好。','English、日本語的合約，也交給德威陽。']};
 const wyPick=a=>Array.isArray(a)?a[Math.floor(Math.random()*a.length)]:a;

@@ -5,6 +5,8 @@ const SV = {"pano": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 
 const uri = s => 'data:image/svg+xml,' + encodeURIComponent(s);
 const SUNSVG = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.6" fill="#FFD24D" stroke="#F0A81E" stroke-width="1"/>' + [0,45,90,135,180,225,270,315].map(a => `<path d="M12 1.2 L13.6 4.6 L10.4 4.6Z" fill="#F6B92B" transform="rotate(${a} 12 12)"/>`).join('') + '</svg>');
 const MENUB = uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1A2C66" stroke="#E9C46A" stroke-width="2"/><path d="M7 8.5h10M7 12h10M7 15.5h10" stroke="#FFE7A8" stroke-width="2" stroke-linecap="round"/></svg>');
+SV.play = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1C0"/><stop offset=".45" stop-color="#E9C46A"/><stop offset=".75" stop-color="#B8862E"/><stop offset="1" stop-color="#F3D27A"/></linearGradient></defs><g stroke="#5E3F12" stroke-width="1.53" stroke-linejoin="round"><ellipse cx="24" cy="36" rx="15" ry="5.5" fill="url(#g)"/><path d="M21.6 35V19h4.8v16z" fill="url(#g)"/><circle cx="24" cy="15" r="7.4" fill="url(#g)"/></g><path d="M20.6 12.6a4 4 0 0 1 3.6-2.4" fill="none" stroke="#FFF8E0" stroke-width="1.6" stroke-linecap="round"/><path d="M8 25l-3 2.6L8 30M40 25l3 2.6L40 30" fill="none" stroke="#E9C46A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+SV.guide = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1C0"/><stop offset=".45" stop-color="#E9C46A"/><stop offset=".75" stop-color="#B8862E"/><stop offset="1" stop-color="#F3D27A"/></linearGradient></defs><g stroke="#5E3F12" stroke-width="1.53" stroke-linejoin="round"><path d="M24 15c-4-3-10-4-17-3v23c7-1 13 0 17 3z" fill="url(#g)"/><path d="M24 15c4-3 10-4 17-3v23c-7-1-13 0-17 3z" fill="url(#g)"/></g><path d="M11 17.5c3.4-.4 6.6 0 9 1.4M11 22c3.4-.4 6.6 0 9 1.4M11 26.5c3.4-.4 6.6 0 9 1.4M28 18.9c2.4-1.4 5.6-1.8 9-1.4M28 23.4c2.4-1.4 5.6-1.8 9-1.4M28 27.9c2.4-1.4 5.6-1.8 9-1.4" fill="none" stroke="#7A5418" stroke-width="1.2" stroke-linecap="round"/><path d="M24 15v23" stroke="#5E3F12" stroke-width="1.4"/><path d="M38 5l1.2 3 3 1.2-3 1.2L38 13.4l-1.2-3-3-1.2 3-1.2z" fill="#FFF1C0" stroke="#B8862E" stroke-width=".8"/></svg>';/* 12-15 12:2x 陳老闆：重看新手提示／導覽（右邊同一列往下排、同款圓鈕） */
 const I = {}; for (const k in SV) I[k] = uri(SV[k]);
 const D = 46, SLOT = 64;
 const RC = w => `calc(${8 + (SLOT - w) / 2}px + env(safe-area-inset-right,0px))`;
@@ -63,6 +65,12 @@ html body.gu-play #interact.down:not(.b4i){transform:scale(.94)!important}
 @keyframes b4Pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 /* 12-12 陳老闆：島上不要「回城堡」；右邊三顆從上排下來：選單→全景→介紹 */
 html body #home{display:none!important}
+/* 12-15 12:2x 陳老闆：新手提示（島上）／導覽（館內、城堡）重看鈕：右邊同一列接在最後 */
+html body #wyGuideFab{position:fixed!important;z-index:60;right:${RC(D)}!important;${disc(I.guide, D, 40)};overflow:visible!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html body #wyGuideFab::after{content:attr(data-l)!important;position:absolute!important;left:50%!important;top:${D + 6}px!important;transform:translateX(-50%)!important;${pill}}
+html body #wyGuideFab::before{${sun};right:-7px;top:-7px}
+html body #wyGuideFab.isl{${disc(I.play, D, 40)}}
+html body.b4card #wyGuideFab{visibility:hidden!important;pointer-events:none!important}
 `;
 export function install() {
   const st = document.createElement('style'); st.id = 'wyBtn4CSS'; st.textContent = css; document.head.appendChild(st);
@@ -85,7 +93,10 @@ export function install() {
   const vis = e => { if (!e) return false; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return false; const r = e.getBoundingClientRect(); return r.width > 4 && r.height > 4 };
   const firstVis = sels => { for (const q of sels) for (const e of document.querySelectorAll(q)) if (vis(e)) return e; return null };
   const stack = () => { try {
-    const order = [firstVis(['.gu.guTR', '#wyMenuBtn']), firstVis(PANO), firstVis(['.gu.guBack']), firstVis(['#wyLiftFab']), (() => { const it = document.getElementById('interact'); return it && it.classList.contains('b4i') && vis(it) ? it : null })()];
+    const gf = (() => { let b = document.getElementById('wyGuideFab'); if (!b) { b = document.createElement('div'); b.id = 'wyGuideFab'; b.setAttribute('role', 'button'); b.addEventListener('click', e => { e.stopPropagation(); try { window.wySfx && window.wySfx('tap') } catch (_) { } try { const G = window.__wyGame, ins = G && G.inside && G.inside(); if (ins) { window.__wyGuideReplay && window.__wyGuideReplay() } else { window.wyTutReplay && window.wyTutReplay() } } catch (_) { } }); document.body.appendChild(b) }
+      let on = false, lb = ''; try { const G = window.__wyGame, ins = G && G.inside && G.inside(); if (ins) { on = !!(window.__wyGuideCan && window.__wyGuideCan()); lb = '導覽' } else { on = document.body.classList.contains('gu-play') && !!window.wyTutReplay && !document.getElementById('wyTut'); lb = '玩法' }/* 12-15 12:5x 陳老闆核定：島上「玩法」（配搖桿圖示，玩法的法＝有法度的法），館內、城堡「導覽」（書本圖示） */ b.classList.toggle('isl', lb === '玩法'); } catch (_) { }
+      if (b.dataset.l !== lb) b.dataset.l = lb; const d = on ? 'block' : 'none'; if (b.style.display !== d) b.style.display = d; return on ? b : null })();
+    const order = [firstVis(['.gu.guTR', '#wyMenuBtn']), firstVis(PANO), firstVis(['.gu.guBack']), firstVis(['#wyLiftFab']), (() => { const it = document.getElementById('interact'); return it && it.classList.contains('b4i') && vis(it) ? it : null })(), gf];
     let n = 0; for (const e of order) { if (!e) continue; const t = top(n); if (e.style.getPropertyValue('top') !== t) { e.style.setProperty('top', t, 'important'); e.style.setProperty('bottom', 'auto', 'important') } n++ }
     const it = document.getElementById('interact'); if (it && !it.classList.contains('b4i') && it.style.getPropertyValue('top')) { it.style.removeProperty('top'); it.style.removeProperty('bottom') }
   } catch (e) { } };
