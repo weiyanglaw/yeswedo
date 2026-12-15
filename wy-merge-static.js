@@ -71,7 +71,7 @@ export function mergeStatic(T, root, opt = {}) {
     const ud = o.userData || {};
     let bad = false;
     for (const k of Object.keys(ud)) if (!OK_KEYS.has(k)) { bad = true; break }
-    if (o.isSkinnedMesh || o.isInstancedMesh || o.isSprite || o.isPoints || o.isLine || o.isLight || o.isCamera || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender) bad = true;
+    if ((o.userData && o.userData.wyNoMerge) || o.isSkinnedMesh || o.isInstancedMesh || o.isSprite || o.isPoints || o.isLine || o.isLight || o.isCamera || o.onBeforeRender !== T.Object3D.prototype.onBeforeRender) bad = true;
     if (/^wyFest/.test(o.name || '')) bad = true;   // 節慶裝飾會依時間開關，不合
     if (ud.wyMainFountain && (window.wyFest === undefined || window.wyFest)) bad = true;   // 節慶期間噴水池會被換掉，不合
     if (bad) o.traverse(x => blocked.add(x));

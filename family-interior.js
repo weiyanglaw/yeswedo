@@ -135,8 +135,8 @@ export function createFamilyInterior(scene, THREE, makeStaffChibi){
  const tableSurface=cyl(1.20,.055,-.40,.86,3.23,ivory);tableSurface.scale.set(1.25,1,.82);
  // EXACT same shared character constructor as the main office, black T-shirt.
  let walkingNpc=null;
- if(makeStaffChibi){const npc=makeStaffChibi({name:'哈姆太郎',kind:'short',skin:'#E9B79D',hair:'#3C302D',top:'#22242A',bottom:'#32333A'});npc.root.position.set(4.9,.05,1.1);root.add(npc.root);walkingNpc=npc.root;npc.root.traverse(o=>{if(o.isMesh){o.userData.familyAction='staff';targets.push(o);}});}
- const boyHit=box(1.7,3.5,1.6,4.9,1.75,1.1,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),'staff');
+ if(makeStaffChibi){const npc=makeStaffChibi({name:'哈姆太郎',kind:'short',skin:'#E9B79D',hair:'#3C302D',top:'#22242A',bottom:'#32333A'});npc.root.position.set(5.4,.05,1.1);root.add(npc.root);walkingNpc=npc.root;npc.root.traverse(o=>{if(o.isMesh){o.userData.familyAction='staff';targets.push(o);}});}
+ const boyHit=box(1.7,3.5,1.6,5.4,1.75,1.1,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),'staff');
  // Floating labels match the medical island canvas resolution, font and dimensions.
  // v66: furniture details intentionally made from light-weight low-poly shapes.
  // Visible stove, hood, utensils and wall cabinets.
@@ -198,7 +198,7 @@ export function createFamilyInterior(scene, THREE, makeStaffChibi){
  box(7,3.4,3.4,-6.6,1.7,-3.7,invisible,'kitchen');box(4.6,3.1,4.2,7,1.5,-4.8,invisible,'child');box(1.35,5.3,4.6,-10.3,2.65,6.15,invisible,'heritage');box(4.1,3.3,3.1,8,1.7,4.6,invisible,'protect');box(9.5,3.1,6.5,0,1.6,1.7,invisible,'sofa');
  // v67 waypoint walk: traverse clear corridor and stop to work, not spin in place.
  const staffLabel=labels[labels.length-1];
- const route=[[4.9,1.1],[5.0,3.9],[2.0,5.3],[-2.1,5.1],[-2.3,3.6],[.7,3.7],[3.1,4.2],[5.0,3.9]];
+ const route=[[5.4,1.1],[5.4,3.0],[5.0,5.3],[2.0,5.4],[-2.1,5.1],[-2.3,3.6],[.7,3.7],[1.2,5.3],[5.0,5.3],[5.4,3.0]];/* 12-15 06:4x 陳老闆：哈姆太郎走路的頭會穿過沙發椅背（椅背在 x 4.4、z 4.2）→ 路線離沙發 1 米，從椅背外側繞 */
  let nextPoint=1,lastTime=null,pause=0,walkPhase=0;
  function animation(time){
   if(!walkingNpc)return;

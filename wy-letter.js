@@ -7,7 +7,7 @@ const ISLE = {
   biz: ['企業島', '#9A80D0', '#563C8C'], know: ['知識島', '#3C93B6', '#1F5F78'], castle: ['事務所', '#5277CC', '#1A2C66'],
 };
 // 視窗外層 id → 島
-const MAP = { wyBench: 'lit', wyJusticeLink: 'lit', wyJustice: 'lit', 'wy-lit-games': 'lit', wyLitigationInfo433: 'lit', wyFee: 'lit', wyFiling: 'lit', wyMediation: 'lit', wyMedicalExperience: 'med', wyMedRecords: 'med', wyFamPlay: 'fam', wyBizPlay: 'biz', wyFamilyExperience: 'fam', wy410BusinessPanel: 'biz', wyRC: null, wy3MovieModal: 'castle', wy317Overlay: 'castle', wyLF: 'castle', wy3M: 'castle', wy3P: 'castle', wy3U: 'castle', wy3B: 'castle', wy3L: 'castle', wy3F: 'castle', wyLobbyDialog: 'castle', wyInfo: null, wy3Intro: 'castle', wy345Intro: 'castle', wyTerms: 'castle', wyWX: 'castle', wyPs: 'castle' };/* v553 法律人格鑑定也用統一信紙框（城堡寶藍） */
+const MAP = { wyBench: 'lit', wyJusticeLink: 'lit', wyJustice: 'lit', 'wy-lit-games': 'lit', wyLitigationInfo433: 'lit', wyFee: 'lit', wyFiling: 'lit', wyMediation: 'lit', wyMedicalExperience: 'med', wyMedRecords: 'med', wyFamPlay: 'fam', wyBizPlay: 'biz', wyFamilyExperience: 'fam', wy410BusinessPanel: 'biz', wyRC: null, wy3MovieModal: 'castle', wy317Overlay: 'castle', wyLF: 'castle', wy3M: 'castle', wy3P: 'castle', wy3U: 'castle', wy3B: 'castle', wy3L: 'castle', wy3F: 'castle', wyLobbyDialog: 'castle', wyInfo: null, wy3Intro: 'castle', wy507Short: 'castle', wy345Intro: 'castle', wyTerms: 'castle', wyWX: 'castle', wyPs: 'castle' };/* v553 法律人格鑑定也用統一信紙框（城堡寶藍） */
 const SKIP = new Set([]); /* v515 陳老闆：訴訟島全部用信紙外框，大法官席、正義女神也一樣 */
 const GR = 'M0,-8 C3.4,-5 3.6,2.5 0,6.5 C-3.6,2.5 -3.4,-5 0,-8Z';
 function wheatSVG() {
@@ -95,11 +95,13 @@ function dress(shell, key) {
   if (padL < 8) { head.style.marginLeft = '14px'; rule.style.marginLeft = '14px'; }
   if (peekMode) stamp.classList.add('wyl-peek');
   /* 12-14 19:2x 陳老闆：3 樓林律師改 A 型（全站同一組全身圖、同比例），一律腳踩框上緣右上角，不壓名字、不踩郵票 */
-  if (peekMode) { const fz = window.wyFigSize ? window.wyFigSize(0) : { w: 78, h: 89 }; peek.src = window.wyFigSrc ? window.wyFigSrc(0) : 'wy-cm-full-staff0.png';
+  if (peekMode) { const who = +(peek.dataset && peek.dataset.who) || 0; const fz = window.wyFigSize ? window.wyFigSize(who) : { w: 78, h: 89 }; peek.src = window.wyFigSrc ? window.wyFigSrc(who) : 'wy-cm-full-staff' + who + '.png';
     let tx = 0; const put = () => { try { if (!peek.isConnected || !panel.offsetParent) return; const P = panel.getBoundingClientRect(); const S = peek.style;
       { const lg = head.firstElementChild; if (lg) { const L = lg.getBoundingClientRect().left - tx; tx = Math.min(0, Math.round(P.left + 26 - L)); head.style.transform = tx ? `translateX(${tx}px)` : ''; } }/* 抬頭靠左，名字和郵票之間留空 */ S.setProperty('width', fz.w + 'px', 'important'); S.setProperty('height', fz.h + 'px', 'important'); S.setProperty('object-fit', 'contain', 'important');
       if (getComputedStyle(peek).position === 'fixed') { S.setProperty('left', (P.right + 6 - fz.w) + 'px', 'important'); S.setProperty('top', (P.top + 6 - fz.h) + 'px', 'important'); S.setProperty('right', 'auto', 'important') }
-      else { const op = (peek.offsetParent || document.body).getBoundingClientRect(); S.setProperty('top', (P.top + 6 - fz.h - op.top) + 'px', 'important'); S.setProperty('right', (op.right - P.right - 6) + 'px', 'important'); S.setProperty('left', 'auto', 'important') } } catch (e) { } };
+      else { const op = (peek.offsetParent || document.body).getBoundingClientRect(); S.setProperty('top', (P.top + 6 + (+(peek.dataset && peek.dataset.dy) || 0) - fz.h - op.top) + 'px', 'important'); S.setProperty('right', (op.right - P.right - 6) + 'px', 'important'); S.setProperty('left', 'auto', 'important') } } catch (e) { } };
+    /* 12-15 03:3x 陳老闆：人物站在框上時，框上方也要有名牌（跟有法度／無法度確認框同一款藍色緞帶） */
+    try { if (!panel.querySelector('.wyl-nm')) { const NM = ['林律師', '夢奇奇飼養者', '哈姆太郎', '薪水掌門人'][+(peek.dataset && peek.dataset.who) || 0]; const nm = document.createElement('b'); nm.className = 'wyl-nm'; nm.textContent = NM; nm.style.cssText = "position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:6px 30px;margin:0;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,'Noto Sans TC',sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap;z-index:3;pointer-events:none"; if (getComputedStyle(panel).position === 'static') panel.style.position = 'relative'; panel.appendChild(nm) } } catch (e) { }
     requestAnimationFrame(put); for (const t of [120, 400, 800, 1300, 2000]) setTimeout(put, t); window.addEventListener('resize', put); }/* 視窗進場動畫期間位置會變，多量幾次 */
   // 底部膠囊條＋兩端小太陽＋LINE 果凍鈕
   const foot = document.createElement('div'); foot.className = 'wyl-foot';

@@ -11,11 +11,11 @@ const css = `
 #wyTitleA2 .f1{position:absolute;inset:4px;border-radius:12px;border:1.3px solid #f3d58a}
 #wyTitleA2 .f2{position:absolute;inset:7px;border-radius:9px;border:.7px solid #fff3c8aa}
 #wyTitleA2 .cn{position:absolute;width:15px;height:15px}
-#wyTitleA2 .t{position:absolute;left:10px;right:10px;top:17px;text-align:center;font:900 18px/1 WYRound,"WYSerifB","Noto Serif TC","Songti TC",serif;letter-spacing:1.5px;color:#fffaf0;text-shadow:0 2px 0 var(--s);white-space:nowrap;overflow:hidden}
+#wyTitleA2 .t{position:absolute;left:10px;right:10px;top:22px;text-align:center;font:900 18px/1 WYRound,"WYSerifB","Noto Serif TC","Songti TC",serif;letter-spacing:1.5px;color:#fffaf0;text-shadow:0 2px 0 var(--s);white-space:nowrap;overflow:hidden}
 #wyTitleA2 .t b{font-size:13.5px;color:#ffe7a0;margin-right:6px;font-weight:900}
 #wyTitleA2 .s{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 8px/1 WYRound,"WYSerifS","Noto Serif TC",serif;letter-spacing:2.2px;color:#fff0c8;white-space:nowrap}
-#wyTitleA2 .lg{position:absolute;left:50%;top:-15px;margin-left:-15px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#f3e2b8);border:1.5px solid #c9963c;box-shadow:0 0 0 2px #fff8e6,0 0 0 3px #d9b46a,0 3px 6px #0003;display:grid;place-items:center}
-#wyTitleA2 .lg img{width:22px;height:auto}
+#wyTitleA2 .lg{position:absolute;left:50%;top:-21px;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#f3e2b8);border:1.5px solid #c9963c;box-shadow:0 0 0 2px #fff8e6,0 0 0 3px #d9b46a,0 3px 6px #0003;display:grid;place-items:center}
+#wyTitleA2 .lg img{width:29px;height:auto}
 #wyTitleA2 .sun{position:absolute;right:-8px;top:-10px;width:24px;height:24px}
 #wyTitleA2.night .sun .d{display:none}#wyTitleA2:not(.night) .sun .n{display:none}
 #officeUI>div:first-child>strong.wyA2Hidden{visibility:hidden!important}

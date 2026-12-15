@@ -231,7 +231,7 @@ export function setupHint(THREE) {
     const W0 = innerWidth, H0 = innerHeight; cam.updateMatrixWorld(); const V0 = new THREE.Vector3();
     const mk = p => {
       /* 物件：看得到的零件；萬一一個都沒有，退回那一組的點擊範圍；再沒有，就用名牌本身的位置（保證每個名牌都有一顆） */
-      if (p.id && suns.some(q => q.id === p.id)) return;   /* 12-11：同一件家具有兩個名牌（例：企業館 林律師／國際商務），只放一顆太陽 */
+      if (p.id && suns.some(q => q.id === p.id)) return; for (let q = p.label; q; q = q.parent) if (q.userData && q.userData.wyNoSun) return;/* 12-15 陳老闆：3F 走廊、電梯不放太陽 */   /* 12-11：同一件家具有兩個名牌（例：企業館 林律師／國際商務），只放一顆太陽 */
       if (/一槌/.test(p.text || '')) { const gv = []; c.sc.traverse(o => { if (o.isMesh && o.userData && o.userData.wyGavel) gv.push(o) }); if (gv.length) p.objs = gv }   /* 12-11 陳老闆：法槌上放太陽 */
       /* 12-12 陳老闆：員工名牌（企業館林律師等）→ 太陽貼在員工本人身上、跟著員工走；點太陽等於點員工 */
       let follow = null; { const u = p.label.userData || {}; if (u.businessStaff || u.medicalAction === 'staff' || u.familyAction === 'staff' || u.litigationZone === 'staff') { const lp = p.label.getWorldPosition(new THREE.Vector3()); let bd = 4; c.sc.traverse(o => { if (!o.userData || !o.userData.chibi) return; for (let q = o.parent; q; q = q.parent) if (q.userData && q.userData.chibi) return; const w = o.getWorldPosition(new THREE.Vector3()); const d = Math.hypot(w.x - lp.x, w.z - lp.z); if (d < bd) { bd = d; follow = o } }); if (follow) { p.objs = [follow]; p.hit = [follow] } } }
@@ -290,7 +290,7 @@ export function setupHint(THREE) {
     const cam = camOf(cur.i); const h = innerHeight || 800; const unit = 2 * Math.tan(((cam && cam.fov) || 50) * Math.PI / 360) / h;
     const off = place(cam);
     /* 12-11 09:17 陳老闆：名牌 5 秒＋淡出 0.5 秒，名牌消失時太陽才出現（不重疊）；太陽在名牌淡出的同時淡入 */
-    { const k = t < SHOW ? 0 : Math.min(1, (t - SHOW) / FADE); if (SUNMAT) SUNMAT.opacity = k; if (FADEMAT) FADEMAT.opacity = k * .6; for (const s2 of cur.suns) { const sn = SEEN.has(s2.id) || (s2.lk && SEEN.has(s2.lk)); const want = sn ? FADEMAT : SUNMAT; if (want && s2.sp.material !== want) s2.sp.material = want } for (const s of cur.suns) s.sp.visible = k > 0 && !s.off }   /* 05:35 陳老闆：Logo 太陽跟其他太陽同一時間出現 */
+    { const k = (window.__wyRideOn ? 0 : 1) * (t < SHOW ? 0 : Math.min(1, (t - SHOW) / FADE));/* 12-15 搭電梯（走出側門起）不出太陽 */ if (SUNMAT) SUNMAT.opacity = k; if (FADEMAT) FADEMAT.opacity = k * .6; for (const s2 of cur.suns) { const sn = SEEN.has(s2.id) || (s2.lk && SEEN.has(s2.lk)); const want = sn ? FADEMAT : SUNMAT; if (want && s2.sp.material !== want) s2.sp.material = want } for (const s of cur.suns) s.sp.visible = k > 0 && !s.off }   /* 05:35 陳老闆：Logo 太陽跟其他太陽同一時間出現 */
     aboutTip(t, cam, off);
     for (const s of cur.suns) {
       const ph = ((t + s.ph) % PERIOD) / PERIOD, up = Math.abs(Math.sin(ph * Math.PI)), land = Math.max(0, 1 - up * 4);

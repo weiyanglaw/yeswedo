@@ -62,7 +62,7 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
  for(const o of root.children){if(!o.isGroup)continue;let n=0,usa=false;o.traverse(c=>{if(c.isMesh){n++;if(c.userData.litigationZone==='usa')usa=true}});if(usa&&n>best){best=n;oldStatue=o}}
  const newStatue=createJustice(THREE);
  if(oldStatue){
-  newStatue.position.copy(oldStatue.position);newStatue.rotation.copy(oldStatue.rotation);
+  newStatue.position.copy(oldStatue.position);newStatue.rotation.copy(oldStatue.rotation);newStatue.rotation.y+=Math.PI/2+.84;/* 12-14 陳老闆：鏡頭改成跟人物左右轉後，人物轉向左牆時要看到正義女神正面 → 改面向館內（右方） */
   const hb=new THREE.Box3().setFromObject(oldStatue),nb=new THREE.Box3().setFromObject(newStatue);
   const k=(hb.max.y-hb.min.y)/(nb.max.y-nb.min.y);if(isFinite(k)&&k>0)newStatue.scale.setScalar(k*1.05);
   const oldMeshes=new Set();oldStatue.traverse(c=>{if(c.isMesh)oldMeshes.add(c)});
@@ -78,6 +78,41 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
   const isFloor=(bb.max.x-bb.min.x)*o.scale.x>18&&(bb.max.z-bb.min.z)*o.scale.z>15&&(bb.max.y-bb.min.y)*o.scale.y<1;
   o.material=upgrade(o.material,isFloor);o.castShadow=true;o.receiveShadow=true;
  });
+ /* 12-14 22:0x 陳老闆：入口內側補一面牆（照抄側牆顏色、中間關著的大門）；只朝館內一面，館外鏡頭看不到 */
+ {const W=new THREE.Group();W.name='wyEntryWall';const zf=14.45;/* 22:1x 陳老闆：材質一律共用館內同顏色那一份（不另建），沒有才建一份並共用 */const MC=new Map();root.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.color&&!o.material.map&&!o.material.transparent){const k=o.material.color.getHexString();if(!MC.has(k))MC.set(k,o.material)}});let SWM=null;{const b=new THREE.Box3();root.updateMatrixWorld(true);root.traverse(o=>{if(SWM||!o.isMesh||!o.material||Array.isArray(o.material))return;b.setFromObject(o);if(b.max.x-b.min.x<1.4&&b.max.z-b.min.z>24&&b.max.y-b.min.y>8&&Math.abs(b.min.x)>15)SWM=o.material})}/* 側牆本身那一份材質（含牆面紋理），入口牆與加高段共用 */const MAT=c=>{if(c==='#f5d6a9'&&SWM)return SWM;const k=c.replace('#','').toLowerCase();if(!MC.has(k))MC.set(k,new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0}));return MC.get(k)};
+  const P=(w,h,x,y,z,c,r,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),MAT(c));m.position.set(x,y,z);m.rotation.y=ry===undefined?Math.PI:ry;m.userData.wyNoOcc=1;m.castShadow=false;m.receiveShadow=true;W.add(m);return m};
+  P(35.4,17.2,0,8.6,zf,'#f5d6a9');/* 入口牆正對主光會比側牆亮，顏色壓到跟側牆看起來一樣 */
+  /* 22:1x 天花板＋兩側牆加高到天花板：四面牆＋天花板圍成完整房間，往哪裡看都是牆或天花板（背景 0）；不擋燈、不產生陰影 */
+  {const CH=17.2;for(const s of [-1,1]){const m=P(29.6,CH-9.3,s*16.74,9.3+(CH-9.3)/2,0,'#f5d6a9',0,-s*Math.PI/2)}
+   const c=new THREE.Mesh(new THREE.PlaneGeometry(35.4,30.2),new THREE.MeshBasicMaterial({color:'#f5e5c4'}));/* 天花板不受燈光影響，固定跟牆同色調 */c.rotation.x=Math.PI/2;c.position.set(0,CH,-.4);c.userData.wyNoOcc=1;c.castShadow=false;c.receiveShadow=false;c.name='wyCeil';W.add(c)}
+  for(const sx of [-1,1]){P(13.1,2.3,sx*11.15,1.15,zf-.02,'#eac69b');P(13.1,.12,sx*11.15,2.32,zf-.03,'#e8ba60',.4)}/* 踢腳板在門口斷開 */
+  P(35.4,.35,0,8.9,zf-.02,'#e8ba60',.4);
+  const ph=[P(6.4,7.6,0,3.8,zf-.04,'#e8ba60',.35),P(5.8,7.2,0,3.6,zf-.06,'#8C3B2E',.6),P(.08,7.2,0,3.6,zf-.08,'#e8ba60',.35)];
+  for(const x of [-.45,.45])ph.push(P(.18,.9,x,3.4,zf-.09,'#e8ba60',.3));
+  root.add(W);
+  {let S=root;while(S.parent)S=S.parent;const prev=S.onBeforeRender;const v=new THREE.Vector3();S.onBeforeRender=function(r,s,c){try{if(prev)prev.apply(this,arguments)}catch(e){}try{v.copy(c.position);root.worldToLocal(v);W.visible=v.z<zf-.15}catch(e){}}}/* 23:4x 鏡頭在入口外時整組不畫，不擋人物 */
+  /* 23:1x 陳老闆定案：柱頂黃銅壁燈、門前紅地毯 */{const Mb=new THREE.MeshStandardMaterial({color:'#C9A04E',roughness:.35,metalness:.55}),Ml=new THREE.MeshBasicMaterial({color:'#FFE3A8'}),Mr=new THREE.MeshStandardMaterial({color:'#9E2B2B',roughness:.9}),Mg=new THREE.MeshStandardMaterial({color:'#D6B77B',roughness:.35,metalness:.5});const A=(g,m,x,y,z)=>{const k=new THREE.Mesh(g,m);k.position.set(x,y,z);k.userData.wyNoOcc=1;k.castShadow=false;W.add(k)};
+   A(new THREE.BoxGeometry(35.4,.18,.1),Mg,0,7.5,zf-.06);/* 23:3x 門頂金色橫飾條；壁燈拿掉 */
+   A(new THREE.BoxGeometry(3.0,.03,9),Mg,0,.015,zf-4.8);A(new THREE.BoxGeometry(2.7,.045,8.9),Mr,0,.03,zf-4.8);
+   const lp=new THREE.Mesh(new THREE.PlaneGeometry(3.4,3.2),new THREE.MeshBasicMaterial({color:'#FFF2C8',transparent:true,opacity:.16,depthWrite:false}));lp.rotation.x=-Math.PI/2;lp.position.set(0,.06,zf-1.9);W.add(lp)}
+  /* 22:1x 陳老闆：館內的門要跟島上訴訟館外面那扇門長得一樣 → 直接用島上那扇門的零件（同一份形狀與材質，不另佔記憶體），放大到館內門的大小 */
+  let tries=0;const iv=setInterval(()=>{try{const D=window.wyDoors&&window.wyDoors.doors&&window.wyDoors.doors[1];if(!D){if(++tries>240)clearInterval(iv);return}clearInterval(iv);
+   const s=1,Fi=D.F.clone().invert();root.updateMatrixWorld(true);const Ri=root.matrixWorld.clone().invert();
+   const Tm=new THREE.Matrix4().compose(new THREE.Vector3(0,0,zf-.1),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI),new THREE.Vector3(s,s,s));
+   const G=new THREE.Group();G.name='wyEntryDoor';W.add(G);
+   /* 22:2x 陳老闆：外面那扇門整組照原大小複製（門、金框、門楣、兩旁柱子），只有玻璃改透明 */
+   const glassM=D.parts.find(o=>o.userData&&o.userData.wyDoor);let B=glassM||D.parts[0];while(B.parent&&B.parent.parent)B=B.parent;B.updateMatrixWorld(true);
+   const SRC=[],bx=new THREE.Box3(),m4=new THREE.Matrix4();B.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.visible)return;if(o.material&&o.material.visible===false)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bx.copy(o.geometry.boundingBox).applyMatrix4(m4.copy(Fi).multiply(o.matrixWorld));
+    if(bx.min.x>-4.35&&bx.max.x<4.35&&bx.min.y>-.2&&bx.max.y<D.H+1.6&&bx.min.z>-.7&&bx.max.z<1.7)SRC.push(o)});
+   const SX=1.36,TmW=Tm.clone().multiply(new THREE.Matrix4().makeScale(SX,1,1));for(const o of SRC){if(!o.isMesh||!o.geometry)continue;o.updateMatrixWorld(true);{if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bq=o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().copy(Fi).multiply(o.matrixWorld));o.userData.__wide=Math.abs((bq.min.x+bq.max.x)/2)<D.W/2+.15&&bq.max.x-bq.min.x<D.W+.5}const m=new THREE.Mesh(o.geometry,o.material);m.matrixAutoUpdate=false;m.matrix.copy(W.matrixWorld).invert().multiply(root.matrixWorld).multiply(o.userData.__wide?TmW:Tm).multiply(Fi).multiply(o.matrixWorld);m.userData.wyNoOcc=1;m.userData.wyNoMerge=1;G.add(m)}
+   if(G.children.length)for(const m of ph)m.visible=false;
+   /* 22:2x 陳老闆：看起來像玻璃就要透明 → 門的玻璃改半透明，後面貼一張「從島上這扇門往外看」的小圖（256x440，約 0.4MB，只拍一次） */
+   try{let gl=null;G.children.forEach((m,i)=>{const o=SRC[i];if(o&&o.userData&&o.userData.wyDoor)gl=m});if(gl){const gm=gl.material.clone();gm.transparent=true;gm.opacity=.38;gm.depthWrite=false;gl.material=gm;gl.renderOrder=2;
+     let S=D.parts[0];while(S.parent)S=S.parent;const rt=new THREE.WebGLRenderTarget(512,880,{colorSpace:THREE.SRGBColorSpace});const cam=new THREE.PerspectiveCamera(58,D.W/D.H,1.6,400);
+     cam.position.set(0,D.H*.55,.6).applyMatrix4(D.F);cam.lookAt(new THREE.Vector3(0,D.H*.5,12).applyMatrix4(D.F));cam.updateMatrixWorld(true);
+     const vis=[];for(const o of D.parts){vis.push(o.visible);o.visible=false}renderer.setRenderTarget(rt);renderer.render(S,cam);renderer.setRenderTarget(null);D.parts.forEach((o,i)=>o.visible=vis[i]);/* 每次進館重拍：門外跟島上當下一樣 */let ins=false;setInterval(()=>{try{const r=window.__wyGame&&window.__wyGame.room&&window.__wyGame.room();if(r===1&&!ins){const v2=D.parts.map(q=>q.visible);D.parts.forEach(q=>q.visible=false);const pv=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.render(S,cam);renderer.setRenderTarget(pv);D.parts.forEach((q,i)=>q.visible=v2[i])}ins=r===1}catch(e){}},700);
+     const pic=new THREE.Mesh(new THREE.PlaneGeometry(D.W*s*1.36,D.H*s),new THREE.MeshBasicMaterial({map:rt.texture}));pic.position.set(0,D.H*s/2,zf-.045);pic.rotation.y=Math.PI;pic.userData.wyNoOcc=1;W.add(pic);W.userData.wyPic=rt}}catch(e){console.error('entryPic',e)}
+  }catch(e){console.error('entryDoor',e)}},500)}
  /* 沿用原本燈光，只讓主光投下柔和陰影 */
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
  scene.traverse(l=>{if(l.isDirectionalLight){l.castShadow=true;l.shadow.mapSize.set((()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:2048,(()=>{try{return !!(window.__wyLow||(window.parent&&window.parent.__wyLow))}catch(e){return !!window.__wyLow}})()?1024:2048);Object.assign(l.shadow.camera,{left:-24,right:24,top:24,bottom:-24,near:1,far:80});l.shadow.camera.updateProjectionMatrix();l.shadow.bias=-.0004;l.shadow.normalBias=.04;l.shadow.radius=8;}});

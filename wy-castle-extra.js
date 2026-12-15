@@ -1,0 +1,144 @@
+/* 12-14 22:4x 陳老闆：城堡 2F 咖啡豆小路＋茶水間招牌＋門口暖光；3F 鏡頭那一側補牆＋落地窗台北夜景剪影。
+   全部用簡單形狀、共用形狀與材質；只有招牌字是一張小圖（512x256）。 */
+export function setupCastleExtra(THREE, o) {
+  const { roomRoot, wy3Root, actor, inside2F } = o;
+  // ---------- 2F 咖啡豆小路 ----------
+  const from = new THREE.Vector2(28.6, 19.4), to = new THREE.Vector2(-11.4, 17.3);
+  const L = from.distanceTo(to), N = Math.round(L / 1.9);
+  const bg = new THREE.SphereGeometry(.5, 24, 14); bg.scale(.82, .26, 1.12);/* 03:4x 壓扁，更像咖啡豆 *//* 23:2x 再放大 *//* 23:0x 陳老闆：豆子放大 1.6 倍 */
+  const bm = new THREE.MeshStandardMaterial({ color: '#8A5530', roughness: .3, metalness: .15, emissive: '#2a1408', emissiveIntensity: .15 });
+  const beans = new THREE.InstancedMesh(bg, bm, N); beans.name = 'wyBeans'; beans.userData.wyNoOcc = 1; beans.userData.wyNoMerge = 1;
+  const crease = new THREE.InstancedMesh(new THREE.BoxGeometry(.06, .015, .78), new THREE.MeshBasicMaterial({ color: '#2B160A' }), N); crease.userData.wyNoOcc = 1; crease.userData.wyNoMerge = 1;
+  const P = [], m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < N; i++) {
+    const t = i / (N - 1), x = from.x + (to.x - from.x) * t, z = from.y + (to.y - from.y) * t + Math.sin(i * 1.7) * .28 + (rnd() - .5) * .2;
+    P.push({ x, z, r: rnd() * Math.PI * 2, b: 0 });
+  }
+  const put = () => { for (let i = 0; i < N; i++) { const p = P[i]; const k = 1 + p.b * .6; q.setFromAxisAngle(up, p.r); s.set(1, k, 1); m4.compose(new THREE.Vector3(p.x, .19 + p.b * .25, p.z), q, s); beans.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(p.x, .19 + .13 * k + p.b * .25, p.z), q, new THREE.Vector3(1, 1, 1)); crease.setMatrixAt(i, m4) } beans.instanceMatrix.needsUpdate = true; crease.instanceMatrix.needsUpdate = true };
+  /* 12-15 05:35 陳老闆：咖啡豆小路刪掉（跟展示台放一起太突兀） */ beans.geometry.dispose(); crease.geometry.dispose();
+  // 茶水間招牌（門上方）
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d');
+  g.fillStyle = '#16304F'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#E2BE72'; g.lineWidth = 16; g.strokeRect(10, 10, 492, 236); g.strokeStyle = '#B38B4B'; g.lineWidth = 4; g.strokeRect(32, 32, 448, 192);
+  g.fillStyle = '#E2BE72'; g.beginPath(); g.moveTo(70, 110); g.lineTo(170, 110); g.lineTo(158, 190); g.quadraticCurveTo(120, 202, 82, 190); g.closePath(); g.fill();
+  g.lineWidth = 10; g.strokeStyle = '#E2BE72'; g.beginPath(); g.arc(176, 140, 20, -Math.PI / 2, Math.PI / 2); g.stroke();
+  g.lineWidth = 6; g.strokeStyle = '#FFF4DB'; for (const x of [95, 120, 145]) { g.beginPath(); g.moveTo(x, 98); g.bezierCurveTo(x - 12, 82, x + 12, 70, x, 54); g.stroke() }
+  g.fillStyle = '#FFF4DB'; g.font = 'bold 80px WYRound,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('茶水間', 220, 112);
+  g.fillStyle = '#E4C589'; g.font = 'bold 27px WYRound,sans-serif'; g.fillText('老闆不在，快樂無限', 216, 188);
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); sign.position.set(-12.75, 6.35, 17.3); sign.rotation.y = Math.PI / 2; sign.userData.wyNoOcc = 1; roomRoot.add(sign);
+  // 23:2x 陳老闆：茶水間門上方補成跟兩旁一樣的木牆板＋頂端金色飾條（用兩旁同一份材質，不自己配色）
+  try { roomRoot.updateMatrixWorld(true); const inv = roomRoot.matrixWorld.clone().invert(); let wood = null, trim = null; const bb = new THREE.Box3();
+    roomRoot.traverse(m => { if (!m.isMesh || !m.material || Array.isArray(m.material)) return; bb.setFromObject(m).applyMatrix4(inv); if (bb.max.x < -12.9 && bb.min.x > -13.2 && bb.max.y > 7.4 && bb.max.y < 7.8 && bb.min.z > 18.9 && m.material.map && !wood) wood = m.material; if (bb.max.y > 7.6 && bb.max.y < 7.75 && bb.min.x > -13.1 && bb.max.z - bb.min.z > 10 && !trim && m.material.color && m.material.color.getHexString() === 'e4b95a') trim = m.material });
+    if (wood) { const w = new THREE.Mesh(new THREE.BoxGeometry(.1, 7.6 - 5.35, 3.5), wood); w.position.set(-13.05, (7.6 + 5.35) / 2, 17.3); roomRoot.add(w) }
+    const tm = trim || new THREE.MeshStandardMaterial({ color: '#e4b95a', roughness: .35, metalness: .5 }); const tr = new THREE.Mesh(new THREE.BoxGeometry(.5, .09, 3.6), tm); tr.position.set(-12.78, 7.645, 17.3); roomRoot.add(tr);
+  } catch (e) { console.error('tea top', e) }
+  /* 12-15 03:2x 陳老闆：走道那面牆＝島嶼地圖（640x427，只在 2F 時載入、離開就放掉）＋長邊櫃＋兩盆大植物＋兩盞壁燈（形狀，不佔記憶體） */
+  { const WZ = o.mapWallZ || 21.95, MX = 6; const G = new THREE.Group(); G.name = 'wy2FMapWall'; roomRoot.add(G);
+    const gold = new THREE.MeshStandardMaterial({ color: '#D6B77B', roughness: .32, metalness: .55 }), wood = new THREE.MeshStandardMaterial({ color: '#6B4A2E', roughness: .6 }), pot = new THREE.MeshStandardMaterial({ color: '#E8DCC6', roughness: .7 }), leaf = new THREE.MeshStandardMaterial({ color: '#4E8F5A', roughness: .8 }), leaf2 = new THREE.MeshStandardMaterial({ color: '#5FA26B', roughness: .8 }), bulb = new THREE.MeshBasicMaterial({ color: '#FFE3A8' }), mat = new THREE.MeshBasicMaterial({ color: '#cfe8f5' });
+    const A = (g, m, x, y, z) => { const k = new THREE.Mesh(g, m); k.position.set(x, y, z); G.add(k); return k };
+    /* 12-15 05:1x 陳老闆核定：長櫃、畫框拿掉 → 6 座美術館展示台一字排開（由畫面左到右：草稿、素模、上色、場景、人物、完成）
+       展台共用一份形狀與材質；模型共用島上建築的形狀（不複製）；不載任何圖；模型慢轉、人物走近該台燈才亮、地上金線串起、最後一座較高加金框 */
+    const N6 = 10, GAP = 3.0, PC = 8.5, PZ = WZ - 1.25, px = i => PC + (N6 - 1) / 2 * GAP - i * GAP;/* 12-15 05:4x 陳老闆：走廊很長 → 6 座拉開，從電梯口一路排到茶水間前（x 22～-5），不留空段 *//* 鏡頭朝 +z，世界 +x 在畫面左 */
+    const ivory = new THREE.MeshStandardMaterial({ color: '#FFFCF5', roughness: .35, metalness: 0, emissive: '#8c877c', emissiveIntensity: 1 }), gold2 = new THREE.MeshStandardMaterial({ color: '#E2C27E', roughness: .25, metalness: .35, emissive: '#5a4218', emissiveIntensity: .9 });
+    const bodyG = new THREE.CylinderGeometry(.5, .44, 1, 4, 1); bodyG.rotateY(Math.PI / 4);/* 上寬下窄的方台 */
+    const capG = new THREE.BoxGeometry(1.08, .08, 1.08), base1 = new THREE.BoxGeometry(1.02, .08, 1.02), base2 = new THREE.BoxGeometry(1.14, .08, 1.14), lineG = new THREE.BoxGeometry(.02, .9, .02);
+    const glassM = new THREE.MeshPhysicalMaterial({ color: '#DDEFF2', transparent: true, opacity: .12, roughness: .05, depthWrite: false }), glassG = new THREE.CylinderGeometry(.62, .62, 1.5, 24, 1, true);
+    const beamG = new THREE.ConeGeometry(.6, 2.4, 24, 1, true), glowG = new THREE.CircleGeometry(.95, 28);
+    const peds = []; const FRONT = Math.PI; window.__wy2FPeds = peds;
+    for (let i = 0; i < N6; i++) { const last = false, H = 1.1, P = new THREE.Group(); P.position.set(px(i), 0, PZ); G.add(P);
+      const add = (g, m, x, y, z) => { const k = new THREE.Mesh(g, m); k.position.set(x, y, z); k.userData.wyNoMerge = 1; k.userData.wyNoOcc = 1; P.add(k); return k };
+      add(base2, gold2, 0, .04, 0); add(base1, gold2, 0, .12, 0); const b = add(bodyG, ivory, 0, .16 + (H - .24) / 2, 0); b.scale.y = H - .24; add(capG, gold2, 0, H - .04, 0);
+      for (const sx of [-1, 1]) add(lineG, ivory, sx * .36, .16 + (H - .24) / 2, -.47).scale.y = (H - .4) / .9;
+      if (last) { const r = new THREE.Mesh(new THREE.TorusGeometry(.66, .025, 8, 40), gold2); r.rotation.x = Math.PI / 2; r.position.y = H + .02; P.add(r) }
+      
+      /* 12-15 05:2x 陳老闆：銘牌字不明顯、不重要 → 拿掉 */
+      /* 玻璃罩拿掉：模型看得更清楚 */
+      const bm = new THREE.MeshBasicMaterial({ color: '#FFE7B0', transparent: true, opacity: .02, depthWrite: false, side: THREE.FrontSide, blending: THREE.AdditiveBlending }), beam = add(beamG, bm, 0, H + 1.55, 0); beam.renderOrder = 3;
+      const gm = new THREE.MeshBasicMaterial({ color: '#FFE2A0', transparent: true, opacity: .12, depthWrite: false }), glow = add(glowG, gm, 0, .03, 0); glow.rotation.x = -Math.PI / 2;
+      const spin = new THREE.Group(); spin.position.y = H; P.add(spin);
+      peds.push({ P, H, spin, bm, gm, k: 0 }) }
+    /* 12-15 05:38 陳老闆核定：金線、腳步光圈不要 → 電梯口到茶水間門口一條長地毯（奶油白、淡金波浪花邊、淡淡小城堡圖案），動森風 */
+    { const X0 = -10.9, X1 = 27.6, Z0 = 18.25, W = 2.6, L = X1 - X0, r = .5, sh = new THREE.Shape(); const hw = L / 2, hh = W / 2;
+      sh.moveTo(-hw + r, -hh); sh.lineTo(hw - r, -hh); sh.quadraticCurveTo(hw, -hh, hw, -hh + r); sh.lineTo(hw, hh - r); sh.quadraticCurveTo(hw, hh, hw - r, hh); sh.lineTo(-hw + r, hh); sh.quadraticCurveTo(-hw, hh, -hw, hh - r); sh.lineTo(-hw, -hh + r); sh.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+      const rg = new THREE.ShapeGeometry(sh, 6); rg.rotateX(-Math.PI / 2);
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 128; const g = cv.getContext('2d'); g.fillStyle = '#FFF8EA'; g.fillRect(0, 0, 256, 128);
+      g.strokeStyle = '#E2C27E'; g.lineWidth = 3; for (const [y, d] of [[14, 1], [114, -1]]) { g.beginPath(); for (let x = 0; x <= 256; x += 32) { g.moveTo(x, y); g.quadraticCurveTo(x + 16, y + d * 9, x + 32, y) } g.stroke() }
+      
+      g.fillStyle = '#EFDDB2'; const cx = 128, cy = 64; g.beginPath(); g.moveTo(cx - 14, cy + 12); g.lineTo(cx - 14, cy - 4); g.lineTo(cx - 9, cy - 4); g.lineTo(cx - 9, cy); g.lineTo(cx - 4, cy); g.lineTo(cx, cy - 12); g.lineTo(cx + 4, cy); g.lineTo(cx + 9, cy); g.lineTo(cx + 9, cy - 4); g.lineTo(cx + 14, cy - 4); g.lineTo(cx + 14, cy + 12); g.closePath(); g.fill();
+      const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.wrapS = THREE.RepeatWrapping; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter; tx.repeat.set(1 / W, 1 / W); tx.offset.set(0, .5);
+      const rug = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: tx, roughness: .95, metalness: 0 })); rug.position.set((X0 + X1) / 2, .02, Z0); rug.userData.wyNoOcc = 1; rug.userData.wyNoMerge = 1; rug.receiveShadow = true; roomRoot.add(rug) }
+    /* 12-15 05:45 陳老闆：展台旁的大樹不要 */
+    /* 模型：共用島上建築的形狀 */
+    let built = false; const pick = (src, f) => { const L = []; src.traverse(m => { if (!(m.isMesh || m.isInstancedMesh) || m.isSkinnedMesh || !m.geometry || m.isSprite) return; let per = false; for (let q = m; q; q = q.parent) if (q.userData && (q.userData.chibi || q.userData.wyPerson)) per = true; try { if (window.__wyIsPersonObj && window.__wyIsPersonObj(m)) per = true } catch (e) { } const b = new THREE.Box3().setFromObject(m); if (f(m, per, b)) L.push(m) }); return L };
+    const mini = (L, ref, mt, W) => { ref.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(ref.matrixWorld).invert(), g = new THREE.Group(); for (const m of L) { const k = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, mt || m.material, m.count) : new THREE.Mesh(m.geometry, mt || m.material); if (m.isInstancedMesh) k.instanceMatrix = m.instanceMatrix; k.matrixAutoUpdate = false; k.matrix.copy(inv).multiply(m.matrixWorld); k.userData.wyNoOcc = 1; k.userData.wyNoMerge = 1; k.frustumCulled = false; k.castShadow = false; g.add(k) }
+      const box = new THREE.Box3(); for (const k of g.children) { k.geometry.boundingBox || k.geometry.computeBoundingBox(); box.union(k.geometry.boundingBox.clone().applyMatrix4(k.matrix)) } const w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) || 1, c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z); const H = new THREE.Group(); H.add(g); H.scale.setScalar(W / w); H.userData.wyNoOcc = 1; H.userData.wyNoMerge = 1; return H };
+    const buildMinis = () => { if (built) return; const src = o.castle && o.castle(); if (!src || !src.children.length) return; built = true; try {
+      src.updateMatrixWorld(true); const IB = new THREE.Box3().setFromObject(src), IC = IB.getCenter(new THREE.Vector3()), R = Math.max(IB.max.x - IB.min.x, IB.max.z - IB.min.z) / 2;
+      const core = pick(src, (m, per, b) => !per && Math.hypot((b.min.x + b.max.x) / 2 - IC.x, (b.min.z + b.max.z) / 2 - IC.z) < R * .42 && b.max.y - b.min.y > .6), scene = pick(src, (m, per) => !per), all = pick(src, () => true);
+      const wire = new THREE.MeshBasicMaterial({ color: '#C9A66B', wireframe: true, transparent: true, opacity: .8 }), clay = new THREE.MeshLambertMaterial({ color: '#F3EEE4' });
+      const sets = [[core, wire, 1.6], [core, clay, 1.6], [core, null, 1.6], [scene, null, 1.75], [all, null, 1.75]];
+      sets.forEach(([L, mt, W], i) => peds[i].spin.add(mini(L, src, mt, W)));
+      const isl = o.islands && o.islands(); if (isl && isl.length) { /* 12-15 05:45 陳老闆：最後一座不要六島俯瞰（太小）→ 其他五島的建築各放一座：訴訟、醫療、家庭、企業、知識 */
+        for (let k = 1; k <= 5; k++) { const g = isl[k]; if (!g || !peds[4 + k]) continue; g.updateMatrixWorld(true); const B = new THREE.Box3().setFromObject(g), C = B.getCenter(new THREE.Vector3()), RR = Math.max(B.max.x - B.min.x, B.max.z - B.min.z) / 2;
+          const L = pick(g, () => true);/* 12-15 05:46 陳老闆：放各島現在的完整模型（整座島：建築、花草、人物），等於從無到有的最後一步 */
+          if (L.length) { peds[4 + k].spin.add(mini(L, g, null, 1.7)); peds[4 + k].n = L.length } } }
+      /* 知識島的建築是之後才蓋的（進 2F 時可能還沒有）→ 每 3 秒看一次，零件變多就重放那一座 */
+      setInterval(() => { try { const g = isl && isl[5], d = peds[9]; if (!g || !d) return; let on = true; for (let q = G; q; q = q.parent) if (!q.visible) on = false; if (!on) return; let n = 0; g.traverse(m => { if (m.isMesh) n++ }); if (n > (d.n || 0) + 5) { while (d.spin.children.length) d.spin.remove(d.spin.children[0]); const L = pick(g, () => true); d.spin.add(mini(L, g, null, 1.7)); d.n = n } } catch (e) { } }, 3000);
+    } catch (e) { window.__wy2FErr = String(e && e.stack || e); console.error('2F peds', e) } }; window.__wy2FBuild = buildMinis;
+    /* 每格（只在畫到展台時才跑）：慢轉、人物走近亮燈 */
+    const apL = new THREE.Vector3(); let lastT = 0;
+    peds[0].P.children[2].frustumCulled = false;/* 第一座不在畫面內也要每格跑（慢擺、亮燈） */ peds[0].P.children[2].onBeforeRender = () => { const now = performance.now(), dt = Math.min(.1, (now - (lastT || now)) / 1000); lastT = now; buildMinis(); let ax = 1e9, az = 1e9; try { const a = o.actor && o.actor(); if (a && a.parent) { a.getWorldPosition(apL); roomRoot.worldToLocal(apL); ax = apL.x; az = apL.z } } catch (e) { }
+      for (const d of peds) { d.t = (d.t || 0) + dt; d.spin.rotation.y = window.__wy2FYaw ?? FRONT;/* 12-15 05:35 陳老闆：正面直接朝走道，不轉、不擺 *//* 12-15 05:3x 陳老闆：不擺動，正面直接轉向從電梯走過來的人（約 35 度），經過就看到正面 *//* 12-15 陳老闆：正面朝人，左右慢慢擺約 30 度，不轉到背面 */ const near = Math.hypot(ax - d.P.position.x, az - d.P.position.z) < 2.4 ? 1 : 0; d.k += (near - d.k) * Math.min(1, dt * 4); d.bm.opacity = .02 + .1 * d.k; d.gm.opacity = .12 + .3 * d.k } };
+  }
+  // 門口暖光（地上一片淡淡的暖黃）
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.6), new THREE.MeshBasicMaterial({ color: '#FFC86A', transparent: true, opacity: .28, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.position.set(-11.6, .06, 17.3); glow.userData.wyNoOcc = 1; roomRoot.add(glow);
+  // 踩到豆子輕輕彈一下
+  const ap = new THREE.Vector3(); let last = 0;
+  const tick = () => {
+    requestAnimationFrame(tick); const now = performance.now(); const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (!(inside2F && inside2F())) return; const A = actor && actor(); if (!A || !A.parent) return; A.getWorldPosition(ap); roomRoot.worldToLocal(ap);
+    let ch = false; for (const p of P) { const d = Math.hypot(p.x - ap.x, p.z - ap.z); if (d < .55 && p.b < .05 && !p.hit) { p.b = 1; p.hit = 1; ch = true; try { window.wySfx && window.wySfx('pop') } catch (e) { } } if (d > 1.2) p.hit = 0; if (p.b > 0) { p.b = Math.max(0, p.b - dt * 4); ch = true } }
+    const t = now / 1000; glow.material.opacity = .24 + Math.sin(t * 1.6) * .05;
+    if (ch) put();
+  }; tick();
+
+  // ---------- 3F 鏡頭那一側補牆＋落地窗台北夜景 ----------
+  try {
+    wy3Root.updateMatrixWorld(true); let wm = null, best = 0; const b = new THREE.Box3();
+    wy3Root.traverse(m => { if (!m.isMesh || !m.material || Array.isArray(m.material) || m.material.transparent || m.material.map) return; b.setFromObject(m); const h = b.max.y - b.min.y, sp = Math.max(b.max.x - b.min.x, b.max.z - b.min.z); if (h > 3.5 && h < 7 && sp > 12 && sp * h > best) { best = sp * h; wm = m.material } });
+    const Wg = new THREE.Group(); Wg.name = 'wy3Window'; wy3Root.add(Wg); const Z = 8.55, X0 = -9.5, X1 = 9.9, H = 5.0;
+    const pl = (w, h, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = Math.PI; m.userData.wyNoOcc = 1; m.castShadow = false; Wg.add(m); return m };
+    const wall = wm || new THREE.MeshStandardMaterial({ color: '#E9E0EE', roughness: .85 });
+    // 窗洞兩側與上下的牆
+    const wx0 = -5.2, wx1 = 5.2, wy0 = .55, wy1 = 4.3;
+    pl(wx0 - X0, H, (X0 + wx0) / 2, H / 2, Z, wall); pl(X1 - wx1, H, (X1 + wx1) / 2, H / 2, Z, wall);
+    pl(wx1 - wx0, wy0, 0, wy0 / 2, Z, wall); pl(wx1 - wx0, H - wy1, 0, (H + wy1) / 2, Z, wall);
+    // 天花板：跟牆同色，不受燈光影響（往上看不會看到外面）
+    { const cm = new THREE.MeshBasicMaterial({ color: wall.color ? wall.color.clone().multiplyScalar(.92) : '#E2D8E8' }); const c = new THREE.Mesh(new THREE.PlaneGeometry(X1 - X0 + .4, Z + 7.6), cm); c.rotation.x = Math.PI / 2; c.position.set((X0 + X1) / 2, H, (Z - 7.4) / 2); c.userData.wyNoOcc = 1; Wg.add(c) }
+    // 夜空
+    const sky = new THREE.MeshBasicMaterial({ color: '#0E1F3D' }); pl(wx1 - wx0, wy1 - wy0, 0, (wy0 + wy1) / 2, Z + .25, sky);
+    const sky2 = new THREE.MeshBasicMaterial({ color: '#1C3561' }); pl(wx1 - wx0, 1.1, 0, wy0 + 1.0, Z + .24, sky2);
+    // 大樓剪影
+    const bld = new THREE.MeshBasicMaterial({ color: '#0A1428' }); const blds = [[-4.6, .9, 1.4], [-3.5, 1.1, 2.0], [-2.3, .8, 1.2], [-1.2, 1.0, 1.7], [1.5, 1.0, 1.5], [2.6, .9, 2.1], [3.7, 1.0, 1.3], [4.6, .8, 1.8]];
+    for (const [x, w, h] of blds) pl(w, h, x, wy0 + h / 2, Z + .2, bld);
+    // 101：分節塔身＋尖頂
+    for (let k = 0; k < 7; k++) { const w = .62 - k * .03; pl(w, .32, .2, wy0 + .9 + k * .34, Z + .19, bld) } pl(.75, .9, .2, wy0 + .45, Z + .19, bld); pl(.08, .55, .2, wy0 + 3.4, Z + .19, bld);
+    // 窗燈
+    const lit = new THREE.MeshBasicMaterial({ color: '#FFD27A' }); const lg = new THREE.PlaneGeometry(.07, .09); const n = 60, im = new THREE.InstancedMesh(lg, lit, n);
+    let sd = 3; const r2 = () => (sd = (sd * 9301 + 49297) % 233280) / 233280; let c = 0;
+    for (const [x, w, h] of blds) for (let j = 0; j < 7 && c < n; j++) { m4.compose(new THREE.Vector3(x + (r2() - .5) * w * .8, wy0 + .15 + r2() * (h - .3), Z + .18), new THREE.Quaternion().setFromAxisAngle(up, Math.PI), new THREE.Vector3(1, 1, 1)); im.setMatrixAt(c++, m4) }
+    im.count = c; im.userData.wyNoOcc = 1; Wg.add(im);
+    // 月亮
+    const moon = new THREE.Mesh(new THREE.CircleGeometry(.28, 20), new THREE.MeshBasicMaterial({ color: '#FFF1C8' })); moon.position.set(-3.2, wy1 - .7, Z + .21); moon.rotation.y = Math.PI; Wg.add(moon);
+    // 金色窗框與窗格
+    const gold = new THREE.MeshStandardMaterial({ color: '#D6B77B', roughness: .32, metalness: .52 });
+    const fr = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .12), gold); m.position.set(x, y, Z - .04); m.userData.wyNoOcc = 1; Wg.add(m) };
+    fr(wx1 - wx0 + .2, .12, 0, wy0); fr(wx1 - wx0 + .2, .12, 0, wy1); fr(.12, wy1 - wy0, wx0, (wy0 + wy1) / 2); fr(.12, wy1 - wy0, wx1, (wy0 + wy1) / 2);
+    for (const x of [-2.6, 0, 2.6]) fr(.06, wy1 - wy0, x, (wy0 + wy1) / 2); fr(wx1 - wx0, .06, 0, wy0 + (wy1 - wy0) * .62);
+    /* 跟島上天空同步：白天＝藍天、灰藍大樓、窗燈不亮、太陽；晚上＝夜空、深色剪影、窗燈、月亮（只換顏色，不加記憶體） */
+    const day = { sky: '#8EC8EE', sky2: '#CFE8F7', bld: '#7C93AD', moon: '#FFE28A' }, night = { sky: '#0E1F3D', sky2: '#1C3561', bld: '#0A1428', moon: '#FFF1C8' };
+    let last = null; const sync = () => { let n = false; try { n = window.wySky ? window.wySky.phase() === 'night' : !!window.wyIsNight } catch (e) { n = !!window.wyIsNight } if (n === last) return; last = n; const C = n ? night : day; sky.color.set(C.sky); sky2.color.set(C.sky2); bld.color.set(C.bld); moon.material.color.set(C.moon); moon.scale.setScalar(n ? 1 : 1.5); moon.position.y = n ? wy1 - .7 : wy1 - .6; im.visible = n };
+    sync(); setInterval(sync, 3000);
+  } catch (e) { console.error('3F window', e) }
+}

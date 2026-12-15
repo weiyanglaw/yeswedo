@@ -253,7 +253,7 @@
 #wyLeaveAsk button{display:block;width:100%;margin:8px 0 0;padding:10px 0;border-radius:999px;font:900 16px WYRound,'Noto Sans TC',sans-serif;cursor:pointer}
 #wyLeaveAsk .stay{border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420;box-shadow:0 4px 0 #8A6424}
 #wyLeaveAsk .bye{border:2px solid #C99A45;background:#FFFDF6;color:#4A3420}`;document.head.appendChild(st)}};
-  const leaveAsk=(go,castle)=>{if(document.getElementById('wyLeaveAsk'))return;
+  const leaveAsk=window.__wyLeaveAsk=(go,castle)=>{if(document.getElementById('wyLeaveAsk'))return;
    const WHO=castle?1:({1:1,2:3,3:2,4:0}[curRoom]??1);
    window.wyAskBox(WHO,castle?'茶還沒喝、扭蛋還沒扭，<br>還有法度再逛一下嗎？':({1:'還沒宣判就要退庭？<br>還有法度再聽一下嗎？',2:'醫療糾紛的眉角還沒看完，<br>還有法度再留一下嗎？',3:'家務事還沒聊完，<br>還有法度再坐一下嗎？',4:'合約還沒簽就要走？<br>還有法度再談一下嗎？'}[curRoom]||'還有法度再逛一下嗎？'),go)};
   /* 12-14 19:1x 陳老闆：全站「有法度／無法度」確認框共用一個（四館、城堡、知識島），A 型人物 */
@@ -306,8 +306,8 @@
  const VO={},VURL={yes:'yes-we-do.wav?v=510'};
  const wavBuf=(a,ab)=>{const dv=new DataView(ab);let p=12,off=0,len=0,rate=22050;while(p<dv.byteLength-8){const id=String.fromCharCode(dv.getUint8(p),dv.getUint8(p+1),dv.getUint8(p+2),dv.getUint8(p+3)),sz=dv.getUint32(p+4,true);if(id==='fmt ')rate=dv.getUint32(p+12,true);if(id==='data'){off=p+8;len=sz;break}p+=8+sz}const n=len>>1,b=a.createBuffer(1,n,rate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=dv.getInt16(off+i*2,true)/32768;return b};
  const voLoad=k=>{if(VO[k])return VO[k].p;const a=ac();if(!a)return Promise.reject();VO[k]={p:fetch(VURL[k]).then(r=>r.arrayBuffer()).then(ab=>(VO[k].buf=wavBuf(a,ab)))};return VO[k].p};
- window.wyVoice=k=>{if(!soundOn||!VURL[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const play=buf=>{const s=a.createBufferSource();s.buffer=buf;const g=a.createGain();g.gain.value=1;s.connect(g);g.connect(a.destination);s.start()};if(VO[k]&&VO[k].buf)play(VO[k].buf);else voLoad(k).then(play).catch(()=>{})}catch(e){}};
- document.addEventListener('pointerdown',()=>{try{voLoad('yes').catch(()=>{})}catch(e){}},{once:true,passive:true});
+ window.wyVoice=k=>{if(!soundOn||!VURL[k])return;try{const a=ac();if(!a)return;const play=buf=>{const s=a.createBufferSource();s.buffer=buf;const g=a.createGain();g.gain.value=1;s.connect(g);g.connect(a.destination);s.start()};/* 12-14 陳老闆：YES 有時晚、有時沒聲音 → 手機音效暫停時先恢復再播；還沒載好就等最多 0.6 秒，超過就不播（不晚播） */const t0=performance.now();const go=buf=>{if(performance.now()-t0>600)return;if(a.state==='suspended'){a.resume().then(()=>play(buf)).catch(()=>{})}else play(buf)};if(VO[k]&&VO[k].buf)go(VO[k].buf);else voLoad(k).then(go).catch(()=>{})}catch(e){}};
+ document.addEventListener('pointerdown',()=>{try{voLoad('yes').catch(()=>{})}catch(e){}},{once:true,passive:true});document.addEventListener('visibilitychange',()=>{try{if(!document.hidden){const a=ac();a&&a.state==='suspended'&&a.resume()}}catch(e){}});
  let REV=null;const rev=()=>{const a=ac();if(REV)return REV;const len=Math.floor(a.sampleRate*1.6),b=a.createBuffer(2,len,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3.2)}const cv=a.createConvolver();cv.buffer=b;const w=a.createGain();w.gain.value=.22;cv.connect(w);w.connect(a.destination);REV=cv;return cv};
  const partials=(f,t0,vol,dur,P,wet)=>{const a=ac(),t=a.currentTime+t0,out=a.createGain();out.gain.value=vol;out.connect(a.destination);if(wet)out.connect(rev());P.forEach(([r,amp,dk])=>{if(f*r>15000)return;const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*r;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(amp,t+.003);g.gain.exponentialRampToValueAtTime(.0001,t+dur*dk);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.1)})};
  const mbx=(f,t0,vol,dur)=>partials(f,t0,vol,dur,[[1,1,1],[3.98,.25,.35],[2,.2,.6],[6.1,.06,.15]],true);
@@ -366,8 +366,8 @@
  tr.addEventListener('click',e=>{const b=e.target.closest('.guRB');if(!b)return;press(b);window.wySfx('tap');const a=b.dataset.act;
   if(a==='menu'){syncMenu();syncTiles();setTimeout(()=>menu.classList.add('on'),90)}
   else if(a==='guide'){const g=G();g&&g.openGuide(curRoom)}
-  else if(a==='leave'){const g=G();if(g)window.wyIris(()=>g.leave())}
-  else if(a==='leaveCastle'){if(window.wyLeaveCastle){if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()}}});
+  else if(a==='leave'){const g=G();if(g)(window.__wyLeaveAsk||((f)=>f()))(()=>{const go=()=>window.wyIris(()=>g.leave());/* 12-15 06:01 陳老闆：選有法度 → 館內的門先打開再出館 */window.__wyDoorOpen?window.__wyDoorOpen(go):go()},false)}
+  else if(a==='leaveCastle'){if(window.wyLeaveCastle)(window.__wyLeaveAsk||((f)=>f()))(()=>{if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()},true)}});/* 12-14 選單的回島上也先問 */
  function syncMenu(){const ov=window.__wyGame&&window.__wyGame.overview?window.__wyGame.overview():true;menu.querySelectorAll('[data-v]').forEach(s=>s.classList.toggle('on',(s.dataset.v==='overview')===!!ov));menu.querySelectorAll('[data-s]').forEach(s=>s.classList.toggle('on',(s.dataset.s==='on')===soundOn));const sk=window.wySky?window.wySky.mode:'auto';menu.querySelectorAll('[data-k]').forEach(s=>s.classList.toggle('on',s.dataset.k===sk))}
 /* 13:4x 主線（陳老闆）：右上主選單「重新選角色」——信紙確認視窗（wy-letter 外框，城堡色）問一次；確定後同分頁重新載入、停在選角畫面（角色、名字、行業照舊填好），不重播律師函與開場；收藏不受影響 */
  function wyRecharAsk(){if(document.getElementById('wyRecharAsk'))return;const o=document.createElement('div');o.id='wyRecharAsk';o.style.cssText='position:fixed;inset:0;z-index:2147482500;background:#0E1A3199;display:flex;align-items:center;justify-content:center;padding:18px';

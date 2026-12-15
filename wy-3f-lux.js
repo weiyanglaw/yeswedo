@@ -82,7 +82,7 @@ export function apply3FLux(T, ctx) {
   const BK = ['#5C7FB0', '#B46E78', '#7FAE95', '#E6C27A'].map(c => M(c, { roughness: .55 })); for (let k = 0; k < 4; k++) add(new T.BoxGeometry(.9, .12, .62), BK[k], 2.6, 1.42 + k * .12, -.5, D);
   add(new T.BoxGeometry(1.0, .03, .7), M('#F7EFE0'), .4, 1.37, .1, D); add(new T.BoxGeometry(1.4, .06, .9), M('#C5CBD0', { metalness: .4, roughness: .3 }), -1.4, 1.39, -.3, D);
   add(new T.CylinderGeometry(.08, .08, .34, 10), gold, 1.4, 1.52, -.6, D);
-  { const nc = document.createElement('canvas'); nc.width = 512; nc.height = 128; const ng = nc.getContext('2d'); ng.fillStyle = '#22477A'; ng.fillRect(0, 0, 512, 128); ng.strokeStyle = '#F2C86A'; ng.lineWidth = 10; ng.strokeRect(6, 6, 500, 116); ng.fillStyle = '#F7D98C'; ng.font = '600 64px WYRound,"Noto Serif TC",serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.fillText('林柏均 律師', 256, 68);
+  /* 12-14 20:5x 陳老闆：桌上「林柏均 律師」名牌拿掉 */ if (0) { const nc = document.createElement('canvas'); nc.width = 512; nc.height = 128; const ng = nc.getContext('2d'); ng.fillStyle = '#22477A'; ng.fillRect(0, 0, 512, 128); ng.strokeStyle = '#F2C86A'; ng.lineWidth = 10; ng.strokeRect(6, 6, 500, 116); ng.fillStyle = '#F7D98C'; ng.font = '600 64px WYRound,"Noto Serif TC",serif'; ng.textAlign = 'center'; ng.textBaseline = 'middle'; ng.fillText('林柏均 律師', 256, 68);
     const nt = new T.CanvasTexture(nc); nt.colorSpace = T.SRGBColorSpace; add(new T.BoxGeometry(1.8, .42, .14), gold, -.2, 1.55, DD / 2 - .55, D); add(new T.PlaneGeometry(1.7, .4), new T.MeshBasicMaterial({ map: nt }), -.2, 1.55, DD / 2 - .47, D) }
   // 主管椅：焦糖鑽石紋皮革中背主管椅（使用者：不要擋到後面書牆，但要高級）
   { const c = new T.Group(); c.position.set(0, 0, -4.0); O.add(c); c.scale.setScalar(1.3);
