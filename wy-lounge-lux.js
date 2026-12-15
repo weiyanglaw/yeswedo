@@ -238,7 +238,7 @@ export function applyLoungeLux(ctx) {
   plant(-12.4, 8.6, 1.05);
   // 前方中間：兩座按摩椅包廂（開口朝鏡頭）
   function pod(x, z, key, shellC, chairC, innerC) {
-    const g = grp(x, z, 0), r = 1.75, open = Math.PI * 1.3, start = (Math.PI * 2 - open) / 2;
+    const g = grp(x, z, Math.PI)/* 12-15 09:4x 陳老闆：按摩椅包廂轉 180 度，開口朝茶水間裡面（背對新補的咖啡吧台牆） */, r = 1.75, open = Math.PI * 1.3, start = (Math.PI * 2 - open) / 2;
     const shellM = M(shellC, { roughness: .32 }); const sh = add(new T.CylinderGeometry(r, r, 3.0, 48, 1, true, start, open), shellM, 0, 1.6, 0, g); sh.material = shellM.clone(); sh.material.side = T.DoubleSide;
     for (let k = 0; k <= 16; k++) { const a = start + k / 16 * open; add(new T.BoxGeometry(.06, 2.9, .06), gold, Math.sin(a) * (r + .03), 1.6, Math.cos(a) * (r + .03), g) }
     const inner = add(new T.CylinderGeometry(r - .06, r - .06, 2.9, 48, 1, true, start, open), M(innerC, { side: T.BackSide }), 0, 1.6, 0, g);
@@ -256,14 +256,13 @@ export function applyLoungeLux(ctx) {
     const chM = M(chairC, { roughness: .45 }); box(c, 0, .3, 0, 1.1, .5, 1.8, gold); box(c, 0, .75, .1, 1.0, .35, 1.1, chM); const bk = box(c, 0, 1.5, -.55, 1.0, 1.6, .35, chM); bk.rotation.x = -.25; box(c, 0, 2.35, -.75, .9, .4, .4, cream);
     for (const s of [-1, 1]) { box(c, s * .58, 1.0, 0, .2, .55, 1.3, chM); box(c, s * .58, 1.3, 0, .22, .06, 1.3, gold) }
     const leg = box(c, 0, .45, .95, .8, .3, .8, chM); leg.rotation.x = .6;
-    const tb = grp(x + 1.0, z - .7); cyl(tb, 0, .4, 0, .06, .18, .8, gold, 12); cyl(tb, 0, .82, 0, .32, .32, .05, gold, 24); vase(tb, 0, .85, 0, .6);
-    plant(x - 1.05, z - .6, .75);
+    /* 包廂貼牆後，背後的小圓桌和盆栽沒有位置，拿掉 */
     reg(g, key); return g;
   }
-  pod(-3.6, 7.2, 'spaA', '#E8849F', '#FBE3EA', '#FFE9EF'); pod(1.3, 7.2, 'spaB', '#5DB894', '#E3F4EA', '#EAF7EF'); // 使用者指定：按摩椅包廂用鮮豔色（玫瑰紅、翡翠綠）＋花冠
+  pod(-9.4, 9.1, 'spaA', '#E8849F', '#FBE3EA', '#FFE9EF'); pod(-5.6, 9.1, 'spaB', '#5DB894', '#E3F4EA', '#EAF7EF');/* 12-15 09:5x 陳老闆：按摩椅放裡面、窗戶放外面（靠茶水間門那側） *//* 12-15 09:4x 陳老闆：兩座包廂移到左邊、背貼新補的牆，開口朝茶水間裡面 */ // 使用者指定：按摩椅包廂用鮮豔色（玫瑰紅、翡翠綠）＋花冠
 
   // ---------- 4) 名牌與點擊框跟著新位置 ----------
-  const NEW = { coffee: [-5.4, 4.4, -3.0], fridge: [-10.5, 7.7, 4.4], snacks: [-.5, 4.2, -2.4], spaA: [-3.6, 4.4, 7.2], spaB: [1.3, 4.4, 7.2], pink: [-6.0, 3.9, -9.0], mint: [7.6, 3.9, 1.6] };
+  const NEW = { coffee: [-5.4, 4.4, -3.0], fridge: [-10.5, 7.7, 4.4], snacks: [-.5, 4.2, -2.4], spaA: [-9.4, 4.4, 9.1], spaB: [-5.6, 4.4, 9.1], pink: [-6.0, 3.9, -9.0], mint: [7.6, 3.9, 1.6] };
   root.traverse(o => { const k0 = o.userData && o.userData.wy337; if (k0 === 'mint' && o.isMesh) { o.visible = false; const ti = targets.indexOf(o); if (ti >= 0) targets.splice(ti, 1); return } });
   root.traverse(o => { const k = o.userData && o.userData.wy337; if (!k || !NEW[k] || !o.isMesh) return; if (o.geometry.type === 'PlaneGeometry') { o.position.set(X0 + NEW[k][0], NEW[k][1], NEW[k][2]) } else if (o.material && o.material.visible === false) { o.position.set(X0 + NEW[k][0], 1.25, NEW[k][2]) } });
   // 牆面（使用者參考圖）：淺橡木直條板＋細金線、米色大理石窄板、霧藍素面板、霧藍大理石重點牆（金條分隔）、金色踢腳＋牆頂暖光

@@ -108,10 +108,7 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
    if(G.children.length)for(const m of ph)m.visible=false;
    /* 22:2x 陳老闆：看起來像玻璃就要透明 → 門的玻璃改半透明，後面貼一張「從島上這扇門往外看」的小圖（256x440，約 0.4MB，只拍一次） */
    try{let gl=null;G.children.forEach((m,i)=>{const o=SRC[i];if(o&&o.userData&&o.userData.wyDoor)gl=m});if(gl){const gm=gl.material.clone();gm.transparent=true;gm.opacity=.38;gm.depthWrite=false;gl.material=gm;gl.renderOrder=2;
-     let S=D.parts[0];while(S.parent)S=S.parent;const rt=new THREE.WebGLRenderTarget(512,880,{colorSpace:THREE.SRGBColorSpace});const cam=new THREE.PerspectiveCamera(58,D.W/D.H,1.6,400);
-     cam.position.set(0,D.H*.55,.6).applyMatrix4(D.F);cam.lookAt(new THREE.Vector3(0,D.H*.5,12).applyMatrix4(D.F));cam.updateMatrixWorld(true);
-     const vis=[];for(const o of D.parts){vis.push(o.visible);o.visible=false}renderer.setRenderTarget(rt);renderer.render(S,cam);renderer.setRenderTarget(null);D.parts.forEach((o,i)=>o.visible=vis[i]);/* 每次進館重拍：門外跟島上當下一樣 */let ins=false;setInterval(()=>{try{const r=window.__wyGame&&window.__wyGame.room&&window.__wyGame.room();if(r===1&&!ins){const v2=D.parts.map(q=>q.visible);D.parts.forEach(q=>q.visible=false);const pv=renderer.getRenderTarget();renderer.setRenderTarget(rt);renderer.render(S,cam);renderer.setRenderTarget(pv);D.parts.forEach((q,i)=>q.visible=v2[i])}ins=r===1}catch(e){}},700);
-     const pic=new THREE.Mesh(new THREE.PlaneGeometry(D.W*s*1.36,D.H*s),new THREE.MeshBasicMaterial({map:rt.texture}));pic.position.set(0,D.H*s/2,zf-.045);pic.rotation.y=Math.PI;pic.userData.wyNoOcc=1;W.add(pic);W.userData.wyPic=rt}}catch(e){console.error('entryPic',e)}
+     /* 12-15 08:3x 陳老闆（閃退、記憶體上限 1MB）：門外景改成預先畫好的小圖檔，不在遊戲裡拍整座島 */const pic=new THREE.Mesh(new THREE.PlaneGeometry(D.W*s*1.36,D.H*s),new THREE.MeshBasicMaterial({color:'#cfe6f2'}));pic.position.set(0,D.H*s/2,zf-.045);pic.rotation.y=Math.PI;pic.userData.wyNoOcc=1;W.add(pic);new THREE.TextureLoader().load('wy-door-lit.jpg',t=>{t.colorSpace=THREE.SRGBColorSpace;t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;pic.material.color.set('#ffffff');pic.material.map=t;pic.material.needsUpdate=true});}}catch(e){console.error('entryPic',e)}
   }catch(e){console.error('entryDoor',e)}},500)}
  /* 沿用原本燈光，只讓主光投下柔和陰影 */
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;

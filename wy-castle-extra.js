@@ -18,14 +18,14 @@ export function setupCastleExtra(THREE, o) {
   const put = () => { for (let i = 0; i < N; i++) { const p = P[i]; const k = 1 + p.b * .6; q.setFromAxisAngle(up, p.r); s.set(1, k, 1); m4.compose(new THREE.Vector3(p.x, .19 + p.b * .25, p.z), q, s); beans.setMatrixAt(i, m4); m4.compose(new THREE.Vector3(p.x, .19 + .13 * k + p.b * .25, p.z), q, new THREE.Vector3(1, 1, 1)); crease.setMatrixAt(i, m4) } beans.instanceMatrix.needsUpdate = true; crease.instanceMatrix.needsUpdate = true };
   /* 12-15 05:35 陳老闆：咖啡豆小路刪掉（跟展示台放一起太突兀） */ beans.geometry.dispose(); crease.geometry.dispose();
   // 茶水間招牌（門上方）
-  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const g = cv.getContext('2d');
+  const cv = document.createElement('canvas'); cv.width = 320; cv.height = 160; const g = cv.getContext('2d'); g.scale(.625, .625);/* 12-15 09:0x 記憶體：招牌圖 512→384、不做縮小層（0.67→0.28MB），字仍清楚 */
   g.fillStyle = '#16304F'; g.fillRect(0, 0, 512, 256); g.strokeStyle = '#E2BE72'; g.lineWidth = 16; g.strokeRect(10, 10, 492, 236); g.strokeStyle = '#B38B4B'; g.lineWidth = 4; g.strokeRect(32, 32, 448, 192);
   g.fillStyle = '#E2BE72'; g.beginPath(); g.moveTo(70, 110); g.lineTo(170, 110); g.lineTo(158, 190); g.quadraticCurveTo(120, 202, 82, 190); g.closePath(); g.fill();
   g.lineWidth = 10; g.strokeStyle = '#E2BE72'; g.beginPath(); g.arc(176, 140, 20, -Math.PI / 2, Math.PI / 2); g.stroke();
   g.lineWidth = 6; g.strokeStyle = '#FFF4DB'; for (const x of [95, 120, 145]) { g.beginPath(); g.moveTo(x, 98); g.bezierCurveTo(x - 12, 82, x + 12, 70, x, 54); g.stroke() }
   g.fillStyle = '#FFF4DB'; g.font = 'bold 80px WYRound,sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText('茶水間', 220, 112);
   g.fillStyle = '#E4C589'; g.font = 'bold 27px WYRound,sans-serif'; g.fillText('老闆不在，快樂無限', 216, 188);
-  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+  const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.generateMipmaps = false; tx.minFilter = THREE.LinearFilter;
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.7), new THREE.MeshBasicMaterial({ map: tx, transparent: true })); sign.position.set(-12.75, 6.35, 17.3); sign.rotation.y = Math.PI / 2; sign.userData.wyNoOcc = 1; roomRoot.add(sign);
   // 23:2x 陳老闆：茶水間門上方補成跟兩旁一樣的木牆板＋頂端金色飾條（用兩旁同一份材質，不自己配色）
   try { roomRoot.updateMatrixWorld(true); const inv = roomRoot.matrixWorld.clone().invert(); let wood = null, trim = null; const bb = new THREE.Box3();
@@ -72,20 +72,17 @@ export function setupCastleExtra(THREE, o) {
     /* 模型：共用島上建築的形狀 */
     let built = false; const pick = (src, f) => { const L = []; src.traverse(m => { if (!(m.isMesh || m.isInstancedMesh) || m.isSkinnedMesh || !m.geometry || m.isSprite) return; let per = false; for (let q = m; q; q = q.parent) if (q.userData && (q.userData.chibi || q.userData.wyPerson)) per = true; try { if (window.__wyIsPersonObj && window.__wyIsPersonObj(m)) per = true } catch (e) { } const b = new THREE.Box3().setFromObject(m); if (f(m, per, b)) L.push(m) }); return L };
     const mini = (L, ref, mt, W) => { ref.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(ref.matrixWorld).invert(), g = new THREE.Group(); for (const m of L) { const k = m.isInstancedMesh ? new THREE.InstancedMesh(m.geometry, mt || m.material, m.count) : new THREE.Mesh(m.geometry, mt || m.material); if (m.isInstancedMesh) k.instanceMatrix = m.instanceMatrix; k.matrixAutoUpdate = false; k.matrix.copy(inv).multiply(m.matrixWorld); k.userData.wyNoOcc = 1; k.userData.wyNoMerge = 1; k.frustumCulled = false; k.castShadow = false; g.add(k) }
-      const box = new THREE.Box3(); for (const k of g.children) { k.geometry.boundingBox || k.geometry.computeBoundingBox(); box.union(k.geometry.boundingBox.clone().applyMatrix4(k.matrix)) } const w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) || 1, c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z); const H = new THREE.Group(); H.add(g); H.scale.setScalar(W / w); H.userData.wyNoOcc = 1; H.userData.wyNoMerge = 1; return H };
-    const buildMinis = () => { if (built) return; const src = o.castle && o.castle(); if (!src || !src.children.length) return; built = true; try {
-      src.updateMatrixWorld(true); const IB = new THREE.Box3().setFromObject(src), IC = IB.getCenter(new THREE.Vector3()), R = Math.max(IB.max.x - IB.min.x, IB.max.z - IB.min.z) / 2;
-      const core = pick(src, (m, per, b) => !per && Math.hypot((b.min.x + b.max.x) / 2 - IC.x, (b.min.z + b.max.z) / 2 - IC.z) < R * .42 && b.max.y - b.min.y > .6), scene = pick(src, (m, per) => !per), all = pick(src, () => true);
-      const wire = new THREE.MeshBasicMaterial({ color: '#C9A66B', wireframe: true, transparent: true, opacity: .8 }), clay = new THREE.MeshLambertMaterial({ color: '#F3EEE4' });
-      const sets = [[core, wire, 1.6], [core, clay, 1.6], [core, null, 1.6], [scene, null, 1.75], [all, null, 1.75]];
-      sets.forEach(([L, mt, W], i) => peds[i].spin.add(mini(L, src, mt, W)));
-      const isl = o.islands && o.islands(); if (isl && isl.length) { /* 12-15 05:45 陳老闆：最後一座不要六島俯瞰（太小）→ 其他五島的建築各放一座：訴訟、醫療、家庭、企業、知識 */
-        for (let k = 1; k <= 5; k++) { const g = isl[k]; if (!g || !peds[4 + k]) continue; g.updateMatrixWorld(true); const B = new THREE.Box3().setFromObject(g), C = B.getCenter(new THREE.Vector3()), RR = Math.max(B.max.x - B.min.x, B.max.z - B.min.z) / 2;
-          const L = pick(g, () => true);/* 12-15 05:46 陳老闆：放各島現在的完整模型（整座島：建築、花草、人物），等於從無到有的最後一步 */
-          if (L.length) { peds[4 + k].spin.add(mini(L, g, null, 1.7)); peds[4 + k].n = L.length } } }
-      /* 知識島的建築是之後才蓋的（進 2F 時可能還沒有）→ 每 3 秒看一次，零件變多就重放那一座 */
-      setInterval(() => { try { const g = isl && isl[5], d = peds[9]; if (!g || !d) return; let on = true; for (let q = G; q; q = q.parent) if (!q.visible) on = false; if (!on) return; let n = 0; g.traverse(m => { if (m.isMesh) n++ }); if (n > (d.n || 0) + 5) { while (d.spin.children.length) d.spin.remove(d.spin.children[0]); const L = pick(g, () => true); d.spin.add(mini(L, g, null, 1.7)); d.n = n } } catch (e) { } }, 3000);
+      const box = new THREE.Box3(); for (const k of g.children) { k.geometry.boundingBox || k.geometry.computeBoundingBox(); box.union(k.geometry.boundingBox.clone().applyMatrix4(k.matrix)) } const w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) || 1, c = box.getCenter(new THREE.Vector3()); g.position.set(-c.x, -box.min.y, -c.z); const H = new THREE.Group(); H.add(g); H.scale.setScalar(W / w); H.userData.wyMini = 1; H.userData.wyNoOcc = 1; H.userData.wyNoMerge = 1; return H };
+    /* 12-15 08:4x 陳老闆（閃退、記憶體上限 1MB）：展台上的模型改成一張預先畫好的圖（10 座拼在一張 720×288 小圖，約 0.8MB），不再借用島上整座模型（原本會把 5 座島的素材綁在 2F）；上 2F 才載、離開 2F 就放掉 */
+    const SPR = [[0, .49, 1.984], [0, .49, 1.984], [0, .49, 1.984], [0, .434, 2.17], [0, .434, 2.17], [0, .696, 2.108], [0, .729, 2.108], [0, .684, 2.108], [0, .803, 2.108], [0, .624, 2.108]];
+    let atlas = null;
+    const buildMinis = () => { if (built || window.__wyNo2FMinis) return; built = true; try {
+      new THREE.TextureLoader().load('wy-2f-minis.png', A => { if (!built) { A.dispose(); return } atlas = A; A.colorSpace = THREE.SRGBColorSpace; A.generateMipmaps = false; A.minFilter = THREE.LinearFilter;
+      SPR.forEach(([x, y, w], i) => { const d = peds[i]; if (!d || !d.spin) return; const t = A.clone(); t.needsUpdate = true; t.repeat.set(1 / 5, 1 / 2); t.offset.set((i % 5) / 5, i < 5 ? .5 : 0);
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, alphaTest: .04, depthWrite: true })); sp.position.set(x, y, 0); sp.scale.set(w, w, 1); sp.userData.wyMini = 1; sp.userData.wyNoOcc = 1; sp.userData.wyNoMerge = 1; d.spin.add(sp) }) });
     } catch (e) { window.__wy2FErr = String(e && e.stack || e); console.error('2F peds', e) } }; window.__wy2FBuild = buildMinis;
+    /* 12-15 08:2x 陳老闆（閃退）：離開 2F（展台 3 秒沒畫到）就把小模型拿掉、停掉知識島檢查 → 島上的素材不再被 2F 綁住；回 2F 再擺上 */
+    setInterval(() => { if (!built || performance.now() - lastT < 3000) return; built = false; for (const d of peds) { if (!d || !d.spin) continue; for (let i = d.spin.children.length - 1; i >= 0; i--) { const c = d.spin.children[i]; if (c.userData && c.userData.wyMini) { d.spin.remove(c); c.material.map && c.material.map.dispose(); c.material.dispose() } } } if (atlas) { atlas.dispose(); atlas = null } }, 1500);
     /* 每格（只在畫到展台時才跑）：慢轉、人物走近亮燈 */
     const apL = new THREE.Vector3(); let lastT = 0;
     peds[0].P.children[2].frustumCulled = false;/* 第一座不在畫面內也要每格跑（慢擺、亮燈） */ peds[0].P.children[2].onBeforeRender = () => { const now = performance.now(), dt = Math.min(.1, (now - (lastT || now)) / 1000); lastT = now; buildMinis(); let ax = 1e9, az = 1e9; try { const a = o.actor && o.actor(); if (a && a.parent) { a.getWorldPosition(apL); roomRoot.worldToLocal(apL); ax = apL.x; az = apL.z } } catch (e) { }
@@ -102,6 +99,55 @@ export function setupCastleExtra(THREE, o) {
     const t = now / 1000; glow.material.opacity = .24 + Math.sin(t * 1.6) * .05;
     if (ch) put();
   }; tick();
+
+  // ---------- 12-15 09:3x 陳老闆：2F 茶水間鏡頭那一側補牆（咖啡吧台牆）：牆照抄兩側、黑板菜單、兩側開放層架（扭蛋蛋殼＋金色茶杯）、兩盞吊燈；鏡頭在牆外時整組不畫 ----------
+  try { const TR = o.teaRoot; if (TR) { TR.updateMatrixWorld(true); const inv = TR.matrixWorld.clone().invert(), bb = new THREE.Box3(); let wallM = null, panM = null;
+    TR.traverse(m => { if (!m.isMesh || !m.material || Array.isArray(m.material)) return; bb.setFromObject(m).applyMatrix4(inv); const sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z, sy = bb.max.y - bb.min.y; if (!wallM && sy > 6 && sx < .5 && sz > 20 && !m.material.map) wallM = m.material; if (!panM && m.material.map && sx < .2 && sz > 18 && sy > 6) panM = m.material });
+    const ZW = 10.98, X0 = 101.5, X1 = 128.5, XC = (X0 + X1) / 2, WH = 6.4, G = new THREE.Group(); G.name = 'wyTeaWall'; TR.add(G);
+    const pl = (w, h, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = Math.PI; m.userData.wyNoOcc = 1; m.userData.wyNoMerge = 1; m.castShadow = false; G.add(m); return m };
+    const bx = (w, h, d, x, y, z, mat) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.userData.wyNoOcc = 1; m.userData.wyNoMerge = 1; G.add(m); return m };
+    pl(X1 - X0, WH, XC, WH / 2, ZW, new THREE.MeshBasicMaterial({ color: (wallM && wallM.color ? wallM.color.clone() : new THREE.Color('#fff0e6')).multiplyScalar(.93) }));/* 跟往上補的牆同一個顏色，上下一致 */
+    // 黑板菜單（主角，人物轉身第一眼的高度）
+    const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const g = cv.getContext('2d'); g.scale(.8, .8);/* 12-15 10:1x 記憶體：黑板圖 320→256 */
+    g.fillStyle = '#2E3B2F'; g.fillRect(0, 0, 320, 200); g.strokeStyle = '#F3E9DA'; g.lineWidth = 2; g.strokeRect(8, 8, 304, 184);
+    g.fillStyle = '#F3E9DA'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 30px WYRound,sans-serif'; g.fillText('有法度 MENU', 160, 38);
+    g.fillStyle = '#E4C589'; g.font = '700 20px WYRound,sans-serif'; g.textAlign = 'left'; g.fillText('林律師的咖啡', 40, 88); g.fillText('證物三明治', 40, 122); g.fillText('加班不算特調', 40, 156);
+    g.fillStyle = '#F3E9DA'; for (const [x, y] of [[262, 88], [262, 122], [262, 156]]) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill() }
+    const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; ct.generateMipmaps = false; ct.minFilter = THREE.LinearFilter;
+    const wood = new THREE.MeshStandardMaterial({ color: '#8E5F3A', roughness: .7 }), gold = new THREE.MeshStandardMaterial({ color: '#E2BE72', roughness: .3, metalness: .7 });
+    const BW = 4.2, BH = 2.7, BY = 3.0, BXc = 114.6; bx(BW + .3, BH + .3, .1, BXc, BY, ZW - .06, wood); pl(BW, BH, BXc, BY, ZW - .12, new THREE.MeshBasicMaterial({ map: ct }));
+    // 12-15 09:4x 陳老闆：層架、吊燈拿掉；黑板移到右邊；加沖繩海景窗（色塊拼，跟 3F 夜景窗同做法，不用圖），白天／晚上換顏色
+    const WX = 121.4, WW = 6.6, WH2 = 4.2, WB = 1.0, WZ = ZW - .05; const wf = new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: .5 });
+    const WZf = ZW - .14; bx(WW + .3, .18, .14, WX, WB - .09, WZf, wf); bx(WW + .3, .18, .14, WX, WB + WH2 + .09, WZf, wf); for (const s of [-1, 0, 1]) bx(.14, WH2, .14, WX + s * WW / 2, WB + WH2 / 2, WZf, wf);
+    const C = { sky: new THREE.MeshBasicMaterial(), sea1: new THREE.MeshBasicMaterial(), sea2: new THREE.MeshBasicMaterial(), sand: new THREE.MeshBasicMaterial(), cloud: new THREE.MeshBasicMaterial(), palm: new THREE.MeshBasicMaterial(), leaf: new THREE.MeshBasicMaterial(), moon: new THREE.MeshBasicMaterial({ color: '#FFF4C8' }) };
+    const zz = ZW - .06, sy0 = WB + WH2 * .52; pl(WW, WH2, WX, WB + WH2 / 2, zz + .03, C.sky);/* 窗景放在牆面前面（館內看得到） */
+    pl(WW, WH2 * .2, WX, sy0 - WH2 * .1, zz + .02, C.sea1); pl(WW, WH2 * .16, WX, sy0 - WH2 * .28, zz + .015, C.sea2); pl(WW, WH2 * .2, WX, WB + WH2 * .1, zz + .01, C.sand);
+    const cl = []; for (const [x, y, r] of [[-1.8, .82, .32], [-1.45, .84, .24], [1.2, .78, .26], [1.5, .8, .2]]) { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), C.cloud); m.position.set(WX + x, WB + WH2 * y, zz); m.rotation.y = Math.PI; m.scale.x = 1.6; G.add(m); cl.push(m) }
+    const moon = new THREE.Mesh(new THREE.CircleGeometry(.28, 20), C.moon); moon.position.set(WX + 2.1, WB + WH2 * .82, zz); moon.rotation.y = Math.PI; G.add(moon);
+    /* 12-15 10:0x 陳老闆：窗外要是從這個位置真的看得到的島（實拍對照：左邊遠方一座小島、右邊一座有紅藍屋頂和椰子樹的小島），色塊畫，不用圖 */
+    { const hz = sy0 + .02; const isl = (x, w, h, roofs, palm) => { const sd = new THREE.Mesh(new THREE.CircleGeometry(1, 24), C.sand); sd.scale.set(w * .6, h * .28, 1); sd.position.set(WX + x, hz, zz - .005); sd.rotation.y = Math.PI; G.add(sd);
+        const gr = new THREE.Mesh(new THREE.CircleGeometry(1, 24, 0, Math.PI), C.palm2); gr.scale.set(w * .5, h * .55, 1); gr.position.set(WX + x, hz, zz - .007); gr.rotation.y = Math.PI; G.add(gr);
+        roofs.forEach(([dx, c], k) => { const rf = new THREE.Mesh(new THREE.CircleGeometry(h * .32, 3), new THREE.MeshBasicMaterial({ color: c })); rf.position.set(WX + x - dx * w, hz + h * .62, zz - .009); rf.rotation.set(0, Math.PI, Math.PI / 2); G.add(rf); C['roof' + x + k] = rf.material });
+        if (palm) { const tk = new THREE.Mesh(new THREE.PlaneGeometry(.05, h * 1.1), C.palm); tk.position.set(WX + x - w * .42, hz + h * .55, zz - .008); tk.rotation.y = Math.PI; G.add(tk); for (const a of [-.5, 0, .5]) { const lf = new THREE.Mesh(new THREE.PlaneGeometry(h * .7, .07), C.leaf); lf.position.set(WX + x - w * .42, hz + h * 1.08, zz - .009); lf.rotation.set(0, Math.PI, a); G.add(lf) } } };
+      C.palm2 = new THREE.MeshBasicMaterial(); isl(1.9, .6, .32, [[.05, '#D9534F'], [-.12, '#3E6DB5']], false); isl(-1.2, 1.5, .62, [[.1, '#3E6DB5'], [-.05, '#E0705A'], [-.2, '#D9534F']], true) }
+    const DAY = { sky: '#BFE6F7', sea1: '#2F9FD0', sea2: '#5CC9D6', sand: '#F6EBD2', cloud: '#FFFFFF', palm: '#8E5F3A', leaf: '#3E9A5C', palm2: '#7CC36B' }, NIGHT = { sky: '#14254A', sea1: '#0E2B4E', sea2: '#16406A', sand: '#8C8270', cloud: '#2A3B63', palm: '#2E2418', leaf: '#1E3A2A', palm2: '#1F3A2A' };
+    let nightNow = null; const setDN = n => { if (n === nightNow) return; nightNow = n; const P = n ? NIGHT : DAY; for (const k in P) C[k].color.set(P[k]); moon.visible = n; for (const m of cl) m.visible = !n || true };
+    setDN(!!window.wyIsNight); setInterval(() => setDN(!!window.wyIsNight), 4000);
+    // 黑板（移到窗戶右邊）
+    // 鏡頭在牆外（平常的視角）時整組不畫，轉過去才看得到
+    let S = TR; while (S.parent) S = S.parent; const prev = S.onBeforeRender, v = new THREE.Vector3();
+    S.onBeforeRender = function (r, s2, c) { try { if (prev) prev.apply(this, arguments) } catch (e) { } try { v.copy(c.position); TR.worldToLocal(v); G.visible = v.z < ZW - .15 } catch (e) { } };
+  } } catch (e) { console.error('tea wall', e) }
+
+  // ---------- 12-15 09:4x 陳老闆：城堡 1F、2F、茶水間四面牆往上補到鏡頭上方＋天花板（照四館：用原本牆同一份材質，不改原本樣子），鏡頭轉一整圈都是房內 ----------
+  const raise = (R, x0, x1, z0, z1, ys, H, name) => { try { if (!R) return; R.updateMatrixWorld(true); const inv = R.matrixWorld.clone().invert(), bb = new THREE.Box3(); let wm = null, best = 0;
+      R.traverse(m => { if (!m.isMesh || !m.material || Array.isArray(m.material) || m.material.transparent || m.material.map) return; bb.setFromObject(m).applyMatrix4(inv); const h = bb.max.y - bb.min.y, sx = bb.max.x - bb.min.x, sz = bb.max.z - bb.min.z; if (h > ys * .7 && Math.min(sx, sz) < .8 && Math.max(sx, sz) > 8 && Math.max(sx, sz) * h > best) { best = Math.max(sx, sz) * h; wm = m.material } });
+      wm = new THREE.MeshBasicMaterial({ color: (wm && wm.color ? wm.color.clone() : new THREE.Color('#f5efe6')).multiplyScalar(.93) });/* 往上補的牆不吃燈光（高處燈照不到會變灰），用原本牆色 */ const G = new THREE.Group(); G.name = name; R.add(G); const eh = H - ys, ey = ys + eh / 2;
+      const pl = (w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wm); m.position.set(x, y, z); m.rotation.y = ry; m.userData.wyNoOcc = 1; m.userData.wyNoMerge = 1; m.castShadow = false; G.add(m) };
+      const q = .06;/* 放在原本牆的外側一點：跟原本牆重疊的部分被原本牆蓋住，只露出往上補的那段，不會閃 */ pl(x1 - x0 + .2, eh, (x0 + x1) / 2, ey, z0 - q, 0); pl(x1 - x0 + .2, eh, (x0 + x1) / 2, ey, z1 + q, Math.PI); pl(z1 - z0 + .2, eh, x0 - q, ey, (z0 + z1) / 2, Math.PI / 2); pl(z1 - z0 + .2, eh, x1 + q, ey, (z0 + z1) / 2, -Math.PI / 2);
+      const cm = new THREE.MeshBasicMaterial({ color: wm.color ? wm.color.clone().multiplyScalar(.95) : '#efe6dc' }); const c = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0), cm); c.rotation.x = Math.PI / 2; c.position.set((x0 + x1) / 2, H, (z0 + z1) / 2); c.userData.wyNoOcc = 1; c.userData.wyNoMerge = 1; G.add(c);
+    } catch (e) { console.error('raise ' + name, e) } };
+  setTimeout(() => { raise(o.lobbyRoot, -13.1, 13.1, -10.55, 11, 7.3, 10.5, 'wy1FRaise'); raise(o.teaRoot, 101.66, 128.34, -10.84, 10.97, 6.3, 10, 'wyTeaRaise'); raise(roomRoot, -13, 33.3, -10.5, 22.5, 8.3, 18, 'wy2FRaise'); raise(wy3Root, -9.4, 9.4, -7.15, 9.75, 4.3, 10, 'wy3FRaise') }, 1500);
 
   // ---------- 3F 鏡頭那一側補牆＋落地窗台北夜景 ----------
   try {

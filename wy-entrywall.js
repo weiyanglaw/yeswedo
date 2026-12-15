@@ -33,8 +33,8 @@ export function addEntryWall(THREE, o) {
     if (o.arcGlass) { /* 23:2x 陳老闆：弧牆用醫療館原本圓牆同一種材質（含半透明），不自己配色 */ const gm2 = new THREE.MeshStandardMaterial({ color: '#D6B77B', roughness: .35, metalness: .5 }); const n = Math.round(2 * a * R / 1.6); for (let k = 0; k <= n; k++) { const th = -a + 2 * a * k / n; const mm = tag(new THREE.Mesh(new THREE.BoxGeometry(.1, o.ceilH, .1), gm2)); mm.position.set(Math.sin(th) * (R - .06), o.ceilH / 2, Math.cos(th) * (R - .06)); W.add(mm) } for (const y of [.05, o.ceilH * .55]) { const ring = tag(new THREE.Mesh(new THREE.TorusGeometry(R - .06, .05, 6, 40, 2 * a), gm2)); ring.rotation.set(Math.PI / 2, 0, Math.PI / 2 - a); ring.position.y = y; W.add(ring) } }
     const c = tag(new THREE.Mesh(new THREE.CircleGeometry(o.arcR + .3, 64), ceilM)); c.rotation.x = Math.PI / 2; c.position.y = o.ceilH; W.add(c);
   } else {
-    const m = tag(new THREE.Mesh(new THREE.PlaneGeometry(o.halfW * 2 + .4, o.ceilH), wallM)); m.rotation.y = Math.PI; m.position.set(0, o.ceilH / 2, o.zf); W.add(m);
-    const c = tag(new THREE.Mesh(new THREE.PlaneGeometry(o.halfW * 2 + .4, o.zf - o.zb + .4), ceilM)); c.rotation.x = Math.PI / 2; c.position.set(0, o.ceilH, (o.zf + o.zb) / 2); W.add(c);
+    if (!o.noWall) { const m = tag(new THREE.Mesh(new THREE.PlaneGeometry(o.halfW * 2 + .4, o.ceilH), wallM)); m.rotation.y = Math.PI; m.position.set(0, o.ceilH / 2, o.zf); W.add(m) }/* 1F：牆用後牆複製，不另鋪一片 */
+    if (!o.noCeil) { const c = tag(new THREE.Mesh(new THREE.PlaneGeometry(o.halfW * 2 + .4, o.zf - o.zb + .4), ceilM)); c.rotation.x = Math.PI / 2; c.position.set(0, o.ceilH, (o.zf + o.zb) / 2); W.add(c) }
   }
   /* 23:4x：入口牆和門只在鏡頭位於館內時顯示；鏡頭在入口外（平常進館的視角）時整組不畫，不會擋住人物 */
   { let S = root; while (S.parent) S = S.parent; const prev = S.onBeforeRender; const v = new THREE.Vector3();
@@ -84,18 +84,34 @@ export function addEntryWall(THREE, o) {
         const z = dz - .26; const bx2 = (w, h, x, y) => { const m = tag(new THREE.Mesh(new THREE.BoxGeometry(w, h, .16), fm)); m.position.set(x, y, z); W.add(m) };
         bx2(fw + 2 * t2, t2, 0, fh + t2 / 2); bx2(t2, fh + t2, -fw / 2 - t2 / 2, (fh + t2) / 2); bx2(t2, fh + t2, fw / 2 + t2 / 2, (fh + t2) / 2) 
         /* 12-15 06:03 陳老闆核定：門本身照外面原樣；像門靠「門周圍」——門嵌進牆（兩側有深度）、門楣、門檻、兩側小壁燈，三館各照外觀風格 */
-        if (o.decor === 'fam' || o.decor === 'biz' || o.decor === 'med') { const ST = { fam: ['#B08458', .34, .4, 0, .62], biz: ['#8E86A8', .16, .22, .6, .4], med: ['#D6B77B', .14, .18, .6, .35] }[o.decor];
+        if (o.decor === 'fam' || o.decor === 'biz' || o.decor === 'med' || o.decor === 'castle') { const ST = { fam: ['#B08458', .34, .4, 0, .62], biz: ['#8E86A8', .16, .22, .6, .4], med: ['#D6B77B', .14, .18, .6, .35], castle: ['#1F3560', .3, .42, .35, .5] }[o.decor];/* 12-15 09:3x 城堡 1F：深藍＋金（城堡配色） */
           const sm = new THREE.MeshStandardMaterial({ color: ST[0], roughness: ST[3] ? .3 : .6, metalness: ST[3] }), jw = ST[1], hh = ST[2], dep = ST[4], zc = z - dep / 2 + .08;
           const bb4 = (w, h, d, x, y, zq, mm) => { const m = tag(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mm)); m.position.set(x, y, zq); W.add(m); return m };
           for (const s of [-1, 1]) bb4(jw, fh + hh, dep, s * (fw / 2 + t2 + jw / 2), (fh + hh) / 2, zc, sm);/* 門框側面（有深度） */
           bb4(fw + 2 * t2 + 2 * jw + .3, hh, dep + .14, 0, fh + t2 + hh / 2, zc - .07, sm);/* 門楣 */
           bb4(fw + 2 * t2 + 2 * jw, .1, dep + .3, 0, .05, zc - .1, sm);/* 門檻（一階） */
+          if (o.decor === 'castle') { /* 12-15 10:5x 陳老闆：招牌下面那個金色圓圈（島上城堡門頂原本的裝飾）拿掉 */ { const b5 = new THREE.Box3(); G.updateMatrixWorld(true); const gi = G.matrixWorld.clone().invert(); G.traverse(m => { if (!m.isMesh) return; b5.setFromObject(m).applyMatrix4(gi); if (b5.min.y > fh * .9 && b5.max.x - b5.min.x < 1.2 && b5.max.y - b5.min.y < 1.2) { m.visible = false; m.userData.wyStepHide = 1 } }) } }
+if (o.decor === 'castle') { /* 12-15 09:3x 陳老闆（1F 背後門 100 分版）：門上金色拱形招牌「YES, WE DO!」＋兩側塔頂同款深藍旗（沿用大廳 Logo 那張圖）＋門前 Logo 地墊；旗子輕輕飄 */
+            const gold = new THREE.MeshStandardMaterial({ color: '#D9B56A', roughness: .3, metalness: .7 });
+            const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const g2 = cv.getContext('2d'); g2.fillStyle = '#1F3560'; g2.fillRect(0, 0, 512, 96); g2.fillStyle = '#F2D48A'; g2.font = '900 60px WYRound,sans-serif'; g2.textAlign = 'center'; g2.textBaseline = 'middle'; g2.fillText('YES, WE DO!', 256, 52);
+            const st = new THREE.CanvasTexture(cv); st.colorSpace = THREE.SRGBColorSpace; st.generateMipmaps = false; st.minFilter = THREE.LinearFilter;
+            const SW = fw + 2 * t2 + 2 * jw + .3, sy = fh + t2 + hh + 1.35;/* 招牌往上移，避開門頂原本的金色圓環 */
+            
+            const sg = tag(new THREE.Mesh(new THREE.PlaneGeometry(SW * .82, SW * .82 * 96 / 512), new THREE.MeshBasicMaterial({ map: st }))); sg.rotation.y = Math.PI; sg.position.set(0, sy + .05, zc - .14); W.add(sg);
+            let logo = null; root.traverse(m => { if (!logo && m.isMesh && m.geometry && m.geometry.type === 'PlaneGeometry' && m.material && m.material.map && m.geometry.parameters && m.geometry.parameters.width > 9 && m.geometry.parameters.width < 12) logo = m.material.map });
+            const fm = new THREE.MeshStandardMaterial({ color: '#1F3560', roughness: .8, side: THREE.DoubleSide });/* 旗面深藍＋金色圓章（形狀，不用圖） */
+            const FW = 1.1, FH = 2.4, fx = SW / 2 + 1.3, flags = [];
+            for (const s of [-1, 1]) { const pole = tag(new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, FW + .3, 8), gold)); pole.rotation.z = Math.PI / 2; pole.position.set(s * fx, fh + .2, zc - .2); W.add(pole);
+              const piv = new THREE.Group(); piv.position.set(s * fx, fh + .2, zc - .22); piv.userData.wyEntry = 1; W.add(piv); const fl = tag(new THREE.Mesh(new THREE.PlaneGeometry(FW, FH), fm)); fl.rotation.y = Math.PI; fl.position.y = -FH / 2; piv.add(fl); const em = tag(new THREE.Mesh(new THREE.RingGeometry(.22, .32, 28), gold)); em.rotation.y = Math.PI; em.position.set(0, -FH * .42, -.02); piv.add(em); const tip = tag(new THREE.Mesh(new THREE.ConeGeometry(FW / 2, .35, 3), fm)); tip.rotation.set(Math.PI, Math.PI, 0); tip.position.y = -FH - .17; tip.scale.z = .02; piv.add(tip); flags.push([piv, s]) }
+            if (flags.length) flags[0][0].children[0].onBeforeRender = () => { const t = performance.now() / 1000; for (const [pv, s] of flags) pv.rotation.x = Math.sin(t * 1.6 + s) * .05 };
+            if (logo) { const mat = tag(new THREE.Mesh(new THREE.CircleGeometry(1, 32), new THREE.MeshStandardMaterial({ map: logo, roughness: .9 }))); mat.scale.set(1.5, .8, 1); mat.rotation.x = -Math.PI / 2; mat.position.set(0, .015, zc - 1.4); W.add(mat) }
+          }
           if (o.decor === 'fam') { const ev = bb4(fw + 2 * t2 + 2 * jw + .8, .1, .9, 0, fh + t2 + hh + .22, zc - .35, new THREE.MeshStandardMaterial({ color: '#8A5A3A', roughness: .7 })); ev.rotation.x = -.32; for (const s of [-1, 1]) bb4(.08, .5, .08, s * (fw / 2 + t2 + jw + .2), fh + t2 + hh - .1, zc - .55, sm) }/* 家庭館：木門框＋小屋簷（照外面的木屋門廊） */
           /* 12-15 06:2x 陳老闆：高級把手，各館依特色——家庭：胡桃木圓桿＋黃銅端蓋（溫暖居家）；企業：細長方黑金扁桿（俐落現代）；醫療：亮金圓桿＋薄荷綠飾環（清爽專業） */
           { const brass = new THREE.MeshStandardMaterial({ color: '#E6C27A', roughness: .18, metalness: .85, emissive: '#3a2a08', emissiveIntensity: .6 });
             const HS = { fam: { L: .3, rod: new THREE.CylinderGeometry(.06, .06, 1, 16), rm: new THREE.MeshStandardMaterial({ color: '#6B4226', roughness: .45 }), ring: null },
               biz: { L: .48, rod: new THREE.BoxGeometry(.07, 1, .05), rm: new THREE.MeshStandardMaterial({ color: '#2A2438', roughness: .25, metalness: .7 }), ring: new THREE.MeshStandardMaterial({ color: '#D6B77B', roughness: .2, metalness: .9 }) },
-              med: { L: .38, rod: new THREE.CylinderGeometry(.045, .045, 1, 16), rm: brass, ring: new THREE.MeshStandardMaterial({ color: '#7FD1B9', roughness: .3, metalness: .2 }) } }[o.decor];
+              med: { L: .38, rod: new THREE.CylinderGeometry(.045, .045, 1, 16), rm: brass, ring: new THREE.MeshStandardMaterial({ color: '#7FD1B9', roughness: .3, metalness: .2 }) }, castle: { L: .4, rod: new THREE.CylinderGeometry(.055, .055, 1, 16), rm: brass, ring: new THREE.MeshStandardMaterial({ color: '#1F3560', roughness: .3, metalness: .5 }) } }[o.decor];
             const hL = fh * HS.L, hy = fh * .47, hz = z - .2, HG = [], legG = new THREE.CylinderGeometry(.028, .028, .16, 10), capG = new THREE.SphereGeometry(.065, 14, 10); legG.rotateX(Math.PI / 2);
             const put = (g, m, x, y, zq, sy) => { const k = tag(new THREE.Mesh(g, m)); k.position.set(x, y, zq); if (sy) k.scale.y = sy; W.add(k); HG.push(k); return k };
             for (const s of [-1, 1]) { const hx = s * Math.max(.2, fw * .06); put(HS.rod, HS.rm, hx, hy, hz - .08, hL);
@@ -122,27 +138,20 @@ export function addEntryWall(THREE, o) {
       } catch (e) { console.error('entry decor', e) }
       // 玻璃
       const gsrc = glassM || SRC.find(p => p.userData && p.userData.wyDoor); const gp = gsrc && map.get(gsrc);
-      if (gp) {
+      if (gp && !o.solid) {/* 12-15 09:3x 城堡 1F 大門是實木，不做透明、不放門外景 */
         const gm = gp.material.clone(); gm.transparent = true; gm.opacity = o.frost ? .6 : .38; gm.depthWrite = false; if (o.frost && gm.color) { gm.color.set('#EDEBF7'); gm.opacity = .78; if (gm.emissive) gm.emissive.set('#2a2638') }/* 12-15 06:2x：企業館霧面玻璃改成真正的霧白（不再透出米黃），開門才看到外面 *//* 霧面玻璃改冷白微紫（原本偏米黃，像紙拉門） */ gp.material = gm; gp.renderOrder = 2;
         let S = B; while (S.parent) S = S.parent;
-        const rw = o.frost ? 256 : 512, rh = o.frost ? 440 : 880;/* 12-15 06:06：企業館門打開時外面要清楚 → 霧面那張外景圖從 64 提到 256（約 0.45MB，進館才拍）；霧面感靠玻璃本身的霧白 */
-        const rt = new THREE.WebGLRenderTarget(rw, rh, { colorSpace: THREE.SRGBColorSpace });
-        const cam = new THREE.PerspectiveCamera(58, D.W / D.H, 1.6, 400);/* 門外的拍攝從門前 1.6 米起算，外牆的橫條、柱子不會拍進去 */
-        cam.position.set(0, D.H * .55, .6).applyMatrix4(D.F); cam.lookAt(new THREE.Vector3(0, D.H * .5 + 1.6, 12).applyMatrix4(D.F)); cam.updateMatrixWorld(true);
-        /* 每次進館重拍一次：門外看到的跟島上當下一樣（白天／晚上／節日布置），同一張圖覆蓋，記憶體不增加 */
-        const snap = () => { const vis = D.parts.map(q => q.visible); D.parts.forEach(q => q.visible = false); const prev = renderer.getRenderTarget(); renderer.setRenderTarget(rt); renderer.render(S, cam); renderer.setRenderTarget(prev); D.parts.forEach((q, i) => q.visible = vis[i]) };
-        snap(); W.userData.snap = snap;
-        const pic = tag(new THREE.Mesh(new THREE.PlaneGeometry(D.W, D.H), new THREE.MeshBasicMaterial({ map: rt.texture })));
+        /* 12-15 08:3x 陳老闆（閃退、記憶體上限 1MB）：門外景改成一張預先畫好的小圖檔（不在遊戲裡拍整座島，不占拍攝底圖；進館才載、出館隨館放掉） */
+        const TL = new THREE.TextureLoader(), FN = { 2: 'med', 3: 'fam', 4: 'biz' }[isle] || 'med';
+        const ld = (f, cb) => TL.load(f, t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; cb && cb(t); t.needsUpdate = true });
+        const pic = tag(new THREE.Mesh(new THREE.PlaneGeometry(D.W, D.H), new THREE.MeshBasicMaterial({ color: '#cfe6f2' })));
         pic.matrixAutoUpdate = false; pic.matrix.copy(W.matrixWorld).invert().multiply(root.matrixWorld).multiply(Tm).multiply(new THREE.Matrix4().makeTranslation(0, D.H / 2, -.13));
-        G.add(pic); W.userData.wyPic = rt;
-        if (W.userData.arcGlass) { const { R, a } = W.userData.arcGlass; const hf = 2 * a, asp = hf * R / o.ceilH; const vf = 2 * Math.atan(Math.tan(hf / 2) / asp) * 180 / Math.PI;
-          const prt = new THREE.WebGLRenderTarget(1024, Math.round(1024 / asp), { colorSpace: THREE.SRGBColorSpace }); const pc = new THREE.PerspectiveCamera(Math.min(100, vf * 1.15), asp, 1.6, 500);
-          pc.position.set(0, o.ceilH * .5, .6).applyMatrix4(D.F); pc.lookAt(new THREE.Vector3(0, o.ceilH * .5 + 1.2, 12).applyMatrix4(D.F)); pc.updateMatrixWorld(true);
-          const psnap = () => { const vis = D.parts.map(q => q.visible); D.parts.forEach(q => q.visible = false); const pv = renderer.getRenderTarget(); renderer.setRenderTarget(prt); renderer.render(S, pc); renderer.setRenderTarget(pv); D.parts.forEach((q, i) => q.visible = vis[i]) }; psnap();
-          prt.texture.wrapS = THREE.RepeatWrapping; prt.texture.repeat.x = -1; prt.texture.offset.x = 1;
-          const pano = tag(new THREE.Mesh(new THREE.CylinderGeometry(R + .35, R + .35, o.ceilH, 40, 1, true, -a, 2 * a), new THREE.MeshBasicMaterial({ map: prt.texture, side: THREE.BackSide }))); pano.position.y = o.ceilH / 2; W.add(pano);
-          const s0 = W.userData.snap; W.userData.snap = () => { s0 && s0(); psnap() } }
-        let inside = false; setInterval(() => { try { const r = window.__wyGame && window.__wyGame.room && window.__wyGame.room(); const now = r === isle; if (now && !inside) (W.userData.snap || snap)(); inside = now } catch (e) { } }, 700);
+        G.add(pic); ld('wy-door-' + FN + '.jpg', t => { pic.material.color.set('#ffffff'); pic.material.map = t; pic.material.needsUpdate = true });
+        if (W.userData.arcGlass) { const { R, a } = W.userData.arcGlass;
+          const pano = tag(new THREE.Mesh(new THREE.CylinderGeometry(R + .35, R + .35, o.ceilH, 40, 1, true, -a, 2 * a), new THREE.MeshBasicMaterial({ color: '#cfe6f2', side: THREE.BackSide }))); pano.position.y = o.ceilH / 2; W.add(pano);
+          ld('wy-door-medpano.jpg', t => { t.wrapS = THREE.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; pano.material.color.set('#ffffff'); pano.material.map = t; pano.material.needsUpdate = true })
+        }
+        
       }
       W.userData.door = G;
     } catch (e) { console.error('entryWall door', e) }
