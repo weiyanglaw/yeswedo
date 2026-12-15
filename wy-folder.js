@@ -15,7 +15,7 @@ export function openFolder(){
  const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});
  card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;try{window.wySfx&&window.wySfx('tap')}catch(err){}const k=b.dataset.k;close();
   if(k==='idcard')window.wyIdCard&&window.wyIdCard.open();
-  else if(k==='magic')import('./wy-mg-card.js?v=662').then(m=>m.openResultCard(mg)).catch(err=>console.error(err));
+  else if(k==='magic')import('./wy-mg-card.js?v=875').then(m=>m.openResultCard(mg)).catch(err=>console.error(err));
   else if(k==='news'&&window.wyNews)window.wyNews.openNews(nd[nd.length-1],nd.length);
   else if(k==='cny'&&window.wyNews)window.wyNews.openCny()});
 }

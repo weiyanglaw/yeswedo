@@ -23,7 +23,7 @@
  function go(k){close();try{window.wySfx&&window.wySfx('tap')}catch(e){}
   if(k==='idcard')window.wyIdCard&&window.wyIdCard.open();
   else if(k==='collection'){try{window.wyOpenDome?window.wyOpenDome():window.wyGachaOpen&&window.wyGachaOpen('collection')}catch(e){}}/* 同主選單「我的收藏」 */
-  else if(k==='magic')import('./wy-mg-card.js?v=662').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
+  else if(k==='magic')import('./wy-mg-card.js?v=875').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
   else if(k==='news'&&window.wyNews){const nd=J('wyNewsDone','[]');window.wyNews.openNews(nd[nd.length-1],nd.length)}
   else if(k==='cny'&&window.wyNews)window.wyNews.openCny()}
  function open(force){if(document.getElementById('wyLmMenu')){close();return}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>有法度島 試玩問卷</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background-color:#0B1630;background:#0B1630 radial-gradient(ellipse at 50% 0%,#1E3460,#0B1630 70%) fixed;color:#2D3142;font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:520px;margin:0 auto;padding:22px 16px 40px}
+.card{background:#FFF8EC;border:3px solid #C9A66B;border-radius:22px;box-shadow:0 10px 34px rgba(0,0,0,.35);padding:22px 18px 24px}
+.hd{text-align:center}
+.hd img{width:64px;height:64px;border-radius:50%;background:#fff;border:3px solid #C9A66B}
+.hd h1{margin:8px 0 2px;font-size:22px;color:#1A2B4C;letter-spacing:1px}
+.hd p{margin:6px 0 0;font-size:14px;color:#6A5A44;line-height:1.6}
+.q{margin-top:22px}
+.q h2{font-size:16px;color:#1A2B4C;margin:0 0 10px;line-height:1.5}
+.q h2 small{font-weight:400;color:#8A7A60;font-size:13px}
+.opt{display:block;width:100%;text-align:left;margin:0 0 8px;padding:12px 14px;border:2px solid #E5D6B8;border-radius:14px;background:#fff;font-size:15px;color:#2D3142;cursor:pointer;font-family:inherit}
+.opt.on{border-color:#C9A66B;background:#FFF1CF;box-shadow:0 0 0 2px rgba(201,166,107,.35) inset;font-weight:700}
+textarea{width:100%;min-height:76px;padding:12px;border:2px solid #E5D6B8;border-radius:14px;font-size:15px;font-family:inherit;resize:vertical;background:#fff}
+textarea:focus{outline:none;border-color:#C9A66B}
+.send{display:block;width:100%;margin-top:24px;padding:15px;border:0;border-radius:999px;background:linear-gradient(#2A4A80,#1A2B4C);color:#FFE7B0;font-size:17px;font-weight:900;letter-spacing:2px;box-shadow:0 4px 0 #0B1630;cursor:pointer;font-family:inherit}
+.send:disabled{opacity:.5}
+.err{color:#B85042;font-size:14px;text-align:center;margin-top:10px;min-height:20px}
+.done{text-align:center;padding:16px 4px}
+.done img{width:150px;height:150px}
+.done h2{color:#1A2B4C;font-size:21px;margin:10px 0 6px}
+.done p{font-size:15px;line-height:1.7;margin:0;color:#4A3F30}
+.ft{text-align:center;color:#C9A66B;font-size:12px;margin-top:14px}
+</style></head><body>
+<div class="wrap"><div class="card" id="box">
+ <div class="hd"><img src="office-logo-256.png" alt=""><h1>有法度島 試玩問卷</h1>
+ <p>謝謝你當我們第一批試玩島民！<br>6 題，1 分鐘就好，答案不會記你是誰。</p></div>
+
+ <div class="q" data-k="dev"><h2>1. 你用什麼上島？</h2>
+  <button class="opt">iPhone</button><button class="opt">Android 手機</button><button class="opt">平板</button><button class="opt">電腦</button></div>
+
+ <div class="q" data-k="mood"><h2>2. 整體玩起來，你的心情是？</h2>
+  <button class="opt">😍 還想再玩</button><button class="opt">🙂 不錯</button><button class="opt">😐 普通</button><button class="opt">😴 差點睡著</button></div>
+
+ <div class="q" data-k="fav" data-multi="1"><h2>3. 最喜歡島上哪裡？<small>（可複選）</small></h2>
+  <button class="opt">城堡</button><button class="opt">訴訟島</button><button class="opt">醫療島</button><button class="opt">家庭島</button><button class="opt">企業島</button><button class="opt">法律知識島</button><button class="opt">扭蛋機</button></div>
+
+ <div class="q" data-k="quiz"><h2>4. 法律知識島的題目對你來說？</h2>
+  <button class="opt">太簡單，我可以去考律師了</button><button class="opt">剛剛好</button><button class="opt">有點難</button><button class="opt">沒玩到</button></div>
+
+ <div class="q" data-k="bug"><h2>5. 島上有沒有出包？<small>（卡住、閃退、按了沒反應、畫面怪怪）</small></h2>
+  <button class="opt">完美，沒遇到</button><button class="opt">有，我寫在下面</button>
+  <textarea id="bugtx" placeholder="發生在哪裡、怎麼了？有截圖可以直接傳給邀請你的人"></textarea></div>
+
+ <div class="q" data-k="say"><h2>6. 最後，對德威陽有什麼想說的？<small>（選填，告白、抱怨、許願都可以）</small></h2>
+  <textarea id="saytx" placeholder="想說什麼都可以"></textarea></div>
+
+ <button class="send" id="send">送出問卷</button><div class="err" id="err"></div>
+</div>
+<div class="ft">德威陽國際法律事務所　LINE @wylaw</div></div>
+<script>
+/* 12-15 陳老闆：試玩問卷。答案送到網站同一套匿名統計（PostHog，事件名「trial_survey」），不記姓名、電話；試玩手機也會送（問卷本來就是試玩用） */
+const KEY='phc_DdCqKHiGymfS9jrS7o3AGVqvfGfM7qgYt73KLhhgMkoU',HOST='https://us.i.posthog.com';
+const A={};
+document.querySelectorAll('.q').forEach(q=>{const k=q.dataset.k,multi=!!q.dataset.multi;q.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(multi){b.classList.toggle('on');A[k]=[...q.querySelectorAll('.opt.on')].map(x=>x.textContent)}else{q.querySelectorAll('.opt').forEach(x=>x.classList.remove('on'));b.classList.add('on');A[k]=b.textContent}})});
+const did=(()=>{try{let d=localStorage.getItem('wySurveyId');if(!d){d='s-'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('wySurveyId',d)}return d}catch(e){return 's-'+Date.now()}})();
+const send=document.getElementById('send'),err=document.getElementById('err');
+send.onclick=async()=>{
+ const bugTx=document.getElementById('bugtx').value.trim(),sayTx=document.getElementById('saytx').value.trim();
+ if(!A.dev||!A.mood||!A.quiz||!A.bug){err.textContent='第 1、2、4、5 題還沒選喔';return}
+ err.textContent='';send.disabled=true;send.textContent='送出中…';
+ const props={'1_裝置':A.dev,'2_心情':A.mood,'3_最喜歡':(A.fav||[]).join('、'),'4_題目難度':A.quiz,'5_出包':A.bug,'5_出包說明':bugTx.slice(0,1000),'6_想說的話':sayTx.slice(0,1000),'$current_url':location.href};
+ try{const r=await fetch(HOST+'/i/v0/e/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:KEY,event:'trial_survey',distinct_id:did,properties:props})});if(!r.ok)throw new Error(r.status);
+  document.getElementById('box').innerHTML='<div class="done"><img src="wy-seal-red.png" alt=""><h2>收到了，謝謝你！</h2><p>你的每一個意見，<br>都會變成開島前的修正清單。<br>12/18 早上 10 點，島上見！</p></div>';
+ }catch(e){send.disabled=false;send.textContent='送出問卷';err.textContent='網路好像不太穩，再按一次送出試試看'}};
+</script>
+</body></html>

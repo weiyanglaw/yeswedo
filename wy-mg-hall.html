@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=662","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script><style>body{margin:0;background:#000}</style></head><body>
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=872","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}</script><style>body{margin:0;background:#000}</style></head><body>
 <style>#ov{position:fixed;inset:0;pointer-events:none;font-family:WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}#fd{position:absolute;inset:0;background:#060A20}
 #dlg{position:absolute;left:4%;right:4%;bottom:calc(4% + 150px);background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:24px 22px 18px;box-shadow:0 6px 0 #8A6424;opacity:0}
 #nm{position:absolute;top:-36px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:36px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
@@ -7,7 +7,7 @@
 #letter{position:absolute;left:5%;right:5%;top:22%;opacity:0}#letter canvas{width:100%;display:block}
 </style><div id="ov"><div id="cap"></div><div id="letter"><canvas id="lc" width="1080" height="760"></canvas></div><div id="dlg"><div id="nm">哈姆太郎</div><div id="tx"></div></div><div id="fd"></div></div><script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
 import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import * as LX from './wy-mg-lux.js?v=662';import {buildPopBook} from './wy-mg-popbook.js?v=662';
+import * as LX from './wy-mg-lux.js?v=662';import {buildPopBook} from './wy-mg-popbook.js?v=880';
 const __NM=(new URLSearchParams(location.search).get('nm')||'法律探險家').slice(0,8);const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1200),H=+(Q.get('h')||1500);
 const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.append(r.domElement);
 const sc=new THREE.Scene();
@@ -163,9 +163,9 @@ const dialC=cvs(1024,1024,(g,w,h)=>{const cx=w/2,cy=h/2;const gr=g.createRadialG
  const RN=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];g.fillStyle='#F6D58A';g.font='700 92px WYRound,"Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif';g.textAlign='center';g.textBaseline='middle';for(let k=0;k<12;k++){const a=k/12*Math.PI*2;g.save();g.translate(cx+Math.sin(a)*380,cy-Math.cos(a)*380);g.rotate(a);g.fillText(RN[k],0,0);g.restore()}
  // subdials
  const sub=(x,y,city,hh,mm)=>{g.strokeStyle='#F0C46A';g.lineWidth=5;g.beginPath();g.arc(x,y,92,0,7);g.stroke();g.fillStyle='rgba(10,25,55,.65)';g.fill();for(let k=0;k<12;k++){const a=k/12*Math.PI*2;g.lineWidth=3;g.beginPath();g.moveTo(x+Math.sin(a)*76,y-Math.cos(a)*76);g.lineTo(x+Math.sin(a)*88,y-Math.cos(a)*88);g.stroke()}
-  g.fillStyle='#F6D58A';g.font='900 36px WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';g.fillText(city,x,y+46);const ha=(hh%12+mm/60)/12*Math.PI*2,ma=mm/60*Math.PI*2;g.lineCap='round';g.strokeStyle='#F6D58A';g.lineWidth=7;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(ha)*42,y-Math.cos(ha)*42);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(ma)*66,y-Math.cos(ma)*66);g.stroke()};
- sub(cx-210,cy+40,'紐約',21,10);sub(cx+210,cy+40,'東京',11,10);
- g.fillStyle='#F6D58A';g.font='900 54px WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';g.fillText('台北',cx,cy-170);g.font='900 64px WYRound,"Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif';g.fillText('WEI & YANG',cx,cy+222)});
+  g.fillStyle='#FFE3A0';g.font='900 40px WYRound,"Arial Black",Arial,sans-serif';g.lineWidth=6;g.strokeStyle='rgba(10,25,55,.9)';g.lineJoin='round';g.strokeText(city,x,y+132);g.fillText(city,x,y+132);/* 12-15 陳老闆：城市名改英文、放大、移到小錶盤下方，不再糊 */const ha=(hh%12+mm/60)/12*Math.PI*2,ma=mm/60*Math.PI*2;g.lineCap='round';g.strokeStyle='#F6D58A';g.lineWidth=7;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(ha)*42,y-Math.cos(ha)*42);g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.sin(ma)*66,y-Math.cos(ma)*66);g.stroke()};
+ sub(cx-210,cy+40,'NEW YORK',21,10);sub(cx+210,cy+40,'TOKYO',11,10);
+ g.fillStyle='#F6D58A';g.font='900 58px WYRound,"Arial Black",Arial,sans-serif';g.lineWidth=7;g.strokeStyle='rgba(10,25,55,.9)';g.strokeText('TAIPEI',cx,cy-170);g.fillText('TAIPEI',cx,cy-170);g.font='900 64px WYRound,"Noto Serif CJK TC","Noto Serif TC","Songti TC","PMingLiU",serif';g.fillText('WEI & YANG',cx,cy+222)});
 const dmask=cvs(1024,1024,(g,w,h)=>{const d=dialC.getContext('2d').getImageData(0,0,w,h);const id=g.createImageData(w,h);for(let i=0;i<w*h;i++){const r0=d.data[i*4],g0=d.data[i*4+1],b0=d.data[i*4+2];const gold=(r0>200&&g0>150&&b0<170)?255:0;id.data[i*4]=id.data[i*4+1]=id.data[i*4+2]=gold;id.data[i*4+3]=255}g.putImageData(id,0,0)});
 const dialM=new THREE.MeshPhysicalMaterial({map:T(dialC),metalnessMap:T(dmask,false),metalness:1,roughness:.25,bumpMap:T(dmask,false),bumpScale:3,clearcoat:1,clearcoatRoughness:.05,emissive:new THREE.Color('#4FB8FF'),emissiveIntensity:.18,emissiveMap:T(dialC)});
 add(new THREE.CircleGeometry(R0,96),dialM,0,0,.02,DIAL);add(new THREE.CircleGeometry(R0,96),dialM,0,0,-.02,DIAL).rotation.y=Math.PI;
@@ -237,19 +237,16 @@ const RINGS=[];for(let k=0;k<3;k++){const m=new THREE.Mesh(new THREE.TorusGeomet
 // ---------- letter (handwriting) ----------
 let HW=null;fetch('wy-mg-hw.json').then(r=>r.json()).then(j=>HW=j);
 const lc=$('lc').getContext('2d');
-const drawLetter=(k)=>{const g=lc,w=1080,h=760;g.clearRect(0,0,w,h);g.fillStyle='#F6EEDA';g.fillRect(0,0,w,h);g.strokeStyle='#C9A06A';g.lineWidth=8;g.strokeRect(20,20,w-40,h-40);g.lineWidth=2;g.strokeRect(36,36,w-72,h-72);
+const SEAL=new Image();SEAL.src='wy-seal-red.png';const drawLetter=(k)=>{const g=lc,w=1080,h=760;g.clearRect(0,0,w,h);g.fillStyle='#F6EEDA';g.fillRect(0,0,w,h);g.strokeStyle='#C9A06A';g.lineWidth=8;g.strokeRect(20,20,w-40,h-40);g.lineWidth=2;g.strokeRect(36,36,w-72,h-72);
  if(!HW)return;const sc2=1.0,ox=28,oy=200;const all=[...HW.line,...HW.sig];let total=0;all.forEach(st=>{total+=st.length});let budget=k*total;
  g.fillStyle='#1A2448';for(const st of all){for(let i=0;i<st.length&&budget>0;i++,budget--){const [x,y,w]=st[i];g.beginPath();g.arc(ox+x*sc2,oy+y*sc2,Math.max(1.1,w*sc2*.5),0,7);g.fill();if(i>0){const [x0,y0]=st[i-1];g.beginPath();g.arc(ox+(x+x0)/2*sc2,oy+(y+y0)/2*sc2,Math.max(1.1,w*sc2*.5),0,7);g.fill()}}}
  // vermilion seal 有法度 (stamped)
- if(k>.98){const sk=cl((k-.98)/.02);g.save();g.translate(905,575);g.rotate(-.06);const S=250;const sc3=1+(1-sk)*.25;g.scale(sc3,sc3);g.globalAlpha=sk;
-  const sc4=document.createElement('canvas');sc4.width=sc4.height=S;const q=sc4.getContext('2d');q.fillStyle='#B8222A';q.beginPath();q.roundRect(4,4,S-8,S-8,14);q.fill();
-  q.globalCompositeOperation='destination-out';q.fillStyle='#000';q.font='900 94px WYRound,"Noto Serif CJK TC"';q.textAlign='center';q.fillText('有',S*.71,S*.45);q.fillText('法',S*.71,S*.85);q.font='900 148px WYRound,"Noto Serif CJK TC"';q.save();q.scale(1,1.4);q.fillText('度',S*.29,S*.55);q.restore();q.lineWidth=5;q.strokeRect(14,14,S-28,S-28);
-  for(let n=0;n<900;n++){q.globalAlpha=Math.random()*.5;q.fillRect(Math.random()*S,Math.random()*S,1+Math.random()*2.5,1+Math.random()*2.5)}q.globalAlpha=1;for(let n=0;n<40;n++){q.beginPath();q.arc(Math.random()<.5?Math.random()*10:S-Math.random()*10,Math.random()*S,2+Math.random()*4,0,7);q.fill()}
-  g.drawImage(sc4,-S/2,-S/2);g.restore()}};
-const LN=[[1.0,'恭喜你闖關成功！來看看你的冒險故事吧。']];
+ if(k>.98){const sk=cl((k-.98)/.02);g.save();g.translate(940,620);g.rotate(-.06);const S=210;const sc3=1+(1-sk)*.25;g.scale(sc3,sc3);g.globalAlpha=sk;
+  if(SEAL.complete&&SEAL.naturalWidth)g.drawImage(SEAL,-S/2,-S/2,S,S);g.restore()}};/* 12-15 15:57 陳老闆：印章用事務所同一顆「有法度 YES, WE DO!」律師章（wy-seal-red.png），不另做新章 */
+const LN=[[1.0,'來看看你的冒險故事吧！']];/* 12-15 陳老闆：恭喜只在最後成果卡講一次 */
 const CAP=(t)=>{if(t>12.6&&t<16.6)return '台美時差接力<br>24 小時都有法度';return ''};
 const NOD=[];sc.traverse(o=>{if((o.isSprite||o.isMesh)&&o.material&&o.material.depthTest===false&&!CSt.includes(o)&&o!==NM)NOD.push(o)});
-window.__frame=t=>{window.__anim(t);
+window.__frame=T0=>{const t=T0<6?T0:(T0<9.6?6:T0-3.6);/* 12-15：故事書多停 3.6 秒（6 頁看得完），其他段落時間不變、往後順延 */window.__anim(t);
  // ===== camera timeline =====
  // 0-3 descend to storybook in front of hall; 3-9 storybook; 9-11.5 book closes & flies into spiral; 11.5-16.5 clock chime close-up; 16.5-22 constellation+fireworks; 22-27 letter
  let P=V3(0,9,26),Lk=V3(0,9,0);
@@ -261,7 +258,7 @@ window.__frame=t=>{window.__anim(t);
  $('fd').style.opacity=1-seg(t,0,1.0);
  // storybook placement: floating in front of camera area at (0,8.6,16)
  SB.visible=t>1.6&&t<11.2;{const app=ease(seg(t,1.6,2.8));SB.position.set(12,7.4,13);SB.scale.setScalar(Math.max(.001,app*.95));SB.rotation.set(0,.45,0)}
- PB.userData.step(t-1.8);
+ PB.userData.step(T0-1.8);
  // close and fly
  {
   const f=ease(seg(t,10.0,11.2));if(t>10.0){const tgt=curve.getPoint(.55);SB.position.lerp(tgt,f);SB.scale.setScalar(lerp(.95,.3,f));SB.rotation.set(f*.6,.45+f*2.4,0)}}

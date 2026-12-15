@@ -167,6 +167,10 @@ const DOOR_CSS = `#wyMagic .wymg-door{position:absolute;inset:0;overflow:hidden;
 #wyMagic .wymg-door .flood{position:absolute;inset:-10%;opacity:0;transition:opacity .45s ease-in .35s;background:radial-gradient(circle at var(--x,50%) var(--y,55%),#FFFFFF 0,#FFF9E8 28%,#FFEDBE 58%,#F7D894 100%)}
 #wyMagic .wymg-door .flood:before,#wyMagic .wymg-door .flood:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(255,255,255,.9),rgba(255,255,255,0) 45%),radial-gradient(ellipse at 72% 62%,rgba(255,236,180,.8),rgba(255,236,180,0) 42%);animation:wydFlow 3.2s ease-in-out infinite alternate}
 #wyMagic .wymg-door .flood:after{animation-duration:4.4s;animation-direction:alternate-reverse;opacity:.7}
+#wyMagic .wymg-door .flood .flg{position:absolute;left:50%;top:var(--y,55%);width:min(34vw,150px);height:auto;transform:translate(-50%,-50%);opacity:0;filter:drop-shadow(0 0 18px rgba(214,170,80,.75));animation:wydLg 2.2s cubic-bezier(.3,.1,.3,1) .45s both,wydGl 1.8s ease-in-out 2.65s infinite;z-index:2}
+#wyMagic .wymg-door .flood .fhl{position:absolute;left:50%;top:var(--y,55%);width:min(34vw,150px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);border-radius:0;box-shadow:none;overflow:hidden;width:min(45vw,200px);z-index:3;opacity:1;-webkit-mask:radial-gradient(circle,#000 55%,transparent 72%);mask:radial-gradient(circle,#000 55%,transparent 72%)}#wyMagic .wymg-door .flood .fhl:before{content:'';position:absolute;top:-20%;bottom:-20%;width:38%;left:-60%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,250,225,.85),rgba(255,255,255,0));transform:skewX(-18deg);animation:wydSw 1.9s ease-in-out 2.4s infinite}@keyframes wydSw{0%{left:-60%}100%{left:130%}}@keyframes wydGl{0%,100%{filter:brightness(1.25) drop-shadow(0 0 30px rgba(255,220,140,.95))}50%{filter:brightness(1.45) drop-shadow(0 0 46px rgba(255,232,170,1))}}/* 12-15 15:2x 陳老闆：不管等幾秒都要在動 → Logo 長到最大後持續發光呼吸＋一道金光從 Logo 上一直掃過 */
+@keyframes wydLg{0%{opacity:0;transform:translate(-50%,-50%) scale(.55);filter:brightness(.8) drop-shadow(0 0 6px rgba(214,170,80,.3))}100%{opacity:1;transform:translate(-50%,-50%) scale(1.3);filter:brightness(1.25) drop-shadow(0 0 30px rgba(255,220,140,.95))}}/* 12-15 15:1x 陳老闆：Logo 慢慢變大變亮（一次到底，不來回），接著直接進下一關 */
+@keyframes wydRing{0%{opacity:.9;transform:translate(-50%,-50%) scale(.9)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
 @keyframes wydFlow{from{transform:translate(-6%,4%) scale(1)}to{transform:translate(6%,-5%) scale(1.15)}}
 #wyMagic .wymg-door .dsp{position:absolute;width:14px;height:14px;border-radius:50%;background:#FFF3C8;box-shadow:0 0 18px 6px #F3C96A;opacity:0;animation:wymgTw 1.8s ease-in-out infinite}
 #wyMagic .wymg-door .tap{position:absolute;inset:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -210,7 +214,7 @@ function doorTalk(snapSrc, d) {
   const sh = document.createElement('i'); sh.className = 'sh'; Object.assign(sh.style, { left: (cx - FW * .26) + 'px', top: (feetY - FW * .05) + 'px', width: FW * .52 + 'px', height: FW * .1 + 'px' }); zw.appendChild(sh);
   const ch = document.createElement('div'); ch.className = 'ch'; Object.assign(ch.style, { left: (cx - FW / 2) + 'px', top: (feetY - FH * .89) + 'px', width: FW * 4 / 3 + 'px', height: FH + 'px' }); const GROW = FEST[d.nk] ? 5 : (Math.random() < .5 ? 3 : 4); let gAt = 0; const GSEQ = [0, 1, 2, 3, 3, 3, 2, 1, 0];
   const chb = document.createElement('div'); chb.className = 'chb'; const chi = document.createElement('i'); chi.style.backgroundImage = `url(wy-door-ch${d.pi | 0}.webp)`; chi.style.backgroundSize = '400% 600%'; chb.appendChild(chi); ch.appendChild(chb); zw.appendChild(ch); chFrame(chi, 0);
-  const fl = document.createElement('div'); fl.className = 'flood'; el.appendChild(fl);
+  const fl = document.createElement('div'); fl.className = 'flood'; el.appendChild(fl); { const lg = document.createElement('img'); lg.className = 'flg'; lg.alt = ''; lg.src = 'office-logo-256.png'; fl.appendChild(lg); const hl = document.createElement('i'); hl.className = 'fhl'; fl.appendChild(hl) }/* 12-15 15:2x 陳老闆：換關那片光不要定住像卡住 → 光裡浮出德威陽 Logo 慢慢呼吸、外圈光暈一圈圈擴散（只用現有 Logo 小圖＋網頁動畫，記憶體幾乎 0） */
   const tap = document.createElement('div'); tap.className = 'tap'; el.appendChild(tap);
   frameWrap.appendChild(el);
   const css = (x, y) => [g.ox + x * g.sc, y * g.sc]; { const [fx, fy] = css(ox, oy); fl.style.setProperty('--x', (fx / innerWidth * 100).toFixed(1) + '%'); fl.style.setProperty('--y', (fy / innerHeight * 100).toFixed(1) + '%') }
@@ -444,7 +448,7 @@ function showSeals(on = true) { kit(); if (!sealEl) { sealEl = $(`<div class="se
 function frameHTML(inner, title = '德威陽智慧殿堂') { return `<div class="card"><i class="lg"></i><div class="ttl">${title}</div><span class="st" style="right:14px;top:6px">✦</span><span class="st" style="left:56px;top:4px;font-size:9px">✦</span>${inner}</div>` }
 function bubble(txt, tag) { kit(); const old = QK.querySelector('.bub'); if (old) old.remove(); if (!txt) return; try { window.wySpeak && window.wySpeak('哈姆太郎', txt) } catch (e) { } const b = $(`<div class="bub"><span class="nmt">哈姆太郎</span>${tag ? `<span class="tg">${tag}</span>` : ''}${esc(txt)}</div>`); QK.appendChild(b); return b }
 function clearCard() { kit(); QK.querySelectorAll('.card,.sname').forEach(e => e.remove()) }
-function sceneName(k) { kit(); const e = $(`<div class="sname"><small>德威陽智慧殿堂</small><b>${SCENES[k]}</b><i>${EN[k] || ''}</i></div>`); QK.appendChild(e); setTimeout(() => e.remove(), 2500) }
+function sceneName(k) { try { window.__wyMgCur = String(SCENES[k] || '').replace(/<[^>]*>/g, '') } catch (e) { } kit(); const e = $(`<div class="sname"><small>德威陽智慧殿堂</small><b>${SCENES[k]}</b><i>${EN[k] || ''}</i></div>`); QK.appendChild(e); setTimeout(() => e.remove(), 2500) }
 // 開場說明：四句台詞輪流從哈姆太郎頭上泡泡冒出；第二句時三顆圓章亮起；下方「開始闖關」＋免責小字
 function intro() { return new Promise((res) => { kit(); seals = 3; showSeals(false); clearCard(); let k = 0; const say = () => { bubble(OPEN_LINES[k]); if (k === 1) { showSeals(true); [...sealEl.children].forEach((e, i) => { e.classList.add('dim'); setTimeout(() => e.classList.remove('dim'), 250 + i * 260) }); S(12) } };
   say(); const card = $(frameHTML(`<div class="q" style="text-align:center">準備好就開始吧！</div><button type="button" class="go">開始闖關</button><div class="fine">題目為一般說明，個案結果依實際情形判斷。</div>`)); card.querySelector('.go').after(lvBtn(false)); QK.appendChild(card);
@@ -456,7 +460,7 @@ function askQ(Q, last) { return new Promise((res) => { kit(); clearCard(); bubbl
   const card = $(frameHTML(`<div class="q">${esc(Q.q)}</div>${opts.map(([t, i], j) => `<button type="button" class="opt" data-i="${i}"><b>${'ABC'[j]}</b>${esc(t)}</button>`).join('')}`)); card.appendChild(lvBtn(!!last)); QK.appendChild(card); S(11);
   let miss = 0; card.querySelectorAll('.opt').forEach(o => o.onclick = () => { if (!running) return; const ok = +o.dataset.i === Q.a;
    if (!ok) { S(13); o.classList.add('ng'); miss++; seals--; showSeals(true); if (seals <= 0) { bubble(''); return setTimeout(() => res({ ok: false, miss, dead: true }), 700) } bubble(Q.h, '偷偷提示'); return }
-   S(12); bubble(''); o.classList.add('ok'); setTimeout(() => { card.remove(); const c2 = $(frameHTML(`<div class="okt">✦ 答對了！ ✦</div><div class="help"><h4>德威陽可以幫您</h4><p>${esc(Q.x)}</p><p style="color:#2f7fa0">${esc(Q.y)}</p></div><button type="button" class="go">${last ? '往最後一關' : '往下一關'}</button><div class="fine">LINE @wylaw</div>`)); QK.appendChild(c2); c2.querySelector('.go').onclick = () => { S(11); c2.remove(); res({ ok: true, miss }) } }, 650) }) }) }
+   S(12); bubble(''); o.classList.add('ok'); setTimeout(() => { card.remove(); const c2 = $(frameHTML(`<div class="okt">✦ 答對了！ ✦</div><div class="help"><h4>德威陽可以幫您</h4><p>${esc(Q.x)}</p><p style="color:#2f7fa0">${esc(Q.y)}</p></div><button type="button" class="go">${last === 'fin' ? '看闖關結果' : last ? '往最後一關' : '往下一關'}</button><div class="fine">LINE @wylaw</div>`)); QK.appendChild(c2); try { (window.__wyMgLog = window.__wyMgLog || []).push({ n: window.__wyMgCur || '', x: String(Q.x || ''), ok: miss === 0 }) } catch (e) { } c2.querySelector('.go').onclick = () => { S(11); c2.remove(); res({ ok: true, miss }) } }, 650) }) }) }/* 12-15：記下每關關名、法律重點、第一次就答對與否，給結局故事書用 */
 // 沒過關：暗下來的星空、三顆灰圓章、哈姆太郎打氣；【再挑戰一次】【回到島上】
 function failScreen(opt) { kit(); clearCard(); const dk = $(`<div class="dark"></div>`); host.insertBefore(dk, QK); seals = 0; showSeals(true); bubble('圓章用完了，別灰心，我在這裡等您再來挑戰！');
   const card = $(frameHTML(`<div class="okt" style="color:#2f7fa0">這次差一點點</div><div class="q" style="text-align:center;font-size:14px">法律之路還在修練中，再想想看吧！</div><div class="row2"><button type="button" class="go again">再挑戰一次</button><button type="button" class="go g2 back">回到島上</button></div><div class="fine">LINE @wylaw</div>`)); QK.appendChild(card);
@@ -467,13 +471,13 @@ function resultCard(opt, picks, first) { kit(); clearCard(); bubble(''); showSea
   try { localStorage.setItem('wyMgResult', JSON.stringify(data)) } catch (e) { }
   const card = $(frameHTML(`<div style="text-align:center"><div style="width:64px;height:64px;margin:0 auto;border-radius:50%;background:#fff url(mg-seal.png) center/80% no-repeat;border:4px solid #E2B847;box-shadow:0 0 14px #ffd76a"></div><div class="rib" style="background:${tc};color:${seals === 2 ? '#2A3A50' : '#fff'};text-shadow:${seals === 3 ? '0 1px 0 #8A5A1C' : 'none'}">${tn}</div><div class="q" style="margin-top:4px">德威陽智慧殿堂五關全部闖過！</div><div class="ico">${picks.map(k => `<span>${SHORT[k].slice(0, 2)}</span>`).join('')}<span>決賽</span></div></div><div class="sig">林柏均</div><div class="row2"><button type="button" class="go share">分享成績</button><button type="button" class="go g2 again">再玩一次</button></div><button type="button" class="go g2 back" style="margin-top:8px">結案有法度，回島上</button>`)); QK.appendChild(card);
   card.querySelector('.back').onclick = () => exit(); card.querySelector('.again').onclick = () => { exit(true, true); setTimeout(() => { try { startMagic(opt) } catch (e) { const z = window.__wyZeroCover; window.__wyZeroCover = null; try { z && z.remove() } catch (x) { } window.__wyMagicOn = false; window.__wyIsleRestore && window.__wyIsleRestore().then(() => { window.__wyIsleOff = 0 }) } }, 300) };
-  card.querySelector('.share').onclick = () => import('./wy-mg-card.js?v=662').then(m => m.openResultCard(data)).catch(e => console.error(e));
-  if (first) setTimeout(() => { if (running) import('./wy-mg-card.js?v=662').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
+  card.querySelector('.share').onclick = () => import('./wy-mg-card.js?v=875').then(m => m.openResultCard(data)).catch(e => console.error(e));
+  if (first) setTimeout(() => { if (running) import('./wy-mg-card.js?v=875').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
 
 let mgSeen = false;
 async function run(opt) {
   try { mgSeen = localStorage.getItem('wyMgSeen') === '1'; localStorage.setItem('wyMgSeen', '1') } catch (e) { mgSeen = false }
-  running = true; const my = ++runId; portUsed = new Set(); QK = null; sealEl = null; seals = 3; ui();
+  running = true; window.__wyMgLog = []; const my = ++runId; portUsed = new Set(); QK = null; sealEl = null; seals = 3; ui();
   try { sfx = await import('./wy-mg-sfx.js?v=662') } catch (e) { sfx = null }
   let QM = null; try { QM = await import('./wy-mg-qbank.js?v=540') } catch (e) { console.error('qbank', e) }
   const pickQ = (k) => { const L = QM ? QM.live(QKEY[k] || k) : []; if (L.length) return L[Math.floor(Math.random() * L.length)]; const o = QB[k] || []; const q = o[Math.floor(Math.random() * o.length)]; return q ? { q: q.q, o: q.o, a: q.a, h: '再想想看，關鍵在哪裡？', x: q.x, y: '' } : null };
@@ -489,16 +493,16 @@ async function run(opt) {
   const all = Object.keys(SCENES).filter(k => !FEST[k]).concat(festOn()); let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=676`)], 0) } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=880`)], 0) } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.html?v=676`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.html?v=880`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=662', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=676`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=662'), 'wy-mg-hall.html?v=662']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=662', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=880`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=884'), 'wy-mg-hall.html?v=880']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
     else { /* v532：跟影片一樣，場景先完整運鏡到哈姆太郎前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;
@@ -519,20 +523,20 @@ async function run(opt) {
   // 總決賽：羽毛筆寫答案
   clearCard(); showSeals(false);
   try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-  f = await load('wy-mg-fin.html?v=662', { drv: true, label: '最後一關' }); if (!f) return; S(14);
+  f = await load('wy-mg-fin.html?v=884', { drv: true, label: '最後一關' }); if (!f) return; S(14);
   const FQ = pickQ('final') || { q: FINAL.q, o: FINAL.o.map(t => t.replace(/^[ABC]\s*/, '')), a: FINAL.a, h: '再想想看', x: FINAL.x, y: '' };
   try { f.contentWindow.__fin = { q: FQ.q } } catch (e) { } /* 12-02：最後一關泡泡原本固定寫借據那題，和下方題目不同 */
   await drive(f, 0, 7.05, { skip: false }); if (!(running && my === runId)) return;
   try { const d = f.contentDocument; [0, 1, 2].forEach(i => { const c = d.getElementById('c' + i); if (c) { c.style.pointerEvents = 'none'; c.textContent = 'ABC'[i] + ' ' + FQ.o[i] } }) } catch (e) { }
-  const rf = await askQ(FQ, true); if (!(running && my === runId)) return;
+  window.__wyMgCur = '總決賽'; const rf = await askQ(FQ, 'fin'); if (!(running && my === runId)) return;
   if (rf.dead) return failScreen(opt);
   clearCard(); showSeals(false);
   try { f.contentWindow.__fin = { q: FQ.q, sel: FQ.a, line: rf.miss ? '想通了！星圖畫好，星光門要打開囉！' : '答對了！星圖畫好，星光門要打開囉！' } } catch (e) { }
   await drive(f, 7.6, 13.9, { skip: false }); if (!(running && my === runId)) return;
   // 星空大廳結尾：林律師短箋只有三個圓章都在才有；最後才出現成果卡
   const nm = (() => { try { return (document.getElementById('visitorName')?.value || '').trim() || '法律探險家' } catch (e) { return '法律探險家' } })();
-  f = await load(`wy-mg-hall.html?v=662&nm=${encodeURIComponent(nm)}`, { drv: true }); if (!f) return; S(15);
-  await drive(f, 0, seals === 3 ? 27.5 : 22, { skip: false }); if (!(running && my === runId)) return;
+  const stl = (() => { try { return JSON.stringify((window.__wyMgLog || []).slice(-5).map(o => [o.n, o.x.slice(0, 60), o.ok ? 1 : 0])) } catch (e) { return '' } })(); f = await load(`wy-mg-hall.html?v=880&nm=${encodeURIComponent(nm)}&st=${encodeURIComponent(stl)}&sc=${seals}`, { drv: true }); if (!f) return; S(15);
+  await drive(f, 0, 31.1, { skip: false });/* 12-15 15:3x 陳老闆：故事書寫這輪闖過的關；林律師手寫信不論幾個圓章都播（簽名一筆一筆寫出來）；恭喜只在最後成果卡講一次 */ if (!(running && my === runId)) return;
   let first = false; try { first = !localStorage.getItem('wyMgCleared'); localStorage.setItem('wyMgCleared', '1') } catch (e) { }
   resultCard(opt, picks, first);
 }

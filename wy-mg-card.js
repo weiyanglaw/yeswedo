@@ -29,8 +29,8 @@ export async function drawResult(d){const W=1080,H=1350,c=document.createElement
  g.textAlign='center';g.fillStyle='rgba(255,255,255,.55)';g.font='400 18px WYRound,sans-serif';g.fillText('趣味測驗，題目為一般說明，個案結果依實際情形判斷',W/2,1318);
  return c}
 export async function openResultCard(d,big){if(!d)return;try{await document.fonts.load('64px WYHand')}catch(e){}const cv=await drawResult(d);
- const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99995;background:rgba(6,10,32,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px';
- const hd=document.createElement('div');hd.textContent=big?'第一次闖關成功！':'魔法律成果卡';hd.style.cssText='color:#FFE28A;font-weight:900;font-size:19px;letter-spacing:2px';
+ const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99995;background:radial-gradient(ellipse at 50% 30%,#16224A,#060A20 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px';
+ const hd=document.createElement('div');hd.textContent=big?'恭喜闖關成功！':'魔法律成果卡';/* 12-15 陳老闆：恭喜只在這裡講一次；底色改不透明，不再看到後面那排按鈕 */hd.style.cssText='color:#FFE28A;font-weight:900;font-size:19px;letter-spacing:2px';
  cv.style.cssText='height:min(70vh,calc((100vw - 24px)*1.25));width:auto;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)';
  const row=document.createElement('div');row.style.cssText='display:flex;gap:10px';const bt=(t,bg,fg)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.style.cssText=`border:0;border-radius:999px;padding:11px 20px;font-weight:900;font-size:15px;background:${bg};color:${fg};box-shadow:0 4px 0 rgba(0,0,0,.25)`;row.appendChild(b);return b};
  const s=bt('分享','linear-gradient(#F6D98A,#D9A84E)','#3A2408'),v=bt('存圖','#F4ECDD','#4A3420'),x=bt('關閉','#2A3A66','#FFE7B0');

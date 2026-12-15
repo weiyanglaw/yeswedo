@@ -71,6 +71,19 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
  }else newStatue.position.set(-11,1.78,12.3);
  newStatue.traverse(c=>{if(c.isMesh){c.userData.litigationZone='usa';if(interior&&interior.targets)interior.targets.push(c)}});
  root.add(newStatue);
+ /* 12-15 15:2x 陳老闆：正義女神的星星台、右前方趣味接待櫃檯有一半卡在前牆外 → 整組縮小、往館內移（前牆內面約 z=14.3） */
+ try{root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const bb=new THREE.Box3(),c=new THREE.Vector3();
+  const grab=(test)=>{const L=[];root.traverse(o=>{if(!o.isMesh||o.userData.wyNoMove)return;bb.setFromObject(o).applyMatrix4(inv);if(bb.isEmpty())return;if(test(bb))L.push(o)});return L};
+  const move=(L,pivot,s,dz)=>{if(!L.length)return;const G=new THREE.Group();G.position.copy(pivot);root.add(G);G.updateMatrixWorld(true);for(const m of L)G.attach(m);G.scale.setScalar(s);G.position.z+=dz;G.updateMatrixWorld(true)};
+  const WALL=14.3;
+  /* 星星台＋正義女神：範圍 x -16.5～-5.5、z 8～18.6 */
+  const star=grab(b=>b.min.x>-16.6&&b.max.x<-5.4&&b.min.z>8&&b.max.z<18.7&&b.max.y<9);
+  if(star.length){const U=new THREE.Box3();for(const m of star)U.union(bb.setFromObject(m).applyMatrix4(inv));U.getCenter(c);const s=.55,half=(U.max.z-U.min.z)/2*s;move(star,new THREE.Vector3(c.x,0,c.z),s,(WALL-.4-half)-c.z)}
+  /* 趣味接待櫃檯：範圍 x 6～15、z 12～16 */
+  const desk=grab(b=>b.min.x>6&&b.max.x<15.2&&b.min.z>12&&b.max.z<16&&b.max.y<5);
+  if(desk.length){const U=new THREE.Box3();for(const m of desk)U.union(bb.setFromObject(m).applyMatrix4(inv));U.getCenter(c);const s=.75,half=(U.max.z-U.min.z)/2*s;move(desk,new THREE.Vector3(c.x,0,c.z),s,(WALL-.4-half)-c.z)}
+  window.__wyLitFit={star:star.length,desk:desk.length};
+ }catch(e){console.error('lit fit',e)}
  /* 套用新材質與陰影 */
  root.traverse(o=>{
   if(!o.isMesh||!o.material||Array.isArray(o.material)||!o.material.isMeshStandardMaterial)return; // 官方 Logo 等貼圖保持原樣

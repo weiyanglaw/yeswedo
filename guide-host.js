@@ -117,7 +117,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
   /* 指南卡上方要留出探頭和對話框的位置：先放好台詞量對話框實際高度，再由 fitCard 讓卡片下移、太高就卡片內捲動（12-11 二線） */
   tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=cfg;
   tipWho=promo?promo.who:TIP_WHO[k];const im=tipFig.querySelector('img');im.src=window.wyFigSrc?window.wyFigSrc(tipWho):'ph-lit-staff'+tipWho+'.png';
-  tipCloud.querySelector('small').textContent=NAMES[tipWho];tipCloud.querySelector('span').innerHTML=promo?promo.line:(k==='c2'?'<span style="white-space:nowrap">歡迎來到老闆的視線範圍！</span>'+(Object.keys(TIP_KEY).some(x=>x!=='c2'&&!tipPending[x])?'':TIP_LINE):TIP_LINE);/* 12-15 14:1x 陳老闆核定：2F 併入「老闆的視線範圍」；別層看過小太陽提示的只講第一句，第一次看到的講三句 */
+  tipCloud.querySelector('small').textContent=NAMES[tipWho];tipCloud.querySelector('span').innerHTML=promo?promo.line:(k==='c2'?'<span style="white-space:nowrap">歡迎來到老闆的視線範圍！</span>'+(Object.keys(TIP_KEY).some(x=>x!=='c2'&&!tipPending[x])?'':TIP_LINE):TIP_LINE);try{const tx=tipCloud.querySelector('span').textContent;setTimeout(()=>{try{window.wySpeak&&window.wySpeak(NAMES[tipWho],tx)}catch(e){}},500)}catch(e){}/* 12-15：探頭提醒、宣傳台詞也發聲 *//* 12-15 14:1x 陳老闆核定：2F 併入「老闆的視線範圍」；別層看過小太陽提示的只講第一句，第一次看到的講三句 */
   tipFig.className='wyGT';tipCloud.classList.remove('on');tipCloud.style.display='block';
   if(!tipFit()){tipCfg=null;tipCloud.style.display='none';return false}/* 畫面太矮放不下：這次不探頭，保留到下次 */
   if(!promo)tipPending[k]=false;
@@ -196,7 +196,7 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  /* 12-14 19:3x 陳老闆：角落同仁改 B 型（全身圖右下角跳出、對話雲在左上），不再用 3D 小畫面 */
  function hide(){window.wyFigBHide&&window.wyFigBHide()}
  cloud.querySelector('.x').onclick=hide;
- const voice=(k,text)=>{try{if(/哈姆/.test(NAMES[k]))window.wySpeak&&window.wySpeak(NAMES[k],text)}catch(e){}};
+ const voice=(k,text)=>{try{window.wySpeak&&window.wySpeak(NAMES[k],text)}catch(e){}};/* 12-15：四位都發聲 */
  function sayHost(k,text,ms){if(!window.wyFigB)return;window.wyFigB(k,NAMES[k],text,ms||0);voice(k,text)}
  function say(room,text,ms){const R=ROOM[room];if(!R)return;sayHost(R.host,text,ms)}
  window.wyCornerSay=(hostIdx,text,ms)=>sayHost(hostIdx,text,ms);
