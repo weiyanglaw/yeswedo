@@ -286,10 +286,12 @@
   open(){squeak(900,0,.1,.09);squeak(1250,.08,.1,.1);mbox(1568,.17,.08,.5)},
   ding(){mbox(1319,0,.28,.55);mbox(1047,.24,.4,.55);sparkle(.1,4,.03)},
   spin(){[784,988,1175,1568].forEach((f,i)=>squeak(f,i*.09,.09,.11));sparkle(.36,5,.04);mbox(2093,.42,.1,.45)},
-  done(){[1047,1319,1568,2093,1568,2093,2637].forEach((f,i)=>mbox(f,i*.085,.1,.55));sparkle(.62,8,.045);squeak(1500,.62,.1,.15)}};
+  done(){[1047,1319,1568,2093,1568,2093,2637].forEach((f,i)=>mbox(f,i*.085,.1,.55));sparkle(.62,8,.045);squeak(1500,.62,.1,.15)},
+  wrong(){squeak(520,0,.11,.1);squeak(392,.12,.16,.1)}};
+ /* 12-16 陳老闆定案：全站音效統一 6 種（點擊 tap、打開 open、腳步、答錯 wrong、得到 ding、完成 done）；舊名稱一律對到這 6 種，電梯叮咚、知識島、同仁說話聲不在此列 */ const SFXA={flip:'tap',pop:'tap',door:'open',shine:'ding',spin:'done',get:'ding',click:'tap'};
  let lastSfx={};
- /* 12-10 22:01 陳老闆：傳送門進館柔光亮起時補一個輕的進門音效（shine），音量可調；靜音時照樣不播 */let SFXD=null;window.wySfxVol=(k,v)=>{if(!soundOn||!SFX[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const g=a.createGain();g.gain.value=v;g.connect(a.destination);SFXD=g;try{SFX[k]()}finally{SFXD=null}}catch(e){}};
- window.wySfx=k=>{if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state==='suspended')a.resume();SFX[k]()}catch(e){}};
+ /* 12-10 22:01 陳老闆：傳送門進館柔光亮起時補一個輕的進門音效（shine），音量可調；靜音時照樣不播 */let SFXD=null;window.wySfxVol=(k,v)=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const g=a.createGain();g.gain.value=v;g.connect(a.destination);SFXD=g;try{SFX[k]()}finally{SFXD=null}}catch(e){}};
+ window.wySfx=k=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state==='suspended')a.resume();SFX[k]()}catch(e){}};
  document.addEventListener('pointerdown',()=>{const a=AC;if(a&&a.state==='suspended')a.resume()},{passive:true});
  /* 12-12 跑步腳步聲（動森式）：草地沙沙、沙地沙沙、橋面／石頭路／廣場輕敲、急停煞車；四個極小音檔（WAV，各 3～12KB，用現成的 wavBuf 直接解，不經過解碼延遲，落地那一格就響），
     第一次跑步時才載入；每步音高、左右聲道略變化（左腳偏左、右腳偏右）；靜音時不播 */
@@ -518,8 +520,8 @@
 #wySaved.on{opacity:1!important;transform:none!important}#wySaved i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 38% 30%,#FFF1C0,#E9C46A 60%,#B8862E);box-shadow:0 0 0 1.5px #8C6420;display:flex;align-items:center;justify-content:center}#wySaved i:after{content:"";width:7px;height:4px;border:solid #1A2B4C;border-width:0 0 2.2px 2.2px;transform:translateY(-1px) rotate(-45deg)}`;document.head.appendChild(css);
  let el=null,tm=0;const flash=()=>{if(!el){el=document.createElement('div');el.id='wySaved';el.innerHTML='<i></i>已存檔';document.body.appendChild(el)}void el.offsetWidth;setTimeout(()=>el.classList.add('on'),30);clearTimeout(tm);tm=setTimeout(()=>el.classList.remove('on'),1500)};
  const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
- const say=()=>{let last=null;try{last=localStorage.getItem('wySaveTipDay')}catch(e){}if(last===day())return;try{orig.call(localStorage,'wySaveTipDay',day())}catch(e){}setTimeout(()=>{try{window.wyCornerSay&&window.wyCornerSay(1,'<span style="white-space:nowrap">收藏都自動存好囉！</span><span style="white-space:nowrap">換手機就用 LINE 找回。</span>',6500)}catch(e){}},1800)};
+ const say=()=>{let last=null;try{last=localStorage.getItem('wySaveTipDay')}catch(e){}if(last===day())return;try{orig.call(localStorage,'wySaveTipDay',day())}catch(e){}setTimeout(()=>{try{window.wyCornerSay&&window.wyCornerSay(1,(()=>{try{return !!window.WY_CLOUD&&localStorage.getItem('wyTrial')!=='1'}catch(e){return false}})()?'<span style="white-space:nowrap">收藏都自動存好囉！</span><span style="white-space:nowrap">到「我的收藏」按「用 LINE 保存」，</span><span style="white-space:nowrap">換手機也找得回。</span>':'<span style="white-space:nowrap">收藏都自動存好囉！</span>',7500)/* 12-16 陳老闆統一用 A：講清楚按哪裡；雲端沒開時不提 LINE */}catch(e){}},1800)};
  const orig=Storage.prototype.setItem;/* 原生寫入（給 say 記日期用） */let mine=null;
- const wrap=()=>{const under=Storage.prototype.setItem;if(under===mine)return;mine=function(k,v){let grew=false;if(this===window.localStorage&&KEYS[k]){try{const o=this.getItem(k);grew=String(v).length>(o?o.length:0)}catch(e){}}under.call(this,k,v);if(grew){try{flash();say()}catch(e){}}};Storage.prototype.setItem=mine};
+ const wrap=()=>{const under=Storage.prototype.setItem;if(under===mine)return;mine=function(k,v){let grew=false;if(this===window.localStorage&&KEYS[k]){try{const o=this.getItem(k);grew=String(v).length>(o?o.length:0)}catch(e){}}under.call(this,k,v);if(grew){try{const cr=document.getElementById('creator');if(cr&&cr.offsetWidth>0){if(!window.__wySaveTipWait){window.__wySaveTipWait=setInterval(()=>{try{const g=window.__wyGame;if(cr.offsetWidth>0||!g||!g.inside||!g.inside())return;clearInterval(window.__wySaveTipWait);flash();say()}catch(e){}},2000)}return}/* 12-16 陳老闆：新訪客選角畫面建空白紀錄不算新收藏，不跳「已存檔／收藏都自動存好」 */flash();say()}catch(e){}}};Storage.prototype.setItem=mine};
  wrap();setInterval(wrap,2000);/* 別的程式（wy-stats）晚一點也包一層，被蓋掉就再包回最外層 */
 }catch(e){console.error('saved tip',e)}})();

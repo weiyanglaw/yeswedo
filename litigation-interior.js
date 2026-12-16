@@ -131,9 +131,9 @@ export function createLitigationInterior(root,T){
  for(let x of [-5.5,0,5.5]){const c=chair(x,-11.45,'civil',Math.PI,velvet,2.55);c.position.y=0;}
  // Both counsel tables face the judge; visitor sees their clear curved profiles.
  const counselDeskStart=root.children.length;
- table(-7.8,-4.8,8.5,2.30,'civil');table(7.8,-4.8,8.5,2.30,'civil');
+ /* 12-16 陳老闆定案：審判席前兩張桌椅（點了跳舊說明卡）拿掉 */
  for(const obj of root.children.slice(counselDeskStart))if(obj.isMesh){obj.position.y*=1.54;obj.scale.y*=1.54};
- for(let x of [-9.3,-6.3,6.3,9.3]){const c=chair(x,-6.25,'civil',Math.PI,peach,1.57);c.position.y=0;}
+ 
  // Removed the isolated right-rear desk and chair requested by the owner.
  // v448: One bespoke orange-and-champagne royal four-panel judicial gallery.
  // Wide-spaced real vertical fluting, not coplanar lines or animated lights.
@@ -399,7 +399,7 @@ export function createLitigationInterior(root,T){
   part(new T.BoxGeometry(.86,.08,.80),white,0,1.04,-.015);
  }
  for(const x of [-5.5,0,5.5])seatFinish(x,-11.45,Math.PI,2.55,'civil',0);
- for(const x of [-9.3,-6.3,6.3,9.3])seatFinish(x,-6.25,Math.PI,1.57,'civil',0);
+ 
  
  for(const x of [8.2,10.15,12.05,14]){seatFinish(x,1.85,Math.PI,.86,'mediation');seatFinish(x,6,0,.86,'mediation')}
  // Reception counter remains exactly v351 dimensions (8.2 x 2.7) and position.
@@ -462,7 +462,7 @@ export function createLitigationInterior(root,T){
    part.scale.multiplyScalar(1.27);
   }
  }
- counselShield(-7.8);counselShield(7.8);
+ 
  // Judge dais: single monumental diagonal gavel and thick sound block, on the front right.
  {
   const x=0,z=-9.15;

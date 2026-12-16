@@ -74,15 +74,54 @@ export function applyLitigationLuxury(root,THREE,renderer,scene,interior){
  /* 12-15 15:2x 陳老闆：正義女神的星星台、右前方趣味接待櫃檯有一半卡在前牆外 → 整組縮小、往館內移（前牆內面約 z=14.3） */
  try{root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const bb=new THREE.Box3(),c=new THREE.Vector3();
   const grab=(test)=>{const L=[];root.traverse(o=>{if(!o.isMesh||o.userData.wyNoMove)return;bb.setFromObject(o).applyMatrix4(inv);if(bb.isEmpty())return;if(test(bb))L.push(o)});return L};
-  const move=(L,pivot,s,dz)=>{if(!L.length)return;const G=new THREE.Group();G.position.copy(pivot);root.add(G);G.updateMatrixWorld(true);for(const m of L)G.attach(m);G.scale.setScalar(s);G.position.z+=dz;G.updateMatrixWorld(true)};
+  const move=(L,pivot,s,dz)=>{if(!L.length)return;const G=new THREE.Group();G.position.copy(pivot);root.add(G);G.updateMatrixWorld(true);for(const m of L)G.attach(m);G.scale.setScalar(s);G.position.z+=dz;G.updateMatrixWorld(true);return G};
   const WALL=14.3;
   /* 星星台＋正義女神：範圍 x -16.5～-5.5、z 8～18.6 */
   const star=grab(b=>b.min.x>-16.6&&b.max.x<-5.4&&b.min.z>8&&b.max.z<18.7&&b.max.y<9);
-  if(star.length){const U=new THREE.Box3();for(const m of star)U.union(bb.setFromObject(m).applyMatrix4(inv));U.getCenter(c);const s=.55,half=(U.max.z-U.min.z)/2*s;move(star,new THREE.Vector3(c.x,0,c.z),s,(WALL-.4-half)-c.z)}
+  if(star.length){const U=new THREE.Box3();for(const m of star)U.union(bb.setFromObject(m).applyMatrix4(inv));U.getCenter(c);const s=.55,half=(U.max.z-U.min.z)/2*s;move(star,new THREE.Vector3(c.x,0,c.z),s,(WALL-2.4-half)-c.z)}/* 12-16 陳老闆：離門口太近 → 再往館內 2 米 */
   /* 趣味接待櫃檯：範圍 x 6～15、z 12～16 */
   const desk=grab(b=>b.min.x>6&&b.max.x<15.2&&b.min.z>12&&b.max.z<16&&b.max.y<5);
-  if(desk.length){const U=new THREE.Box3();for(const m of desk)U.union(bb.setFromObject(m).applyMatrix4(inv));U.getCenter(c);const s=.75,half=(U.max.z-U.min.z)/2*s;move(desk,new THREE.Vector3(c.x,0,c.z),s,(WALL-.4-half)-c.z)}
+  if(desk.length){const U=new THREE.Box3();for(const m of desk)U.union(bb.setFromObject(m).applyMatrix4(inv));U.getCenter(c);const s=.75,half=(U.max.z-U.min.z)/2*s;window.__wyLitRec=move(desk,new THREE.Vector3(c.x,0,c.z),s,(WALL-2.4-half)-c.z)}
   window.__wyLitFit={star:star.length,desk:desk.length};
+  /* 12-16 陳老闆核定（訴訟館 100 分版＝方案二）：司法連連看拿掉中間矮欄杆，四塊審級牌（地檢署→第一審→第二審→第三審，順序不變）縮到七成、
+     排成面向門口的淺弧形，中間空出走道直通審判席；審判席前兩張桌椅保留當擺設，只拿掉點了會跳出的舊說明卡；門口紅地毯延伸到審判席前（動森博物館帶路） */
+  try{root.updateMatrixWorld(true);const T=interior&&interior.targets;const drop=o=>{if(T){const i=T.indexOf(o);if(i>=0)T.splice(i,1)}};
+   const H=[];root.traverse(o=>{if(o.isMesh&&o.userData.litigationZone==='hierarchy')H.push(o)});
+   const wb=new THREE.Box3(),wc=new THREE.Vector3();const fence=[],signs=[];
+   for(const o of H){wb.setFromObject(o);const w=wb.max.x-wb.min.x;if((o.geometry.type==='ExtrudeGeometry'&&w>10)||(o.geometry.type==='BoxGeometry'&&wb.max.y<1.95))fence.push(o);else signs.push(o)}
+   const FM={};for(const o of fence){if(o.geometry.type==='BoxGeometry'&&!FM.post&&o.geometry.parameters&&Math.abs(o.geometry.parameters.width-.24)<.05)FM.post=o;if(o.geometry.type!=='ExtrudeGeometry')continue;wb.setFromObject(o);FM[wb.max.y>1.8?'cap':wb.max.y>1.4?'mid':'low']=o.material}
+   for(const o of fence){o.visible=false;drop(o);o.parent&&o.parent.remove(o)}
+   /* 12-16 陳老闆：圓牌高度不動，只把圓牌下緣那截金色支柱拿掉 */
+   for(let k=signs.length-1;k>=0;k--){const o=signs[k];if(o.geometry.type!=='CylinderGeometry')continue;wb.setFromObject(o);if(wb.max.x-wb.min.x<1.2&&wb.max.y<3){drop(o);o.parent&&o.parent.remove(o);signs.splice(k,1)}}
+   const XS=[-6.8,-2.3,2.3,6.8],grp=[[],[],[],[]];for(const o of signs){wb.setFromObject(o).getCenter(wc);let k=0;for(let i=1;i<4;i++)if(Math.abs(wc.x-XS[i])<Math.abs(wc.x-XS[k]))k=i;grp[k].push(o)}
+   /* 12-16 11:4x 陳老闆定：四塊牌排成圓弧，弧頂靠審判席、開口朝門口（世界座標：圓心 z 2.6、半徑 8.6），每塊面向圓心 */
+   const ARC=[-160,-117,-63,-20].map(a=>{const r=a*Math.PI/180;return [8.6*Math.cos(r),2.6+8.6*Math.sin(r)]});
+   const scn=root.parent||root;grp.forEach((L,i)=>{if(!L.length)return;const U=new THREE.Box3();for(const o of L)U.union(wb.setFromObject(o));U.getCenter(wc);const G=new THREE.Group();scn.add(G);G.position.set(wc.x,0,wc.z);G.updateMatrixWorld(true);for(const o of L)G.attach(o);const [x,z]=ARC[i];G.position.set(x,0,z);G.rotation.y=Math.atan2(0-x,2.6+4-z);G.scale.setScalar(.7);G.updateMatrixWorld(true);root.attach(G)});
+   let civ=0;/* 審判席前兩張舊桌椅：已在 litigation-interior.js 不建立 */
+   /* 書狀窗口搬到右牆，跟左牆繳費面對面（同高度、鏡像） */
+   try{const sv=[];root.traverse(o=>{if(o.isMesh&&o.userData.litigationZone==='service'&&o.geometry&&o.geometry.type==='ExtrudeGeometry'&&Math.abs(o.position.y-.22)<.01)sv.push(o.parent)});const pvs=[...new Set(sv)].filter(Boolean);if(pvs.length===2){pvs.sort((a,b)=>a.position.z-b.position.z);const fee=pvs[0],fil=pvs[1];fee.userData.wyFiling=false;fil.userData.wyFiling=true;const fw=fee.getWorldPosition(new THREE.Vector3()),lw=fil.getWorldPosition(new THREE.Vector3());/* 書狀窗口旁不在同一組的零件（小凳、小牌）一起搬 */const ex=[];root.traverse(o=>{if(!o.isMesh||o.userData.litigationZone!=='service')return;let q=o;while(q&&q!==fil)q=q.parent;if(q===fil)return;const cw=new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3());if(Math.hypot(cw.x-lw.x,cw.z-lw.z)<3.6)ex.push(o)});if(ex.length){const EG=new THREE.Group();EG.position.set(lw.x,0,lw.z);(root.parent||root).add(EG);EG.updateMatrixWorld(true);for(const o of ex)EG.attach(o);EG.rotation.y=Math.PI;EG.position.set(-fw.x,0,fw.z);EG.updateMatrixWorld(true);root.attach(EG)}window.__wyLitFilEx=ex.length;const tw=new THREE.Vector3(-fw.x,lw.y,fw.z);fil.parent.worldToLocal(tw);fil.position.copy(tw);fil.rotation.y=fee.rotation.y+Math.PI;fil.scale.x=fee.scale.x;fil.updateMatrixWorld(true);window.__wyLitFiling=[+fw.x.toFixed(1),+fw.z.toFixed(1)]}}catch(e){console.error('lit filing',e)}
+   let rc=null;root.traverse(o=>{if(!rc&&o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&o.geometry.parameters&&Math.abs(o.geometry.parameters.width-2.7)<.01&&Math.abs(o.geometry.parameters.depth-8.9)<.01)rc=o});
+   if(rc){wb.setFromObject(rc);const z1=wb.min.z,z0=-6.4,L=z1-z0;if(L>1){const gold=root.getObjectByProperty?null:null;const red=new THREE.Mesh(new THREE.BoxGeometry(2.7,.045,L),rc.material);const p=new THREE.Vector3(0,rc.getWorldPosition(new THREE.Vector3()).y,(z0+z1)/2);root.worldToLocal(p);red.position.copy(p);red.userData.wyNoOcc=1;red.castShadow=false;red.receiveShadow=true;root.add(red);
+     let gm=null;rc.parent.traverse(o=>{if(!gm&&o.isMesh&&o.geometry&&o.geometry.parameters&&Math.abs(o.geometry.parameters.width-3.0)<.01&&Math.abs(o.geometry.parameters.depth-9)<.01)gm=o});if(gm){const b=new THREE.Mesh(new THREE.BoxGeometry(3.0,.03,L),gm.material);const q=new THREE.Vector3(0,gm.getWorldPosition(new THREE.Vector3()).y,(z0+z1)/2);root.worldToLocal(q);b.position.copy(q);b.userData.wyNoOcc=1;b.castShadow=false;root.add(b)}}}
+   /* 12-16 11:4x 陳老闆定案（A＋對調）：接待櫃檯搬到圓弧中間、面向門口（動森服務處：一進門先看到櫃檯），紅地毯正好接到櫃檯前；
+      調解圓桌縮到七成五，搬到右前方角落（美國法庭對面，左右平衡） */
+   try{const RG=window.__wyLitRec;if(RG){const p=new THREE.Vector3(0,0,0.3);/* 12-16 陳老闆：再往後 3 米，不擋門口 */RG.parent.worldToLocal(p);RG.position.x=p.x;RG.position.z=p.z;RG.updateMatrixWorld(true)}
+    const ML=[];root.traverse(o=>{if(o.isMesh&&o.userData.litigationZone==='mediation')ML.push(o)});
+    if(ML.length){const U=new THREE.Box3();for(const o of ML)U.union(wb.setFromObject(o));U.getCenter(wc);const G=new THREE.Group();scn.add(G);G.position.set(wc.x,0,wc.z);G.updateMatrixWorld(true);for(const o of ML)G.attach(o);G.scale.setScalar(.75);G.position.set(11.2,0,9.4);G.updateMatrixWorld(true);root.attach(G);window.__wyLitMed=[+wc.x.toFixed(1),+wc.z.toFixed(1),+(U.max.x-U.min.x).toFixed(1),+(U.max.z-U.min.z).toFixed(1)]}
+   }catch(e){console.error('lit swap',e)}
+   /* 12-16 11:4x 陳老闆：圓弧不要只有牌子 → 照原本矮欄杆的顏色質感做成弧形「法庭欄杆」，四塊牌立在上面；
+      弧頂正中間（第一審、第二審之間）留開口當欄杆門，直走到審判席；高度約 1 米，不擋審判席 */
+   try{const R=8.6,CZ=2.6,Wd=.62;const seg=(a0,a1,r0,r1,y0,h,mat)=>{if(!mat)return;const sh=new THREE.Shape();const A=[];const n=28;for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;A.push([Math.cos(a),-Math.sin(a)])}
+      sh.moveTo(A[0][0]*r1,A[0][1]*r1);for(const q of A)sh.lineTo(q[0]*r1,q[1]*r1);for(let i=A.length-1;i>=0;i--)sh.lineTo(A[i][0]*r0,A[i][1]*r0);sh.closePath();
+      const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false,curveSegments:4});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,mat);m.position.set(0,y0,CZ);m.castShadow=true;m.receiveShadow=true;m.userData.litigationZone='hierarchy';scn.add(m);m.updateMatrixWorld(true);root.attach(m);if(T)T.push(m)};
+    for(const [a0,a1] of [[-172,-96.5],[-83.5,-8]]){seg(a0,a1,R-Wd/2,R+Wd/2,0,.3,FM.low||FM.mid);seg(a0,a1,R-Wd/2-.08,R+Wd/2+.08,.86,.13,FM.cap||FM.mid);
+      /* 原本欄杆的橘白小柱子（同一份形狀與材質）沿弧排列 */
+      if(FM.post){const P=FM.post,pg=P.geometry,pp=pg.parameters,hy=pp.height||.92;const n=Math.round((a1-a0)*Math.PI/180*R/.66);for(let i=0;i<=n;i++){const a=(a0+(a1-a0)*i/n)*Math.PI/180;const m=new THREE.Mesh(pg,P.material);m.position.set(R*Math.cos(a),.3+.56/2,CZ+R*Math.sin(a));m.scale.set(1,.56/hy,1);m.rotation.y=-a;m.castShadow=true;scn.add(m);m.updateMatrixWorld(true);root.attach(m)}}}
+    /* 12-16 陳老闆：開口兩邊各一根金色門柱＝欄杆門（看起來是一整圈，中間是門） */
+    {const GM=new THREE.MeshStandardMaterial({color:'#D6B77B',roughness:.35,metalness:.5});const pg=new THREE.CylinderGeometry(.13,.15,1.25,16),bg=new THREE.SphereGeometry(.2,16,12);for(const a of [-96.5,-83.5]){const r=a*Math.PI/180,x=R*Math.cos(r),z=CZ+R*Math.sin(r);const p1=new THREE.Mesh(pg,GM);p1.position.set(x,.625,z);const b1=new THREE.Mesh(bg,GM);b1.position.set(x,1.4,z);for(const m of [p1,b1]){m.castShadow=true;m.userData.litigationZone='hierarchy';scn.add(m);m.updateMatrixWorld(true);root.attach(m);if(T)T.push(m)}}}
+   }catch(e){console.error('lit rail',e)}
+   window.__wyLitArc={fence:fence.length,signs:signs.length,civ,carpet:!!rc};
+  }catch(e){console.error('lit arc',e)}
  }catch(e){console.error('lit fit',e)}
  /* 套用新材質與陰影 */
  root.traverse(o=>{
