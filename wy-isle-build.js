@@ -242,7 +242,7 @@ export function buildFamilyNew(T, target) {
     win(s * 11.1, Y1 + 1.8, 1.7, 2.4, FZ + .02, 1) }
   // 酒紅分段四坡屋頂
   const RY = Y2 + .32; const main = add(hipRoof(T, 13.2, 9.6, 5.9, .3), roofM, 0, RY, FZ - 4.6); for (const s of [-1, 1]) { add(hipRoof(T, 7.4, 9.0, 4.3, .3), roofM, s * 9.0, RY, FZ - 4.6) }
-  box(1.3, .14, .14, gold, 0, RY + 5.9, FZ - 4.6); /* v507 屋頂收尖、不再平平的；屋頂尖加金色尖飾 */ for (const x of [-.55, .55]) { cyl(.07, .9, gold, x, RY + 6.35, FZ - 4.6, P, 8); add(new T.SphereGeometry(.16, 10, 8), gold, x, RY + 6.85, FZ - 4.6) } for (const s2 of [-1, 1]) { cyl(.06, .7, gold, s2 * 9.0, RY + 4.6, FZ - 4.6, P, 8); add(new T.SphereGeometry(.13, 10, 8), gold, s2 * 9.0, RY + 5.0, FZ - 4.6) }
+  box(1.3, .14, .14, gold, 0, RY + 5.9, FZ - 4.6); /* v507 屋頂收尖、不再平平的；屋頂尖加金色尖飾 */ for (const x of [-.55, .55]) { cyl(.07, .9, gold, x, RY + 6.35, FZ - 4.6, P, 8); add(new T.SphereGeometry(.16, 10, 8), gold, x, RY + 6.85, FZ - 4.6) } for (const s2 of [-1]) { cyl(.06, .7, gold, s2 * 9.0, RY + 4.6, FZ - 4.6, P, 8); add(new T.SphereGeometry(.13, 10, 8), gold, s2 * 9.0, RY + 5.0, FZ - 4.6) }
   // 屋簷：米白飾帶＋金線（三段屋頂的底邊都包一圈），屋脊金線
   for (const [x, w, d] of [[0, 13.2, 9.6], [-9.0, 7.4, 9.0], [9.0, 7.4, 9.0]]) { box(w + .3, .32, .18, ivory, x, RY + .1, FZ - 4.6 + d / 2 + .05); box(w + .32, .08, .2, gold, x, RY + .3, FZ - 4.6 + d / 2 + .06); for (const sx of [-1, 1]) { box(.18, .32, d + .3, ivory, x + sx * (w / 2 + .05), RY + .1, FZ - 4.6) } }
   for (const s2 of [-1, 1]) 
@@ -275,7 +275,7 @@ export function buildFamilyNew(T, target) {
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; draw(null); const im = new Image(); im.onload = () => draw(im); im.src = 'office-logo-512.png';
     add(new T.PlaneGeometry(1.85, 4.6), new T.MeshStandardMaterial({ map: t, transparent: true, roughness: .6 }), x, Y1 + .3, FZ + .6); box(2.15, .14, .14, gold, x, Y1 + 2.6, FZ + .62); for (const e of [-1, 1]) add(new T.SphereGeometry(.12, 10, 8), gold, x + e * 1.1, Y1 + 2.6, FZ + .62) }
   // 屋頂旗
-  flag('#8E44AD', 3.4, RY + 3.2, FZ - 6.5); flag('#8C2A44', 6.6, RY + 2.2, FZ - 5.5);
+  /* 12-16 陳老闆：紫旗拿掉；酒紅旗移到右側四坡屋頂尖頂正中（取代原本小金尖飾） */flag('#8C2A44', 9.0, RY + 4.3, FZ - 4.6);
   // 前庭：方形米白花台＋紅玫瑰、綠籬、小圓樹、櫻花樹
   const planter = (x, z) => { box(2.2, 1.0, 2.2, ivory2, x, Y0 + .5, z); box(2.3, .1, 2.3, gold, x, Y0 + 1.02, z); for (let k = 0; k < 9; k++) add(new T.SphereGeometry(.34, 12, 8), M(['#D9264E', '#C81E46', '#F07A9A', '#FF9FB8'][k % 4], { roughness: .7 }), x - .7 + (k % 3) * .7, Y0 + 1.3 + (k % 2) * .15, z - .7 + Math.floor(k / 3) * .7) };
   for (const x of [-4.4, 4.4, -10.4, 10.4]) planter(x, FZ + 3.4);

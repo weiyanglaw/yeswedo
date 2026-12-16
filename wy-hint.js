@@ -135,7 +135,7 @@ export function setupHint(THREE) {
   function aboutTip(t, cam, off) {
     const s = cur && cur.suns.find(q => q.about), pl = cur && ABOUT_IN[cur.i]; if (!s || !pl || t >= SHOW + FADE) { tipHide(); return }   /* 跟其他標籤同時——0～5 秒顯示、5～5.5 秒淡出換太陽 */
     const LB = window.wyLabels; if (!LB || !LB.actionCanvas) return;
-    if (!TIP.el) { const d = document.createElement('div'); d.id = 'wyAboutTip'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:59;pointer-events:none;display:none;opacity:0'; document.body.appendChild(d); TIP.el = d }
+    if (!TIP.el) { const d = document.createElement('div'); d.id = 'wyAboutTip'; d.style.cssText = 'position:fixed;left:0;top:0;z-index:59;pointer-events:none;display:none;opacity:0'; d.setAttribute('data-wy3d', ''); document.body.appendChild(d); TIP.el = d }
     if (TIP.pl !== pl) { let c = TIP.cv[pl]; if (!c) { const m = LB.actionCanvas('認識德威陽', pl, undefined, ABOUT_COL[pl]); m.bind(null); c = TIP.cv[pl] = m.canvas; c.style.cssText = 'display:block;height:38px;width:' + Math.round(38 * m.aspect) + 'px' } TIP.el.replaceChildren(c); TIP.pl = pl }
     if (s.off || !s.scr || document.body.classList.contains('gu-guide')) { tipHide(); return }   /* Logo 不在畫面內（或可見部分全被擋）：不顯示，等 Logo 進畫面 */
     /* 08:3x 主線（家庭館實拍：標籤蓋住小太陽，帶一圈中實際位置比計算右移 56px）：
@@ -231,7 +231,8 @@ export function setupHint(THREE) {
     const W0 = innerWidth, H0 = innerHeight; cam.updateMatrixWorld(); const V0 = new THREE.Vector3();
     const mk = p => {
       /* 物件：看得到的零件；萬一一個都沒有，退回那一組的點擊範圍；再沒有，就用名牌本身的位置（保證每個名牌都有一顆） */
-      if (p.id && suns.some(q => q.id === p.id)) return; for (let q = p.label; q; q = q.parent) if (q.userData && q.userData.wyNoSun) return;/* 12-15 陳老闆：3F 走廊、電梯不放太陽 */   /* 12-11：同一件家具有兩個名牌（例：企業館 林律師／國際商務），只放一顆太陽 */
+      if (p.id && suns.some(q => q.id === p.id && !(q.box && p.box && !q.box.isEmpty() && !p.box.isEmpty() && q.box.getCenter(new THREE.Vector3()).distanceTo(p.box.getCenter(new THREE.Vector3())) > 4))) return;/* 12-16 同一種互動分在兩處（訴訟館繳費／書狀左右對面）→ 各放一顆 */ for (let q = p.label; q; q = q.parent) if (q.userData && q.userData.wyNoSun) return;/* 12-15 陳老闆：3F 走廊、電梯不放太陽 */   /* 12-11：同一件家具有兩個名牌（例：企業館 林律師／國際商務），只放一顆太陽 */
+      if (/一路連連/.test(p.text || '')) { const ap = []; const cc = new THREE.Vector3(); c.sc.traverse(o => { if (o.isMesh && o.userData && o.userData.litigationZone === 'hierarchy' && o.visible) { new THREE.Box3().setFromObject(o).getCenter(cc); if (Math.abs(cc.x) < 5.5 && cc.z < -3 && cc.y > 1.6) ap.push(o) } }); if (ap.length) p.objs = ap }   /* 12-16 陳老闆：連連看改圓弧後，太陽放在弧頂（第一審、第二審）上，一看就知道是這組 */
       if (/一槌/.test(p.text || '')) { const gv = []; c.sc.traverse(o => { if (o.isMesh && o.userData && o.userData.wyGavel) gv.push(o) }); if (gv.length) p.objs = gv }   /* 12-11 陳老闆：法槌上放太陽 */
       /* 12-12 陳老闆：員工名牌（企業館林律師等）→ 太陽貼在員工本人身上、跟著員工走；點太陽等於點員工 */
       let follow = null; { const u = p.label.userData || {}; if (u.businessStaff || u.medicalAction === 'staff' || u.familyAction === 'staff' || u.litigationZone === 'staff') { const lp = p.label.getWorldPosition(new THREE.Vector3()); let bd = 4; c.sc.traverse(o => { if (!o.userData || !o.userData.chibi) return; for (let q = o.parent; q; q = q.parent) if (q.userData && q.userData.chibi) return; const w = o.getWorldPosition(new THREE.Vector3()); const d = Math.hypot(w.x - lp.x, w.z - lp.z); if (d < bd) { bd = d; follow = o } }); if (follow) { p.objs = [follow]; p.hit = [follow] } } }

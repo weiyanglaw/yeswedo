@@ -6,7 +6,17 @@ const PHONE = /[?&]ktx=1/.test(location.search) || (() => { try { return navigat
 export function setupKtx(THREE, renderer, getScenes) {
   const T3SD = m => { const f = THREE.Material.prototype.__wySDSync; if (f) f(m) };   /* 12-10 A：換圖後，材質的「補 sRGB 轉換」開關跟著換 */
   window.__wyPhone = PHONE;
-  if (!PHONE || /[?&]noktx=1/.test(location.search) || /[?&]wyibake=1/.test(location.search)) { window.__wyKtx = null; return null }
+  let DEAD = 0; try { DEAD = localStorage.getItem('wyNoKtx2') === '1' } catch (e) { }
+  if (!PHONE || DEAD || /[?&]noktx=1/.test(location.search) || /[?&]wyibake=1/.test(location.search)) { window.__wyKtx = null; return null }
+  /* 12-15 20:5x 試玩回報（iPhone 13 Pro Max＋Chrome：城堡 1 樓牆面全黑、Logo 不見；加 ?noktx=1 就正常）：
+     換成壓縮版之前，先在背景用一塊 8×8 的小畫布把「原圖」和「壓縮版」各畫一次比亮度；壓縮版畫出來明顯比原圖暗（不到一半亮度，深色圖也算）就不換、保留原圖。
+     同一支手機壞 2 次以上，記下來，之後這支手機一律不換壓縮版（最壞只是用原圖，不會黑）。畫得正確的手機照舊換，畫面與記憶體不變。 */
+  let RT = null, QS = null, QC = null, QM = null, BAD = 0; const PX = new Uint8Array(8 * 8 * 4);
+  const lum = tex => { if (!RT) { RT = new THREE.WebGLRenderTarget(8, 8); QS = new THREE.Scene(); QC = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); QM = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ toneMapped: false })); QM.frustumCulled = false; QS.add(QM) }
+    QM.material.map = tex; QM.material.needsUpdate = true; const prev = renderer.getRenderTarget(); renderer.setRenderTarget(RT); renderer.clear(); renderer.render(QS, QC); renderer.readRenderTargetPixels(RT, 0, 0, 8, 8, PX); renderer.setRenderTarget(prev); QM.material.map = null;
+    let s = 0; for (let i = 0; i < PX.length; i += 4) s += PX[i] + PX[i + 1] + PX[i + 2]; return s / (PX.length / 4) / 3 };
+  const looksOk = (ct, t) => { try { const a = lum(t), b = (/[?&]ktxbad=1/.test(location.search) || window.__wyKtxBadTest) ? 0 : lum(ct); window.__wyKtxChk = (window.__wyKtxChk || 0) + 1; return !(a > 3 && b < a * .5) } catch (e) { return true } };
+
   let loader = null, ready = null;
   /* v600 一線（記憶體 2）：背景解壓只用 1 個 worker（原本最多 4 個）；全部解完、閒置 10 秒就把 worker 關掉，下次要解時自動重開（解壓檔、程式不重新下載）。只在背景做，畫面、等待時間不變 */
   let busyN = 0, idleT = 0;
@@ -46,6 +56,7 @@ export function setupKtx(THREE, renderer, getScenes) {
           ct.matrixAutoUpdate = t.matrixAutoUpdate; if (!t.matrixAutoUpdate) ct.matrix.copy(t.matrix);
           ct.anisotropy = t.anisotropy; ct.magFilter = t.magFilter; ct.channel = t.channel; ct.name = t.name;
           ct.userData.__wyKtx = 1; ct.userData.__mf = 1; if (t.userData.wySlimSRGB) ct.userData.wySlimSRGB = 1; /* 12-12 名牌記號跟著壓縮版走（太陽提示、名牌大小都看 wyLabel） */ for (const k of ['wyLabel', 'wyText', 'aspect']) if (t.userData[k] !== undefined) ct.userData[k] = t.userData[k];   /* 12-10 A：省一半存法的圖要在畫面效果程式補 sRGB 轉換，換成壓縮版後照樣要補 */
+          if (!looksOk(ct, t)) { ct.dispose(); BAD++; window.__wyKtxBad = BAD; if (BAD >= 2) { try { localStorage.setItem('wyNoKtx2', '1') } catch (e) { } } return }   /* 12-15：壓縮版畫成黑的 → 不換，保留原圖 */
           let used = 0; const at = [];
           for (const S of getScenes()) { if (!S) continue; S.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (!m) continue; for (const k of SLOTS) if (m[k] === t) { m[k] = ct; at.push([m, k]); used++; T3SD(m) } } }) }
           if (used) WATCH.push({ t, ct, at, url, v: t.version, sv: t.source && t.source.version });
@@ -61,5 +72,6 @@ export function setupKtx(THREE, renderer, getScenes) {
   const WATCH = []; window.__wyKtxW = WATCH;
   setInterval(() => { for (let i = WATCH.length - 1; i >= 0; i--) { const w = WATCH[i]; if (w.t.version !== w.v || (w.t.source && w.t.source.version !== w.sv)) { for (const [m, k] of w.at) if (m[k] === w.ct) { m[k] = w.t; T3SD(m) } w.ct.dispose(); WATCH.splice(i, 1); n--; } } }, 1000);
   window.__wyKtxSwap = swap;
+  window.__wyKtxLooksOk = looksOk;   /* 12-15：測試用（驗證「黑的不換」） */
   return { swap };
 }

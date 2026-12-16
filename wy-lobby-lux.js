@@ -135,14 +135,15 @@ export function applyLobbyLux(T, root, targets) {
     drawF(); const li = new Image(); li.src = 'office-logo-1280.png'; li.onload = () => { li.onload = null; logoT.image = li; drawF() };   /* 12-10 第2線：畫完就拿掉，原本經由圖片的 onload 一直抓著 1024x256 原稿 */
     const fp = new T.Mesh(new T.PlaneGeometry(3.4, .85), new T.MeshBasicMaterial({ map: fT, transparent: true, depthWrite: false })); fp.position.set(0, 1.07, .9); fp.renderOrder = 14; rec.add(fp);
     // 櫃台後：兩台白色螢幕＋兩張接待椅（面向櫃台內側）
-    const monM = M('#F4F6F8', { roughness: .3 }), scrM = new T.MeshBasicMaterial({ color: '#2B5C8E' }), chairM = M('#3E6B5A', { roughness: .55 });
+    const monM = M('#F4F6F8', { roughness: .3 }), scrM = new T.MeshBasicMaterial({ color: '#2B5C8E' }), chairM = M('#355650', { roughness: .5 }), chairL = M('#4E7466', { roughness: .45 }); /* 12-16 陳老闆：櫃檯是綠色 → 接待椅同色系改綠（深綠 355650 同櫃檯側板、淺綠坐墊） */ /* 12-16 陳老闆：接待椅原本像方塊 → 改成看得出來的辦公椅（深藍金色、圓弧椅背、扶手、坐墊） */
     for (const sx of [-1.7, 1.7]) {
       const g = new T.Group(); g.position.set(sx, 0, -.15); rec.add(g);
-      add(RB(1.15, .72, .08, .04), monM, 0, 1.98, 0, g); const sc = add(new T.PlaneGeometry(1.0, .58), scrM, 0, 1.98, -.045, g); sc.rotation.y = Math.PI;
-      add(new T.BoxGeometry(.1, .3, .1), gold, 0, 1.6, .02, g); add(new T.BoxGeometry(.45, .04, .28), gold, 0, 1.55, .02, g);
+      /* 12-16 陳老闆：黑色電腦後面的白色面板（這層多做的白螢幕＋金腳）刪掉，只留黑色電腦 */
       const c = new T.Group(); c.position.set(sx, 0, -1.25); rec.add(c);
       for (let k = 0; k < 5; k++) { const a = k * Math.PI * 2 / 5; const arm = add(new T.BoxGeometry(.1, .07, .62), gold, Math.sin(a) * .3, .1, Math.cos(a) * .3, c); arm.rotation.y = a }
-      add(new T.CylinderGeometry(.07, .07, .5, 10), gold, 0, .4, 0, c); add(RB(1.0, .26, .95, .1), chairM, 0, .75, 0, c); add(RB(1.0, 1.3, .24, .1), chairM, 0, 1.5, -.45, c);
+      add(new T.CylinderGeometry(.07, .07, .5, 10), gold, 0, .4, 0, c); add(RB(.98, .2, .9, .1), chairM, 0, .72, 0, c); add(RB(.86, .12, .78, .06), chairL, 0, .86, .02, c);
+      { const bk = new T.Group(); bk.position.set(0, .82, -.42); bk.rotation.x = -.16; c.add(bk); add(RB(.92, .92, .16, .08), chairM, 0, .5, 0, bk); add(RB(.76, .74, .08, .05), chairL, 0, .5, .09, bk); add(new T.TorusGeometry(.4, .045, 8, 24, Math.PI), gold, 0, .96, 0, bk); }
+      for (const ax of [-.52, .52]) { add(new T.BoxGeometry(.06, .34, .06), gold, ax, .95, .05, c); add(RB(.12, .07, .62, .03), chairM, ax, 1.13, .05, c) }
     }
   }
   // ---------- 兩側燈箱：深藍金框＋Logo＋WEIYANG ----------
@@ -205,7 +206,7 @@ export function applyLobbyLux(T, root, targets) {
   }
   // ---------- 角落植物：金色高花盆的發財樹與花叢 ----------
   { const FLW = ['#FF7FA8', '#FFC940', '#B784F5', '#FF8F5A', '#FF6FB0'].map(c => M(c, { roughness: .55 })), LV = [M('#4FB25A', { roughness: .6 }), M('#7ACB5E', { roughness: .6 })];
-    let n = 0; for (const [px, pz] of [[-11.6, -9.3], [5.6, -9.4], [-11.6, 9.0], [11.6, 9.0]]) { if (px === 5.6) { n++; continue } /* v510 陳老闆：電梯左邊植物疊太多，拿掉這盆花叢 */ const g = new T.Group(); g.position.set(px, 0, pz); g.scale.setScalar(1.25); G.add(g);
+    let n = 0; for (const [px, pz] of [[-11.6, -9.3], [5.6, -9.4], [-11.6, 9.0], [11.6, 9.0]]) { if (px === 5.6 || (px === -11.6 && pz === -9.3)) { n++; continue } /* 12-16 陳老闆：茶水櫃檯後面那棵樹拿掉 */ /* v510 陳老闆：電梯左邊植物疊太多，拿掉這盆花叢 */ const g = new T.Group(); g.position.set(px, 0, pz); g.scale.setScalar(1.25); G.add(g);
       add(new T.CylinderGeometry(.42, .36, 1.5, 28), gold, 0, .75, 0, g); add(new T.TorusGeometry(.42, .05, 8, 28), gold, 0, 1.5, 0, g).rotation.x = Math.PI / 2;
       if (n++ % 2 === 0) { for (let k = 0; k < 3; k++) add(new T.CylinderGeometry(.06, .09, 1.3, 8), M('#B98955'), Math.cos(k * 2.1) * .06, 2.1, Math.sin(k * 2.1) * .06, g); for (const [x, y, z, r] of [[0, 3.1, 0, .55], [-.45, 2.8, .1, .42], [.45, 2.85, -.1, .44], [.1, 2.75, .45, .4], [-.1, 2.9, -.45, .4], [0, 3.5, .05, .38]]) add(new T.SphereGeometry(r, 16, 12), LV[(x > 0) | 0], x, y, z, g) }
       else { for (let k = 0; k < 7; k++) { const a = k * .9; add(new T.SphereGeometry(.34, 14, 10), LV[k % 2], Math.cos(a) * .3, 1.85 + (k % 3) * .12, Math.sin(a) * .3, g) } for (let k = 0; k < 9; k++) { const a = k * 2.4, r = .18 + (k % 3) * .14; add(new T.SphereGeometry(.15, 10, 8), FLW[k % FLW.length], Math.cos(a) * r, 2.1 + (k % 3) * .18, Math.sin(a) * r, g) } } } }
