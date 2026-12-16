@@ -10,6 +10,7 @@ export function setupWorld(T, c){
  let mode='auto';/* v546 陳老闆：每次進島一律從自動（照台北時間）開始；遊戲裡手動切只在這次有效 */try{localStorage.removeItem('wy-sky')}catch(e){}
  function taipeiHour(){try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const h=+p.find(x=>x.type==='hour').value,m=+p.find(x=>x.type==='minute').value;return (h%24)+m/60}catch(e){const d=new Date();return d.getHours()+d.getMinutes()/60}}
  function phaseNow(){if(mode==='day')return 'day';if(mode==='night')return 'night';const h=taipeiHour();if(h>=6&&h<16.5)return 'day';if(h>=16.5&&h<18.5)return 'dusk';if(h>=5.3&&h<6)return 'dusk';return 'night'}
+  try{window.__wyPhaseNow=phaseNow}catch(e){}/* 12-16 背景音樂照同一套白天／傍晚／晚上判斷換歌（含遊戲裡手動切換） */
 
  /* 星星 */
  const sg=new T.BufferGeometry();const N=700,pos=new Float32Array(N*3);for(let i=0;i<N;i++){const u=Math.random()*Math.PI*2,v=Math.random()*.42+.06,r=420;pos[i*3]=Math.cos(u)*Math.cos(v)*r;pos[i*3+1]=Math.sin(v)*r+40;pos[i*3+2]=Math.sin(u)*Math.cos(v)*r}
@@ -89,7 +90,7 @@ const ms=Array.isArray(o.material)?o.material:[o.material];let size=-1;for(const
  const festApi={moon,dot,glow:(m,i)=>glowMats.set(m,i),phase:()=>cur,
   setSnow(){snow=true;motes.userData.snow=1;motes.material.map=dot;motes.material.size=.95;motes.material.color.set('#ffffff');motes.material.blending=T.NormalBlending;motes.material.opacity=.95;motes.material.needsUpdate=true},
   tintMotes(col){motes.userData.tint=col;motes.material.color.set(col);motes.material.needsUpdate=true}};
- let festObjs=[];import('./wy-fest.js?v=662').then(m=>{try{const before=new Set(scene.children);festTickFn=m.setupFest(T,c,festApi);festObjs=scene.children.filter(o=>!before.has(o))}catch(e){console.error('fest',e)}}).catch(e=>console.error('fest load',e));
+ let festObjs=[];import('./wy-fest.js?v=892').then(m=>{try{const before=new Set(scene.children);festTickFn=m.setupFest(T,c,festApi);festObjs=scene.children.filter(o=>!before.has(o))}catch(e){console.error('fest',e)}}).catch(e=>console.error('fest load',e));
  /* v564 安全版 B：進知識島時（島上看不到），節日裝飾的東西都不拆，只把它們在顯示晶片上的圖片、形狀、材質畫法暫時放掉；
     出知識島、島上畫面露出來之前，先全部送回顯示晶片、準備好畫法，所以不會空一下。已放掉程式備份的圖與形狀一律不動（不然畫不回來） */
  let FR=null;
@@ -143,7 +144,7 @@ const ms=Array.isArray(o.material)?o.material:[o.material];let size=-1;for(const
   {const R2=(f.scs||[]).filter(x=>x!==scene);const nx=()=>{const S0=R2.shift();if(!S0)return;(window.wyIdle||(g=>setTimeout(g,300)))(()=>{if(window.__wyMagicOn||window.__wyIsleOff){R2.unshift(S0);setTimeout(nx,1500);return}try{renderer.compile(S0,camera)}catch(e){}setTimeout(nx,400)})};setTimeout(nx,1200)}
  }catch(e){console.error('isleRestore',e)}try{for(const e of window.__wyEnvRT||[]){if(e.off){e.off=0;const T=e.THREE,R=e.renderer;const n=e.mk();const m=new T.ShaderMaterial({uniforms:{s:{value:n.texture}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform sampler2D s;varying vec2 v;void main(){gl_FragColor=texture2D(s,v);}',depthTest:false,depthWrite:false,blending:T.NoBlending,toneMapped:false});const q=new T.Mesh(new T.PlaneGeometry(2,2),m);q.frustumCulled=false;const sc0=new T.Scene();sc0.add(q);const cam0=new T.OrthographicCamera(-1,1,1,-1,0,1);const pv=R.getRenderTarget(),ac=R.autoClear;R.autoClear=true;R.setRenderTarget(e.rt);R.render(sc0,cam0);R.setRenderTarget(pv);R.autoClear=ac;n.dispose();m.dispose();q.geometry.dispose()}}}catch(e){console.error('envRestore',e)}IR=null};window.__wyIsleRestore=()=>{if(window.__wyIsleRestoring)return window.__wyIsleRestoring;const p=wyIsleRestore0();window.__wyIsleRestoring=p;p.then(()=>{if(window.__wyIsleRestoring===p)window.__wyIsleRestoring=null},()=>{if(window.__wyIsleRestoring===p)window.__wyIsleRestoring=null});return p};
  window.__wyIsleReleased=()=>!!IR;
- let skyTickFn=null;import('./wy-sky.js?v=662').then(m=>{try{skyTickFn=m.setupSky(T,c,festApi)}catch(e){console.error('sky',e)}}).catch(e=>console.error('sky load',e));
+ let skyTickFn=null;import('./wy-sky.js?v=892').then(m=>{try{skyTickFn=m.setupSky(T,c,festApi)}catch(e){console.error('sky',e)}}).catch(e=>console.error('sky load',e));
  let fwTickFn=null;import('./wy-fireworks.js?v=662').then(m=>{try{fwTickFn=m.setupFireworks(T,c,festApi)}catch(e){console.error('fw',e)}}).catch(e=>console.error('fw load',e));
  function festTick(dt,now){if(festTickFn)festTickFn(dt,now);if(fwTickFn)try{fwTickFn(dt)}catch(e){}if(skyTickFn)try{skyTickFn(dt)}catch(e){}if(WY_SEASON==='summer'&&!snow)motes.visible=moteNight}
  /* ---------- v489 流暢度：依實際幀率自動調整解析度 ---------- */

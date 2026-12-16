@@ -73,7 +73,7 @@ export function setupZero(T, { scene, game }) {
     G.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true } });
     return G };
   const ensureGuide = () => {
-    if (!ham && window.wyMakeChibi && window.wyStaffDef) { const d = window.wyStaffDef('哈姆太郎'); if (d) { try { ham = window.wyMakeChibi(d); ham.position.set(CIRCLE.x + 2.7, 0, CIRCLE.z + 1.3); ham.rotation.y = -.5; ham.userData.wyZero = 1; scene.add(ham) } catch (e) { ham = null } } }
+    if (!ham && window.wyMakeChibi && window.wyStaffDef) { const d = window.wyStaffDef('哈姆太郎'); if (d) { try { ham = window.__wyHamOne || (window.__wyHamOne = (window.wyMakeStaffLike ? window.wyMakeStaffLike('哈姆太郎') : window.wyMakeChibi(d, { share: true })));/* 12-16 與 2F 模型工作室共用同一個哈姆太郎（不多做一個人物） */ ham.position.set(CIRCLE.x + 2.7, 0, CIRCLE.z + 1.3); ham.rotation.y = -.5; ham.userData.wyZero = 1; scene.add(ham); try { window.__wyHamHome && window.__wyHamHome(ham) } catch (e) { } } catch (e) { ham = null } } }
     /* v567 陳老闆 12-09 16:15：拿掉門牌（其他島都沒有，島名立牌已寫「法律知識島」），入口跟其他島一致 */ if (false && !sign) { sign = makeSign(); sign.position.set(CIRCLE.x - 4.2, 0, CIRCLE.z + 4.2); sign.rotation.y = .15; sign.userData.wyZero = 1; scene.add(sign) }
     if (!guideRing) { guideRing = new T.Mesh(new T.RingGeometry(1.25, 1.42, 64), new T.MeshBasicMaterial({ color: '#FFE08A', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false })); guideRing.rotation.x = -Math.PI / 2; guideRing.position.set(CIRCLE.x, .07, CIRCLE.z); guideRing.userData.wyZero = 1; scene.add(guideRing) }
     if (!fp) { const g = new T.CircleGeometry(.16, 14); const m = new T.MeshBasicMaterial({ color: '#FFE7A0', transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false }); fp = []; for (let k = 0; k < 6; k++) { const f = new T.Mesh(g, m); f.scale.set(1, 1.7, 1); f.rotation.x = -Math.PI / 2; f.visible = false; f.userData.wyZero = 1; scene.add(f); fp.push(f) } }
@@ -81,7 +81,7 @@ export function setupZero(T, { scene, game }) {
   // 提示泡泡（畫面上的字，不佔顯示晶片）
   let bub = null, said = 0, bubT = 0, nearT = 0, lastNear = false;
   const say = (txt, ms = 4200) => {
-    if (!bub) { bub = document.createElement('div'); bub.style.cssText = 'position:fixed;z-index:60;width:max-content;max-width:min(72vw,300px);background:#FFF8E8;border:3px solid #C9963C;border-radius:16px;padding:8px 12px 8px;font:700 15px/1.45 WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC",sans-serif;color:#4A3420;box-shadow:0 3px 0 #8A6424;transform:translate(-50%,-100%);opacity:0;transition:opacity .25s;pointer-events:auto'; bub.onclick = () => { bub.style.opacity = '0'; bubT = 0 }; document.body.appendChild(bub) }
+    if (!bub) { bub = document.createElement('div'); bub.style.cssText = 'position:fixed;z-index:60;width:max-content;max-width:min(72vw,300px);background:#FFF8E8;border:3px solid #C9963C;border-radius:16px;padding:8px 12px 8px;font:700 15px/1.45 WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC",sans-serif;color:#4A3420;box-shadow:0 3px 0 #8A6424;transform:translate(-50%,-100%);opacity:0;transition:opacity .25s;pointer-events:auto'; bub.onclick = () => { bub.style.opacity = '0'; bubT = 0 }; bub.setAttribute('data-wy3d', ''); document.body.appendChild(bub) }
     bub.innerHTML = '<b style="display:inline-block;background:#1E8A9A;color:#fff;border-radius:9px;padding:0 7px;margin-right:6px;font-size:12px">哈姆太郎</b>' + txt; bub.style.opacity = '1'; bubT = performance.now() + ms
   };
   const placeBub = () => { if (!bub || !ham) return; const c = cam(); if (!c) return; const v = ham.getWorldPosition(new T.Vector3()); v.y += 2.6; v.project(c); if (v.z > 1) { bub.style.opacity = '0'; return } const bw = bub.offsetWidth || 200; bub.style.left = Math.max(bw / 2 + 8, Math.min(innerWidth - bw / 2 - 8, (v.x * .5 + .5) * innerWidth)) + 'px'; bub.style.top = ((-v.y * .5 + .5) * innerHeight) + 'px' };
@@ -94,6 +94,7 @@ export function setupZero(T, { scene, game }) {
     const A = game.actor && game.actor(); if (!A) return;
     const d = Math.hypot(A.position.x - CIRCLE.x, A.position.z - CIRCLE.z);
     if (d < 40) ensureGuide();
+    if (ham && ham.parent !== scene && !(game.inside && game.inside())) { scene.add(ham); ham.position.set(CIRCLE.x + 2.7, 0, CIRCLE.z + 1.3); ham.rotation.y = -.5; ham.visible = true; try { window.__wyHamHome && window.__wyHamHome(ham) } catch (e) { } }/* 12-16 從 2F 工作室回來：哈姆太郎回知識島入口 */
     if (guideRing) guideRing.material.opacity = d < 22 && ok() ? .35 + .35 * Math.sin(now * .004) : 0;
     if (ham) { ham.visible = d < 60; if (ham.visible && d < 14) { const face = Math.atan2(A.position.x - ham.position.x, A.position.z - ham.position.z); ham.rotation.y += (face - ham.rotation.y) * .08 } }
     // 提示：第一次靠近講一次；在附近 15 秒還沒踩再講一次；最多兩次。進過一次後只揮手不講話
@@ -254,7 +255,7 @@ export function setupZero(T, { scene, game }) {
   const ringTex = col => cvT(256, 256, (g, w, h) => { g.translate(w / 2, h / 2); g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 22; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, 100, 0, 7); g.stroke(); g.strokeStyle = '#FFF4D6'; g.shadowBlur = 8; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 100, 0, 7); g.stroke() });
   // 畫面以某一點為中心，用島色圓形收起／張開（2D，不佔顯示晶片）
   function iris(col) {
-    const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:2147481000;pointer-events:none'; document.body.appendChild(el);
+    const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:2147481000;pointer-events:none'; el.setAttribute('data-wy3d', ''); document.body.appendChild(el);
     /* 10:1x 陳老闆核准：圓收到中間時，白點換成事務所 Logo 圓章（同島上名牌 .guEm 樣式：52px 白底、白邊＋金色外框、office-logo-256.png 41px）；圓收到最小停在正中，隨圓張開放大淡出 */
     const lg = document.createElement('div'); lg.style.cssText = 'position:fixed;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 3px #D9B56A,0 9px 14px #0004;display:grid;place-items:center;opacity:0;will-change:transform,opacity';
     lg.innerHTML = '<img src="office-logo-256.png" alt="" style="width:41px;height:41px;object-fit:contain">'; el.appendChild(lg);
