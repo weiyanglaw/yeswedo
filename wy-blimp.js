@@ -55,27 +55,34 @@
     o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('點自己的角色，就能播一則快訊') } else if (b.dataset.a === 'p') import('./wy-frame-me.js?v=662').then(m => m.frameMe('fr-tv')) });
   }
   // ---------- 表演 ----------
+  /* 12-15 22:5x 陳老闆：飛艇表演要「看得到」也「不碰屋頂」。原本先決定畫面右上方那條視線，再把高度硬拉到屋頂之上 → 鏡頭低、建築高時被拉出畫面外（只看到提示字、看不到飛艇）。
+     改為：從畫面右上方開始、往旁邊和稍低的視線依序找（常常是海面、橋上方的天空），在幾個距離裡找第一個「整艘飛艇都在屋頂上方」的位置；一定落在視線上＝一定在畫面裡。每 0.25 秒算一次 */
+  let spC = null, spT = 0;
+
   function spotNow() {
+    const now = performance.now(); if (spC && now - spT < 250) return spC.clone();
     const a = window.__wyGame.actor(); const ap = a.getWorldPosition(new T.Vector3()); cam.updateMatrixWorld();
-    /* 停在畫面右上方、角色所在島的側上方（一定看得到；鏡頭動了也跟著） */
-    /* 離鏡頭 55～110，在島上方低空，畫面右上方；鏡頭往下看時就往畫面上方找，直到飛艇在島上方的天空 */
-    let want = ap.y + 7; const dn = new T.Vector3(.28, .72, .5).unproject(cam).sub(cam.position).normalize(); let tt = dn.y < -.01 ? (want - cam.position.y) / dn.y : 90; tt = Math.max(28, Math.min(110, tt));/* v546 陳老闆：停的地方一定在屋頂上方 6 公尺 */ for (let it = 0; it < 2; it++) { const sx = cam.position.x + dn.x * tt, sz = cam.position.z + dn.z * tt; const rf = window.wyRoofAt ? window.wyRoofAt(sx, sz, 9) : 0; if (rf + 6 <= want) break; want = rf + 6; tt = dn.y < -.01 ? (want - cam.position.y) / dn.y : tt; tt = Math.max(28, Math.min(110, tt)) } B.userData.showS = Math.max(.42, Math.min(1, tt / 70)) * (B.userData.s0 || (B.userData.s0 = B.scale.x)); /* 鏡頭往下看時離得近，飛艇縮小一點，看起來跟遠處一樣大 */
-    const spot = cam.position.clone().addScaledVector(dn, tt); { const rf = window.wyRoofAt ? window.wyRoofAt(spot.x, spot.z, 9) : 0; if (spot.y < rf + 6) spot.y = rf + 6 } B.parent.updateMatrixWorld(true); return B.parent.worldToLocal(spot);
+    const s0 = B.userData.s0 || (B.userData.s0 = B.scale.x); let best = null;
+    const SX = [.28, .45, .1, .62, -.1, -.3], SY = [.72, .8, .6, .88, .95, .5]; outer: for (const sy of SY) for (const sx of SX) { const dn = new T.Vector3(sx, sy, .5).unproject(cam).sub(cam.position).normalize();
+      for (const tt of [110, 90, 70, 55, 42, 32]) { const p = cam.position.clone().addScaledVector(dn, tt); if (p.y < ap.y + 5) continue; const sc = .42 * s0;/* 由遠往近找：遠處、建築後方的天空優先（停在建築前面看起來會像黏在屋頂、螢幕上） */ const ry = Math.atan2(cam.position.x - p.x, cam.position.z - p.z) - Math.PI / 2;
+        const nd = window.wyBlimpNeed ? window.wyBlimpNeed(p.x, p.z, ry, sc) : ((window.wyRoofAt ? window.wyRoofAt(p.x, p.z, 9) : 0) + 6); if (p.y >= nd) { best = [p, sc]; break outer } } }
+    if (!best) { spC = null; return null } /* 畫面裡找不到「看得到又不碰任何東西」的位置：這次不表演，晚一點再試（不會出現提示字卻看不到飛艇，也不會插進屋頂） */
+    B.userData.showS = best[1]; B.parent.updateMatrixWorld(true); spC = B.parent.worldToLocal(best[0]); spT = now; return spC.clone();
   }
   function startShow() {
     const G = window.__wyGame; const a = G.actor(); if (!a || !B) return;
-    show = { t: 0, from: B.position.clone(), ry0: B.rotation.y, spot: spotNow(), state: 'in' }; B.userData.hold = 1; sfx('shine');
+    const sp0 = spotNow(); if (!sp0) { nextAt = performance.now() + 20000; return } show = { t: 0, from: B.position.clone(), ry0: B.rotation.y, spot: sp0, state: 'in' }; B.userData.hold = 1; sfx('shine');
     let h = document.getElementById('wyBlimpHint'); if (!h) { css(); h = document.createElement('div'); h.id = 'wyBlimpHint'; document.body.appendChild(h) } h.textContent = '德威陽號飛過來了！點它看看';
   }
   function endShow() { if (!show) return; show.state = 'out'; show.t = 0; show.from = B.position.clone(); show.ry0 = B.rotation.y; const h = document.getElementById('wyBlimpHint'); if (h) h.remove() }
   const ease = u => u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
   /* v546 陳老闆：照知名遊戲做法，先爬高到沿路建築上方、水平飛、到了再降，不穿過建築 */
-  let _p = null; function arc(from, to, e) { if (!_p) _p = new T.Vector3(); const R = window.wyRoofAt; let top = Math.max(from.y, to.y); if (R) for (let k = 0; k <= 8; k++) { const f = k / 8; top = Math.max(top, R(from.x + (to.x - from.x) * f, from.z + (to.z - from.z) * f, 10) + 8) } const h = e; _p.set(from.x + (to.x - from.x) * h, 0, from.z + (to.z - from.z) * h); const up = Math.min(1, e / .3), dn2 = Math.max(0, (e - .65) / .35); const yUp = from.y + (top - from.y) * ease(up); _p.y = e < .65 ? yUp : top + (to.y - top) * ease(dn2); return _p }
+  let _p = null; function arc(from, to, e) { if (!_p) _p = new T.Vector3(); const R = window.wyRoofAt; let top = Math.max(from.y, to.y); if (R) for (let k = 0; k <= 8; k++) { const f = k / 8; top = Math.max(top, window.wyBlimpNeed ? window.wyBlimpNeed(from.x + (to.x - from.x) * f, from.z + (to.z - from.z) * f, null, B.userData.s0 || B.scale.x) : R(from.x + (to.x - from.x) * f, from.z + (to.z - from.z) * f, 10) + 8) } const h = e; _p.set(from.x + (to.x - from.x) * h, 0, from.z + (to.z - from.z) * h); const up = Math.min(1, e / .3), dn2 = Math.max(0, (e - .65) / .35); const yUp = from.y + (top - from.y) * ease(up); _p.y = e < .65 ? yUp : top + (to.y - top) * ease(dn2); return _p }
   const lerpA = (a, b, k) => a + ((((b - a) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2) - Math.PI) * k;
   function tick(dt) {
     if (!B) return; const now = performance.now();
     if (!show) { if (!done() && !later() && now > nextAt && outdoor() && !busy() && B.visible !== false) { nextAt = now + 300000; startShow() } return }
-    show.t += dt; if (show.state !== 'out') show.spot.lerp(spotNow(), Math.min(1, dt * 2));
+    show.t += dt; if (show.state !== 'out') { const sp = spotNow(); if (sp) show.spot.lerp(sp, Math.min(1, dt * 2)) }
     if (show.state === 'in') { const u = Math.min(1, show.t / 3.2), e = ease(u); B.position.copy(arc(show.from, show.spot, e)); B.position.y += Math.sin(now / 500) * .3 * e; const cl = B.parent.worldToLocal(cam.position.clone()); const face = Math.atan2(cl.x - B.position.x, cl.z - B.position.z) - Math.PI / 2; B.rotation.y = lerpA(show.ry0, face, e); B.rotation.z = Math.sin(now / 650) * .04; B.scale.setScalar(B.userData.s0 + (B.userData.showS - B.userData.s0) * e); if (u >= 1) { show.state = 'hold'; show.t = 0 } }
     else if (show.state === 'hold') { B.position.y = show.spot.y + Math.sin(now / 500) * .3; const cl = B.parent.worldToLocal(cam.position.clone()); const face = Math.atan2(cl.x - B.position.x, cl.z - B.position.z) - Math.PI / 2; B.rotation.y = face; if (show.t > 10 || !outdoor() || busy()) endShow() }
     else { const u = Math.min(1, show.t / 3), e = ease(u); const O = B.userData.orbit; if (O) B.position.copy(arc(show.from, O, e)); B.rotation.y = lerpA(show.ry0, B.userData.orbitRy || 0, e); B.scale.setScalar(B.userData.showS + (B.userData.s0 - B.userData.showS) * e); if (u >= 1) { B.userData.hold = 0; show = null } }

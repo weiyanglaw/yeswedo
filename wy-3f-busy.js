@@ -12,7 +12,7 @@ function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) {
 
 let ac = null;
 function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
-function note(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
+function __wyK(k,ms){try{const W=(window.parent&&window.parent.wySfx)?window.parent:window;if(!W.wySfx)return false;const Q=__wyR.q||(__wyR.q={n:[],t:0,mute:0});W.wySfx(k);Q.mute=performance.now()+(ms||0);return true}catch(e){return false}}function __wyOn(){try{return !!((window.parent&&window.parent.wySfx)||window.wySfx)}catch(e){return false}}function __wyR(f){/* 12-16 陳老闆：小遊戲音效統一成全站 6 種（點擊、答錯、得到、完成…）；同一瞬間的幾個音合成一個判斷；沒有主網站時照原聲 */try{const W=(window.parent&&window.parent.wySfx)?window.parent:window;if(!W.wySfx)return false;const Q=__wyR.q||(__wyR.q={n:[],t:0,mute:0});const now=performance.now();if(now<Q.mute)return true;const fs=Array.isArray(f)?f:[f];if(!Q.n.length){Q.t=now;setTimeout(()=>{const n=Q.n;Q.n=[];const fr=n.filter(x=>x>0);let k='tap';if(fr.length){const lo=Math.min(...fr),hi=Math.max(...fr),asc=fr.length>1&&fr[fr.length-1]>fr[0],desc=fr.length>1&&fr[fr.length-1]<fr[0];if(desc&&fr.length>=2||(hi<=330))k='wrong';else if(fr.length>=3&&asc)k='done';else if(fr.length===2||hi>=1150)k='ding'}try{W.wySfx(k)}catch(e){}},0)}for(const x of fs)Q.n.push(+x||0);return true}catch(e){return false}}function note(...a){if(!__wyR(a[0]))return note0(...a)}function note0(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 const chime = () => [784, 988, 1319].forEach((f, i) => note(f, i * .06, .15, .055));
 
 // ---------- 共用宣傳 ----------
@@ -304,7 +304,7 @@ function playCoffee() {
   cNext(); let last = performance.now(), gl = 0;
   const loop = now => { if (!C || C.end) return; const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (C.started && !C.busy) { C.heat += dt * .02; C.pat -= dt; const pb = box.querySelector('.order u'); if (pb) pb.style.width = Math.max(0, C.pat / C.pat0 * 100) + '%'; if (C.pat <= 0) cLate() }
-    if (C.hold && !C.busy) { C.fill += dt * (.62 + Math.min(.4, C.n * .02)); gl += dt; if (gl > .16) { gl = 0; note(150 + C.fill * 160, 0, .07, .03, 'sine') } if (C.fill > 1.02) { C.hold = false; cJudge() } }
+    if (C.hold && !C.busy) { C.fill += dt * (.62 + Math.min(.4, C.n * .02)); gl += dt; if (gl > .16) { gl = 0; __wyK('tap') || note(150 + C.fill * 160, 0, .07, .03, 'sine') } if (C.fill > 1.02) { C.hold = false; cJudge() } }
     cHeat(); const st = box.querySelector('#bst'), cup = box.querySelector('.cup');
     if (st) { const h = cup ? cup.offsetHeight : 0; st.style.height = C.hold && cup ? Math.max(0, (400 - 40 - h) + h * (1 - Math.min(1, C.fill)) - 162) + 'px' : '0px' }
     const lq = box.querySelector('.cup .liq'); if (lq) lq.style.height = Math.min(100, C.fill * 100) + '%';

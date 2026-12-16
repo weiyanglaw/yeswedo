@@ -2,7 +2,7 @@
 // 順序：鏡頭置中店員（350ms）→ 蛋拋物線跳到店員面前並放大 1.6 倍（0.5s）→ 中段依 opt.method（tablet 掃描線兩次｜calc 數字牌 1 2 3＋叮｜laptop 三條程式碼行｜pen 簽名＋小圓章咚）→ 左右抖三下（0.6s）
 // resolve 值為留在店員面前的蛋物件（自建蛋 userData.scanOwn=1，留在 scene，由呼叫端處理）；任何錯誤都 resolve，總時長上限 3 秒保險；不新增 DOM
 let AC = null;
-function tone(type, f, dur, vol = .08) {
+function __wyK(k,ms){try{const W=(window.parent&&window.parent.wySfx)?window.parent:window;if(!W.wySfx)return false;const Q=__wyR.q||(__wyR.q={n:[],t:0,mute:0});W.wySfx(k);Q.mute=performance.now()+(ms||0);return true}catch(e){return false}}function __wyOn(){try{return !!((window.parent&&window.parent.wySfx)||window.wySfx)}catch(e){return false}}function __wyR(f){/* 12-16 陳老闆：小遊戲音效統一成全站 6 種（點擊、答錯、得到、完成…）；同一瞬間的幾個音合成一個判斷；沒有主網站時照原聲 */try{const W=(window.parent&&window.parent.wySfx)?window.parent:window;if(!W.wySfx)return false;const Q=__wyR.q||(__wyR.q={n:[],t:0,mute:0});const now=performance.now();if(now<Q.mute)return true;const fs=Array.isArray(f)?f:[f];if(!Q.n.length){Q.t=now;setTimeout(()=>{const n=Q.n;Q.n=[];const fr=n.filter(x=>x>0);let k='tap';if(fr.length){const lo=Math.min(...fr),hi=Math.max(...fr),asc=fr.length>1&&fr[fr.length-1]>fr[0],desc=fr.length>1&&fr[fr.length-1]<fr[0];if(desc&&fr.length>=2||(hi<=330))k='wrong';else if(fr.length>=3&&asc)k='done';else if(fr.length===2||hi>=1150)k='ding'}try{W.wySfx(k)}catch(e){}},0)}for(const x of fs)Q.n.push(+x||0);return true}catch(e){return false}}function tone(...a){if(!__wyR(a[1]))return tone0(...a)}function tone0(type, f, dur, vol = .08) {
   try { if (localStorage.getItem('wy-sound') === 'off') return } catch (e) { }
   try {
     if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();

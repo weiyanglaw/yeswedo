@@ -14,7 +14,7 @@ export function setupCastleTop(T,R,api={}){
  // 量測：前庭地面高度
  let top=R;while(top.parent)top=top.parent;R.updateMatrixWorld(true);const inv=new T.Matrix4().copy(R.matrixWorld).invert();const rc=new T.Raycaster();rc.camera=new T.PerspectiveCamera();
  const cast=(o,d)=>{const O=new T.Vector3(...o).applyMatrix4(R.matrixWorld),D=new T.Vector3(...d).transformDirection(R.matrixWorld);rc.set(O,D);let hs=[];try{hs=rc.intersectObject(top,true)}catch(e){}return hs.filter(h=>h.object.visible&&!h.object.isSprite&&!(h.object.material&&h.object.material.transparent))};
- const gh=cast([0,30,9],[0,-1,0]);const GY=gh.length?gh[0].point.clone().applyMatrix4(inv).y:1.59;
+ const gh=cast([0,30,9],[0,-1,0]);/* 12-16 陳老闆：廣場 Logo 圓盤偶爾被蓋住 → 根因：量地面高度時射線先打到站在廣場上的東西（人物、飛艇等），地面被墊高 1.3 米。改為只認廣場地面：在合理高度內、最接近實測地面 1.272 的那一層 */const GYs=gh.map(h=>h.point.clone().applyMatrix4(inv).y).filter(y=>y>1.0&&y<1.6).sort((a,b)=>Math.abs(a-1.272)-Math.abs(b-1.272));const GY=GYs.length?GYs[0]:1.272;/* 實測廣場地面 1.272（v889 正常時量到的值） */
  // 原本的城堡（含之前加的裝飾）：預覽時切換
  const Y0=GY;const orig=R.children.filter(c=>c!==g);
  const isProtected=o=>{for(let a=o;a;a=a.parent){if(a===g||(a.userData&&(a.userData.wyMainFountain||a.userData.chibi||a.userData.wyActor))||a.name==='wyFest2')return true}return false};

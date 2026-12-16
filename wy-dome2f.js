@@ -3,7 +3,7 @@ import {actionTexture} from './wy-labels.js?v=662';
 // 省記憶體：全螢幕小島放在獨立頁面裡，打開才建立，離開就整個釋放；開著時後面的島嶼暫停不畫
 (function(){const st=document.createElement('style');st.textContent='body.wyDomeOpen>*:not(canvas):not(#wyDomeFr):not(script):not(style):not(#wyGacha):not(#wyFrMe):not(#wyCd):not([data-wyl-body]){visibility:hidden!important}body.wyDomeOpen #wyFrMe,body.wyDomeOpen #wyCd{z-index:2147483000!important}body.wyDomeOpen [data-wyl-body]{z-index:2147483001!important}body.wyDomeOpen #wyGacha{z-index:2147483000!important}';document.head.appendChild(st)})();
 export function openDome(){if(document.getElementById('wyDomeFr'))return;window.__wyDomeOn=1;document.body.classList.add('wyDomeOpen');
- const f=document.createElement('iframe');f.id='wyDomeFr';f.src='wy-dome.html?v=758';f.setAttribute('allow','fullscreen');f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99960;background:transparent';f.setAttribute('allowtransparency','true');document.body.appendChild(f);
+ const f=document.createElement('iframe');f.id='wyDomeFr';f.src='wy-dome.html?v=892';f.setAttribute('allow','fullscreen');f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99960;background:transparent';f.setAttribute('allowtransparency','true');document.body.appendChild(f);
  try{document.querySelector('.guMenu')&&document.querySelector('.guMenu').classList.remove('on')}catch(e){}}
 export function closeDome(){try{window.__wyDomeCleanup&&window.__wyDomeCleanup()}catch(e){}window.__wyDomeCleanup=null;const f=document.getElementById('wyDomeFr');if(f)f.remove();window.__wyDomeOn=0;document.body.classList.remove('wyDomeOpen')}
 window.wyOpenDome=openDome;window.wyCloseDome=closeDome;
