@@ -223,7 +223,7 @@
   '<div class="guMi" data-m="rechar"><b>Change character</b><small>Back to character select</small></div>'+/* 13:4x 主線：Change character（沿用Menu項目樣式） */
   '<div class="guHelp">Use the joystick at bottom left, or tap the ground to walk there.<br>Drag with one finger to turn the view.<br>At a front door, tap the gold button to go inside.</div>'+
   /* EN: no text guide */
-  '<a class="guMi line" href="https://line.me/R/ti/p/@wylaw" target="_blank" rel="noopener"><b>Contact on LINE</b><small>@wylaw</small></a>'+
+  '<div class="guMi wyLangSw"><b>Language</b><div class="guSeg" style="white-space:nowrap;flex:none"><span data-lang="zh" style="white-space:nowrap">中文</span><span data-lang="en" class="on" style="white-space:nowrap">English</span></div></div>'+'<a class="guMi line" href="https://line.me/R/ti/p/@wylaw" target="_blank" rel="noopener"><b>Contact on LINE</b><small>@wylaw</small></a>'+
   
   '<div class="guMi" data-m="collection"><b>My collection</b><small>Glass-dome islands</small></div>'+
   '<div class="guMi" data-m="album"><b>Photo album</b><small>Unboxing and framed photos</small></div>'+
@@ -271,7 +271,7 @@
  const SND_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="#E7EAF0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#E7EAF0"/><path d="M16 9l6 6M22 9l-6 6"/></svg>';
  function syncSnd(){snd.innerHTML=soundOn?SND_ON:SND_OFF;snd.classList.toggle('off',!soundOn);snd.setAttribute('aria-pressed',String(soundOn))}
  snd.addEventListener('click',e=>{e.stopPropagation();soundOn=!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncSnd();try{syncMenu()}catch(err){}if(soundOn)window.wySfx('tap')});syncSnd();
- const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};/* 12-15 11:1x 陳老闆：進島的 YES, WE DO! 有時沒聲音 → 手機每次手指點畫面時就把Sound喚醒（iPhone 只在手指點的當下准許恢復聲音），傳送門 2 秒後播時才不會被擋 */addEventListener('pointerdown',()=>{try{if(soundOn&&AC&&AC.state!=='running')AC.resume()}catch(e){}},{capture:true,passive:true});
+ const ac=()=>{if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC};window.__wyAC=ac;/* 12-16 背景音樂與音效共用同一個聲音通道（iPhone 兩個通道會互相打斷，導致 YES, WE DO! 沒聲、關了再開全靜音） *//* 12-15 11:1x 陳老闆：進島的 YES, WE DO! 有時沒聲音 → 手機每次手指點畫面時就把Sound喚醒（iPhone 只在手指點的當下准許恢復聲音），傳送門 2 秒後播時才不會被擋 */addEventListener('pointerdown',()=>{try{if(soundOn&&AC&&AC.state!=='running')AC.resume()}catch(e){}},{capture:true,passive:true});
  const env=(g,t,a,v,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0006,t+d)};
  function squeak(f,at,vol=.15,dur=.13){const a=ac();if(!a)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain(),v=a.createOscillator(),vg=a.createGain();o.type='sine';o.frequency.setValueAtTime(f*.8,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+dur*.45);o.frequency.exponentialRampToValueAtTime(f*1.15,t+dur);v.frequency.value=34;vg.gain.value=f*.04;v.connect(vg);vg.connect(o.frequency);env(g,t,.005,vol,dur);o.connect(g);g.connect(a.destination);o.start(t);v.start(t);o.stop(t+dur+.03);v.stop(t+dur+.03)}
  function puyo(at,vol=.17){const a=ac();if(!a)return;const t=a.currentTime+at;const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='triangle';o.frequency.setValueAtTime(620,t);o.frequency.exponentialRampToValueAtTime(260,t+.07);o.frequency.exponentialRampToValueAtTime(900,t+.2);f.type='lowpass';f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(3200,t+.2);f.Q.value=8;env(g,t,.01,vol,.26);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.3)}
@@ -291,7 +291,7 @@
  /* 12-16 陳老闆定案：全站Sound統一 6 種（點擊 tap、打開 open、腳步、答錯 wrong、得到 ding、完成 done）；舊名稱一律對到這 6 種，電梯叮咚、Law Quest島、同仁說話聲不在此列 */ const SFXA={flip:'tap',pop:'tap',door:'open',shine:'ding',spin:'done',get:'ding',click:'tap'};
  let lastSfx={};
  /* 12-10 22:01 陳老闆：傳送門進館柔光亮起時補一個輕的進門Sound（shine），音量可調；靜音時照樣不播 */let SFXD=null;window.wySfxVol=(k,v)=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const g=a.createGain();g.gain.value=v;g.connect(a.destination);SFXD=g;try{SFX[k]()}finally{SFXD=null}}catch(e){}};
- window.wySfx=k=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state==='suspended')a.resume();SFX[k]()}catch(e){}};
+ window.wySfx=k=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state!=='running')a.resume();SFX[k]()}catch(e){}};
  document.addEventListener('pointerdown',()=>{const a=AC;if(a&&a.state==='suspended')a.resume()},{passive:true});
  /* 12-12 跑步腳步聲（動森式）：草地沙沙、沙地沙沙、橋面／石頭路／廣場輕敲、急停煞車；四個極小音檔（WAV，各 3～12KB，用現成的 wavBuf 直接解，不經過解碼延遲，落地那一格就響），
     第一次跑步時才載入；每步音高、左右聲道略變化（左腳偏左、右腳偏右）；靜音時不播 */
@@ -525,3 +525,5 @@
  const wrap=()=>{const under=Storage.prototype.setItem;if(under===mine)return;mine=function(k,v){let grew=false;if(this===window.localStorage&&KEYS[k]){try{const o=this.getItem(k);grew=String(v).length>(o?o.length:0)}catch(e){}}under.call(this,k,v);if(grew){try{const cr=document.getElementById('creator');if(cr&&cr.offsetWidth>0){if(!window.__wySaveTipWait){window.__wySaveTipWait=setInterval(()=>{try{const g=window.__wyGame;if(cr.offsetWidth>0||!g||!g.inside||!g.inside())return;clearInterval(window.__wySaveTipWait);flash();say()}catch(e){}},2000)}return}/* 12-16 陳老闆：新訪客選角畫面建空白紀錄不算新收藏，不跳「Saved／收藏都Auto存好」 */flash();say()}catch(e){}}};Storage.prototype.setItem=mine};
  wrap();setInterval(wrap,2000);/* 別的程式（wy-stats）晚一點也包一層，被蓋掉就再包回最外層 */
 }catch(e){console.error('saved tip',e)}})();
+/* 12-16 中英文切換：點另一個語言 → 記住（cookie 兩版共用）→ 換頁 */
+document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest('.wyLangSw [data-lang]');if(!t||t.classList.contains('on'))return;var L=t.getAttribute('data-lang');try{document.cookie='wyLang='+L+';path=/;max-age=31536000'}catch(e){}location.href=(L==='en'?'en.html':'index.html')+location.search},true);

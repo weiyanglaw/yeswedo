@@ -1,5 +1,7 @@
 // v492 開場：白雲 → 有法度律師函 → 訪客蓋事務所印章 → 雲散開、群島出現 → 鏡頭落到人物背後
 export function setupOpening(T, c){
+ /* 12-16 陳老闆：律師函蓋章後停 4～5 秒才開始播影片 → 根因：iPhone 不會預先下載影片，要等蓋章那一下才開始緩衝。改為選角時第一次點畫面就建好影片、開始緩衝（靜音試播立刻暫停），蓋章時已經緩衝好 */
+ try{if(!window.__wyOpVid){const pv=document.createElement('video');pv.setAttribute('playsinline','');pv.setAttribute('webkit-playsinline','');pv.preload='auto';pv.muted=true;pv.src='wy-opening.mp4?v=892';window.__wyOpVid=pv;const warm=()=>{removeEventListener('pointerdown',warm,true);try{pv.load();const q=pv.play();if(q&&q.then)q.then(()=>{if(!window.__wyVidGo){pv.pause();pv.currentTime=0}}).catch(()=>{})}catch(e){}};addEventListener('pointerdown',warm,true)}}catch(e){}
  const F='WYRound,Huninn,"PingFang TC","Noto Sans TC",sans-serif',S='WYMing,"Noto Serif TC","Songti TC",serif';
  const st=document.createElement('style');st.textContent=`
  body.wy-opening #joy,body.wy-opening #interact,body.wy-opening #home,body.wy-opening .gu,body.wy-opening #wyWalkUI,body.wy-opening #where,body.wy-opening #wyGestures,body.wy-opening #wyWX,body.wy-opening #wyWxChip,body.wy-opening #wyWXr,body.wy-opening a[href*="guide.html"]{visibility:hidden!important}
@@ -122,7 +124,7 @@ export function setupOpening(T, c){
   B.forEach(([x,y,sz,dx,dy])=>{cl+=`<div class="cl" data-dx="${dx}" data-dy="${dy}" style="left:${x}%;top:${y}%;width:${sz*2.6}px;height:${sz*1.9}px;margin:-${sz*.95}px 0 0 -${sz*1.3}px"></div>`});
   const H=heads();
   ov.innerHTML=`<video class="vid" playsinline webkit-playsinline preload="auto" src="wy-opening.mp4?v=892"></video><div class="sky"></div>${cl}<button class="vskip" type="button">跳過</button><div class="letter">${letterHTML(H)}</div><div class="yes"><b>YES, WE DO!</b></div><div class="heads"></div>
-   <div class="point">${H[0]?`<img src="${H[0]}" alt="">`:''}<i></i></div><button class="go" type="button">${kind==='letter'?'點一下　蓋上有法度印章':'點一下　簽上您的名字'}</button>`;
+   <div class="point">${H[0]?`<img src="${H[0]}" alt="">`:''}<i></i></div><button class="go" type="button">${kind==='letter'?'點一下　蓋上有法度印章':'點一下　簽上您的名字'}</button>`;try{const pv=window.__wyOpVid;const old=ov.querySelector('.vid');if(pv&&old){pv.className='vid';old.replaceWith(pv)}}catch(e){}/* 12-16 換成選角時就先緩衝的那支影片 */
   document.body.appendChild(ov);paintRing();
   const a=c.actor().position;c.camera.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}
   let signed=kind==='letter';const go=ov.querySelector('.go');

@@ -12,7 +12,7 @@ const VOL = .32, DUCK = .11, FADE = 1.0;
 let AC = null, master = null, cur = null, want = null, unlocked = false, lastDuck = -1;
 const pool = {};
 
-function ac() { if (AC) return AC; try { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination) } catch (e) { AC = null } return AC }
+function ac() { if (AC) return AC; try { AC = (window.__wyAC && window.__wyAC()) || new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination) } catch (e) { AC = null } return AC } /* 12-16 跟音效共用同一個聲音通道（game-ui 的 __wyAC），iPhone 不會互相打斷 */
 function ramp(g, v, s) { try { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s) } catch (e) { g.gain.value = v } }
 
 function voice(key) { // 一個 <audio>＋自己的音量節點
@@ -54,6 +54,7 @@ function ducked() { // 開視窗、同仁講話：調小
   return false;
 }
 function place() {
+  if (document.hidden) return null; // 切到背景：音樂停（不再暫停整個共用通道）
   const c = document.getElementById('creator'); if (!c || !c.classList.contains('finished')) return null; // 開場、選角不放
   if (document.getElementById('wyOp')) return null;
   const g = window.__wyGame; if (!g) return null;
@@ -63,26 +64,27 @@ function place() {
 }
 const NEXT = { day: ['castle', 'hall'], night: ['castle', 'hall'], castle: ['day', 'night'], hall: ['day', 'night'] };
 const pre = new Set();
-function prefetch(key) { for (const k of (NEXT[key] || [])) { if (k === 'day' || k === 'night') { let ph = 'day'; try { ph = window.__wyPhaseNow() } catch (e) { } if ((ph === 'night') !== (k === 'night')) continue } if (pre.has(k)) continue; pre.add(k); setTimeout(() => { try { fetch(SRC[k], { cache: 'force-cache' }).then(r => r.blob()).catch(() => pre.delete(k)) } catch (e) { } }, 3000) } }
+function warm(k) { try { if (AC && !pool[k]) { const T = track(k); T.a.el.load() } } catch (e) { } } /* 12-16 換場景晚 2 秒才有音樂：下一首只進快取，切換時才建播放器、從零開始緩衝 → 改為先把下一首的播放器建好、緩衝好，切換立刻出聲 */
+function prefetch(key) { for (const k of (NEXT[key] || [])) { warm(k); if (k === 'day' || k === 'night') { let ph = 'day'; try { ph = window.__wyPhaseNow() } catch (e) { } if ((ph === 'night') !== (k === 'night')) continue } if (pre.has(k)) continue; pre.add(k); setTimeout(() => { try { fetch(SRC[k], { cache: 'force-cache' }).then(r => r.blob()).catch(() => pre.delete(k)) } catch (e) { } }, 3000) } }
 
 function soundOn() { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } }
 function tick() {
   if (!AC || !unlocked) return;
   const on = soundOn(), p = on ? place() : null, own = p && ownSound();
   want = own ? null : p;
-  if (want && (!cur || cur.key !== want)) { if (cur) stopTrack(cur); cur = track(want); startVoice(cur, cur.a); ramp(cur.gain, 1, FADE); prefetch(want) }
+  if (want && (!cur || cur.key !== want)) { if (cur) stopTrack(cur); cur = track(want); startVoice(cur, cur.a); ramp(cur.gain, 1, .12); prefetch(want) }
   else if (!want && cur) { stopTrack(cur); cur = null }
   const d = want && ducked() ? 1 : 0; const tv = want ? (d ? DUCK : VOL) : 0;
   if (d !== lastDuck || Math.abs(master.gain.value - tv) > .02) { lastDuck = d; ramp(master, tv, d ? .35 : .6) }
   loopTick();
 }
-function unlock() { if (!ac()) return; try { if (AC.state === 'suspended') AC.resume() } catch (e) { } unlocked = true; if (cur && cur.on && cur.on.el.paused) { const p = cur.on.el.play(); if (p && p.catch) p.catch(() => { }) } }
+function unlock() { if (!ac()) return; try { if (AC.state !== 'running') AC.resume() } catch (e) { } unlocked = true; warm('castle'); try { const ph = window.__wyPhaseNow ? window.__wyPhaseNow() : 'day'; warm(ph === 'night' ? 'night' : 'day') } catch (e) { } if (cur && cur.on && cur.on.el.paused) { const p = cur.on.el.play(); if (p && p.catch) p.catch(() => { }) } }
 export function setupBgm() {
   if (window.__wyBgm) return; window.__wyBgm = 1;
   for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, unlock, { capture: true, passive: true });
   setInterval(tick, 250);
   /* 選角畫面等使用者操作時網路是空的 → 先把一進遊戲就會聽到的城堡那首下載進快取，進城堡不用等 */
   const pc = setInterval(() => { const c = document.getElementById('creator'); if (c && !c.classList.contains('finished') && getComputedStyle(c).display !== 'none') { clearInterval(pc); if (!pre.has('castle')) { pre.add('castle'); setTimeout(() => { try { fetch(SRC.castle, { cache: 'force-cache' }).then(r => r.blob()).catch(() => pre.delete('castle')) } catch (e) { } }, 4000) } } }, 1000);
-  document.addEventListener('visibilitychange', () => { if (!AC) return; try { document.hidden ? AC.suspend() : AC.resume() } catch (e) { } });
+  document.addEventListener('visibilitychange', () => { if (!AC) return; try { if (!document.hidden) AC.resume() } catch (e) { } }); /* 共用通道：切到背景不再由音樂這邊暫停整個通道（會把音效一起停掉），回前景時喚醒 */
   window.__wyBgmState = () => ({ why: (() => { try { const r = []; if (!soundOn()) r.push('soundOff'); const p = place(); r.push('place:' + p); if (window.__wyMagicOn) r.push('magic'); if (window.__wyGlobeRun === 1) r.push('globe'); for (const m of media) if (!m.paused && !m.muted && m.volume > 0) r.push('media:' + (m.id || m.src || '').toString().slice(-30)); if (vis(document.getElementById('rh'))) r.push('rh'); return r.join(',') } catch (e) { return e.message } })(),  unlocked, want, cur: cur && cur.key, t: cur && cur.on ? +cur.on.el.currentTime.toFixed(2) : null, gain: master ? +master.gain.value.toFixed(2) : null, ctx: AC && AC.state, ready: cur && cur.on ? cur.on.el.readyState : null });
 }

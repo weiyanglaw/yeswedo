@@ -24,7 +24,7 @@ export function cozyFamily(T, scene) {
     if (o.userData.familyAction === 'sofa' && o.geometry.type !== 'CylinderGeometry') hide(o);                 // 舊 L 型沙發
     if ([-8, -6.6, -5.2].some(x => Math.abs(c.x - x) < .12) && c.z > -1.95 && c.z < -1.2 && c.y < 1.45 && s.y < 1.0) hide(o);   // 舊方塊餐椅
     if (o.geometry.type === 'BoxGeometry' && s.y < .12 && s.x > 5 && s.z > 4 && c.x > -6 && c.x < 5 && c.z > -.5 && c.z < 7) hide(o);   // 舊的長方形白地毯
-    if (s.y > 4 && Math.min(s.x, s.z) < .7 && Math.max(s.x, s.z) > 8 && (Math.abs(c.z + 9) < .8 || Math.abs(Math.abs(c.x) - 11.8) < .8 || (o.userData && o.userData.wyEntry))) walls.push(o);/* 12-15 05:5x 陳老闆：入口牆也貼同一張小花壁紙（原本被改成黃色） */  // 牆面
+    if (s.y > 4 && Math.min(s.x, s.z) < .7 && (Math.max(s.x, s.z) > 8 || (o.userData && o.userData.wyEntry && Math.max(s.x, s.z) > 2 && Math.abs(Math.abs(c.x) - 11.9) < .5)) && (Math.abs(c.z + 9) < .8 || Math.abs(Math.abs(c.x) - 11.8) < .8 || (o.userData && o.userData.wyEntry))) walls.push(o);/* 12-16 陳老闆：入口兩側短牆（3.5 米寬）原本不到 8 米被當家具改成卡其色 → 入口牆不論寬度都算牆、貼同一張小花壁紙 *//* 12-15 05:5x 陳老闆：入口牆也貼同一張小花壁紙（原本被改成黃色） */  // 牆面
   });
 
   // 白色家具改成溫暖的彩色（白的東西不要太多）：只改沒有貼圖的淺色家具，玻璃、牆、地板不動

@@ -270,7 +270,7 @@ export function setupDoors(T, { scene, game }) {
     let n = 0; const next = () => { if (n >= L.length) return; const u = L[n++]; fetch(u, { cache: 'force-cache' }).catch(() => { }).finally(() => setTimeout(next, 30)) }; next(); next(); /* 一次兩個慢慢下載，不搶開場影片的頻寬 */
   } catch (e) { } }, 1000);
   /* v565 YES:ZERO 零之法陣：知識島專屬入口轉場 */
-  window.__wyZeroReady = (window.__wyZeroP || import('./wy-zero.js?v=892')).then(m => { m.setupZero(T, { scene, game }); return true }).catch(e => { console.error('zero', e); try { (window.__wyErrLog = window.__wyErrLog || []).push(['zero', String(e && e.stack || e).slice(0, 300)]) } catch (x) { } return import('./wy-zero.js?v=892&r=' + Date.now()).then(m => { m.setupZero(T, { scene, game }); return true }).catch(() => false) });   /* 13:4x：主頁一開始就先下載 wy-zero（window.__wyZeroP），這裡只做設定；第一次失敗換網址再載一次；enterSeq 會等它 */
+  window.__wyZeroReady = (window.__wyZeroP || import('./wy-zero.js?v=894')).then(m => { m.setupZero(T, { scene, game }); return true }).catch(e => { console.error('zero', e); try { (window.__wyErrLog = window.__wyErrLog || []).push(['zero', String(e && e.stack || e).slice(0, 300)]) } catch (x) { } return import('./wy-zero.js?v=894&r=' + Date.now()).then(m => { m.setupZero(T, { scene, game }); return true }).catch(() => false) });   /* 13:4x：主頁一開始就先下載 wy-zero（window.__wyZeroP），這裡只做設定；第一次失敗換網址再載一次；enterSeq 會等它 */
   window.wyDoors = { doors, setOpen, scan, disarm: k => { armed[k] = false } };   /* v565：零之法陣把人物帶到法陣中央時，先標記「已觸發」，出來後要走開 3 公尺才會再觸發 */
   return { doors };
 }

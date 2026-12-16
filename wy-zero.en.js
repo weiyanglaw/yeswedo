@@ -254,12 +254,13 @@ export function setupZero(T, { scene, game }) {
   const getTex = u => ptTex[u] || (ptTex[u] = (() => { const t = TL.load(u); t.colorSpace = T.SRGBColorSpace; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t })()); /* v569 陳老闆 12-09：傳送動畫的圖用最省的方式放（不做縮小備份圖層，省約 1/4） */
   const ringTex = col => cvT(256, 256, (g, w, h) => { g.translate(w / 2, h / 2); g.strokeStyle = col; g.shadowColor = col; g.shadowBlur = 22; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, 100, 0, 7); g.stroke(); g.strokeStyle = '#FFF4D6'; g.shadowBlur = 8; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 100, 0, 7); g.stroke() });
   // 畫面以某一點為中心，用島色圓形收起／張開（2D，不佔顯示晶片）
+  /* 12-16：Logo 圖先載好（iPhone 第一次用到才下載，圓收起時還沒出來） */ try { const pl = new Image(); pl.src = 'office-logo-256.png'; window.__wyLogoPre = pl } catch (e) { }
   function iris(col) {
     const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:2147481000;pointer-events:none'; el.setAttribute('data-wy3d', ''); document.body.appendChild(el);
     /* 10:1x 陳老闆核准：圓收到中間時，白點換成事務所 Logo 圓章（同島上名牌 .guEm 樣式：52px 白底、白邊＋金色外框、office-logo-256.png 41px）；圓收到最小停在正中，隨圓張開放大淡出 */
     const lg = document.createElement('div'); lg.style.cssText = 'position:fixed;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:#fff;border:3px solid #fff;box-sizing:border-box;box-shadow:0 0 0 3px #D9B56A,0 9px 14px #0004;display:grid;place-items:center;opacity:0;will-change:transform,opacity';
     lg.innerHTML = '<img src="office-logo-256.png" alt="" style="width:41px;height:41px;object-fit:contain">'; el.appendChild(lg);
-    return { el, set(x, y, r) { el.style.background = `radial-gradient(circle at ${x}px ${y}px, transparent ${Math.max(0, r - 2)}px, #FFF4D6 ${r}px, ${col} ${r + 8}px)`; const op = r <= 90 ? 1 : Math.max(0, 1 - (r - 90) / 140), sc = 1 + Math.min(1, r / 420) * .35; lg.style.opacity = op.toFixed(3); lg.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${sc.toFixed(3)})` }, remove() { try { el.remove() } catch (e) { } } }
+    return { el, set(x, y, r) { el.style.background = `radial-gradient(circle at ${x}px ${y}px, transparent ${Math.max(0, r - 2)}px, #FFF4D6 ${r}px, ${col} ${r + 8}px)`; const op = r <= 90 ? 1 : Math.max(0, 1 - (r - 90) / 140), sc = 1 + Math.min(1, r / 420) * .35; lg.style.opacity = op.toFixed(3); const lx = Math.min(innerWidth - 44, Math.max(44, x)), ly = Math.min(innerHeight - 44, Math.max(44, y)); /* 12-16 陳老闆（醫療島沒看到 Logo）：門在畫面外或鏡頭後面時，圓心投影跑到畫面外，Logo 跟著出界 → Logo 一律夾在畫面內 */ lg.style.transform = `translate(${lx.toFixed(1)}px,${ly.toFixed(1)}px) scale(${sc.toFixed(3)})` }, remove() { try { el.remove() } catch (e) { } } }
   }
   /* v567 陳老闆：道具大一點、誇張一點、好笑一點 → 落地壓扁回彈＋地上影子＋一小圈煙塵（影子、煙塵全島共用一份，只建一次） */
   let FX = null;
@@ -372,14 +373,14 @@ export function setupZero(T, { scene, game }) {
     const need = Math.max(0, TR + VO - 1.2), rest = Math.max(0, TOT - 1.6 - need), R2 = (1.2 - TB) + need + rest * (1.2 - TB) / (1.6 - TB) + .5 /* 13:3x 陳老闆 13:23：全關後 Logo 停留由 0.3 秒改 0.8 秒，多的 0.5 秒加在這段，進館總長約 4.0 秒 */, R3 = .4 + rest * .4 / (1.6 - TB);
     /* 14:5x 主線（五線實測：城堡、訴訟、醫療、家庭 Logo 完全沒出現）：原本把 0.8 秒換算成時間單位，超過收起區間（.95～1.2）→ 圓收不起來、Logo 一直透明。改成收起區間最後 .04 單位固定對應實際 0.8 秒（Logo 停留），其餘照原比例 */ const HT = .04, HOLD = .8, R2a = Math.max(.2, R2 - HOLD); /* 13:3x：Logo 在正中停 0.8 秒（收起本身時間不變） */ /* 10:1x：圓收到最小、Logo 在正中停 0.3 秒（換算成這段的時間單位；收起提早結束，總長 3.5 秒不變） */
     const tmap = r => r <= TB ? r : r <= TB + R2a ? TB + (r - TB) * (1.2 - HT - TB) / R2a : r <= TB + R2a + HOLD ? (1.2 - HT) + (r - TB - R2a) * HT / HOLD : r <= TB + R2 ? 1.2 : r <= TB + R2 + R3 ? 1.2 + (r - TB - R2) * .4 / R3 : 1.6 + (r - TB - R2 - R3);
-    let voiced = false;
+    let voiced = false; let vT = 0, vL = 0; /* 12-16 陳老闆（醫療島沒看到 Logo）：轉場用「畫出來的時間」走，一格最多算 0.1 秒——手機卡住一下（館內讀回）時，Logo 停留的 0.8 秒不會在卡住的那一格裡被吃掉 */
     /* 12-13 一線 fix_zero：這一格出錯時照「跳過」收尾，不留道具、FX、iris，也不卡住 */
     const bail = e => { if (ended) return; console.error('portal step', e); try { if (!tele) teleport() } catch (e2) { } try { setOpen(d, 1) } catch (e2) { } try { if (ir) ir.remove() } catch (e2) { } finish(); try { done() } catch (e2) { } };
     const step = () => { if (ended) return; try { stepB() } catch (e) { bail(e) } };
     const stepB = () => {
       if (!tele) { const sy0 = Z[1] * Z[2]; aimC.set(pos.x, A.position.y + sy0 * .5, pos.z); aimT.set(pos.x, A.position.y + sy0, pos.z); aimSet(aimC, aimT) } else aimOff();
       try { occTick(tele ? [ring.position, A.position.clone().setY(A.position.y + 1.1), A.position.clone().setY(A.position.y + 2.1)] : [prop.position, prop.position.clone().setY(prop.position.y + prop.scale.y * .4), ring.position, A.position.clone().setY(A.position.y + 1.1)]) } catch (e) { }
-      let t = tmap((performance.now() - t0) / 1000 / (window.__wyZeroSlow || 1)); if (window.__wyZeroT != null) t = window.__wyZeroT; if (RM) t = Math.max(t, .75);
+      const nwv = performance.now(); if (!vL) vL = t0; vT += Math.min(.1, Math.max(0, nwv - vL) / 1000); vL = nwv; let t = tmap(vT / (window.__wyZeroSlow || 1)); if (window.__wyZeroT != null) t = window.__wyZeroT; if (RM) t = Math.max(t, .75);
       if (!voiced && t >= TR) { voiced = true; if (!NV) try { window.wyVoice ? window.wyVoice('yes') : (window.wySfx && window.wySfx('ding')) } catch (e) { } }
       if (skip && !tele) { if (!voiced) { voiced = true; if (!NV) try { window.wyVoice ? window.wyVoice('yes') : (window.wySfx && window.wySfx('ding')) } catch (e) { } } if (!ir) ir = iris(P[1]); ir.set(innerWidth / 2, innerHeight / 2, 0); teleport(); try { setOpen(d, 1) } catch (e) { } finish(); done(); return }
       for (const c of cues) if (!c[2] && t >= c[0]) { c[2] = 1; if (t - c[0] < .2) try { window.wySfx && window.wySfx(c[1]) } catch (e) { } }
@@ -448,7 +449,7 @@ export function setupZero(T, { scene, game }) {
       requestAnimationFrame(step)
     };
     requestAnimationFrame(step)
-    { const wd = setInterval(() => { if (ended) { clearInterval(wd); return } if (performance.now() - t0 > 8000) { clearInterval(wd); bail(new Error('portal watchdog 8s')) } }, 1000) }   /* 12-13 fix_zero：8 秒沒收尾就收尾（正常 2.3 秒） */
+    { const wd = setInterval(() => { if (ended) { clearInterval(wd); return } const nw = performance.now(); if ((nw - (vL || t0) > 6000) || nw - t0 > 20000) { clearInterval(wd); bail(new Error('portal watchdog')) } /* 12-16：轉場改用畫出來的時間後，看門狗改成「6 秒沒有任何一格在走」或總共 20 秒才收尾 */ }, 1000) }   /* 12-13 fix_zero：8 秒沒收尾就收尾（正常 2.3 秒） */
   }
   function farZero(A, start) {
     const C = cam(); const L = []; const keep = o => { o.userData.wyZero = 1; scene.add(o); L.push(o); return o };

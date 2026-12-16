@@ -26,7 +26,7 @@ export function createFamilyInterior(scene, THREE, makeStaffChibi){
  // Marriage kitchen, left rear.
  box(8,.25,1.5,-7.0,.9,-7.8,cream);for(const x of [-10,-8,-6,-4.4])box(1.7,2.3,1,-x+(-14),2.4,-8.1,cream);
  box(5.4,1.45,2.35,-6.6,.73,-3.7,pink,'kitchen');box(5.7,.18,2.55,-6.6,1.54,-3.7,white,'kitchen');
- for(const x of [-8,-6.6,-5.2]){cyl(.43,.4,x,.55,-1.7,wood);box(.85,.12,.75,x,.84,-1.7,white);box(.85,.85,.12,x,1.22,-1.36,cream);}
+ /* 12-16 陳老闆：吧台高腳椅跟沙發尾端之間太窄走不過去 → 椅子往吧台靠 0.35 米，留出走道 */for(const x of [-8,-6.6,-5.2]){cyl(.43,.4,x,.55,-2.05,wood);box(.85,.12,.75,x,.84,-2.05,white);box(.85,.85,.12,x,1.22,-1.71,cream);}
  // Sink and hob make the kitchen recognisable.
  box(1.2,.035,.7,-7.9,1.66,-3.7,wood);cyl(.12,.35,-8.1,1.9,-3.8,gold);
  for(const x of [-5.7,-5.1])cyl(.24,.035,x,1.66,-3.7,walnut);
