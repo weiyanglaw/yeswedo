@@ -94,12 +94,35 @@ function soundOn() { try { return localStorage.getItem('wy-sound') !== 'off' } c
 function tick() {
   if (!AC || !unlocked) return;
   const on = soundOn(), p = on ? place() : null, own = p && ownSound();
-  want = own ? null : p;
+  want = own ? null : p; { const ow = own ? (window.__wyMagicOn ? 'magic' : window.__wyGlobeRun === 1 ? 'globe' : (() => { for (const m of media) if (!m.paused && !m.muted && m.volume > 0) return 'media:' + String(m.id || m.currentSrc || m.src || '').split('/').pop().slice(0, 24); return 'rh/comic' })()) : ''; if (ow !== lastOwn) { if (ow) blog('暫停:' + ow); else if (lastOwn) blog('恢復'); lastOwn = ow } }
   if (want && (!cur || cur.key !== want)) { if (cur) stopTrack(cur); cur = startTrack(want); prefetch(want) }
   else if (!want && cur) { stopTrack(cur); cur = null }
   const d = want && ducked() ? 1 : 0; const tv = want ? (d ? DUCK : VOL) : 0;
   if (d !== lastDuck || Math.abs(master.gain.value - tv) > .02) { lastDuck = d; ramp(master, tv, d ? .35 : .6) }
-  loopTick();
+  loopTick(); dog();
+}
+/* 12-17 14:1x 陳老闆（音樂一下有一下沒有，要一勞永逸）：看門狗——每 0.25 秒檢查「應該在播的音樂，實際上有沒有一段正在播或排好要播」；
+   連續 2 秒都沒有（段落下載卡住、解碼失敗、通道被 iPhone 停住後時間對不上等，不管什麼原因）→ 從現在該播的段落重新接上；
+   通道被停住就喚醒。每次出事記下時間與原因（/audiotest 那行字的「樂:」看得到），不佔記憶體（只留最後 6 筆） */
+const LOG = window.__wyBgmLog = [];
+function blog(m) { try { const d = new Date(); LOG.push(d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ' ' + m); if (LOG.length > 6) LOG.shift() } catch (e) { } }
+let dogBad = 0, lastOwn = '', lastState = '';
+function dog() {
+  try {
+    const st = AC.state; if (st !== lastState) { if (lastState) blog('通道' + st); lastState = st }
+    if (want && st !== 'running') { try { AC.resume() } catch (e) { } }
+    if (!want || !cur || cur.key !== want || st !== 'running') { dogBad = 0; return }
+    const now = AC.currentTime; let ok = false;
+    for (const R of cur.rounds) { if (R.done) continue; if (R.live.size || R.busy) { ok = true; break } if (R.t0 > now - .5) { ok = true; break } }
+    if (ok) { dogBad = 0; return }
+    if (++dogBad < 8) return; dogBad = 0;
+    const R0 = cur.rounds[cur.rounds.length - 1], L = LOOP[cur.key]; let el = R0 ? (now - R0.t0) : 0; if (!(el >= 0) || el >= L.end - L.x) el = 0;
+    blog('接回' + cur.key + '@' + Math.floor(el)); const key = cur.key; stopTrack(cur); cur = startTrackAt(key, el);
+  } catch (e) { }
+}
+function startTrackAt(key, el) { /* 從第 el 秒所在的段落接上（不從頭） */
+  const T = { key, rounds: [], gain: AC.createGain(), dead: false }; T.gain.gain.value = 0; T.gain.connect(master);
+  const i = Math.max(0, Math.floor(el / SEG)); const R = newRound(T, AC.currentTime + .15 - i * SEG, 0); R.next = i; ramp(T.gain, 1, .6); pump(T); return T;
 }
 function unlock() { if (!ac()) return; try { if (AC.state !== 'running') AC.resume() } catch (e) { } unlocked = true }
 export function setupBgm() { try { if (localStorage.getItem('wyNoBgm') === '1') { window.__wyBgmState = () => ({ off: 'wyNoBgm' }); return } } catch (e) { } /* 12-17 查聲音用：開過 /audiotest?nobgm 的手機不播背景音樂（比較音效是否因此恢復） */

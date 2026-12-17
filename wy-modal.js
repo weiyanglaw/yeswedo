@@ -37,10 +37,13 @@
   };
   window.wyModalOpen = () => scan().length > 0; window.__wyModalList = () => scan().map(e => (e.id ? "#" + e.id : "") + "." + String(e.className).slice(0, 40) + ":" + (e.innerText || "").trim().slice(0, 20));
   const inside = t => { if (!t || !t.closest) return false; for (const w of open) if (w.contains(t)) return true; return false };
+  /* 12-17 14:0x 陳老闆（律師履歷卡的叉叉點不到，亂按很久才關掉）：叉叉常常一半突出在視窗外面，點到外面那一半被當成「點視窗外」擋掉 → 關閉鍵一律放行；視窗外框旁 40px 內的按鈕也放行 */
+  const isClose = t => { for (let n = t, k = 0; n && n.nodeType === 1 && k < 4; n = n.parentElement, k++) { const tx = (n.textContent || '').trim(); const al = (n.getAttribute('aria-label') || '') + ' ' + (n.getAttribute('title') || ''); const cl = String(n.className || '') + ' ' + (n.id || ''); if (/^[×✕✖xX]$/.test(tx) || /^✕/.test(tx) || /關閉|close/i.test(al) || /close|Close|(^|[\s_-])x($|[\s_-])|Cls|cls|Exit|exit/.test(cl)) return true } return false };
+  const nearBtn = t => { const b = t && t.closest && t.closest('button,[role=button],a'); if (!b) return false; const r = b.getBoundingClientRect(); for (const w of open) { const q = w.getBoundingClientRect(); if (r.right > q.left - 40 && r.left < q.right + 40 && r.bottom > q.top - 40 && r.top < q.bottom + 40) return true } return false };
   const block = e => {
     if (!scan().length) return;
     const t = e.target;
-    if (inside(t)) return;
+    if (inside(t) || isClose(t) || nearBtn(t)) return;
     e.stopImmediatePropagation(); if (e.cancelable) e.preventDefault();
   };
   /* 掛在 document（不是 window）：window 上的「點一下開通聲音」（音效、背景音樂）先跑，視窗開著點外面也能開通聲音，只是不傳到後面的畫面 */
