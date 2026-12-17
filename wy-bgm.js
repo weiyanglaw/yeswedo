@@ -79,7 +79,7 @@ function tick() {
   loopTick();
 }
 function unlock() { if (!ac()) return; try { if (AC.state !== 'running') AC.resume() } catch (e) { } unlocked = true; warm('castle'); try { const ph = window.__wyPhaseNow ? window.__wyPhaseNow() : 'day'; warm(ph === 'night' ? 'night' : 'day') } catch (e) { } if (cur && cur.on && cur.on.el.paused) { const p = cur.on.el.play(); if (p && p.catch) p.catch(() => { }) } }
-export function setupBgm() {
+export function setupBgm() { try { if (localStorage.getItem('wyNoBgm') === '1') { window.__wyBgmState = () => ({ off: 'wyNoBgm' }); return } } catch (e) { } /* 12-17 查聲音用：開過 /audiotest?nobgm 的手機不播背景音樂（比較音效是否因此恢復） */
   if (window.__wyBgm) return; window.__wyBgm = 1;
   for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, unlock, { capture: true, passive: true });
   setInterval(tick, 250);

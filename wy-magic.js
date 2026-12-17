@@ -488,7 +488,7 @@ async function run(opt) {
   if (window.__wyIsleRelease && !window.__wyNoIsle) { const zc = window.__wyZeroCover; window.__wyZeroCover = null; if (zc) ICV = zc.el; else if (window.wyZero) { const c = window.wyZero.makeCover('in'); c.st.zoom = 1; c.st.alpha = 1; c.el.style.opacity = '0'; c.el.style.transition = 'opacity 380ms ease-out'; requestAnimationFrame(() => { c.el.style.opacity = '1' }); ICV = c.el } else ICV = isleCoverIn(false); await sleep(zc ? 60 : 420); if (!(running && my === runId)) return; try { if (window.__wyIsleRestoring) await Promise.race([window.__wyIsleRestoring, sleep(8000)]) } catch (e) { } if (!(running && my === runId)) return; /* v570：剛回島又進來，先等回島做完，再把島收乾淨 */ window.__wyIsleOff = 1; try { window.__wyIsleRelease() } catch (e) { } /* 12-09 陳老闆：最高峰在剛進知識島那一刻（島還沒收完、第一頁已開始蓋）→ 等島上收完才開始蓋；隧道「0」本來就會等 */ try { await Promise.race([window.__wyIsleParking || Promise.resolve(), sleep(8000)]) } catch (e) { } await sleep(zc ? 800 : 300); /* 卸完多給手機一點時間清理再開始蓋（隧道本來就在跑，不多等） */ if (!(running && my === runId)) return }
   // 開場
   const IN = !!window.__wyIsleOff; /* v565 YES:ZERO：從島上的大門進來，這頁從書庫裡開始（4.4 秒處），外觀那段不再演一次 */
-  let f = await load('wy-mg-open.html?v=896' + (IN ? '&in=1' : ''), { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
+  let f = await load('wy-mg-open.html?v=897' + (IN ? '&in=1' : ''), { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
   S(5); await drive(f, IN ? 4.4 : 0, 21.4); if (!(running && my === runId)) return;
   await intro(); if (!(running && my === runId)) return;
   // 轉盤＋抽 4 個場景（優先沒去過）

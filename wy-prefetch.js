@@ -6,7 +6,7 @@ export function setupPrefetch() {
   if (started || window.__pfOff) return; started = true;
   let lastLong = performance.now(), prev = performance.now();
   const watch = t => { if (t - prev > 40) lastLong = t; prev = t; requestAnimationFrame(watch) }; requestAnimationFrame(watch);
-  const ready = () => { if (window.__wyVidGo === 1 && !document.hidden) return true; /* 12-17 08:2x 陳老闆：開場影片播放的這十幾秒（3D 暫停不畫）就開始在背景下載後面要用的檔案 */ const c = document.getElementById('creator'); return (!c || getComputedStyle(c).display === 'none') && !window.wyOpeningOn && !document.body.classList.contains('wy-opening') && !document.hidden };
+  const ready = () => { /* 12-17 09:3x 撤回「影片播放時就下載」：影片還在下載時搶網路，手機上影片會卡住不動 */ const c = document.getElementById('creator'); return (!c || getComputedStyle(c).display === 'none') && !window.wyOpeningOn && !document.body.classList.contains('wy-opening') && !document.hidden };
   const calm = () => window.__pfForce || performance.now() - lastLong > 1500; // __pfForce 只給測試機用（測試機沒有顯示晶片，每格都很慢）
   let i = 0, okSince = 0;
   const tick = async () => {

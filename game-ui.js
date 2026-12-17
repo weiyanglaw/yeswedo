@@ -476,7 +476,7 @@
  setInterval(tick,300);
  /* v553 陳老闆：新手引導（A 信紙對話框，第一次進來才出現，不放略過）：1 搖桿走路 → 2 左上 Logo 選單 → 3 走到大門口就進去 */
  (()=>{let k0=0,shown=false,done=false;try{done=localStorage.getItem('wyTut')==='1'}catch(e){}/* 12-15 12:2x：看過也可從右邊「新手提示」鈕重看 */
-  const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、地圖、收藏都在這裡！'},{sel:null,t:'走到大門口就會進去！<span class="pz"><i></i><i></i></span>'}];
+  const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、收藏、音效開關<br>都在這裡！'},{sel:null,t:'走到大門口就會進去！<span class="pz"><i></i><i></i></span>'}];
   const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyNews')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside())||window.__wyMagicOn||window.__wyMagicBusy||window.__wyIsleOff||window.__wyZeroLock||window.__wyDomeOn||window.__wyInDoorLock;/* 12-17：知識島、傳送門、收藏小島進行中，新手導覽不跳出來蓋住畫面 */
   const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
 #wyTut .dim{position:fixed;inset:0;background:rgba(14,22,44,.42);transition:opacity .3s}
