@@ -135,7 +135,7 @@ function setupCastle(THREE, renderer, N) {
   if (!renderer) return null;
   const zone = z => { try { const C = window.__wyCastleRoots && window.__wyCastleRoots(); return C && C[z] ? C[z][0] : null } catch (e) { return null } };
   const SEEN = new Set(); const R0 = renderer.render;
-  renderer.render = function (sc) { try { if (sc && sc.isScene) SEEN.add(sc) } catch (e) { } return R0.apply(this, arguments) };
+  renderer.render = function (sc) { try { if (sc && sc.isScene && !window.__wyMgActive && !window.__wyMgOwner) SEEN.add(sc) } catch (e) { } /* 12-17 知識島閃退根因：知識島各關借用同一個畫面時也被記進這張清單、整關放不掉；知識島在畫的時候不記，城堡照原本 */ return R0.apply(this, arguments) };
   const TK = ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'specularMap', 'displacementMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'sheenColorMap', 'sheenRoughnessMap', 'transmissionMap', 'thicknessMap', 'iridescenceMap', 'iridescenceThicknessMap', 'anisotropyMap', 'specularIntensityMap', 'specularColorMap', 'gradientMap', 'matcap', 'envMap'];
   const texOf = (m, f) => { for (const k of TK) { const t = m[k]; if (t && t.isTexture) f(t) } const U = m.uniforms; if (U) for (const k in U) { const v = U[k] && U[k].value; if (v && v.isTexture) f(v) } };
   const geoAttrs = g => { const L = []; for (const n in g.attributes) L.push(g.attributes[n]); if (g.morphAttributes) for (const n in g.morphAttributes) for (const a of g.morphAttributes[n] || []) L.push(a); if (g.index) L.push(g.index); return L };

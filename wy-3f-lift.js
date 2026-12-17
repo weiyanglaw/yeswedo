@@ -6,7 +6,7 @@ const LOGO = './office-logo-512.png', LIN = './full-wyF.png';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pickI = (n, last) => { let i; do { i = Math.floor(Math.random() * n) } while (i === last && n > 1); return i };
 let ac = null;
-function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
+function au() { try { ac = (ac && ac.state !== 'closed') ? ac : new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
 function note(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 
 const PLATES = [['台美雙律師', '#1f3b57'], ['前上市公司法務長', '#7a1f2b'], ['中英日三語', '#5277CC'], ['優秀公益律師', '#b0782a'], ['政府法律顧問', '#3a3f8a'], ['美國法律碩士', '#5a2d6e'], ['企業法律講師', '#2b5f7a'], ['24小時都在工作', '#8a3d10']];

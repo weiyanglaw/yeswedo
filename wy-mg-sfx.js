@@ -1,6 +1,6 @@
 // 魔法律有法度 16 種音效（程式即時合成，沒有音效檔）
 let ac,mst,rev,dry;const loops={};
-const init=()=>{if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();mst=ac.createGain();mst.gain.value=.7;mst.connect(ac.destination);
+const init=()=>{if(ac&&ac.state!=='closed')return;ac=new (window.AudioContext||window.webkitAudioContext)();mst=ac.createGain();mst.gain.value=.7;mst.connect(ac.destination);
  const len=ac.sampleRate*3.4,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
  rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.55;rev.connect(rg);rg.connect(mst);dry=ac.createGain();dry.connect(mst)};
 const out=(wet=.5)=>{const g=ac.createGain(),w=ac.createGain(),d=ac.createGain();w.gain.value=wet;d.gain.value=1-wet*.4;g.connect(w);g.connect(d);w.connect(rev);d.connect(dry);return g};
@@ -53,7 +53,7 @@ export function close(){stopAll();try{mst&&mst.disconnect()}catch(e){}try{ac&&ac
 const MUS=(()=>{
 let ac=null,mst=null,rev=null,cur=null,timer=null,nb=null;
 const N=n=>440*Math.pow(2,(n-69)/12);
-function init(){if(ac)return;ac=new (window.AudioContext||window.webkitAudioContext)();mst=ac.createGain();mst.gain.value=.6;
+function init(){if(ac&&ac.state!=='closed')return;ac=new (window.AudioContext||window.webkitAudioContext)();mst=ac.createGain();mst.gain.value=.6;
  const cmp=ac.createDynamicsCompressor();mst.connect(cmp);cmp.connect(ac.destination);
  const len=ac.sampleRate*2.6,ir=ac.createBuffer(2,len,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
  rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.32;rev.connect(rg);rg.connect(mst)}

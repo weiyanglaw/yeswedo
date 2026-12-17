@@ -129,7 +129,7 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
   // 背後先暖機：自己會動的場景讓它畫幾格，跟著時間走的頁由這裡推幾格（時間停住，畫面不會先跑掉）
   try { const w = f.contentWindow; if (drv && typeof w.__frame === 'function') { for (let i = 0; i < 14 && (running && my === runId); i++) { try { w.__frame(i < 8 ? (w.__wyWarmT || 0) : 0) } catch (e) { } await sleep(16) } /* 12-02 花徑：先用最後的樣子合併，整段都少畫很多次 */ } else { const tw = performance.now(); while ((running && my === runId) && performance.now() - tw < 1500 && !w.__wyInstInfo) await sleep(60) } const tc = performance.now(); const tick = async () => { if (drv && typeof w.__frame === 'function') { try { w.__frame(0) } catch (e) { } await sleep(40) } else await sleep(60) }; /* 12-02：跟著時間走的頁（樓梯、最後一關、結尾、花徑）也要等畫法和圖片準備好才開始，原本沒等到，一開始會停一下 */ while ((running && my === runId) && performance.now() - tc < 2500 && w.__wyWarmDone === false) await tick(); const tu = performance.now(); while ((running && my === runId) && performance.now() - tu < 5000 && w.__wyHold && !w.__wyUpDone && w.__wyInstInfo) await tick() } catch (e) { }
   const left = dimMs - (performance.now() - t0); if (left > 0) await sleep(left);
-  if (dv && (running && my === runId)) { try { window.__wyDoorT.loaded = performance.now() } catch (e) { } await dv.ready(); inMs = 1000 } /* 門口：角色講完、門開成一片光、下一關也準備好，光才淡成下一關 */
+  if (dv && (running && my === runId)) { try { window.__wyDoorT.loaded = performance.now() } catch (e) { } await dv.ready(); try { await dv.burst() } catch (e) { } inMs = 1000 } /* 門口：角色講完、門開成一片光、下一關也準備好，光才淡成下一關 */
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
   try { f.contentWindow.__wyHold = false } catch (e) { } f.style.pointerEvents = '';
   cur = f; (window.__wyBC||(()=>{}))('active');
@@ -140,7 +140,7 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
   if (first) { f.style.transition = 'opacity 700ms ease-out'; requestAnimationFrame(() => { f.style.opacity = '1'; if (isl) { if (isl.__reveal) isl.__reveal(); else { isl.style.transition = 'opacity 700ms ease-out'; isl.style.opacity = '0' } } }); setTimeout(() => { try { isl && isl.remove() } catch (e) { } try { if (!window.__wyMgShare) host.style.background = '' } catch (e) { } window.__wyMagicLoading = false; window.__wyMagicCovered = true; /* v564 安全版 B：知識島完全蓋住島上之後，才放掉節日裝飾在顯示晶片上的東西 */ try { window.__wyFestRelease && window.__wyFestRelease() } catch (e) { } }, 800) }
   else f.style.opacity = '1';
   requestAnimationFrame(() => { vl.style.transition = `opacity ${inMs}ms ease-out`; vl.style.opacity = '0' });
-  setTimeout(() => { try { vl.remove() } catch (e) { } }, inMs + 150);
+  setTimeout(() => { try { dv && dv.stopPrism() } catch (e) { } try { vl.remove() } catch (e) { } }, inMs + 150);
   if (dv) { try { window.__wyDoorT.fade = performance.now() } catch (e) { } await sleep(inMs); try { window.__wyDoorT.shown = performance.now() } catch (e) { } } /* 光淡完，場景名稱才浮出來 */
   return f;
 }
@@ -198,6 +198,64 @@ function doorLine(kind, pk) { const L = DOOR_LINES[kind][pk]; const free = L.fil
 /* 角色圖：同一個 Q 版 3D 角色模型預先算好的 12 格（0-3 點頭、4 眨眼、5-9 轉身抬手、10-11 推門），4 欄 × 3 列 */
 /* 12-10 陳老闆定案：加 3 列小動作（每列 4 格）：列 3、4＝該角色兩種招牌動作（每次隨機一種），列 5＝節日跳舞；格子加寬 4/3，手旁的特效不會被切 */
 const chFrame = (el, i) => { el.style.backgroundPosition = `${(i % 4) / 3 * 100}% ${Math.floor(i / 4) / 5 * 100}%` };
+/* 12-17 16:3x 陳老闆定案「有法度光稜 YES, WE DO! PRISM」（取代換關光裡的 Logo 放大）：
+   門開成一片光 → 光沉成深藍，德威陽 Logo 沉進立體玻璃光稜；上方白光注入，外圈德威陽麥穗一粒粒亮金＝下一關準備進度；
+   手指左右滑可轉光稜，色光跟著轉向（不滑也會自己晃）；下一關準備好：和弦＋色光炸開（兩側德威陽金、中間是這一關的代表色），
+   三道光各帶「有法度／YES, WE DO!／できます」飛出（林律師中英日三語），字完全消失後才淡成下一關。只用一張畫布，用完即丟 */
+const PRISM_PAL = { forest: ['#FF9EC4', '#FFC2D8', '#9ADB8F'], beach: ['#FFB36B', '#FF8A80', '#7FD3FF'], ice: ['#BFEFFF', '#8FD4FF', '#E2D9FF'], cake: ['#FF9EB8', '#FFD39A', '#FFF1A8'], rainbow: ['#FF7A7A', '#FFD36B', '#7FD3FF'], gear: ['#E0A96B', '#C98B4E', '#9FD3C7'], undersea: ['#4FB3E8', '#2E7FD0', '#7FE0D6'], potion: ['#B08CFF', '#7FE0A8', '#FF9EDB'], observ: ['#8FA8FF', '#C3A6FF', '#FFE08A'], skytower: ['#9FD8FF', '#FFFFFF', '#FFC9A6'], western: ['#E8A56B', '#D27C4A', '#F3D08A'], ruins: ['#8EDB8F', '#5FBF7A', '#D9F2A6'], train: ['#7F9CFF', '#B8A6FF', '#FFE08A'], toyshop: ['#FF8FB1', '#FFB86B', '#7FD3FF'], mirror: ['#D9C6FF', '#A6D8FF', '#FFD6EC'], balloon: ['#FF9A7A', '#FFD36B', '#8FD4FF'], fcny: ['#FF5A5A', '#FFD36B', '#FF8A5A'], fval: ['#FF7AA8', '#FFB3CC', '#FF5A8A'], fduan: ['#7FD38F', '#FFD36B', '#5FB3A0'], fqixi: ['#B38CFF', '#FF9EDB', '#8FA8FF'], fmoon: ['#FFE08A', '#FFB86B', '#FFF4C2'], fxmas: ['#5FBF7A', '#FF6B6B', '#FFE08A'] };
+function prismFx(fl, key) {
+  const GOLD = '#E9C46A', p3 = PRISM_PAL[key] || ['#FF8FB1', '#FFB86B', '#7FD3FF'], PAL = [GOLD, p3[0], p3[1], '#FFF3C8', p3[2], p3[0], GOLD];
+  const ki = Math.max(0, Object.keys(PRISM_PAL).indexOf(key)), base = [523.25, 587.33, 659.25, 698.46, 783.99][ki % 5], CHORD = [base, base * 1.25, base * 1.5, base * 2];
+  const cv = document.createElement('canvas'); cv.className = 'wyPrism'; cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:5;opacity:0;transition:opacity .5s ease-out';
+  fl.appendChild(cv); const g = cv.getContext('2d'); const logo = new Image(); logo.src = 'office-logo-512.png';
+  let W = 0, H = 0; const D = Math.min(2, window.devicePixelRatio || 1); const rs = () => { W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D; g.setTransform(D, 0, 0, D, 0, 0) }; rs();
+  const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x), eo = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+  let t0 = 0, fill = 0, ang = -.35, angV = 0, drag = null, doneT = 0, ready = false, dead = false, resolveDone = null;
+  const MOTE = Array.from({ length: 30 }, () => ({ x: Math.random(), y: Math.random(), s: Math.random() * .6 + .2, v: Math.random() * .02 + .005 }));
+  let AC = null, hum = null; const ac = () => { try { AC = AC || (window.__wyACShared && window.__wyACShared()) } catch (e) { } return AC };
+  const snd = () => { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } };
+  const humOn = () => { const a = ac(); if (!a || hum || !snd()) return; try { const o = a.createOscillator(), o2 = a.createOscillator(), gg = a.createGain(); o.frequency.value = 220; o2.frequency.value = 221.5; gg.gain.value = 0; o.connect(gg); o2.connect(gg); gg.connect(a.destination); o.start(); o2.start(); hum = { o, o2, gg } } catch (e) { } };
+  const humSet = (p, on) => { if (!hum) return; try { const t = AC.currentTime; hum.o.frequency.setTargetAtTime(220 + p * 220, t, .1); hum.o2.frequency.setTargetAtTime(221.5 + p * 221, t, .1); hum.gg.gain.setTargetAtTime(on ? .02 + p * .025 : 0, t, .15) } catch (e) { } };
+  const humOff = () => { if (!hum) return; const h = hum; hum = null; try { h.gg.gain.setTargetAtTime(0, AC.currentTime, .05); setTimeout(() => { try { h.o.stop(); h.o2.stop() } catch (e) { } }, 300) } catch (e) { } };
+  const chord = () => { const a = ac(); if (!a || !snd()) return; try { CHORD.forEach((f, i) => { const t = a.currentTime + i * .06; for (const m of [1, 2]) { const o = a.createOscillator(), gg = a.createGain(); o.type = m === 1 ? 'triangle' : 'sine'; o.frequency.value = f * m; gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(m === 1 ? .1 : .035, t + .015); gg.gain.exponentialRampToValueAtTime(.0005, t + 1.6); o.connect(gg); gg.connect(a.destination); o.start(t); o.stop(t + 1.7) } }) } catch (e) { } };
+  const pts = (cx, cy, R, a) => [0, 1, 2].map(k => { const t = a - Math.PI / 2 + k * 2 * Math.PI / 3; return [cx + Math.cos(t) * R, cy + Math.sin(t) * R] });
+  const W3 = ['有法度', 'YES, WE DO!', 'できます'];
+  function frame(now) { if (dead) return; if (!cv.isConnected) { dead = true; humOff(); return } const t = now - t0; g.clearRect(0, 0, W, H);
+    const bg = g.createRadialGradient(W / 2, H * .45, 0, W / 2, H * .45, Math.max(W, H) * .8); bg.addColorStop(0, '#16224A'); bg.addColorStop(1, '#060A1C'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (const m of MOTE) { m.y -= m.v * .016; if (m.y < -.05) m.y = 1.05; g.fillStyle = 'rgba(233,217,176,' + (.12 + .1 * Math.sin(now / 700 + m.x * 9)).toFixed(3) + ')'; g.beginPath(); g.arc(m.x * W, m.y * H, m.s * 2.2, 0, 7); g.fill() }
+    const cx = W / 2, cy = H * .46, R = Math.min(W, H) * .2, intro = eo(t / 650);
+    const target = ready ? 1 : .9 * (1 - Math.exp(-t / 1800)); fill += (target - fill) * (ready ? .12 : .05); if (ready && fill > .995) fill = 1;
+    if (!doneT && !drag) { angV *= .94; ang += angV + Math.sin(now / 1400) * .0025 }
+    if (fill >= 1 && t > 650 && !doneT) { doneT = now; humSet(1, false); humOff(); chord() }
+    const d = doneT ? now - doneT : 0, burst = eo(d / 900), wash = ease((d - 350) / 900);
+    if (doneT && d > 1850 && resolveDone) { const r = resolveDone; resolveDone = null; r() }
+    if (intro > .5) { const bw = R * (.12 + .18 * fill), gr = g.createLinearGradient(0, 0, 0, cy); gr.addColorStop(0, 'rgba(255,250,235,0)'); gr.addColorStop(1, 'rgba(255,250,235,' + (.15 + .75 * fill) * (1 - burst * .9) + ')'); g.fillStyle = gr; g.fillRect(cx - bw / 2, 0, bw, cy - R * .62) }
+    const dir = ang + Math.PI * .5, spread = .18 + burst * 1.9, len = Math.max(W, H) * (.35 + fill * .35 + burst * 1.2);
+    g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < PAL.length; i++) { const a0 = dir - spread / 2 + spread * i / PAL.length, a1 = a0 + spread / PAL.length * 1.15; g.fillStyle = PAL[i]; g.globalAlpha = (.1 + .5 * fill) * (intro > .5 ? 1 : 0); g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, len, a0, a1); g.closePath(); g.fill() } g.restore();
+    if (wash > 0) { g.save(); g.globalAlpha = wash * .5; const cg = g.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H)); PAL.forEach((c, i) => cg.addColorStop(i / (PAL.length - 1), c)); g.fillStyle = cg; g.fillRect(0, 0, W, H); g.restore() }
+    const pr = 1 - ease((d - 1500) / 400);
+    if (pr > 0) { const RR = R * (.55 + .45 * intro) * (1 + burst * .25), P = pts(cx, cy, RR, ang);
+      const NG = 30; for (let k = 0; k < NG; k++) { const u = k / NG, on = u < fill, a = -Math.PI / 2 + u * 2 * Math.PI, rr = RR * 1.36; g.save(); g.globalAlpha = pr * intro; g.translate(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); g.rotate(a + Math.PI / 2 + .45); g.fillStyle = on ? '#F6D27A' : 'rgba(246,210,122,.16)'; if (on) { g.shadowColor = '#FFD36B'; g.shadowBlur = 8 } g.beginPath(); g.ellipse(0, 0, RR * .035, RR * .085, 0, 0, 7); g.fill(); g.restore() }
+      g.save(); const dep = RR * .32, dx = Math.cos(ang + 2.2) * dep, dy = -Math.abs(Math.sin(ang + 2.2)) * dep * .6 - dep * .35, bk = P.map(p => [p[0] + dx, p[1] + dy]);
+      const face = (Q, c0, c1) => { const gg = g.createLinearGradient(Q[0][0], Q[0][1], Q[2][0], Q[2][1]); gg.addColorStop(0, c0); gg.addColorStop(1, c1); g.globalAlpha = pr * intro; g.fillStyle = gg; g.beginPath(); g.moveTo(...Q[0]); for (let k = 1; k < Q.length; k++) g.lineTo(...Q[k]); g.closePath(); g.fill() };
+      const sides = [[0, 1], [1, 2], [2, 0]].map(([a, b]) => ({ Q: [P[a], P[b], bk[b], bk[a]], z: (bk[a][1] + bk[b][1]) / 2 })); sides.sort((p, q) => q.z - p.z);
+      for (const sd of sides.slice(1)) { face(sd.Q, 'rgba(60,90,150,.55)', 'rgba(233,217,176,.35)'); g.strokeStyle = 'rgba(232,200,119,.28)'; g.lineWidth = 1; g.stroke() }
+      face(P, 'rgba(200,220,255,.55)', 'rgba(26,43,76,.35)');
+      const ig = g.createRadialGradient(cx, cy, 0, cx, cy, RR); ig.addColorStop(0, 'rgba(255,250,230,' + (.15 + .6 * fill) + ')'); ig.addColorStop(1, 'rgba(255,250,230,0)'); g.fillStyle = ig; g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.closePath(); g.fill();
+      g.save(); g.clip(); const sw = (now / 1600) % 1, hx = P[1][0] + (P[2][0] - P[1][0]) * sw, hg = g.createLinearGradient(hx - RR * .25, 0, hx + RR * .25, 0); hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.5, 'rgba(255,255,255,.35)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = hg; g.fillRect(cx - RR * 2, cy - RR * 2, RR * 4, RR * 4); g.restore();
+      g.strokeStyle = '#E8C877'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(...P[0]); g.lineTo(...P[1]); g.lineTo(...P[2]); g.closePath(); g.stroke(); g.restore();
+      if (logo.complete && logo.naturalWidth) { const ls = R * (1.3 - .55 * intro); g.save(); g.globalAlpha = pr * (1 - intro * .3); g.translate(cx, cy + R * .08 * intro); g.drawImage(logo, -ls / 2, -ls / 2, ls, ls); if (fill > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = pr * fill * .55; g.drawImage(logo, -ls / 2, -ls / 2, ls, ls) } g.restore() } }
+    if (d > 120 && d < 1850) for (let i = 0; i < 3; i++) { const a = -Math.PI / 2 + (i - 1) * .9, k = eo((d - 120) / 700), r = R * (.6 + k * 1.25); g.save(); g.globalAlpha = Math.min(1, (d - 120) / 250) * (1 - ease((d - 1500) / 330)); g.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#FFF6DC'; g.shadowColor = '#FFD36B'; g.shadowBlur = 14; g.font = '900 ' + Math.round(Math.min(W, H) * (i === 1 ? .05 : .058)) + 'px WYRound,"PingFang TC","Noto Sans TC",sans-serif'; g.fillText(W3[i], 0, 0); g.restore() }
+    humSet(fill, !doneT);
+    requestAnimationFrame(frame) }
+  const down = e => { if (doneT) return; drag = { x: e.clientX, a: ang, lx: e.clientX }; humOn() }, move = e => { if (!drag || doneT) return; const nx = e.clientX; ang = drag.a + (nx - drag.x) / W * 3.2; angV = (nx - drag.lx) / W * .25; drag.lx = nx }, up = () => { drag = null };
+  return {
+    start(tap) { t0 = performance.now(); cv.style.opacity = '1'; requestAnimationFrame(frame); if (tap) { tap.addEventListener('pointerdown', down); addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up) } },
+    done() { ready = true; return new Promise(r => { if (dead) return r(); resolveDone = r; setTimeout(() => { if (resolveDone === r) { resolveDone = null; r() } }, 6000) }) },
+    stop() { dead = true; humOff(); removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); try { cv.width = cv.height = 1; cv.remove() } catch (e) { } }
+  };
+}
+
 function doorTalk(snapSrc, d) {
   kit(); if (!doorCss) { doorCss = true; const st = document.createElement('style'); st.textContent = DOOR_CSS; host.appendChild(st) }
   const g = geom(), R = d.rect || { l: g.VW * .36, r: g.VW * .64, t: g.VH * .3, s: g.VH * .4, b: g.VH * .62, ot: g.VH * .22, ol: g.VW * .3, or: g.VW * .7, fx: g.VW * .2, fy: g.VH * .66, W: g.VW, H: g.VH };
@@ -215,7 +273,7 @@ function doorTalk(snapSrc, d) {
   const sh = document.createElement('i'); sh.className = 'sh'; Object.assign(sh.style, { left: (cx - FW * .26) + 'px', top: (feetY - FW * .05) + 'px', width: FW * .52 + 'px', height: FW * .1 + 'px' }); zw.appendChild(sh);
   const ch = document.createElement('div'); ch.className = 'ch'; Object.assign(ch.style, { left: (cx - FW / 2) + 'px', top: (feetY - FH * .89) + 'px', width: FW * 4 / 3 + 'px', height: FH + 'px' }); const GROW = FEST[d.nk] ? 5 : (Math.random() < .5 ? 3 : 4); let gAt = 0; const GSEQ = [0, 1, 2, 3, 3, 3, 2, 1, 0];
   const chb = document.createElement('div'); chb.className = 'chb'; const chi = document.createElement('i'); chi.style.backgroundImage = `url(wy-door-ch${d.pi | 0}.webp)`; chi.style.backgroundSize = '400% 600%'; chb.appendChild(chi); ch.appendChild(chb); zw.appendChild(ch); chFrame(chi, 0);
-  const fl = document.createElement('div'); fl.className = 'flood'; el.appendChild(fl); { const lg = document.createElement('img'); lg.className = 'flg'; lg.alt = ''; lg.src = 'office-logo-256.png'; fl.appendChild(lg); const hl = document.createElement('i'); hl.className = 'fhl'; fl.appendChild(hl) }/* 12-15 15:2x 陳老闆：換關那片光不要定住像卡住 → 光裡浮出德威陽 Logo 慢慢呼吸、外圈光暈一圈圈擴散（只用現有 Logo 小圖＋網頁動畫，記憶體幾乎 0） */
+  const fl = document.createElement('div'); fl.className = 'flood'; el.appendChild(fl); const PZ = prismFx(fl, d.nk); el.__pz = PZ; { const lg = document.createElement('img'); lg.className = 'flg'; lg.alt = ''; lg.src = 'office-logo-256.png'; fl.appendChild(lg); const hl = document.createElement('i'); hl.className = 'fhl'; fl.appendChild(hl) }/* 12-15 15:2x 陳老闆：換關那片光不要定住像卡住 → 光裡浮出德威陽 Logo 慢慢呼吸、外圈光暈一圈圈擴散（只用現有 Logo 小圖＋網頁動畫，記憶體幾乎 0） */
   const tap = document.createElement('div'); tap.className = 'tap'; el.appendChild(tap);
   frameWrap.appendChild(el);
   const css = (x, y) => [g.ox + x * g.sc, y * g.sc]; { const [fx, fy] = css(ox, oy); fl.style.setProperty('--x', (fx / innerWidth * 100).toFixed(1) + '%'); fl.style.setProperty('--y', (fy / innerHeight * 100).toFixed(1) + '%') }
@@ -245,7 +303,7 @@ function doorTalk(snapSrc, d) {
     let z0 = 1; try { const m = getComputedStyle(zw).transform.match(/matrix\(([^,]+)/); if (m) z0 = +m[1] || 1 } catch (e) { } const zA = g.VW / DW * 1.25; zw.style.transition = 'none'; zw.style.transform = `scale(${zA * 1.6})`;
     try { zw.animate([{ transform: `scale(${z0})`, easing: 'cubic-bezier(.45,0,.75,.55)' }, { transform: `scale(${zA})`, offset: .8 / 20.8, easing: 'linear' }, { transform: `scale(${zA * 1.6})` }], { duration: 20800, fill: 'forwards' }) } catch (e) { }
     ch.style.transition = 'transform .8s cubic-bezier(.5,0,.8,.4),opacity .45s ease-in .35s'; ch.style.transform = `translateX(${(-FW * 1.1).toFixed(0)}px) scale(1.25)`; ch.style.opacity = '0'; sh.style.transition = 'opacity .35s'; sh.style.opacity = '0';
-    setTimeout(() => { full = true }, 800) };
+    setTimeout(() => { full = true; try { const lg = fl.querySelector('.flg'), hl = fl.querySelector('.fhl'); lg && (lg.style.display = 'none'); hl && (hl.style.display = 'none'); tap.style.pointerEvents = 'auto'; PZ.start(tap) } catch (e) { } }, 800) };
   const tick = () => { if (!el.isConnected) return; const now = performance.now();
     if (!opened) { if (bub && !holding) { const n = Math.min(chars.length, Math.floor((now - startAt) / TYPE)); for (; typed < n; typed++) chars[typed].style.visibility = 'visible'; if (typed >= chars.length && !fullAt) showAll(now) }
       if (bub && !holding && !holdT && now >= doorAt) { if (typed < chars.length) { showAll(now); doorAt = now + 1000 } else open() } /* 手機太忙、時間到了字還沒打完：先整句出來，1 秒後開門 */
@@ -255,7 +313,7 @@ function doorTalk(snapSrc, d) {
     requestAnimationFrame(tick) };
   requestAnimationFrame(tick);
   const raf2 = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  return { el, typed: () => new Promise(r => { const ck = () => { if (fullAt || opened || !el.isConnected) return r(); setTimeout(ck, 40) }; ck() }), opened: () => new Promise(r => { const ck = () => { if (opened || !el.isConnected) return raf2().then(r); setTimeout(ck, 40) }; ck() }), ready: () => new Promise(r => { const ck = () => { if (!el.isConnected || (opened && performance.now() >= turnAt + 800)) return r(); setTimeout(ck, 30) }; ck() }) };
+  return { el, burst: () => PZ.done(), stopPrism: () => PZ.stop(), typed: () => new Promise(r => { const ck = () => { if (fullAt || opened || !el.isConnected) return r(); setTimeout(ck, 40) }; ck() }), opened: () => new Promise(r => { const ck = () => { if (opened || !el.isConnected) return raf2().then(r); setTimeout(ck, 40) }; ck() }), ready: () => new Promise(r => { const ck = () => { if (!el.isConnected || (opened && performance.now() >= turnAt + 800)) return r(); setTimeout(ck, 30) }; ck() }) };
 }
 // 等場景自己的時間走到 sec 秒（手機慢的時候也照場景的節奏，不會題目先跳出來）
 function waitScene(f, sec) { const my = runId; return new Promise(res => { let w = null; try { w = f.contentWindow } catch (e) { } const p0 = w && w.performance ? w.performance.now() : 0; const r0 = performance.now(); const ck = () => { if (!(running && my === runId)) return res(); let v = 0; try { v = (w.performance.now() - p0) / 1000 } catch (e) { v = (performance.now() - r0) / 1000 } if (v >= sec || performance.now() - r0 > sec * 3000) return res(); setTimeout(ck, 80) }; ck() }) }
@@ -460,9 +518,9 @@ const TESTK = (() => { try { return !!localStorage.getItem('wy-test-skip') } cat
 function askQ(Q, last) { return new Promise((res) => { kit(); clearCard(); bubble(''); showSeals(true);
   const opts = shuffle(Q.o.map((t, i) => [t, i]));
   const card = $(frameHTML(`<div class="q">${esc(Q.q)}</div>${opts.map(([t, i], j) => `<button type="button" class="opt" data-i="${i}"${TESTK && i === Q.a ? ' data-ok="1"' : ''}><b>${'ABC'[j]}</b>${esc(t)}</button>`).join('')}`)); card.appendChild(lvBtn(!!last)); QK.appendChild(card); S(11);
-  let miss = 0; card.querySelectorAll('.opt').forEach(o => o.onclick = () => { if (!running) return; const ok = +o.dataset.i === Q.a;
-   if (!ok) { S(13); o.classList.add('ng'); miss++; seals--; showSeals(true); if (seals <= 0) { bubble(''); return setTimeout(() => res({ ok: false, miss, dead: true }), 700) } bubble(Q.h, '偷偷提示'); return }
-   S(12); bubble(''); o.classList.add('ok'); setTimeout(() => { card.remove(); const c2 = $(frameHTML(`<div class="okt">✦ 答對了！ ✦</div><div class="help"><h4>德威陽可以幫您</h4><p>${esc(Q.x)}</p><p style="color:#2f7fa0">${esc(Q.y)}</p></div><button type="button" class="go">${last === 'fin' ? '看闖關結果' : last ? '往最後一關' : '往下一關'}</button><div class="fine">LINE @wylaw</div>`)); QK.appendChild(c2); try { (window.__wyMgLog = window.__wyMgLog || []).push({ n: window.__wyMgCur || '', x: String(Q.x || ''), ok: miss === 0 }) } catch (e) { } c2.querySelector('.go').onclick = () => { S(11); c2.remove(); res({ ok: true, miss }) } }, 650) }) }) }/* 12-15：記下每關關名、法律重點、第一次就答對與否，給結局故事書用 */
+  let miss = 0, done = false; card.querySelectorAll('.opt').forEach(o => o.onclick = () => { if (!running || done || o.classList.contains('ng')) return; const ok = +o.dataset.i === Q.a; /* 12-17 15:5x 陳老闆（先按對的答案、已經說答對了，再碰到錯的又說錯了）：答對或圓章用完就鎖住全部選項；按過的錯答案不能再按 */
+   if (!ok) { S(13); o.classList.add('ng'); miss++; seals--; showSeals(true); if (seals <= 0) { done = true; card.querySelectorAll('.opt').forEach(x => x.style.pointerEvents = 'none'); bubble(''); return setTimeout(() => res({ ok: false, miss, dead: true }), 700) } bubble(Q.h, '偷偷提示'); return }
+   done = true; card.querySelectorAll('.opt').forEach(x => x.style.pointerEvents = 'none'); S(12); bubble(''); o.classList.add('ok'); setTimeout(() => { card.remove(); const c2 = $(frameHTML(`<div class="okt">✦ 答對了！ ✦</div><div class="help"><h4>德威陽可以幫您</h4><p>${esc(Q.x)}</p><p style="color:#2f7fa0">${esc(Q.y)}</p></div><button type="button" class="go">${last === 'fin' ? '看闖關結果' : last ? '往最後一關' : '往下一關'}</button><div class="fine">LINE @wylaw</div>`)); QK.appendChild(c2); try { (window.__wyMgLog = window.__wyMgLog || []).push({ n: window.__wyMgCur || '', x: String(Q.x || ''), ok: miss === 0 }) } catch (e) { } c2.querySelector('.go').onclick = () => { S(11); c2.remove(); res({ ok: true, miss }) } }, 650) }) }) }/* 12-15：記下每關關名、法律重點、第一次就答對與否，給結局故事書用 */
 // 沒過關：暗下來的星空、三顆灰圓章、哈姆太郎打氣；【再挑戰一次】【回到島上】
 function failScreen(opt) { kit(); clearCard(); const dk = $(`<div class="dark"></div>`); host.insertBefore(dk, QK); seals = 0; showSeals(true); bubble('圓章用完了，別灰心，我在這裡等您再來挑戰！');
   const card = $(frameHTML(`<div class="okt" style="color:#2f7fa0">這次差一點點</div><div class="q" style="text-align:center;font-size:14px">法律之路還在修練中，再想想看吧！</div><div class="row2"><button type="button" class="go again">再挑戰一次</button><button type="button" class="go g2 back">回到島上</button></div><div class="fine">LINE @wylaw</div>`)); QK.appendChild(card);
@@ -480,7 +538,7 @@ let mgSeen = false;
 async function run(opt) {
   try { mgSeen = localStorage.getItem('wyMgSeen') === '1'; localStorage.setItem('wyMgSeen', '1') } catch (e) { mgSeen = false }
   running = true; window.__wyMgLog = []; const my = ++runId; portUsed = new Set(); QK = null; sealEl = null; seals = 3; ui();
-  try { sfx = await import('./wy-mg-sfx.js?v=662') } catch (e) { sfx = null }
+  try { sfx = await import('./wy-mg-sfx.js?v=906') } catch (e) { sfx = null }
   let QM = null; try { QM = await import('./wy-mg-qbank.js?v=540') } catch (e) { console.error('qbank', e) }
   const pickQ = (k) => { const L = QM ? QM.live(QKEY[k] || k) : []; if (L.length) { /* 12-17 陳老闆（最後一題每次都一樣）：記住抽過的題目，同一關的題目全部輪完才重複，連續兩次一定不同 */ const sk = 'wyQs_' + k; let seen = []; try { seen = JSON.parse(localStorage.getItem(sk) || '[]') } catch (e) { } let pool = L.filter(x => !seen.includes(x.q)); if (!pool.length) { seen = seen.slice(-1); pool = L.filter(x => !seen.includes(x.q)); if (!pool.length) pool = L } const q = pool[Math.floor(Math.random() * pool.length)]; seen.push(q.q); try { localStorage.setItem(sk, JSON.stringify(seen.slice(-20))) } catch (e) { } return q } const o = QB[k] || []; const q = o[Math.floor(Math.random() * o.length)]; return q ? { q: q.q, o: q.o, a: q.a, h: '再想想看，關鍵在哪裡？', x: q.x, y: '' } : null };
   S(1);

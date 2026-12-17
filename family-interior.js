@@ -52,6 +52,7 @@ export function createFamilyInterior(scene, THREE, makeStaffChibi){
     shelfBox(.28,.68+(i%3)*.11,.66,x,yy,.24,i%3===0?wine:i%3===1?bookPaper:bookNavy,'heritage');
     shelfBox(.04,.50,.69,x+.07,yy,.25,gold);
   }
+  heritageShelf.traverse(o=>{if(o.isMesh){o.userData.wyNoOcc=1;const p=o.geometry.parameters;if(p&&p.width>4)o.userData.wyNoMerge=1}});/* 12-17 15:4x 陳老闆（家庭島走路時書櫃一下深色一下變成空架子）：書櫃本體跟房間其他同色家具被合成一大塊，鏡頭轉動時整塊被「擋住人物就變淡」誤判 → 書櫃本體與層板不合併、不參與變淡（書櫃靠牆，不會擋到人） */
  // v408: refined heirloom writing desk, preserving the original location and interaction.
  const brass=mat('#D9B982'),ivory=mat('#FFF7ED'),burgundy=mat('#813E50'),rosewood=mat('#6D3949');
  function roundedSlab(w,d,r,thickness,x,y,z,m,action){

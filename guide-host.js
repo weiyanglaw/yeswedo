@@ -126,7 +126,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
   /* 12-11 陳老闆：指南卡有進場動畫、之後還會被 fitCard 移位；探頭每格跟著卡片實際位置走，確保一直站在卡片上緣（卡片收起即停） */
   {const cfg0=cfg;let last='';const follow=()=>{if(tipCfg!==cfg0)return;const r=cfg0.el.getBoundingClientRect(),k=r.left+'|'+r.top+'|'+r.width;if(k!==last){last=k;tipPlace()}requestAnimationFrame(follow)};requestAnimationFrame(follow)}
   tipTimers.push(setTimeout(()=>tipFig.classList.add('up'),350));
-  tipTimers.push(setTimeout(()=>{tipFit();tipPlace();tipCloud.classList.add('on')},1100));/* 字型載入後對話框高度若變，重算 */
+  tipTimers.push(setTimeout(()=>{/* 12-17 15:4x 陳老闆（企業島按導覽，卡片先在下面、林律師講話時又跳上來）：卡片位置第一次就定好，之後只在「真的不夠放」時往下讓，不再往上跳 */try{if(tipCfg){const r=tipCfg.el.getBoundingClientRect(),need=Math.ceil(tipReserve()+fitSafe()[0]);if(r.top<need-2)tipFit()}}catch(e){}tipPlace();tipCloud.classList.add('on')},1100));/* 字型載入後對話框高度若變，重算 */
   return true}
  function tipHide(cfg){if(!tipCfg||(cfg&&tipCfg!==cfg))return;{const e0=tipCfg.el;setTimeout(()=>{try{if(!tipCfg||tipCfg.el!==e0)e0.classList.remove('wyFigOn')}catch(e){}},450)}tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=null;tipCloud.classList.remove('on');tipFig.classList.remove('peek','up');tipFig.classList.add('out');
   tipTimers.push(setTimeout(()=>{tipFig.style.display='none';tipCloud.style.display='none'},450))}

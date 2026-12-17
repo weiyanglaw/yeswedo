@@ -17,7 +17,7 @@ const VOL = .32, DUCK = .11, FADE = 1.0, AHEAD = 4;
 
 let AC = null, master = null, cur = null, want = null, unlocked = false, lastDuck = -1, segMB = 0;
 
-function ac() { if (AC) return AC; try { AC = (window.__wyAC && window.__wyAC()) || new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination) } catch (e) { AC = null } return AC } /* 12-16 跟音效共用同一個聲音通道（game-ui 的 __wyAC） */
+function ac() { if (AC && AC.state !== 'closed') return AC; if (AC) { AC = null; master = null; cur = null } try { AC = (window.__wyAC && window.__wyAC()) || new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0; master.connect(AC.destination) } catch (e) { AC = null } return AC } /* 12-16 跟音效共用同一個聲音通道（game-ui 的 __wyAC） */
 function ramp(g, v, s) { try { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(v, t + s) } catch (e) { g.gain.value = v } }
 
 function decode(ab) { /* 用 24kHz 的離線通道解碼：解出來就是 24kHz */
@@ -92,6 +92,7 @@ function prefetch(key) { for (const k of (NEXT[key] || [])) { if (k === 'day' ||
 
 function soundOn() { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } }
 function tick() {
+  if (AC && AC.state === 'closed') ac(); /* 12-17 15:4x：聲音通道被換新（切 App 回來叫不醒）→ 接到新通道重新播 */
   if (!AC || !unlocked) return;
   const on = soundOn(), p = on ? place() : null, own = p && ownSound();
   want = own ? null : p; { const ow = own ? (window.__wyMagicOn ? 'magic' : window.__wyGlobeRun === 1 ? 'globe' : (() => { for (const m of media) if (!m.paused && !m.muted && m.volume > 0) return 'media:' + String(m.id || m.currentSrc || m.src || '').split('/').pop().slice(0, 24); return 'rh/comic' })()) : ''; if (ow !== lastOwn) { if (ow) blog('暫停:' + ow); else if (lastOwn) blog('恢復'); lastOwn = ow } }

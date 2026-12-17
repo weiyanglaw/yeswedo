@@ -149,8 +149,8 @@ export function setupCastleExtra(THREE, o) {
       window.__wy2FPedTap = o2 => { let q = o2; while (q && q.userData.wyPed == null) q = q.parent; if (!q) return; const i = q.userData.wyPed, d = peds[i]; d.pop = performance.now(); if (i === TODAY) try { const hm = window.__wyHamOne; hm.userData.wyTurnUntil = performance.now() + 1700; hm.userData.chibi.wave() } catch (e) { }
         try { window.wySfx && window.wySfx(SFXK[i]) } catch (e) { }
         if (i < 5) { const sp = d.spin.children.find(c => c.userData && c.userData.wyMini); if (sp && sp.material.map) { const m = sp.material.map, n = Math.min(4, i + 1); clearTimeout(morphT); setTimeout(() => { m.offset.set(n / 5, .5) }, 180); morphT = setTimeout(() => { m.offset.set(i / 5, .5) }, 1700) } }
-        try { window.wyCornerSay && window.wyCornerSay(2, (i === TODAY ? SPN('今天在趕工這座！') : '') + LINES[i].map(SPN).join(''), 4600) } catch (e) { }
-        if (ISLE[i]) go(i) };
+        try { window.wyCornerSay && window.wyCornerSay(2, (i === TODAY ? SPN('今天在趕工這座！') : '') + LINES[i].map(SPN).join(''), 4600) } catch (e) { }/* 12-17 14:5x 陳老闆：泡泡有問問題才放〔無法度〕〔有法度〕；只是提醒的不放 → 會帶人去島上的展台，句尾加問句「要去○○島看看嗎？」再放兩顆鈕；城堡草稿 5 座只講話不放鈕 */
+        /* 12-17 16:3x 陳老闆：點展台把人傳送到島上太莫名其妙 → 不傳送、不放按鈕、不問，只講故事 */ };
     } catch (e) { console.error('2F studio', e) }
   }
   // 門口暖光（地上一片淡淡的暖黃）
