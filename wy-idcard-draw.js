@@ -1,5 +1,5 @@
 // v528 島民證（陳老闆 11-27 10:44 定稿；版型來自 share3）：訪客自己的 3D 角色旋轉降落水晶台
-import * as THREE from 'three';import {buildChibi} from './chibi-avatar.js?v=662';
+import * as THREE from 'three';import {buildChibi} from './chibi-avatar.js?v=901';
 let RQ=null;
 function getSpin(yaw){if(!RQ){const R=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setSize(600,750,false);R.setPixelRatio(1);R.outputColorSpace=THREE.SRGBColorSpace;R.setClearColor(0,0);
  const sc=new THREE.Scene();sc.add(new THREE.HemisphereLight('#FFFFFF','#C8B8A0',2.2));const dl=new THREE.DirectionalLight('#FFF4E0',1.8);dl.position.set(3,6,5);sc.add(dl);const cam=new THREE.PerspectiveCamera(30,1200/1500,.1,100);cam.position.set(0,1.3,8.4);cam.lookAt(0,.95,0);

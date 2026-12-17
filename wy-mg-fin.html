@@ -8,7 +8,7 @@
 #flash{position:absolute;inset:0;background:#060A20;opacity:0}
 </style></head><body><div id="ov"><div id="dlg"><div id="nm">哈姆太郎</div><div id="tx"></div><div id="cards"><div class="cd" id="c0">A　要不回來，沒寫借據就沒有證據</div><div class="cd" id="c1">B　要得回來，轉帳和對話也能證明</div><div class="cd" id="c2">C　要看借多少錢才算數</div></div></div><div id="flash"></div></div>
 <script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
-import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=662';
+import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=901';
 const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||720),H=+(Q.get('h')||900);
 const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
 const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */sc.background=new THREE.Color('#060E1C');

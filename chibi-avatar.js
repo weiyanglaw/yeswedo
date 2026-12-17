@@ -348,7 +348,7 @@ export function buildChibi(THREE, profile = {}, opt = null) {
   let gSide = 1, gReach = 0, gDir = null, gElb = null, gHandPos = null, gGrow = 0, hopT = -1, waveT = -1, mood = null, moodUntil = 0, nowT = 0, gT = -1, gId = null, gFx = [], gThumb = null;
   /* 12-12 跑步踏步（動森式）：左右腳（腿＋鞋）各記一組原位；stride() 依步伐相位抬腳、前後擺，身體隨步伐上下輕彈、手臂反向擺 */
   let legs = [], strPh = 0, strK = 0, strBob = 0;
-  let chT = -1, chO = null; /* 12-12 扭蛋得獎「獎品舉過頭」（陳老闆 18:28 定稿甲）：chT 開始時間，chO 獎品／圓盤 */
+  let chT = -1, chO = null; let idleS = -1, idleOn = false; /* 12-12 扭蛋得獎「獎品舉過頭」（陳老闆 18:28 定稿甲）：chT 開始時間，chO 獎品／圓盤 */
 
   function build(p) {
     while (body.children.length) body.remove(body.children[0]);
@@ -1912,6 +1912,7 @@ export function buildChibi(THREE, profile = {}, opt = null) {
     },
     /* 12-12 跑步踏步：ph＝步伐相位（每 π 一步；0→π 左腳在空中、π 落地；π→2π 右腳在空中、2π 落地），k＝跑步程度 0~1。
        腳抬起 0.075、前後擺 ±0.07，身體在兩步之間彈高、落地時最低，手臂與同側腳反向擺 */
+    idle(sec) { idleS = sec },
     stride(ph, k) {
       strPh = ph; strK = k; const sn = Math.sin(ph), cs = Math.cos(ph);
       for (const [s, lg, sh, ly, lz, hy, hz] of legs) {
@@ -1988,8 +1989,26 @@ export function buildChibi(THREE, profile = {}, opt = null) {
           chO.g.position.set(Math.sin(chO.yaw) * 0.1, y + chO.cy - 0.55 * (1 - pop) * (u < 1 ? 1 : 0) + fl, Math.cos(chO.yaw) * 0.1); chO.g.rotation.y = chO.yaw;
           chO.inner.rotation.y = 0.3 + Math.max(0, d - 300) / 1000 * 0.7; }
       }
+      /* 12-17 11:2x 陳老闆定案：站著不動的待機動作（照動物森友會）；只改角度與位置，頭、手、腳大小比例完全不變
+         1.5 秒伸懶腰（手舉高、踮腳，連做 3 次）→ 3 秒體操（雙手舉高左右側彎 4 下）→ 5 秒東張西望（頭左右看最多 60 度，每邊停一下）→ 10 秒坐下 → 12 秒打瞌睡（點頭） */
+      if (idleS >= 0 || idleOn) {
+        const s = idleS; const sm = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+        let ax = 0, axx = 0, lean = 0, tilt = 0, hy = 0, hx = 0, lift = 0, sit = 0;
+        if (s >= 1.5 && s < 3) { const u = (s - 1.5) / 1.5, w = 0.5 - 0.5 * Math.cos(u * Math.PI * 6); ax = 1.5 * w; axx = -0.9 * w; lift = 0.1 * w; lean = -0.35 * w /* 手短舉不過大頭：改成雙手往兩側、往後張開（擴胸式伸懶腰）＋踮腳往上彈，從背後看得到兩隻小手 */ }
+        else if (s >= 3 && s < 5) { const u = s - 3, inn = sm(u / .25) * sm((2 - u) / .25); ax = 1.5 * inn; tilt = 0.45 * Math.sin(u * Math.PI * 2) * inn /* 整個人連頭左右大幅側彎 */ }
+        else if (s >= 5 && s < 10) { const u = s - 5, inn = sm(u / .3) * sm((5 - u) / .4); hy = 1.0 * Math.max(-1, Math.min(1, 1.7 * Math.sin(u * Math.PI * 2 / 3.2))) * inn }
+        if (s >= 10) { sit = sm((s - 10) / .6) }
+        if (s >= 12) { hx = (0.22 + 0.1 * Math.sin((s - 12) * 2.4)) * sm((s - 12) / .8) }
+        if (armL) { armL.rotation.z += -ax; armL.rotation.x += axx } if (armR) { armR.rotation.z += ax; armR.rotation.x += axx }
+        bounce.position.y += lift - 0.16 * sit; bounce.rotation.z = tilt; bounce.rotation.x = lean /* 伸懶腰時整個人往後仰，從背後看得到頭往後倒 */;
+        for (const [sd, lg, sh, ly, lz, hy0, hz] of legs) { lg.position.y = ly + 0.16 * sit; lg.position.z = lz + 0.13 * sit; sh.position.y = hy0 + 0.16 * sit; sh.position.z = hz + 0.13 * sit; sh.rotation.x = -1.1 * sit }
+        if (head) { head.rotation.y = hy; head.rotation.x = hx }
+        if (s >= 12) mood = null;
+        idleOn = s >= 0; if (!idleOn) { bounce.rotation.z = 0; bounce.rotation.x = 0; if (head) { head.rotation.y = 0; head.rotation.x = 0 } }
+      }
       // 表情
-      if (mood && t < moodUntil) setExpr(mood);
+      if (idleS >= 12) setExpr('blink');
+      else if (mood && t < moodUntil) setExpr(mood);
       else { mood = null; setExpr((t % 3600) > 3460 ? 'blink' : 'normal'); }
     },
   };

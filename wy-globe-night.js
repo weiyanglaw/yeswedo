@@ -23,7 +23,7 @@ export function start(o) {
   let logo = null, guest = null, audio = null, cam = false, start0 = null, watched = false, photo = null, last = -1, alive = true;
   img('office-logo-512.png').then(i => logo = i).catch(() => { });
   const nm = (() => { try { const d = window.wyIdCard && window.wyIdCard.cardData && window.wyIdCard.cardData(); return (d && d.name) || '' } catch (e) { return '' } })();
-  if (nm) import('./wy-memo.js?v=662').then(m => m.guestShot()).then(c => { guest = { name: nm, img: c } }).catch(() => { guest = { name: nm } });
+  if (nm) import('./wy-memo.js?v=901').then(m => m.guestShot()).then(c => { guest = { name: nm, img: c } }).catch(() => { guest = { name: nm } });
   const here = () => { try { const G = window.__wyGame, a = G && G.actor(); if (!a || o.inside()) return false; const [x, z] = (G.xy && G.xy[4]) || [42, -82]; return Math.hypot(a.position.x - x, a.position.z - z) < 34 && !(window.wyIsPlaying && window.wyIsPlaying()) } catch (e) { return false } };
   const sound = () => { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } };
   const stop = () => { if (!alive) return; alive = false; try { audio && audio.pause() } catch (e) { } audio = null; if (cam) { try { window.wyCamBack && window.wyCamBack() } catch (e) { } cam = false }

@@ -102,7 +102,7 @@ function bookcase(w=4.6,h=16,seed=1){const G=new THREE.Group();const Mt=bcMats()
  add(new THREE.BoxGeometry(w+.9,.5,1.3),dark,0,.25,0,G);add(new THREE.BoxGeometry(w+1,.08,1.35),GOLD,0,.52,0,G);
  return G}
 // ---------- Hamtaro wizard ----------
-import {buildChibi} from './chibi-avatar.js?v=662';
+import {buildChibi} from './chibi-avatar.js?v=901';
 function hamtaro(){const H=new THREE.Group();const ch=buildChibi(THREE,{name:'哈姆太郎',gender:'male',skinHex:'#F6D3BC',hairHex:'#1F1A1C',hair:'bowl',noAhoge:true,face:{eyeType:'bean',eyeW:1.55,eyeH:1.05,browThick:0.022,browTilt:0.02,browY:0.0,mouth:'fang',lashes:false,browColor:'#1F1A1C'},fit:{top:'#16656F',bottom:'#16656F',shoes:'#3A2414',logo:'#D4AF5A'}}).group;H.add(ch);
  const trim=GOLD;const teal=(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0E4E58');gr.addColorStop(1,'#167380');g.fillStyle=gr;g.fillRect(0,0,w,h);};
  const robeM=goldMat(1024,1024,teal,(g,w,h,c)=>{g.strokeStyle=c;g.fillStyle=c;g.lineCap='round';

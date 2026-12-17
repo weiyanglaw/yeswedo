@@ -15,7 +15,7 @@
 <div class="bub" id="b3"><b>太陽門環</b>答對了，請進！</div>
 <div id="flash"></div><div id="nx">Sunset</div></div>
 <script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
-import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=662';/* 12-09：樓梯不再建肖像角色，不載入角色模型 */const buildChibi=null,CHIBI_STAFF=[];
+import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.js?v=901';/* 12-09：樓梯不再建肖像角色，不載入角色模型 */const buildChibi=null,CHIBI_STAFF=[];
 const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||720),H=+(Q.get('h')||900);
 const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false,alpha:true});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);r.domElement.style.cssText='position:fixed;inset:0;width:100%;height:100%;opacity:0';
 const pm=new THREE.PMREMGenerator(r);const envT=pm.fromScene(new RoomEnvironment(),.03).texture;

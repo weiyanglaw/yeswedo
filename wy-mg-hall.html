@@ -7,7 +7,7 @@
 #letter{position:absolute;left:20%;right:20%;top:66%;opacity:0}/* 12-17 07:1x：信放到標題「德威陽…有法度」下方，不蓋星圖也不蓋標題 *//* 12-17 陳老闆：林律師手寫卡縮小、移到星圖下方，星圖整個露出來可以截圖，成果卡出現前不被蓋到 */#letter canvas{width:100%;display:block}
 </style><div id="ov"><div id="cap"></div><div id="letter"><canvas id="lc" width="1080" height="760"></canvas></div><div id="dlg"><div id="nm">哈姆太郎</div><div id="tx"></div></div><div id="fd"></div></div><script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
 import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import * as LX from './wy-mg-lux.js?v=662';import {buildPopBook} from './wy-mg-popbook.js?v=880';
+import * as LX from './wy-mg-lux.js?v=901';import {buildPopBook} from './wy-mg-popbook.js?v=901';
 const __NM=(new URLSearchParams(location.search).get('nm')||'法律探險家').slice(0,8);const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1200),H=+(Q.get('h')||1500);
 const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.05;document.body.append(r.domElement);
 const sc=new THREE.Scene();

@@ -8,7 +8,7 @@
 </style></head><body><div id="ov"><div id="ttl">魔法律有法度<div style="font:800 34px WYRound,'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;color:#FFF3D0;-webkit-text-stroke:0;letter-spacing:4px;margin-top:10px;text-shadow:0 2px 0 #3A2008">德威陽　有法度</div></div><div id="dlg"><div id="nm">哈姆太郎</div><div id="tx"></div></div><div id="fade"></div></div>
 <script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
 import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
-import * as L from './wy-mg-lux.js?v=662';
+import * as L from './wy-mg-lux.js?v=901';
 const Q=new URLSearchParams(location.search);const NOEXT=Q.has('in');/* v565 YES:ZERO：遊客在島上已經看過建築和大門、從大門走進來，這頁直接從書庫裡開始；外觀那段照樣跑一次畫法（隨機花紋、預先畫好的圖對得上，書櫃顏色等完全不變），但不送進顯示晶片 */const W=+(Q.get('w')||720),H=+(Q.get('h')||900);
 const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false});r.setPixelRatio(+(new URLSearchParams(location.search).get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;document.body.prepend(r.domElement);
 const sc=new THREE.Scene();L.setScene(sc);sc.environment=(p=>{const t=p.fromScene(new RoomEnvironment(),.03).texture;p.dispose();return t})(new THREE.PMREMGenerator(r));/* v536 用完釋放暫存（省顯示卡約 4MB，畫面不變） */

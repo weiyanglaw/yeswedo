@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=662';
+import * as THREE from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import * as L from './wy-mg-lux.js?v=901';
 const __Q=new URLSearchParams(location.search);export const W=+(__Q.get('w')||1080),H=+(__Q.get('h')||1350);
 export function setup(seed=7){
  const r=new THREE.WebGLRenderer({antialias:true/* 12-10 陳老闆：手機分級不關抗鋸齒（畫質差太多） */,preserveDrawingBuffer:false,logarithmicDepthBuffer:true});r.setPixelRatio(+(__Q.get('pr')||1));r.setSize(W,H);r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.NeutralToneMapping;r.shadowMap.enabled=false;r.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(r.domElement);

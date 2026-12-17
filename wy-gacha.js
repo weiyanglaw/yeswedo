@@ -372,7 +372,7 @@ function memoMake(island, rare) {
   if (memoP) return memoP; const run = memoRun.slice(); memoRun = [];
   const holdIt = [...run].reverse().find(x => x.it.cat === 'prop' || x.it.cat === 'follower');
   const standIt = [...run].reverse().find(x => x !== holdIt && ['frame', 'emote', 'cookie', 'goldcookie', 'hair', 'effect', 'outfit'].includes(x.it.cat));
-  memoP = (async () => { const M = await import('./wy-memo.js?v=662'); const A = await import('./wy-album2.js?v=662');
+  memoP = (async () => { const M = await import('./wy-memo.js?v=901'); const A = await import('./wy-album2.js?v=662');
     const c = await M.memoShot({ island, stand: standIt && !holdIt ? standIt.it.name : standIt && holdIt ? standIt.it.name : '', hold: holdIt ? async inner => { const m = await g3(); if (!m) return; const id = holdIt.it.id; if (MODEL[id]) m.placeOnChibi(inner, MODEL[id]); else if (m.placeObjOnChibi) m.placeObjOnChibi(inner, makeProp(id), id === 'mic' || id === 'gavel') } : null });
     const sq = await A.toSquare(c, .5); return { id: 'm' + Date.now().toString(36), t: Date.now(), kind: 'memo', isl: island, rare: !!rare, title: (rare ? '開箱紀念・城堡 2F 本店' : '開箱紀念・' + (ISLN[island] || '德威陽群島')), items: run.map(x => x.it.name), img: sq } })();
   memoP.catch(e => console.error('memo', e)); return memoP }
@@ -390,7 +390,7 @@ function openEgg(egg, island) {
     S.eggs.splice(S.eggs.indexOf(egg), 1); const r = grant(it, col); memoRun.push({ it }); if (it.cat !== 'cookie' && it.cat !== 'goldcookie') S.mem = Object.assign(S.mem || {}, { item: it.name }); save(); refreshEgg(); applyEquip(); try { window.wyTrack && window.wyTrack('gacha_prize', { cat: it.cat, id: it.id }) } catch (e) { }
     c.querySelector('.egg').outerHTML = prizeHTML(it, r);
     { const ft = c.querySelector('.wyl-foot'); (ft ? h => ft.insertAdjacentHTML('beforebegin', h) : h => c.insertAdjacentHTML('beforeend', h))(`${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">${STAFF[island] || '夢奇奇飼養者'}：${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">放上我的角色</button>' : it.cat !== 'cookie' && it.cat !== 'goldcookie' ? '<button type="button" class="bt w">我的收藏</button>' : ''}<button type="button" class="bt k">好</button></div>`) }
-    const w = c.querySelector('.bt.w'); if (w) w.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-14 陳老闆：按「我的收藏」開蛋卡一起關掉，直接看到收藏小島 */ try { (window.wyOpenDome || openWardrobe)() } catch (e) { openWardrobe() } }; { const f = c.querySelector('.bt.f'); if (f) f.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-17 陳老闆：按「放上我的角色」後開蛋卡要自動關掉，不要跟相框視窗疊在一起 */ import('./wy-frame-me.js?v=895').then(m => m.frameMe(it.id)) } }
+    const w = c.querySelector('.bt.w'); if (w) w.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-14 陳老闆：按「我的收藏」開蛋卡一起關掉，直接看到收藏小島 */ try { (window.wyOpenDome || openWardrobe)() } catch (e) { openWardrobe() } }; { const f = c.querySelector('.bt.f'); if (f) f.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-17 陳老闆：按「放上我的角色」後開蛋卡要自動關掉，不要跟相框視窗疊在一起 */ import('./wy-frame-me.js?v=901').then(m => m.frameMe(it.id)) } }
     if (S.eggs.length) c.querySelector('.bt.k').textContent = `開下一顆（還有 ${S.eggs.length} 顆）`;
     if (!S.eggs.length) { memoMake(island, false); const kb = c.querySelector('.bt.k'); kb.insertAdjacentHTML('afterend', '<button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">分享這一刻</button>'); const sb = c.querySelector('.bt.sm'); if (sb) sb.onclick = () => memoShare(sb) }
     c.querySelector('.bt.k').onclick = () => { (opening = false, window.__wyEggOpening = false); closePanel(); if (S.eggs.length) { quickNext = true; window.__wyEggOpening = true /* 開下一顆之間不讓導覽卡、人物泡泡插進來 */ } setTimeout(() => onEnter(island), 400); setTimeout(() => { try { window.wyCloud && window.wyCloud.firstTip() } catch (e) { } }, 900) };  // v534 第一次扭到：提醒用 LINE 保存（只一次）
@@ -448,7 +448,7 @@ function openStore() {
       c.innerHTML = `<h2 class="h2">德威陽本店</h2>${prizeHTML(it, r)}${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">夢奇奇飼養者：${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">放上我的角色</button>' : ''}<button type="button" class="bt">好</button><button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">分享這一刻</button></div><button type="button" class="gx" aria-label="關閉">×</button>`;
       /* v545 本店開箱紀念照：整張金色＋「本店限定」斜帶 */ memoRun = [{ it }]; memoP = null; memoMake('castle', true);
       { const sb = c.querySelector('.bt.sm'); if (sb) sb.onclick = e => { e.stopPropagation(); memoShare(sb) } }
-      c.querySelectorAll('.bt:not(.sm),.gx').forEach(b => b.onclick = () => { closePanel(); setTimeout(memoSave, 600); if (b.classList.contains('f')) import('./wy-frame-me.js?v=895').then(m => m.frameMe(it.id)) });
+      c.querySelectorAll('.bt:not(.sm),.gx').forEach(b => b.onclick = () => { closePanel(); setTimeout(memoSave, 600); if (b.classList.contains('f')) import('./wy-frame-me.js?v=901').then(m => m.frameMe(it.id)) });
       try { delete ov.querySelector('.gc').dataset.wyLetter; window.wyLetterDress && window.wyLetterDress(ov, 'castle') } catch (e) { }
       });
     }, 650);
@@ -867,7 +867,7 @@ function sampleModel(fe) {
   const wantFit = fe.cat === 'outfit' && fe.fit ? fe : null;
   const want3d = g.userData.want3d; const out = mergeByMaterial(g);
   const swapIn = it => { const bb = new T.Box3().setFromObject(it); const sz = bb.getSize(new T.Vector3()), ct = bb.getCenter(new T.Vector3()); const k = (wantFit ? 1.45 : 1.05) / Math.max(sz.x, sz.y, sz.z, .01); it.scale.multiplyScalar(k); it.position.set(-ct.x * k, -ct.y * k, -ct.z * k); const tag = out.children[0] && out.children[0].userData; it.traverse(o => { o.castShadow = false; if (tag && tag.wyGacha !== undefined) o.userData.wyGacha = tag.wyGacha }); for (const c of [...out.children]) { out.remove(c); if (c.geometry) c.geometry.dispose() } out.add(it); try { window.wyBendObj && window.wyBendObj(it) } catch (e) { } };
-  if (wantFit) import('./chibi-avatar.js?v=662').then(({ buildChibi }) => { try { const P0 = window.wyAvatarProfile || {}; const fit = (wantFit.fitB && P0.gender === 'female') ? wantFit.fitB : wantFit.fit; const c = buildChibi(T, Object.assign({}, P0, { fit })); const grp = c && (c.group || c); if (!grp) return; const holder = new T.Group(); holder.add(grp); swapIn(holder) } catch (e) { console.warn('sampleFit', e) } }); // 合併時已放掉原本的形狀；材質是共用的，不放
+  if (wantFit) import('./chibi-avatar.js?v=901').then(({ buildChibi }) => { try { const P0 = window.wyAvatarProfile || {}; const fit = (wantFit.fitB && P0.gender === 'female') ? wantFit.fitB : wantFit.fit; const c = buildChibi(T, Object.assign({}, P0, { fit })); const grp = c && (c.group || c); if (!grp) return; const holder = new T.Group(); holder.add(grp); swapIn(holder) } catch (e) { console.warn('sampleFit', e) } }); // 合併時已放掉原本的形狀；材質是共用的，不放
   /* v566 陳老闆：今日主打聽診器只剩藍色圓柱＋白球（簡化備用造型）→ 有精緻 3D 模型的小物，主打樣品改用身上同一個精緻模型（完整耳管、Y 型管、聽頭），大小照原本樣品 */
   if (want3d) g3().then(M3 => { try { if (!M3) return; const it = M3.buildItem(want3d); if (!it) return; swapIn(it) } catch (e) { console.warn('sample3d', e) } });
   return out;
@@ -1184,7 +1184,7 @@ function domeData() {
 }
 function domeUse(id, cat) {
   if (cat === 'emote') { emote(id); return '已經做了一次，關上玻璃罩就看得到' }
-  if (cat === 'frame') { if (!S.own || !S.own[id]) return '還沒收藏到喔'; import('./wy-frame-me.js?v=895').then(m => m.frameMe(id)); return '正在把您放進相框…' }
+  if (cat === 'frame') { if (!S.own || !S.own[id]) return '還沒收藏到喔'; import('./wy-frame-me.js?v=901').then(m => m.frameMe(id)); return '正在把您放進相框…' }
   if (!S.own || !S.own[id]) return '還沒收藏到喔';
   S.eq = S.eq || {}; S.eq[cat] = id; save(); applyEquip(true); return '換好了，關上玻璃罩就看得到';
 }
@@ -1194,7 +1194,7 @@ export function initGacha(o) { // 很輕：先接上選單、開蛋、角色裝�
   window.wyGachaGift = ids => { let n = 0; for (const id of ids) if (BY[id] && !S.own[id]) { S.own[id] = 1; n++ } save(); return n };
   window.wyGachaEquip = id => { const it = BY[id]; if (!it) return; S.eq = S.eq || {}; S.eq[it.cat] = id; save(); applyEquip(true); attach() };
   window.wyGachaOwned = id => !!(S.own && S.own[id]); window.wyGachaCount = () => Object.keys(S.own || {}).length;
-  window.wyFramePose = (id, pose) => import('./wy-frame-me.js?v=895').then(m => m.frameMe(id, { pose: pose || null }));
+  window.wyFramePose = (id, pose) => import('./wy-frame-me.js?v=901').then(m => m.frameMe(id, { pose: pose || null }));
   window.wyStoredEggs = () => S.stash.length; window.wyEggNestTap = nestTap;
   window.wyDomeData = domeData; window.wyDomeUse = domeUse; window.wyDomeBase = () => Object.assign({}, window.__wyGachaBase || {}, { gender: (window.wyAvatarProfile || {}).gender, skinHex: (window.wyAvatarProfile || {}).skinHex, hair: (window.wyAvatarProfile || {}).hair }); window.wyGachaEnter = i => onEnter(typeof i === 'number' ? IDX[i] : i);
   const R0 = window.weiyangRefreshAvatar; if (R0 && !R0.__wyG) { const R1 = function (...a) { const r = R0.apply(this, a); try { attach() } catch (e) { } return r }; R1.__wyG = 1; window.weiyangRefreshAvatar = R1 }
