@@ -291,6 +291,7 @@
  /* 12-16 陳老闆定案：全站音效統一 6 種（點擊 tap、打開 open、腳步、答錯 wrong、得到 ding、完成 done）；舊名稱一律對到這 6 種，電梯叮咚、知識島、同仁說話聲不在此列 */ const SFXA={flip:'tap',pop:'tap',door:'open',shine:'ding',spin:'done',get:'ding',click:'tap'};
  let lastSfx={};
  /* 12-10 22:01 陳老闆：傳送門進館柔光亮起時補一個輕的進門音效（shine），音量可調；靜音時照樣不播 */let SFXD=null;window.wySfxVol=(k,v)=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const g=a.createGain();g.gain.value=v;g.connect(a.destination);SFXD=g;try{SFX[k]()}finally{SFXD=null}}catch(e){}};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#creator button,#creator .chip,#creator [role="button"]');if(b){try{window.wySfx('tap')}catch(err){}}},true);/* 12-17 19:2x 陳老闆（選角時第一個選項有聲音、第二個以後沒聲音）：選角畫面每一個選項都要有點擊聲 */
  window.wySfx=k=>{window.__wyFxN=(window.__wyFxN||0)+1;k=SFXA[k]||k;if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state!=='running')a.resume();SFX[k]()}catch(e){}};
  document.addEventListener('pointerdown',()=>{const a=AC;if(a&&a.state==='suspended')a.resume()},{passive:true});
  /* 12-12 跑步腳步聲（動森式）：草地沙沙、沙地沙沙、橋面／石頭路／廣場輕敲、急停煞車；四個極小音檔（WAV，各 3～12KB，用現成的 wavBuf 直接解，不經過解碼延遲，落地那一格就響），
