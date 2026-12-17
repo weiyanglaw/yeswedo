@@ -10,8 +10,8 @@
   f.style.cssText='border:0;background:transparent;width:min(440px,96vw);height:min(calc(86dvh),800px);color-scheme:normal';
   ov.appendChild(f);ov.addEventListener('click',e=>{if(e.target===ov)close()});document.body.appendChild(ov);requestAnimationFrame(()=>ov.style.opacity='1');/* 12-10 陳老闆：遊戲／漫畫全螢幕開著時，後面的城堡暫停不畫（省手機顯示晶片與電力；城堡加漫畫同時畫，測試時會當掉），關掉馬上恢復 */setTimeout(()=>{if(ov&&!window.__wyPause3D){window.__wyPause3D=true;window.__wy2fPaused=1}},260);
   try{window.wySfx&&window.wySfx('tap')}catch(e){}}
- window.wy2fOpen=function(g){open('wy-2f-games.en.html?v=892#embed=1&g='+g,'Wei & Yang 2F Games')};
- window.wyPageOpen=function(page,g){/* 12-11 二線 v601：內容改過的頁面用各自的新版本號（同一頁全站只用一種版本號），其餘照舊 577 */const U=['wy-2f-printer.en.html?v=892','wy-tea-games.en.html?v=892'].find(u=>u.split('?')[0]===page);open((U||page+'?v=577')+'#embed=1'+(g!=null?'&g='+g:''),'Wei & Yang Interactive')};
+ window.wy2fOpen=function(g){open('wy-2f-games.en.html?v=895#embed=1&g='+g,'Wei & Yang 2F Games')};
+ window.wyPageOpen=function(page,g){/* 12-11 二線 v601：內容改過的頁面用各自的新版本號（同一頁全站只用一種版本號），其餘照舊 577 */const U=['wy-2f-printer.en.html?v=895','wy-tea-games.en.html?v=895'].find(u=>u.split('?')[0]===page);open((U||page+'?v=577')+'#embed=1'+(g!=null?'&g='+g:''),'Wei & Yang Interactive')};
  window.addEventListener('message',e=>{if(e.data==='wy2fClose')close();if(e.data==='wyComicProgress'){try{window.wyComicBadgeRefresh&&window.wyComicBadgeRefresh()}catch(err){}}});
  window.wy2fClose=close;
 })();

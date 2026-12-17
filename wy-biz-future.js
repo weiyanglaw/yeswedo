@@ -12,6 +12,7 @@ export function apply(T, scene) {
     bb.setFromObject(o); bb.getSize(s);
     if (s.y > 3.5 && Math.min(s.x, s.z) < .7 && Math.max(s.x, s.z) > 5 && !m.transparent && !m.map && m.color) { m.color.getHSL(hsl, T.SRGBColorSpace); if (hsl.l > .7) walls.push(o) }
   });
+  /* 12-17 陳老闆（企業館轉角兩條沒花紋的紫色牆條）：查到入口牆兩側轉角各一片 1.68×8.85 公尺的牆面，因為長度不到 5 公尺沒被算成牆、沒貼壁紙，又被下面家具換色塗成紫色。改成：跟牆同一個顏色、又高又薄的牆面也一起貼壁紙 */ { const WC = new Set(walls.map(w => w.material.color.getHexString())); scene.traverse(o => { if (!o.isMesh || walls.includes(o) || o.parent?.name === 'wyBizFuture') return; const m = o.material; if (!m || Array.isArray(m) || m.map || m.transparent || !m.color || !WC.has(m.color.getHexString())) return; bb.setFromObject(o); bb.getSize(s); if (s.y > 3.5 && Math.min(s.x, s.z) < .7 && Math.max(s.x, s.z) > .8) walls.push(o) }) }
   const R = new T.Box3(); for (const w of walls) R.union(bb.setFromObject(w)); const cx = (R.min.x + R.max.x) / 2, Z0 = R.min.z;
   // 壁紙：淡薰衣草底＋細細的電路線與發光小節點（未來科技感，但淺色）
   const wc = document.createElement('canvas'); wc.width = wc.height = 256; const g = wc.getContext('2d');

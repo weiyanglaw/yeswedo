@@ -126,11 +126,11 @@ function sheet(o) {
   d.innerHTML = `<style>#wyFrMe{position:fixed;inset:0;z-index:100000;background:rgba(10,16,40,.62);display:flex;align-items:center;justify-content:center;padding:12px;font-family:WYRound,"Noto Sans TC",sans-serif}
 #wyFrMe .fc{position:relative;width:min(380px,94vw);max-height:94vh;box-sizing:border-box;background:#FFF8EC;border-radius:22px;padding:16px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:auto}
 #wyFrMe h2{margin:0;font:900 20px WYRound;color:#1A2B4C;align-self:flex-start}
-#wyFrMe img{max-width:100%;max-height:52vh;border-radius:10px;border:3px solid #E6C27A;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+#wyFrMe img.ph{max-width:100%;max-height:52vh;border-radius:10px;border:3px solid #E6C27A;box-shadow:0 6px 16px rgba(0,0,0,.25)}
 #wyFrMe .r{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#wyFrMe .r button{padding:9px 14px;border-radius:999px;font:800 15px WYRound}
 #wyFrMe small{color:#8A6424;font-size:12.5px}#wyFrMe .lk{color:#C8342B;font-weight:800;font-size:14.5px;min-height:1em}
-#wyFrMe .gx{position:absolute;right:10px;top:10px}</style><div class="fc"><h2>相框照</h2><div class="lk"></div><img alt="相框照"><small>手機長按圖片也可以儲存</small><div class="r">${o.more ? '<button type="button" data-a="bg">換個背景</button>' : ''}<button type="button" data-a="save">存到手機</button><button type="button" data-a="share">分享</button></div><button type="button" class="gx" data-a="close" aria-label="關閉">×</button></div>`;
-  const im = d.querySelector('img'), lk = d.querySelector('.lk'); const show = (u, m) => { im.src = u; lk.textContent = m || '' }; show(o.url, o.msg); document.body.append(d); try { const G = window.__wyGame; const r = G && G.inside && G.inside() ? (G.room && G.room()) : -1; window.wyLetterDress && window.wyLetterDress(d, ['castle', 'lit', 'med', 'fam', 'biz', 'know'][r > 0 ? r : 0]) } catch (e) { }
+#wyFrMe .gx{position:absolute;right:10px;top:10px}</style><div class="fc"><h2>相框照</h2><div class="lk"></div><img class="ph" alt="相框照"><small>手機長按圖片也可以儲存</small><div class="r">${o.more ? '<button type="button" data-a="bg">換個背景</button>' : ''}<button type="button" data-a="save">存到手機</button><button type="button" data-a="share">分享</button></div><button type="button" class="gx" data-a="close" aria-label="關閉">×</button></div>`;
+  const im = d.querySelector('img.ph'), lk = d.querySelector('.lk'); const show = (u, m) => { im.src = u; lk.textContent = m || '' }; show(o.url, o.msg); document.body.append(d); try { const G = window.__wyGame; const r = G && G.inside && G.inside() ? (G.room && G.room()) : -1; window.wyLetterDress && window.wyLetterDress(d, ['castle', 'lit', 'med', 'fam', 'biz', 'know'][r > 0 ? r : 0]) } catch (e) { }
   d.onclick = async e => {
     const t = e.target.closest && e.target.closest('[data-a]'); const a = t && t.dataset.a; if (!a) { if (e.target === d) { d.remove(); o.done() } return }
     if (a === 'close') { d.remove(); o.done(); return }

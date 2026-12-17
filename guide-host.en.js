@@ -197,7 +197,7 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  function hide(){window.wyFigBHide&&window.wyFigBHide()}
  cloud.querySelector('.x').onclick=hide;
  const voice=(k,text)=>{try{window.wySpeak&&window.wySpeak(NAMES[k],text)}catch(e){}};/* 12-15：四位都發聲 */
- function sayHost(k,text,ms){if(!window.wyFigB)return;window.wyFigB(k,NAMES[k],text,ms||0);voice(k,text)}
+ function sayHost(k,text,ms,n){if(!window.wyFigB)return;/* 12-17：知識島、傳送門轉場、收藏小島進行中，角落人物先不出來（原本會蓋在「0」轉場、知識島畫面上），結束後再講；最多等 3 分鐘 */if(window.__wyMagicOn||window.__wyMagicBusy||window.__wyIsleOff||window.__wyZeroLock||window.__wyDomeOn){if((n||0)<180)setTimeout(()=>sayHost(k,text,ms,(n||0)+1),1000);return}window.wyFigB(k,NAMES[k],text,ms||0);voice(k,text)}
  function say(room,text,ms){const R=ROOM[room];if(!R)return;sayHost(R.host,text,ms)}
  window.wyCornerSay=(hostIdx,text,ms)=>sayHost(hostIdx,text,ms);
  window.wyCornerRemind=room=>{const R=ROOM[room];if(R)say(room,wyPick(WY_REMIND[R.key]),0)};

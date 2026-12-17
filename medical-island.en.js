@@ -166,7 +166,7 @@ export function createMedicalInterior(room,THREE,staffFactory,GLTFLoader){
  const contactChairHit=box(1.85,1.9,1.85,new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}),-3.55,1.20,1.20);
  // Case file: a visible, clickable object on the table.
  const caseFile=box(.95,.10,.67,material(0xE6E0D3),-7.7,.87,1.5);
- for(const x of [-10.2,10.2]){
+ if(false)/* 12-17 陳老闆（醫療館牆上兩團綠色）：這兩盆樹早就決定拿掉，盆子、枝幹已不在，葉子還留在牆上 → 整組不建立 */for(const x of [-10.2,10.2]){
   cyl(.42,.49,.5,cream,x,.29,-2.0);
   cyl(.055,.055,1.7,gold,x,1.35,-2.0);
   for(let k=0;k<7;k++){

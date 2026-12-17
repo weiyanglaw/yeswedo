@@ -1,7 +1,7 @@
 // v492 開場：白雲 → 有法度律師函 → 訪客蓋事務所印章 → 雲散開、群島出現 → 鏡頭落到人物背後
 export function setupOpening(T, c){
  /* 12-16 陳老闆：律師函蓋章後停 4～5 秒才開始播影片 → 根因：iPhone 不會預先下載影片，要等蓋章那一下才開始緩衝。改為選角時第一次點畫面就建好影片、開始緩衝（靜音試播立刻暫停），蓋章時已經緩衝好 */
- try{if(!window.__wyOpVid){const pv=document.createElement('video');pv.setAttribute('playsinline','');pv.setAttribute('webkit-playsinline','');pv.preload='auto';pv.muted=true;pv.src='wy-opening.mp4?v=892';window.__wyOpVid=pv;const warm=()=>{removeEventListener('pointerdown',warm,true);try{pv.load();const q=pv.play();if(q&&q.then)q.then(()=>{if(!window.__wyVidGo){pv.pause();pv.currentTime=0}}).catch(()=>{})}catch(e){}};addEventListener('pointerdown',warm,true)}}catch(e){}
+ try{if(!window.__wyOpVid){const pv=document.createElement('video');pv.setAttribute('playsinline','');pv.setAttribute('webkit-playsinline','');pv.preload='none';pv.muted=true;pv.src='wy-opening.mp4?v=892';window.__wyOpVid=pv;window.__wyOpVidFree=()=>{try{const v=window.__wyOpVid;if(v){v.pause();v.removeAttribute('src');v.load();if(v.parentNode)v.remove()}}catch(e){}window.__wyOpVid=null};/* 12-17 陳老闆（v894 進館閃退）：開場沒播、跳過、播完時，預先緩衝的整支影片一直佔記憶體 → 一律放掉 */const warm=()=>{removeEventListener('pointerdown',warm,true);if(!window.__wyOpVid||document.getElementById('creator')?.classList.contains('finished')||window.__wyPlace){window.__wyOpVidFree&&window.__wyOpVidFree();return}try{pv.load();const q=pv.play();if(q&&q.then)q.then(()=>{if(!window.__wyVidGo){pv.pause();pv.currentTime=0}}).catch(()=>{})}catch(e){}};addEventListener('pointerdown',warm,true)}}catch(e){}
  const F='WYRound,Huninn,"PingFang TC","Noto Sans TC",sans-serif',S='WYMing,"Noto Serif TC","Songti TC",serif';
  const st=document.createElement('style');st.textContent=`
  body.wy-opening #joy,body.wy-opening #interact,body.wy-opening #home,body.wy-opening .gu,body.wy-opening #wyWalkUI,body.wy-opening #where,body.wy-opening #wyGestures,body.wy-opening #wyWX,body.wy-opening #wyWxChip,body.wy-opening #wyWXr,body.wy-opening a[href*="guide.html"]{visibility:hidden!important}
@@ -96,7 +96,7 @@ export function setupOpening(T, c){
   const ct=new T.CatmullRomCurve3([V(0,0,-56),V(0,0,-56),V(0,2,-30),V(a.x,2,a.z),V(a.x,a.y+1.3,a.z)],false,'centripetal');
   path={cp,ct,t0:performance.now(),dur:5200};try{window.wyFieldPlay&&window.wyFieldPlay()}catch(e){}requestAnimationFrame(camTick)}
  let ov=null,stamped=false,nudgeT=0;
- function done(){window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');if(ov){ov.remove();ov=null}clearTimeout(nudgeT);try{localStorage.setItem('wy-opened','1')}catch(e){}addMenu()}
+ function done(){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');if(ov){ov.remove();ov=null}clearTimeout(nudgeT);try{localStorage.setItem('wy-opened','1')}catch(e){}addMenu()}
  function skip(){if(path){window.__wyQuietUntil=performance.now()+5000;path.dur=1;return}/* v516 陳老闆：按「跳過」也要進去很順：島還沒整理好時，改成直接幫您蓋章、播 YES, WE DO!，等島好了再起飛 */if(ov&&(!window.wyWorldReady||window.wyPropReady===false)){if(!stamped){const sk=ov.querySelector('.skip');if(sk)sk.style.display='none';stamp()}return}window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;if(ov){ov.remove();ov=null}window.wyOpeningOn=false;document.body.classList.remove('wy-opening');const a=c.actor().position;c.camera.position.set(a.x+6,11,a.z+19);c.orbit.target.set(a.x,a.y+1.3,a.z);try{c.orbit.update()}catch(e){}c.follow();done()}
  /* v545 開場影片（12-04 定稿）：每次進站都播（約 15 秒：白天→白雲轉場→夕陽→夜晚→落地），下方【跳過】；
     播放時 3D 暫停不畫；播完或跳過，用白雲蓋上再打開接回遊戲；影片播完立刻從記憶體清掉 */
@@ -160,6 +160,6 @@ export function setupOpening(T, c){
  const btn=document.getElementById('startExplore');
  if(btn)btn.addEventListener('click',()=>{if(btn.disabled)return;window.__wyStartT=performance.now();
   let seen=false;try{/* v510 陳老闆：律師函開場每次進站都播（可按「跳過」）；只有測試程式會略過 */seen=localStorage.getItem('wy-test-skip')==='1'}catch(e){}/* 13:4x 主線（記住進度／重新選角色）：同分頁重新載入回原位、或選單「重新選角色」回來，不重播律師函與開場（旗標只在這個分頁） */try{if(sessionStorage.getItem('wyNoOp')==='1'){sessionStorage.removeItem('wyNoOp');seen=true}}catch(e){}
-  if(seen){setTimeout(addMenu,30);return}
-  play();setTimeout(()=>{if(!document.getElementById('creator')?.classList.contains('finished')){if(ov){ov.remove();ov=null}window.__wyLetterCover=false;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');return}const cam=c.camera;cam.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}},30)},true);
+  if(seen){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}setTimeout(addMenu,30);return}
+  play();setTimeout(()=>{if(!document.getElementById('creator')?.classList.contains('finished')){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}if(ov){ov.remove();ov=null}window.__wyLetterCover=false;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');return}const cam=c.camera;cam.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}},30)},true);
 }

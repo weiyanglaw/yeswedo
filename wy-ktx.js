@@ -23,7 +23,7 @@ export function setupKtx(THREE, renderer, getScenes) {
   const idle = () => { clearTimeout(idleT); idleT = 0; if (busyN > 0 || !loader) return; idleT = setTimeout(() => { idleT = 0; if (busyN > 0 || !loader) return; try { loader.workerPool.dispose(); window.__wyKtxIdle = (window.__wyKtxIdle || 0) + 1 } catch (e) { } }, 10000) };
   const init = () => ready || (ready = import('three/addons/loaders/KTX2Loader.js').then(m => {
     loader = new m.KTX2Loader();
-    loader.setTranscoderPath('https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/libs/basis/');
+    loader.setTranscoderPath('./');   /* 12-17：解壓程式改放自己網站 */
     loader.setWorkerLimit(1);
     loader.detectSupport(renderer);
     const c = renderer.capabilities || {}; const ext = renderer.extensions;
