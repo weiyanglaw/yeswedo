@@ -27,7 +27,7 @@
  let fb=null,t1=0,t2=0;
  window.wyFigB=(i,name,text,ms)=>{try{if(!fb){fb=document.createElement('div');fb.id='wyFB';fb.innerHTML='<div class="wyGHCloud"><small></small><span></span></div><img alt="">';document.body.appendChild(fb);fb.querySelector('.wyGHCloud').addEventListener('click',()=>window.wyFigBHide())}
   clearTimeout(t1);clearTimeout(t2);const im=fb.querySelector('img');im.src=window.wyFigSrc(i);im.style.width=W(i)+'px';im.style.height=H(i)+'px';
-  fb.querySelector('small').textContent=name;fb.querySelector('span').innerHTML=text;fb.className='';void fb.offsetWidth;fb.className='on';
+  fb.querySelectorAll('.wyGHCloud>:not(small):not(span)').forEach(e=>e.remove());/* 12-17 13:4x 陳老闆（訴訟島夢奇奇問上次開到的東西，下面卻出現〔無法度〕〔有法度〕）：雲朵是共用的，2F 展台加的按鈕列沒清掉，下一句話還掛著 → 每次講新的話先清掉額外加的東西 */fb.querySelector('small').textContent=name;fb.querySelector('span').innerHTML=text;fb.className='';void fb.offsetWidth;fb.className='on';
   fb.querySelector('.wyGHCloud').style.visibility=text?'':'hidden';if(text)t1=setTimeout(()=>fb.classList.add('talk'),450);if(ms)t2=setTimeout(()=>window.wyFigBHide(),ms)}catch(e){}};
  window.wyFigBHide=()=>{if(!fb||!fb.classList.contains('on'))return;fb.classList.remove('talk');fb.classList.add('out');clearTimeout(t1);clearTimeout(t2);t2=setTimeout(()=>{fb.className=''},380)};
 })();
