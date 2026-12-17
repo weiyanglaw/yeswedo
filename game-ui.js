@@ -257,10 +257,10 @@
    const WHO=castle?1:({1:1,2:3,3:2,4:0}[curRoom]??1);
    window.wyAskBox(WHO,castle?'茶還沒喝、扭蛋還沒扭，<br>還有法度再逛一下嗎？':({1:'還沒宣判就要退庭？<br>還有法度再聽一下嗎？',2:'醫療糾紛的眉角還沒看完，<br>還有法度再留一下嗎？',3:'家務事還沒聊完，<br>還有法度再坐一下嗎？',4:'合約還沒簽就要走？<br>還有法度再談一下嗎？'}[curRoom]||'還有法度再逛一下嗎？'),go)};
   /* 12-14 19:1x 陳老闆：全站「有法度／無法度」確認框共用一個（四館、城堡、知識島），A 型人物 */
-  window.wyAskBox=(WHO,q,go,stay)=>{askCss();if(document.getElementById('wyLeaveAsk'))return;const WN=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'][WHO];
-   const w=document.createElement('div');w.id='wyLeaveAsk';w.innerHTML=`<div class="bx"><b class="nm">${WN}</b><div class="q">${q}</div><button type="button" class="stay">有法度</button><button type="button" class="bye">無法度</button></div>`;
+  window.wyAskBox=(WHO,q,go,stay,L)=>{L=L||{};askCss();if(document.getElementById('wyLeaveAsk'))return;const WN=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人'][WHO];
+   const w=document.createElement('div');w.id='wyLeaveAsk';w.innerHTML=`<div class="bx"><b class="nm">${WN}</b><div class="q">${q}</div><button type="button" class="stay">${L.stay||'有法度'}</button><button type="button" class="bye">${L.bye||'無法度'}</button></div>`;
    window.wyFigA&&window.wyFigA(w.querySelector('.bx'),WHO);const tap=()=>{try{window.wySfx('tap')}catch(e){}};
-   w.querySelector('.stay').onclick=()=>{tap();w.remove();stay&&stay()};w.querySelector('.bye').onclick=()=>{tap();w.remove();go()};w.addEventListener('click',e=>{if(e.target===w){w.remove();stay&&stay()}});document.body.appendChild(w)};
+   w.querySelector('.stay').onclick=()=>{tap();w.remove();stay&&stay()};w.querySelector('.bye').onclick=()=>{tap();w.remove();go()};w.addEventListener('click',e=>{if(e.target===w){w.remove();if(!L.bgNone)stay&&stay()}});document.body.appendChild(w)};
   back.addEventListener('click',()=>{window.wySfx('tap');if(back.dataset.act==='leave'){const g=G();if(g)leaveAsk(()=>window.wyIris(()=>g.leave()),false)}else if(back.dataset.act==='leaveCastle'){if(window.wyLeaveCastle)leaveAsk(()=>{if(g0()===1)window.wyIris(()=>window.wyLeaveCastle(),'castle');else window.wyLeaveCastle()},true)}});
  document.body.append(badge,tr,snd,menu,toast,iris,back);
  const tab=badge.querySelector('.guTab'),em=badge.querySelector('.guEm');
@@ -291,7 +291,7 @@
  /* 12-16 陳老闆定案：全站音效統一 6 種（點擊 tap、打開 open、腳步、答錯 wrong、得到 ding、完成 done）；舊名稱一律對到這 6 種，電梯叮咚、知識島、同仁說話聲不在此列 */ const SFXA={flip:'tap',pop:'tap',door:'open',shine:'ding',spin:'done',get:'ding',click:'tap'};
  let lastSfx={};
  /* 12-10 22:01 陳老闆：傳送門進館柔光亮起時補一個輕的進門音效（shine），音量可調；靜音時照樣不播 */let SFXD=null;window.wySfxVol=(k,v)=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();const g=a.createGain();g.gain.value=v;g.connect(a.destination);SFXD=g;try{SFX[k]()}finally{SFXD=null}}catch(e){}};
- window.wySfx=k=>{k=SFXA[k]||k;if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state!=='running')a.resume();SFX[k]()}catch(e){}};
+ window.wySfx=k=>{window.__wyFxN=(window.__wyFxN||0)+1;k=SFXA[k]||k;if(!soundOn||!SFX[k])return;const now=performance.now();if(lastSfx[k]&&now-lastSfx[k]<120)return;lastSfx[k]=now;try{const a=ac();if(a&&a.state!=='running')a.resume();SFX[k]()}catch(e){}};
  document.addEventListener('pointerdown',()=>{const a=AC;if(a&&a.state==='suspended')a.resume()},{passive:true});
  /* 12-12 跑步腳步聲（動森式）：草地沙沙、沙地沙沙、橋面／石頭路／廣場輕敲、急停煞車；四個極小音檔（WAV，各 3～12KB，用現成的 wavBuf 直接解，不經過解碼延遲，落地那一格就響），
     第一次跑步時才載入；每步音高、左右聲道略變化（左腳偏左、右腳偏右）；靜音時不播 */
@@ -329,7 +329,7 @@
  const vGrain=(a,t,p,vol)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=VB;s.playbackRate.value=p;g.gain.value=vol;s.connect(g).connect(a.destination);s.start(t,Math.floor(Math.random()*40)*.15,.1)};
  setTimeout(()=>{try{const a=ac();if(a)vbLoad(a)}catch(e){}},1500);
  const wyVoiceClip=window.wyVoice;/* v552 陳老闆：開門的 YES, WE DO! 被說話聲覆蓋掉了，這裡接回來 */
- window.wyVoice=(who,ch)=>{if(ch===undefined&&VURL[who]){wyVoiceClip(who);return}if(!soundOn)return;if(whoKey(who)!=='ham'&&who!=='ham'){if(window.wySfx)window.wySfx('tap');return}if(ch&&/[\s，。、！？!?,.…：:「」『』（）()～~—-]/.test(ch))return;const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!VB){vbLoad(a);return}const now=performance.now();if(now-lastV<65)return;lastV=now;const k=MBV[who]?who:whoKey(who);const p=(VPIT[k]||1.4)*(.93+Math.random()*.14);try{vGrain(a,a.currentTime,p,.55)}catch(e){}};
+ window.wyVoice=(who,ch)=>{if(ch===undefined&&VURL[who]){wyVoiceClip(who);return}window.__wyVoN=(window.__wyVoN||0)+1;if(!soundOn)return;if(whoKey(who)!=='ham'&&who!=='ham'){if(window.wySfx)window.wySfx('tap');return}if(ch&&/[\s，。、！？!?,.…：:「」『』（）()～~—-]/.test(ch))return;const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!VB){vbLoad(a);return}const now=performance.now();if(now-lastV<65)return;lastV=now;const k=MBV[who]?who:whoKey(who);const p=(VPIT[k]||1.4)*(.93+Math.random()*.14);try{vGrain(a,a.currentTime,p,.55);window.__wyVoOk=(window.__wyVoOk||0)+1}catch(e){}};
  window.wySpeak=(who,text)=>{if(!soundOn)return;const k=MBV[who]?who:whoKey(who);if(!k)return;const now=performance.now();if(now-lastSpeak<250)return;lastSpeak=now;try{const a=ac();if(!a)return;if(a.state==='suspended')a.resume();if(!VB)vbLoad(a);if(VB){/* 12-15 15:1x 陳老闆：四位同仁講話都要有動森式說話聲（同一份錄音，依角色調音高 VPIT） */const t=String(text||'').replace(/[\s，。、！？!?,.…：:「」『』（）()～~—-]/g,'');const n=Math.max(3,Math.min(9,Math.round(t.length/2.4)));const T0=String(text||'');const q=/[？?]\s*$/.test(T0),ex=/[！!]/.test(T0);const base=VPIT[k]||1.4;let tt=0;for(let i=0;i<n;i++){const ph=i/(n-1||1);const shape=q?(i>=n-2?1.14:1):ex?(i<2?1.1:1):(i===n-1?.9:1);const r=base*(.9+Math.random()*.18)*shape*(1+.05*Math.sin(ph*3+Math.random()));vGrain(a,a.currentTime+tt,r,(ex&&i<2?.62:.5)*(.85+Math.random()*.3)*({ham:1,mq:1,pay:1.12,lin:1.3}[k]||1))/* 12-15：以哈姆太郎為標準；聲音越低，手機小喇叭聽起來越小聲 → 薪水掌門人 ×1.12、林律師 ×1.3 補到聽起來一樣大 */;tt+=.07+Math.random()*.035+(i%4===3?.06:0)}return}const M=MBV[k],t=String(text||''),q=/[？?]\s*$/.test(t),ex=/[！!]/.test(t);M[q?'q':ex?'ex':'st'].forEach(([r,tt])=>mbxDry(M.root*r,tt,M.vol,M.len))}catch(e){}};
 
  /* ---------- 狀態 ---------- */
@@ -526,4 +526,4 @@
  wrap();setInterval(wrap,2000);/* 別的程式（wy-stats）晚一點也包一層，被蓋掉就再包回最外層 */
 }catch(e){console.error('saved tip',e)}})();
 /* 12-16 中英文切換：點另一個語言 → 記住（cookie 兩版共用）→ 換頁 */
-document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest('.wyLangSw [data-lang]');if(!t||t.classList.contains('on'))return;var L=t.getAttribute('data-lang');try{document.cookie='wyLang='+L+';path=/;max-age=31536000'}catch(e){}location.href=(L==='en'?'en.html':'index.html')+location.search},true);
+document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closest&&ev.target.closest('.wyLangSw [data-lang]');if(!t||t.classList.contains('on'))return;var L=t.getAttribute('data-lang');ev.stopPropagation();var doGo=function(){try{document.cookie='wyLang='+L+';path=/;max-age=31536000'}catch(e){}location.href=(L==='en'?'en.html':'index.html')+location.search};/* 12-17 09:2x 陳老闆：切換語言前先跳提醒（會重新載入、回到原地），以免遊客莫名其妙 */try{document.querySelector('.guMenu')&&document.querySelector('.guMenu').classList.remove('on')}catch(e){}if(window.wyAskBox)window.wyAskBox(1,'切換語言會重新載入畫面，<br>載入後回到您現在的位置。',function(){},doGo,{stay:'確定切換',bye:'取消',bgNone:1});else doGo()},true);
