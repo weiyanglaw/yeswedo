@@ -65,17 +65,17 @@ export function restyle(el, opt = {}) {
   el.append(out);
   // 舊樣式用 #id!important 寫死顏色，這裡用行內 !important 蓋過去
   const imp = (n, o) => { if (n) for (const k in o) n.style.setProperty(k, o[k], 'important'); };
-  imp(el, { background: 'transparent', border: '0', 'box-shadow': 'none', padding: '44px 30px 12px', overflow: 'visible', 'max-height': 'none', width: 'min(92vw,360px)', color: '#5A3D14' });
-  imp(out.querySelector('h3'), { color: '#6B3E12', 'border-bottom': '0', 'padding-bottom': '0', 'font-size': '17px', 'line-height': '1.3', margin: '0', 'text-align': 'center', 'font-weight': '900', 'white-space': 'normal', 'letter-spacing': '0' });
+  imp(el, { background: 'transparent', border: '0', 'box-shadow': 'none', padding: '44px 20px 12px', overflow: 'visible', 'max-height': 'none', width: 'min(94vw,380px)', color: '#5A3D14' });
+  imp(out.querySelector('h3'), { color: '#6B3E12', 'border-bottom': '0', 'padding-bottom': '0', 'font-size': '16px', 'line-height': '1.25', margin: '0', 'text-align': 'center', 'font-weight': '900', 'white-space': 'normal', 'letter-spacing': '0' });
   out.querySelectorAll('.wyc-row, .wyc-row span, .wyc-keep, .wyc-keep *').forEach(n => imp(n, { color: '#5A3D14' }));
   out.querySelectorAll('.wyc-row b, .wyc-row strong').forEach(n => imp(n, { color: '#8A4A12', background: 'transparent' }));
   // 一頁看完：重點多的島，字和行距自動縮小（內容不刪）
   // 每座島卡片一樣大：重點區固定高度（最多 7 行），字級一樣
-  el.style.setProperty('--wyc-fs', '12.5px'); el.style.setProperty('--wyc-gap', '3px'); R.style.minHeight = (8 * 22) + 'px'; /* 12:3x 陳老闆核准：指南卡縮小變短（字 14→12.5、行距 1.45→1.35、間距 6→3、內距與 Logo 金章、按鈕等比縮），樣式不變 */
+  el.style.setProperty('--wyc-fs', '12.5px'); el.style.setProperty('--wyc-gap', '2px');/* 12-17 英文版：英文比中文長、每項斷兩行，卡片高過可視範圍要往下滑 → 英文字 12.5→11.5、間距 3→2，整張一個畫面看完 */ R.style.minHeight = (8 * 22) + 'px'; /* 12:3x 陳老闆核准：指南卡縮小變短（字 14→12.5、行距 1.45→1.35、間距 6→3、內距與 Logo 金章、按鈕等比縮），樣式不變 */
   imp(el, { top: '50%', 'max-height': 'none' });
   if (btn) imp(btn, { display: 'block', margin: '10px auto 0', width: '170px', padding: '8px 0', 'border-radius': '28px', border: '0', 'font-size': '16px', 'font-weight': '900', color: '#5A3D14', background: GOLD, 'box-shadow': 'inset 0 0 0 3px #FFF3C8,0 4px 0 #A97C2E,0 6px 8px rgba(42,26,5,.3)', float: 'none', position: 'static' });
   /* 12:3x 陳老闆核准：整張（含上方 Logo 金章、右上太陽、下方「開始探索」）一定在手機一個畫面內，不用滑：卡片一出現或畫面大小改變就量，比可見高度（扣上下各 12px）還高就整張等比縮小（以卡片中心縮，位置不變） */
-  const fit = () => { if (!el.isConnected || getComputedStyle(el).display === 'none') return; el.style.scale = ''; const r = el.getBoundingClientRect(); if (!r.height) return; const vh = (window.visualViewport && visualViewport.height) || innerHeight, top = r.top - 20, bot = r.bottom, H = bot - top, need = vh - 24; el.style.scale = H > need ? String(Math.max(.6, need / H)) : '' };
+  const fit = () => { if (!el.isConnected || getComputedStyle(el).display === 'none') return; /* 12-17 英文版：英文較長，每項先縮字到一行放得下（12.5→最小 10.5px），還放不下才換行；整張一個畫面看完 */ try { R.querySelectorAll('.wyc-row').forEach(d => { d.style.removeProperty('font-size'); const lh = () => parseFloat(getComputedStyle(d).fontSize) * 1.35; let fs = parseFloat(getComputedStyle(d).fontSize); const sp = d.querySelector('span'); while (sp && sp.offsetHeight > lh() * 1.5 && fs > 10.5) { fs -= .5; d.style.setProperty('font-size', fs + 'px', 'important') } if (sp && sp.offsetHeight > lh() * 1.5) d.style.removeProperty('font-size') }) } catch (e) { } el.style.scale = ''; const r = el.getBoundingClientRect(); if (!r.height) return; const vh = (window.visualViewport && visualViewport.height) || innerHeight, top = r.top - 20, bot = r.bottom, H = bot - top, need = vh - 24; el.style.scale = H > need ? String(Math.max(.6, need / H)) : '' };
   try { new ResizeObserver(fit).observe(el) } catch (e) { } addEventListener('resize', fit); try { window.visualViewport && visualViewport.addEventListener('resize', fit) } catch (e) { } el._wycFit = fit;
 }
 export const CASTLE = CASTLE_POINTS;

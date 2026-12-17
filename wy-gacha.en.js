@@ -170,7 +170,7 @@ const CSS = `#wyGacha .feat{margin:4px auto 10px;padding:12px 12px 10px;border-r
 #wyGacha .prize .ic{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px/1 inherit;color:#fff;border:3px solid #fff;box-shadow:0 0 0 3px #E6C27A,0 4px 0 3px #C99A45}
 #wyGacha .prize b{display:block;font:900 18px/1.3 inherit;color:#1A2C66}#wyGacha .prize small{display:block;font:700 12.5px/1.5 inherit;color:#8A6424;margin-top:3px}
 #wyGacha .note{font:800 14px/1.6 inherit;background:#FFF3D2;border-radius:14px;padding:8px 12px;margin:8px 0;color:#6B4A14;text-align:center}
-#wyGacha .stp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}#wyGacha .stp i{width:30px;height:30px;border-radius:50%;border:2.5px dashed #E2C88C;display:flex;align-items:center;justify-content:center;font:900 9px/1 inherit;color:#fff}
+#wyGacha .stp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}#wyGacha .stp i{width:30px;height:30px;border-radius:50%;border:2.5px dashed #E2C88C;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:7.5px;line-height:1;white-space:nowrap;letter-spacing:-.3px;overflow:hidden;color:#fff}/* 12-17 08:3x：原本 font 簡寫寫成 inherit 整行無效，字變大跑出圓圈 */
 #wyGacha .stp i.on{border:2.5px solid #fff;box-shadow:0 0 0 2px #E6C27A}
 #wyGacha .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 #wyGacha .row button,#wyGacha .bt{min-width:120px;padding:10px 16px;font:900 15px inherit;border-radius:999px;cursor:pointer}
@@ -207,7 +207,7 @@ function slipHTML(it) {
 }
 function prizeHTML(it, r) {
   if (it.cat === 'cookie' || it.cat === 'goldcookie') return `<div class="prize ckwrap"><img src="${it.cat === 'goldcookie' ? 'ck-shell.jpg' : 'ck-petal.jpg'}" alt="">${slipHTML(it)}<b class="ckname">${it.name}</b></div>`;
-  { const sx = ['outfit', 'hair', 'emote'].includes(it.cat) ? '-' + (((window.wyAvatarProfile || {}).gender === 'female') ? 'f' : 'm') : ''; const fr = it.cat === 'frame'; const w = fr ? 120 : 132, h = fr ? 150 : 132; return `<div class="prize"><div style="width:${w}px;height:${h}px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center"><img src="gi-${it.id}${sx}.webp?v=895" alt="${it.name}" style="max-width:${w}px;max-height:${h}px;object-fit:contain;filter:drop-shadow(0 3px 5px #0003)" onerror="this.outerHTML=this.dataset.fb" data-fb='${icon(it).replace(/'/g, '&#39;')}'></div><b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? '・Already collected' : ''}</small></div>` }/* 12-17 sync zh: prize thumbnail */
+  { const sx = ['outfit', 'hair', 'emote'].includes(it.cat) ? '-' + (((window.wyAvatarProfile || {}).gender === 'female') ? 'f' : 'm') : ''; const fr = it.cat === 'frame'; const w = fr ? 120 : 132, h = fr ? 150 : 132; return `<div class="prize"><div style="width:${w}px;height:${h}px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center"><img src="gi-${it.id}${sx}${fr ? '.en' : ''}.webp?v=896" alt="${it.name}" style="max-width:${w}px;max-height:${h}px;object-fit:contain;filter:drop-shadow(0 3px 5px #0003)" onerror="this.outerHTML=this.dataset.fb" data-fb='${icon(it).replace(/'/g, '&#39;')}'></div><b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? '・Already collected' : ''}</small></div>` }/* 12-17 sync zh: prize thumbnail */
   return `<div class="prize">${icon(it)}<b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? '・Already collected' : ''}</small></div>`;
 }
 
@@ -1258,4 +1258,4 @@ export async function setupGacha(o) {
 // v527 收藏櫃用：主服裝 15 套＋季節與節日服裝
 export const cabinetItems = () => [...OUTFITS.map(x => Object.assign({ grp: 'main' }, x)), ...Object.values(SEASON_BRIDGE).flat().filter(x => x.cat === 'outfit').map(x => Object.assign({ grp: 'season' }, x)), ...FESTS.flatMap(f => f.items).filter(x => x.cat === 'outfit').map(x => Object.assign({ grp: 'fest' }, x))];
 export const ownedSet = () => { try { return new Set(Object.keys(S.own || {}).filter(k => S.own[k])) } catch (e) { return new Set() } };
-export const __test = { S: () => S, roll, storeRoll, COOKIES, ALL, festKey };
+export const __test = { S: () => S, roll, storeRoll, COOKIES, ALL, festKey, MODEL, FOLMODEL, FXMODEL, makeProp: id => makeProp(id), prizeHTML: (a, b) => prizeHTML(a, b), panel: (a, b, c) => panel(a, b, c) };

@@ -35,11 +35,11 @@
  .guRB.down .guRnd{transform:translateY(4px);box-shadow:0 0 0 2px #D9B56A,0 1px 0 2px var(--d),0 4px 8px #0003}
  .guMenu{position:fixed;z-index:200;inset:0;background:#0E1A3166;display:none;justify-content:flex-end;align-items:flex-start;padding:calc(84px + env(safe-area-inset-top,0px)) 12px 0}
  .guMenu.on{display:flex}
- .guCard{width:min(250px,80vw);padding:10px;border-radius:20px;background:#FFFBF2;border:3px solid #fff;box-shadow:0 0 0 3px #D9B56A,0 6px 0 3px #B88A3E,0 16px 28px #0006;animation:guCardIn .3s cubic-bezier(.3,1.5,.5,1)}
+ .guCard{width:min(250px,80vw);max-height:calc(100dvh - 96px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px;border-radius:20px;background:#FFFBF2;border:3px solid #fff;box-shadow:0 0 0 3px #D9B56A,0 6px 0 3px #B88A3E,0 16px 28px #0006;animation:guCardIn .3s cubic-bezier(.3,1.5,.5,1)}
  @keyframes guCardIn{0%{transform:scale(.75);opacity:0}100%{transform:none;opacity:1}}
  .guMi{display:flex;align-items:center;gap:8px;padding:9px 11px;margin:5px 0;border-radius:13px;background:#F4ECDD;box-shadow:0 3px 0 #D9C9A8;color:#1A2B4C;text-decoration:none;cursor:pointer}
- .guMi b{flex:1;font-size:15px;font-weight:400;letter-spacing:1px}
- .guMi small{font-size:11.5px;color:#8A6A34}
+ .guMi b{flex:1;font-size:15px;font-weight:400;letter-spacing:0}
+ /* 12-17 英文版選單：英文字距拿掉、說明字縮小靠右、整張卡最高到螢幕底並可捲動（原本太長拉不到底） */.guMi small{font-size:11px;line-height:1.25;color:#8A6A34;text-align:right;max-width:48%}
  .guMi.line{background:linear-gradient(180deg,#22D46B,#06B04A);box-shadow:0 3px 0 #04843a}.guMi.line b,.guMi.line small{color:#fff}
  .guMi.down{transform:translateY(2px);box-shadow:0 1px 0 #D9C9A8}
  .guSeg{display:flex;border-radius:10px;overflow:hidden;border:1.5px solid #D9B56A}
@@ -117,7 +117,7 @@
  .guBack i svg{width:20px;height:20px}
  .guBack span{margin-top:6px;font-size:10px;line-height:1.5;padding:0 6px;border-radius:99px;background:#1A2B4Cd9;border:1px solid #D9B56A;color:#FFE7B0;letter-spacing:1px;white-space:nowrap}
  .guTiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
- .guTile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:14px;background:#F4ECDD;box-shadow:0 3px 0 #D9C9A8;cursor:pointer;font-size:11.5px;color:#4A3420;letter-spacing:.5px}
+ .guTile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border-radius:14px;background:#F4ECDD;box-shadow:0 3px 0 #D9C9A8;cursor:pointer;font-size:11px;line-height:1.2;text-align:center;color:#4A3420;letter-spacing:0}
  .guTile i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;border:2px solid #fff;box-shadow:0 0 0 1.5px #D9B56A}
  .guTile i svg{width:18px;height:18px}
  .guTile.off{opacity:.45;pointer-events:none}
@@ -185,8 +185,8 @@
   document.head.appendChild(st);
   const sp=document.createElement('div');sp.id='guSplash';
   let stars='';for(let i=0;i<22;i++)stars+='<i class="sp" style="left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*2.6).toFixed(2)+'s"></i>';
-  const NM=['Attorney Pochun Lin','Professor Dream','Prince Hamlet','Captain Payday'],KEY=['Attorney Pochun Lin','Professor Dream','Prince Hamlet','Captain Payday'];
-  sp.innerHTML=stars+'<div class="lg"><img src="office-logo-512.png" alt="Wei & Yang"></div><div class="fm">Wei & Yang International Law Firm</div><div class="tt">YES, WE DO!</div><div class="hd">'+NM.map(n=>'<div><i></i><span>'+n+'</span></div>').join('')+'</div><div class="say"><b></b></div><div class="barw"><div class="bar"><b></b></div><div class="pw"><div class="row"><i></i><i></i><i></i><i></i></div></div></div><div class="tip">Preparing the islands…</div>'+(()=>{/* 12-11 一線（v588）：每次載入輪播一句，第一次載入固定第一句，之後依序 */const T=[['Tip from Attorney Pochun Lin:','Turn off Low Power Mode for a smoother trip!'],['Tip from Professor Dream:','See a bouncing little sun? Tap it!'],['Tip from Captain Payday:','New capsules every day. Come back soon!']];let n=0;try{n=+localStorage.getItem('wy-splash-tip')||0;localStorage.setItem('wy-splash-tip',String(n+1))}catch(e){}const t=T[((n%3)+3)%3];return '<div class="tip2"><b>'+t[0]+'</b>'+t[1]+'</div>'})()+'<div class="dev">'+((navigator.deviceMemory&&navigator.deviceMemory<4)?'<b>Phones with less memory may run slower. Close other apps for a smoother visit.</b>':'')+'Best on iPhone 11 or newer, or Android 11+ with 6GB RAM, using the latest Safari or Chrome.<br>These are estimates; actual performance depends on your phone.</div>';
+  const NM=['Attorney Pochun Lin','Professor Dream','Prince Hamlet','Captain Payday'],KEY=['林律師','夢奇奇飼養者','哈姆太郎','薪水掌門人']/* 12-17 英文載入畫面四人頭像不見：頭像圖是用中文名當索引（wyGetStickers），英文版這裡誤翻成英文名就對不到 → 索引用回中文名（畫面不顯示），名字顯示照 NM 英文 */;
+  sp.innerHTML=stars+'<div class="lg"><img src="office-logo-512.png" alt="Wei & Yang"></div><div class="fm">Wei & Yang International Law Firm</div><div class="tt">YES, WE DO!</div><div class="hd">'+NM.map(n=>'<div><i></i><span>'+n+'</span></div>').join('')+'</div><div class="say"><b></b></div><div class="barw"><div class="bar"><b></b></div><div class="pw"><div class="row"><i></i><i></i><i></i><i></i></div></div></div><div class="tip">Preparing the islands…</div>'+(()=>{/* 12-11 一線（v588）：每次載入輪播一句，第一次載入固定第一句，之後依序 */const T=[['Tip from Attorney Pochun Lin:','Turn off Low Power Mode for a smoother trip!'],['Tip from Professor Dream:','See a bouncing little sun? Tap it!'],['Tip from Captain Payday:','New capsules every day. Come back soon!']];let n=0;try{n=+localStorage.getItem('wy-splash-tip')||0;localStorage.setItem('wy-splash-tip',String(n+1))}catch(e){}const t=T[((n%3)+3)%3];return '<div class="tip2"><b>'+t[0]+'</b> '+t[1]+'</div>'})()+'<div class="dev">'+((navigator.deviceMemory&&navigator.deviceMemory<4)?'<b>Phones with less memory may run slower. Close other apps for a smoother visit.</b>':'')+'Best on iPhone 11 or newer, or Android 11+ with 6GB RAM, using the latest Safari or Chrome.<br>These are estimates; actual performance depends on your phone.</div>';
   document.body.appendChild(sp);
   /* v490：移除開頁瞬間就顯示的靜態遮罩，改由動畫載入畫面接手 */
   requestAnimationFrame(()=>{const pre=document.getElementById('guPre');if(pre)pre.remove()});

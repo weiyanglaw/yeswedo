@@ -170,7 +170,7 @@ const CSS = `#wyGacha .feat{margin:4px auto 10px;padding:12px 12px 10px;border-r
 #wyGacha .prize .ic{width:64px;height:64px;margin:0 auto 6px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 26px/1 inherit;color:#fff;border:3px solid #fff;box-shadow:0 0 0 3px #E6C27A,0 4px 0 3px #C99A45}
 #wyGacha .prize b{display:block;font:900 18px/1.3 inherit;color:#1A2C66}#wyGacha .prize small{display:block;font:700 12.5px/1.5 inherit;color:#8A6424;margin-top:3px}
 #wyGacha .note{font:800 14px/1.6 inherit;background:#FFF3D2;border-radius:14px;padding:8px 12px;margin:8px 0;color:#6B4A14;text-align:center}
-#wyGacha .stp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}#wyGacha .stp i{width:30px;height:30px;border-radius:50%;border:2.5px dashed #E2C88C;display:flex;align-items:center;justify-content:center;font:900 9px/1 inherit;color:#fff}
+#wyGacha .stp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 10px}#wyGacha .stp i{width:30px;height:30px;border-radius:50%;border:2.5px dashed #E2C88C;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:7.5px;line-height:1;white-space:nowrap;letter-spacing:-.3px;overflow:hidden;color:#fff}/* 12-17 08:3x：原本 font 簡寫寫成 inherit 整行無效，字變大跑出圓圈 */
 #wyGacha .stp i.on{border:2.5px solid #fff;box-shadow:0 0 0 2px #E6C27A}
 #wyGacha .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
 #wyGacha .row button,#wyGacha .bt{min-width:120px;padding:10px 16px;font:900 15px inherit;border-radius:999px;cursor:pointer}
