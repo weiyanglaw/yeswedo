@@ -155,7 +155,7 @@ const WYB = (() => {
   let noW = false; try { noW = !!(window.parent && window.parent !== window && window.parent.__wyNoWyb) } catch (e) { }
   const ready = (bake || noW || /[?&]nowyb=1/.test(location.search)) ? Promise.resolve() : (async () => {
     try {
-      const [r, rc] = await Promise.all([fetch('wyb-' + page + '.json?v=895'), fetch('wyb-common.json?v=895')]); if (!r.ok) return; const M = await r.json(); const C = rc.ok ? await rc.json() : {};
+      const [r, rc] = await Promise.all([fetch('wyb-' + page + '.json?v=896'), fetch('wyb-common.json?v=895')]); if (!r.ok) return; const M = await r.json(); const C = rc.ok ? await rc.json() : {};
       for (const k in M) if (M[k][0] === '@') { if (C[M[k].slice(1)]) M[k] = C[M[k].slice(1)]; else delete M[k] }   /* 多頁共用的圖放在共用檔，只下載一次 */
       const tmp = {}; await Promise.all(Object.entries(M).map(([k, u]) => new Promise(res => { const im = new Image(); im.onload = () => { tmp[k] = im; res() }; im.onerror = res; im.src = u })));
       Object.assign(img, tmp);   /* 全部讀好才一次啟用，不會一半用圖、一半現場畫 */
