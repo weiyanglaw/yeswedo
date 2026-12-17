@@ -214,7 +214,7 @@ export function setupZero(T, { scene, game }) {
     const S = first ? 1 : .6; const SLOW = window.__wyZeroSlow || 1;
     const tWalk = .7 * S, tRing = [.45, 1.2].map(x => x * S), tRune = [1.0, 2.2], tZero = [first ? 1.7 : .7, first ? 2.7 : 1.5], tVoice = first ? 2.0 : .9, tCur = [first ? 2.2 : 1.0, first ? 3.0 : 1.6], tIn = first ? 3.0 : 1.6;
     let voiced = false, cover = null, skipped = false;
-    const skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.textContent = '跳過 ›'; skipBtn.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:61;background:rgba(10,18,40,.72);color:#fff;border:1px solid #C9A66B;border-radius:20px;padding:6px 13px;font:600 14px WYRound,"Noto Sans CJK TC",sans-serif'; skipBtn.onclick = e => { e.stopPropagation(); skipped = true }; document.body.appendChild(skipBtn);
+    const skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.textContent = '跳過 ›'; skipBtn.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:61;background:rgba(10,18,40,.72);color:#fff;border:1px solid #C9A66B;border-radius:20px;padding:6px 13px;font:600 14px WYRound,"Noto Sans CJK TC",sans-serif'; skipBtn.onclick = e => { e.stopPropagation(); skipped = true };/* 12-17 陳老闆：進知識島的「0」轉場也不放跳過 */
     const t0 = performance.now(); let tOff = 0;
     const cleanup = () => { for (const o of L) { try { scene.remove(o); o.geometry && o.geometry.dispose(); const m = o.material; if (m) { m.map && m.map.dispose(); m.dispose() } } catch (e) { } } L.length = 0 };
     const step = () => {
@@ -460,9 +460,9 @@ export function setupZero(T, { scene, game }) {
     const Z = keep(new T.Sprite(new T.SpriteMaterial({ map: zT, transparent: true, depthWrite: false, blending: T.AdditiveBlending })));
     const r0 = A.rotation.y, face = Math.atan2(pos.x - A.position.x, pos.z - A.position.z), dr = Math.atan2(Math.sin(face - r0), Math.cos(face - r0)), p0 = A.position.clone();
     let voiced = false, cover = null, skip = false; const t0 = performance.now();
-    const skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.textContent = '跳過 ›'; skipBtn.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:61;background:rgba(10,18,40,.72);color:#fff;border:1px solid #C9A66B;border-radius:20px;padding:6px 13px;font:600 14px WYRound,"Noto Sans CJK TC",sans-serif'; skipBtn.onclick = e => { e.stopPropagation(); skip = true }; document.body.appendChild(skipBtn);
+    const skipBtn = document.createElement('button'); skipBtn.type = 'button'; skipBtn.textContent = '跳過 ›'; skipBtn.style.cssText = 'position:fixed;right:12px;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:61;background:rgba(10,18,40,.72);color:#fff;border:1px solid #C9A66B;border-radius:20px;padding:6px 13px;font:600 14px WYRound,"Noto Sans CJK TC",sans-serif'; skipBtn.onclick = e => { e.stopPropagation(); skip = true };/* 12-17 陳老闆：「0」從天而降也不放跳過 */
     const step = () => {
-      let t = (performance.now() - t0) / 1000 / (window.__wyZeroSlow || 1); if (window.__wyZeroT != null) t = window.__wyZeroT; if (skip || RM) t = Math.max(t, 1.25);
+      let t = (performance.now() - t0) / 1000 / (window.__wyZeroSlow || 1); if (window.__wyZeroT != null) t = window.__wyZeroT; if (!RM) t -= .4;/* 12-17 陳老闆（從遠處進知識島看不到「0」掉下來）：查到原因——鏡頭飛到人物身邊要 0.38 秒，「0」掉落只有 0.32 秒，兩個同時開始，鏡頭還沒到「0」就已經落地。改成鏡頭先到位，0.4 秒後「0」才開始掉 */if (skip || RM) t = Math.max(t, 1.25);
       /* v567 「0」也照道具一樣：加速掉下、落地壓扁回彈、影子＋煙塵，大一點 */ const fall = Math.min(1, t / .32), ef = fall * fall; let qx = 1, qy = 1, hop = 0;
       if (t >= .32 && t < .4) { const u = sm(seg(t, .32, .36)) - sm(seg(t, .36, .4)) * .3; qx = 1 + .35 * u; qy = 1 - .38 * u } else if (t >= .4 && t < .52) { const u = Math.sin(seg(t, .4, .52) * Math.PI); qx = 1 - .12 * u; qy = 1 + .18 * u; hop = .8 * u }
       const a = seg(t, .45, .8), zx = lerp(2.6, 5.0, sm(a)) * qx, zy = lerp(2.6, 6.0, sm(a)) * qy, gy0 = A.position.y - .05, ground = gy0 + zy / 2 + .1;

@@ -1,11 +1,11 @@
 // v535 魔法律記憶體：貼圖上傳到顯示卡時，超過 512 的自動縮到 512（陳老闆 12-01 22:28 看過對照圖同意；手機畫面寬只有 540 點，看不出差別）
 // v536 再加：一模一樣的形狀與材質合併成一份（wy-mg-slim.js），畫面不變
 // 只改裡面的做法，不改任何場景的設計；陰影不受影響
-export * from './wy-three-base.js?v=556';
-import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap, CanvasTexture as CT0, TextureLoader as TL0, Texture as TX0 } from './wy-three-base.js?v=556';
+export * from './wy-three-base.js?v=895';
+import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap, CanvasTexture as CT0, TextureLoader as TL0, Texture as TX0 } from './wy-three-base.js?v=895';
 try { if (window.__ZQ) SC0.logdepthbuf_fragment += '\n gl_FragDepth = floor(gl_FragCoord.z * ' + window.__ZQ + '.0) / ' + window.__ZQ + '.0;' } catch (e) { } /* 測試用：模擬手機較低的深度精度 */
-import { slim, watch, setInRender } from './wy-mg-slim.js?v=662';
-import * as IN from './wy-mg-inst.js?v=662';
+import { slim, watch, setInRender } from './wy-mg-slim.js?v=895';
+import * as IN from './wy-mg-inst.js?v=895';
 /* v556 B：共用島上畫布時，這一頁本身要透明，底下島上那張畫布畫出來的場景才看得到 */
 if (SHARED) { try { const st = document.createElement('style'); st.textContent = 'html,body{background:transparent!important}'; (document.head || document.documentElement).appendChild(st) } catch (e) { } }
 // v538 玻璃：手機上「透光折射」要把整個場景多畫一遍，改成一般半透明（玻璃一樣透亮，只是後面不再扭曲）
@@ -155,7 +155,7 @@ const WYB = (() => {
   let noW = false; try { noW = !!(window.parent && window.parent !== window && window.parent.__wyNoWyb) } catch (e) { }
   const ready = (bake || noW || /[?&]nowyb=1/.test(location.search)) ? Promise.resolve() : (async () => {
     try {
-      const [r, rc] = await Promise.all([fetch('wyb-' + page + '.json?v=629'), fetch('wyb-common.json?v=629')]); if (!r.ok) return; const M = await r.json(); const C = rc.ok ? await rc.json() : {};
+      const [r, rc] = await Promise.all([fetch('wyb-' + page + '.json?v=895'), fetch('wyb-common.json?v=895')]); if (!r.ok) return; const M = await r.json(); const C = rc.ok ? await rc.json() : {};
       for (const k in M) if (M[k][0] === '@') { if (C[M[k].slice(1)]) M[k] = C[M[k].slice(1)]; else delete M[k] }   /* 多頁共用的圖放在共用檔，只下載一次 */
       const tmp = {}; await Promise.all(Object.entries(M).map(([k, u]) => new Promise(res => { const im = new Image(); im.onload = () => { tmp[k] = im; res() }; im.onerror = res; im.src = u })));
       Object.assign(img, tmp);   /* 全部讀好才一次啟用，不會一半用圖、一半現場畫 */

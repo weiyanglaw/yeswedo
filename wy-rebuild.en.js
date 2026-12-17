@@ -14,7 +14,7 @@ export function setupRebuild(THREE, renderer) {
   const ST = window.__wyRebuild = {}; for (const i of HALLS) ST[i] = { name: NAME[i], tears: 0, freedMB: 0, builds: 0, buildMs: 0, steps: {}, err: '' };
   const err = (i, e) => { ST[i].err = String(e && e.message || e).slice(0, 160); console.error('rebuild', i, e) };
   let MS = null, MT = null;   /* 跟 index 用同一個網址，同一份模組（合併的「放掉舊零件」登記表才是同一份） */
-  import('./wy-merge-static.js?v=664').then(m => { MS = m }).catch(() => { });
+  import('./wy-merge-static.js?v=895').then(m => { MS = m }).catch(() => { });
   import('./wy-matshare.js?v=554').then(m => { MT = m }).catch(() => { });
   const TK = ['map', 'alphaMap', 'emissiveMap', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'lightMap', 'specularMap', 'displacementMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'sheenColorMap', 'sheenRoughnessMap', 'transmissionMap', 'thicknessMap', 'iridescenceMap', 'iridescenceThicknessMap', 'anisotropyMap', 'specularIntensityMap', 'specularColorMap', 'gradientMap', 'matcap', 'envMap'];
   const texOf = (m, f) => { for (const k of TK) { const t = m[k]; if (t && t.isTexture) f(t) } const U = m.uniforms; if (U) for (const k in U) { const v = U[k] && U[k].value; if (v && v.isTexture) f(v) } };
