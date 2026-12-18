@@ -147,7 +147,7 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
 /* 12-09 陳老闆：樓梯走到門口 → Q 版角色（全身、會眨眼點頭）站在門邊，用知識島原本的對話框講一句（打字）
    → 角色轉身推門，門裡只有光（不放預覽照片）→ 鏡頭慢慢穿過門口進光裡 → 下一關準備好，光淡成場景 → 場景名稱浮出
    上一頁（樓梯）在角色講話時就關掉、清完，才開始建下一關（兩頁不同時佔記憶體） */
-const DOOR_CSS = `#wyMagic .wymg-door{position:absolute;inset:0;overflow:hidden;background:#060A20;z-index:4;pointer-events:none}
+const DOOR_CSS = `#wyMagic .wymg-door{position:absolute;inset:0;overflow:hidden;background:#060A20;z-index:4;pointer-events:none;will-change:opacity}/* 12-18 陳老闆（光稜最後定住 5～6 秒）：光淡成下一關交給顯示晶片做，下一關開始時手機再忙也照樣淡出，不會停在最後一格 */
 #wyMagic .wymg-door .stg{position:absolute;overflow:hidden}
 #wyMagic .wymg-door .zw{position:absolute;inset:0}
 #wyMagic .wymg-door .bg{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -273,7 +273,7 @@ function doorTalk(snapSrc, d) {
   const sh = document.createElement('i'); sh.className = 'sh'; Object.assign(sh.style, { left: (cx - FW * .26) + 'px', top: (feetY - FW * .05) + 'px', width: FW * .52 + 'px', height: FW * .1 + 'px' }); zw.appendChild(sh);
   const ch = document.createElement('div'); ch.className = 'ch'; Object.assign(ch.style, { left: (cx - FW / 2) + 'px', top: (feetY - FH * .89) + 'px', width: FW * 4 / 3 + 'px', height: FH + 'px' }); const GROW = FEST[d.nk] ? 5 : (Math.random() < .5 ? 3 : 4); let gAt = 0; const GSEQ = [0, 1, 2, 3, 3, 3, 2, 1, 0];
   const chb = document.createElement('div'); chb.className = 'chb'; const chi = document.createElement('i'); chi.style.backgroundImage = `url(wy-door-ch${d.pi | 0}.webp)`; chi.style.backgroundSize = '400% 600%'; chb.appendChild(chi); ch.appendChild(chb); zw.appendChild(ch); chFrame(chi, 0);
-  const fl = document.createElement('div'); fl.className = 'flood'; el.appendChild(fl); const PZ = prismFx(fl, d.nk); el.__pz = PZ; { const lg = document.createElement('img'); lg.className = 'flg'; lg.alt = ''; lg.src = 'office-logo-256.png'; fl.appendChild(lg); const hl = document.createElement('i'); hl.className = 'fhl'; fl.appendChild(hl) }/* 12-15 15:2x 陳老闆：換關那片光不要定住像卡住 → 光裡浮出德威陽 Logo 慢慢呼吸、外圈光暈一圈圈擴散（只用現有 Logo 小圖＋網頁動畫，記憶體幾乎 0） */
+  const fl = document.createElement('div'); fl.className = 'flood'; el.appendChild(fl); const PZ = prismFx(fl, d.nk); el.__pz = PZ; /* 12-18 陳老闆：黃底 Logo 整個刪掉，門開的光直接接光稜 *//* 12-15 15:2x 陳老闆：換關那片光不要定住像卡住 → 光裡浮出德威陽 Logo 慢慢呼吸、外圈光暈一圈圈擴散（只用現有 Logo 小圖＋網頁動畫，記憶體幾乎 0） */
   const tap = document.createElement('div'); tap.className = 'tap'; el.appendChild(tap);
   frameWrap.appendChild(el);
   const css = (x, y) => [g.ox + x * g.sc, y * g.sc]; { const [fx, fy] = css(ox, oy); fl.style.setProperty('--x', (fx / innerWidth * 100).toFixed(1) + '%'); fl.style.setProperty('--y', (fy / innerHeight * 100).toFixed(1) + '%') }

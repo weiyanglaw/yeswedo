@@ -123,5 +123,5 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;tap();const 
  if(a==='fshare'||a==='enter'){const nm=(document.getElementById('wyPsNm')||{}).value||'';sendVisit(nm);if(nm.trim()){try{const pr=JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}');if(!pr.name){window.__wyFriendName=nm.trim().slice(0,8)}}catch(e){}}if(a==='fshare'){shareMine(b);return}close();track('persona_friend_enter',{});window.__wyFriendEnter&&window.__wyFriendEnter();return}}
 let fromCard=false;
 /* v553 陳老闆：從島民證點「待鑑定」：夢奇奇先出來說一句，原地鑑定（不去 3 樓）；證書直接出現、0.8 秒蓋章；最後按鈕是「關閉」 */
-export function openPersona(opt){fromCard=!!(opt&&opt.fromCard);if(fromCard){try{const im=new Image();im.src='wy-seal-red.png'}catch(e){}import('./wy-talk.js?v=662').then(m=>m.openTalk({name:'夢奇奇飼養者',lines:{zh:['你的島民證還「待鑑定」呢！我來幫你鑑定是哪一種法律人格～','書櫃裡出現了三本神祕書，挑一本打開吧！']},onEnd:books})).catch(books);return}books()}
+export function openPersona(opt){fromCard=!!(opt&&opt.fromCard);if(fromCard){try{const im=new Image();im.src='wy-seal-red.png'}catch(e){}/* 12-18 陳老闆：島民證已經用確認框問過，不再出夢奇奇對話框，直接開始 */books();return}books()}
 window.wyOpenPersona=openPersona;
