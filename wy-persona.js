@@ -86,7 +86,7 @@ const CSS=`#wyPs{position:fixed;inset:0;z-index:99970;background:rgba(14,20,40,.
 let ov=null,qs=[],ix=0,sc=[];
 const tap=()=>{try{window.wySfx&&window.wySfx('tap')}catch(e){}};
 function shell(html,A){if(!ov){if(!document.getElementById('wyPsCss')){const st=document.createElement('style');st.id='wyPsCss';st.textContent=CSS;document.head.appendChild(st)}ov=document.createElement('div');ov.id='wyPs';ov.addEventListener('click',onClick);document.body.appendChild(ov)}ov.innerHTML=A?'<div class="pc jbA">'+JB_HEAD+html+JB_SPARK+'</div>':'<div class="pc">'+html+'</div>'}
-function close(){if(ov){ov.remove();ov=null}}
+function close(){if(ov){ov.remove();ov=null}if(WARM){try{WARM.f.src='about:blank';WARM.o.remove()}catch(e){}WARM=null}/* 12-18 沒做完就關掉：背景預載的鑑定書一起收掉，不佔記憶體 */}
 function books(){shell(`<h2>神祕書本出現了</h2><p>書櫃深處多了三本沒有書名的書。<br>挑一本打開吧。</p><div class="bk wyl-keep">${[['金色神祕書','#8A5A2B','#4A2A12'],['深藍神祕書','#263E66','#121F3A'],['酒紅神祕書','#7E2432','#45101A']].map(([t,c,d])=>`<button data-a="book" aria-label="${t}" style="--c:${c};--d:${d}"><span class="co k1"></span><span class="co k2"></span><span class="co k3"></span><span class="co k4"></span><i></i><b>${t}</b><u></u></button>`).join('')}</div><div class="row"><button class="bt b" data-a="x">先不要</button></div>`)}
 function scroll(){shell(`<button type="button" data-a="x" aria-label="關閉" style="position:absolute;right:8px;top:8px;z-index:5;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:linear-gradient(#F6DC9A,#C9963C);color:#4A3420;font:900 22px/1 WYRound,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #0006;padding:0">×</button><h2>書櫃的暗格打開了</h2><div class="scr"><p style="font-weight:900;color:#7A4A10;letter-spacing:2px">德威陽的神祕卷軸</p><p>您是哪一種法律人格？<br>回答 8 個生活情境，<br>卷軸會為您核發鑑定書。</p></div><div class="row">${psLoad()?`<button class="bt a" data-a="cont">從第 ${psLoad().ix+1} 題繼續</button><button class="bt b" data-a="start">重新開始</button>`:`<button class="bt a" data-a="start">展開卷軸</button>`}</div><p class="fine">趣味分類，沒有標準答案，也不是正式的心理測驗或法律意見。</p>`)}
 /* 12-10 陳老闆（100 分）：答題中也能離開；離開前先問，並記住答到第幾題，下次可以接著答 */
@@ -94,11 +94,27 @@ const PSK='wyPsProg';let qidx=[];const psSave=()=>{try{localStorage.setItem(PSK,
 const PSX='<button type="button" data-a="qx" aria-label="關閉" style="position:absolute;right:8px;top:8px;z-index:5;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:linear-gradient(#F6DC9A,#C9963C);color:#4A3420;font:900 22px/1 WYRound,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #0006;padding:0">×</button>';
 function start(){const idx=[...PQ.keys()].sort(()=>Math.random()-.5).slice(0,8);qidx=idx;qs=idx.map(i=>PQ[i]);ix=0;sc=Array(6).fill(0);psClear();ask()}
 function cont(){const o=psLoad();if(!o)return start();qidx=o.q;qs=o.q.map(i=>PQ[i]);ix=o.ix;sc=o.sc;ask()}
-function ask(){const [q,op]=qs[ix];shell(PSX+`<p class="fine">第 ${ix+1} ／ 8 題</p><div class="bar"><u style="width:${ix/8*100}%"></u></div><div class="q">${q}</div>${op.map((t,i)=>`<button class="op" data-a="ans" data-i="${i}">${'ABC'[i]}．${t}</button>`).join('')}`)}
+function ask(){if(!fromCard)warmCert();const [q,op]=qs[ix];shell(PSX+`<p class="fine">第 ${ix+1} ／ 8 題</p><div class="bar"><u style="width:${ix/8*100}%"></u></div><div class="q">${q}</div>${op.map((t,i)=>`<button class="op" data-a="ans" data-i="${i}">${'ABC'[i]}．${t}</button>`).join('')}`)}
 
 /* v535 口頭禪（陳老闆 12-01 18:52 定）與鑑定書中間圖（各人格對應的島） */
 export const QUOTE={"證據收藏家": "吵架可以，先讓我開相簿。", "冷靜談判王": "你先吃飽，我們再來吵。", "合約顯微鏡": "這個『得』字是誰加的？", "風險預言家": "你說『應該沒事』，我就開始擔心了。", "正義行動派": "誰在電影院講電話？我已經轉頭了。", "策略布局師": "這一步，十年前就想好了。", "籌碼鑑定師": "先別回他，已讀三小時再說。", "細節鑑識官": "你剛剛那句，標點不對。", "紀錄守望者": "2019 年 3 月 5 日，你說過。", "真相追蹤者": "那天晚上，你的不在場證明呢？", "案情拼圖師": "你說沒偷吃，那嘴角是什麼？", "共識起草人": "這句很好，我打字一下。", "穩健調停者": "吵完了嗎？雞排要涼了。", "溫和捍衛者": "我人很好，除非你動我的布丁。", "談判策士": "算便宜一點嘛，我常來。（第一次來）", "條款守門人": "簽名前，我先讀到附件七。", "公平守約人": "說好的事，我會截圖提醒。", "藍圖建築師": "我的人生有甘特圖。", "防線守護者": "別人踩你底線，我先踩他的腳。", "未來棋手": "玩大富翁，第一圈我就知道你會破產。", "正義謀略家": "我不罵人，我寄存證信函。"};
 const CERT_ART={"正義行動派": "wy-cert-art_lit2.png", "真相追蹤者": "wy-cert-art_lit2.png", "正義謀略家": "wy-cert-art_lit2.png", "溫和捍衛者": "wy-cert-art_lit2.png", "風險預言家": "wy-cert-art_med.png", "防線守護者": "wy-cert-art_med.png", "紀錄守望者": "wy-cert-art_med.png", "細節鑑識官": "wy-cert-castle_engr.png", "冷靜談判王": "wy-cert-art_fam2.png", "穩健調停者": "wy-cert-art_fam2.png", "公平守約人": "wy-cert-art_fam2.png", "共識起草人": "wy-cert-art_fam2.png", "策略布局師": "wy-cert-art_biz.png", "藍圖建築師": "wy-cert-art_biz.png", "未來棋手": "wy-cert-art_biz.png", "談判策士": "wy-cert-art_biz.png", "合約顯微鏡": "wy-cert-castle_engr.png", "條款守門人": "wy-cert-art_castle_nomag.png", "籌碼鑑定師": "wy-cert-art_castle_nomag.png", "證據收藏家": "wy-cert-art_know.png", "案情拼圖師": "wy-cert-art_know.png"};
+/* 12-18 陳老闆（做完鑑定後黑畫面等 3 秒才出現蓋章鑑定書）：題目一開始就在背景把鑑定書場景載好（看不到、不能點）；
+   做完把結果送進去，組好才把畫面切過去並開始播，中間題目畫面不先關，不會再看到黑畫面等待 */
+let WARM=null;
+function warmCert(){if(WARM)return;try{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100000;background:#1A2750;display:flex;align-items:center;justify-content:center;visibility:hidden;pointer-events:none';
+ const f=document.createElement('iframe');f.allow='autoplay';f.style.cssText='border:0;width:min(100vw,56.25vh);height:min(177.8vw,100vh);background:#1A2750';
+ f.src='wy-cert.html?v=920&play=1&wait=1';o.appendChild(f);document.body.appendChild(o);WARM={o,f,warm:false};const W=WARM;addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&e.data.wyCert==='warm')W.warm=true})}catch(e){WARM=null}}
+function certAnimWarm(p){const W=WARM;WARM=null;return new Promise(res=>{const {o,f}=W;let shown=false;
+ const bt=document.createElement('button');bt.textContent='收下鑑定書';bt.style.cssText='position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:13px 30px;border-radius:26px;border:2px solid #E2C27F;background:linear-gradient(#F2D488,#C9963C);color:#1A2750;font:800 17px WYRound,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none';o.appendChild(bt);
+ const show=()=>{if(shown)return;shown=true;o.style.visibility='';o.style.pointerEvents='';try{f.contentWindow.postMessage({wyCertPlay:1},'*')}catch(e){}};
+ const done=()=>{bt.style.opacity='1';bt.style.pointerEvents='auto'};
+ const onm=e=>{if(e.source!==f.contentWindow||!e.data)return;if(e.data.wyCert==='ready')show();else if(e.data.wyCert==='done')done()};addEventListener('message',onm);
+ const send=()=>{try{f.contentWindow.postMessage({wyCertGo:{n:p[0],d:p[1],q:QUOTE[p[0]]||'',art:CERT_ART[p[0]]||'wy-cert-castle_engr.png'}},'*')}catch(e){}};
+ if(W.warm)send();else{const w=e=>{if(e.source===f.contentWindow&&e.data&&e.data.wyCert==='warm'){removeEventListener('message',w);send()}};addEventListener('message',w)}
+ const t1=setTimeout(show,6000),tm=setTimeout(done,14000);
+ bt.onclick=()=>{clearTimeout(tm);clearTimeout(t1);removeEventListener('message',onm);try{f.src='about:blank'}catch(e){}o.remove();res()};
+})}
 function certAnim(p){return new Promise(res=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:100000;background:#1A2750;display:flex;align-items:center;justify-content:center';
  const f=document.createElement('iframe');f.allow='autoplay';f.style.cssText='border:0;width:min(100vw,56.25vh);height:min(177.8vw,100vh);background:#1A2750';
  f.src='wy-cert.html?v=895&play=1&n='+encodeURIComponent(p[0])+'&d='+encodeURIComponent(p[1])+'&q='+encodeURIComponent(QUOTE[p[0]]||'')+'&art='+encodeURIComponent(CERT_ART[p[0]]||'wy-cert-castle_engr.png');
@@ -106,7 +122,7 @@ function certAnim(p){return new Promise(res=>{const o=document.createElement('di
  const done=()=>{bt.style.opacity='1';bt.style.pointerEvents='auto'};const onm=e=>{if(e.data&&e.data.wyCert==='done')done()};addEventListener('message',onm);const tm=setTimeout(done,9000);
  bt.onclick=()=>{clearTimeout(tm);removeEventListener('message',onm);try{f.src='about:blank'}catch(e){}o.remove();res()};o.append(f,bt);document.body.appendChild(o)})}
 async function result(){try{window.wySeenDone&&window.wySeenDone('3f-persona')}catch(e){}const k=judge(sc);const p=P21[k];const main=mainOf(sc);try{localStorage.setItem('wyPersona',JSON.stringify({name:p[0],desc:p[1].replace(/。$/,''),k,main,at:Date.now()}))}catch(e){}
- if(!fromCard){try{close&&ov&&(ov.style.visibility='hidden');await certAnim(p)}catch(e){console.warn('cert',e)}finally{try{ov&&(ov.style.visibility='')}catch(e){}}}
+ if(!fromCard){try{if(WARM){await certAnimWarm(p)}else{close&&ov&&(ov.style.visibility='hidden');await certAnim(p)}}catch(e){console.warn('cert',e)}finally{try{ov&&(ov.style.visibility='')}catch(e){}}}
  const first=!localStorage.getItem('wyPersonaTip');try{localStorage.setItem('wyPersonaTip','1')}catch(e){}
  const cert=`<h2>法律人格鑑定書</h2><div class="cert" style="position:relative">${fromCard?'<img class="psStamp" src="wy-seal-red.png" alt="">':''}<small>您的法律人格</small><h3>${p[0]}</h3>${QUOTE[p[0]]?`<p style="font-weight:800;color:#9A6A22">「${QUOTE[p[0]]}」</p>`:''}<p>${p[1]}</p><div class="wy"><b>德威陽最懂您：</b>${p[2]}</div></div>`;
  if(friend){const fn=escH(friend.name);
