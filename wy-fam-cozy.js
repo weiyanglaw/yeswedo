@@ -22,7 +22,7 @@ export function cozyFamily(T, scene) {
     if (!o.isMesh || o.parent === root || (o.parent && o.parent.name === 'wyFamCozy')) return;
     bb.setFromObject(o); bb.getCenter(c); bb.getSize(s);
     if (o.userData.familyAction === 'sofa' && o.geometry.type !== 'CylinderGeometry') hide(o);                 // 舊 L 型沙發
-    if ([-8, -6.6, -5.2].some(x => Math.abs(c.x - x) < .12) && c.z > -1.95 && c.z < -1.2 && c.y < 1.45 && s.y < 1.0) hide(o);   // 舊方塊餐椅
+    if ([-8, -6.6, -5.2].some(x => Math.abs(c.x - x) < .12) && c.z > -2.3 && c.z < -1.2 && c.y < 1.45 && s.y < 1.0) hide(o);   // 舊方塊餐椅（12-18：舊椅 12-16 移到 z -2.05 後沒再藏到，範圍放寬）
     if (o.geometry.type === 'BoxGeometry' && s.y < .12 && s.x > 5 && s.z > 4 && c.x > -6 && c.x < 5 && c.z > -.5 && c.z < 7) hide(o);   // 舊的長方形白地毯
     if (s.y > 4 && Math.min(s.x, s.z) < .7 && (Math.max(s.x, s.z) > 8 || (o.userData && o.userData.wyEntry && Math.max(s.x, s.z) > 2 && Math.abs(Math.abs(c.x) - 11.9) < .5)) && (Math.abs(c.z + 9) < .8 || Math.abs(Math.abs(c.x) - 11.8) < .8 || (o.userData && o.userData.wyEntry))) walls.push(o);/* 12-16 陳老闆：入口兩側短牆（3.5 米寬）原本不到 8 米被當家具改成卡其色 → 入口牆不論寬度都算牆、貼同一張小花壁紙 *//* 12-15 05:5x 陳老闆：入口牆也貼同一張小花壁紙（原本被改成黃色） */  // 牆面
   });
@@ -72,7 +72,7 @@ export function cozyFamily(T, scene) {
 
   // 圓圓的餐椅（取代方塊椅）
   [[-8, blush], [-6.6, sage], [-5.2, mustard]].forEach(([x, m]) => {
-    cyl(.07, .07, .62, gold, x, .31, -1.7); sph(.45, m, x, .78, -1.7, 1, .38, 1); cap(.22, .55, m, x, 1.32, -1.32, 'x').scale.set(1, 1.4, .9);
+    /* 12-18 陳老闆（沙發和吧台椅之間還是走不過去）：真正擋路的是這裡的圓椅（12-16 只移了底下被藏起來的舊方塊椅）→ 圓椅往吧台靠 0.4 米、椅背貼近座位，走道 0.54→約 1 米 */cyl(.07, .07, .62, gold, x, .31, -2.1); sph(.45, m, x, .78, -2.1, 1, .38, 1); cap(.22, .55, m, x, 1.32, -1.8, 'x').scale.set(1, 1.4, .9);
   });
 
   // 小盆栽（圓圓的樹）
