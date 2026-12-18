@@ -33,4 +33,6 @@ Storage.prototype.setItem = function (k, v) {
     if (k === 'wyPersona') { const p = JSON.parse(v || '{}'); window.wyTrack('persona_done', { persona: p.name || '' }) }
   } catch (e) { }
 };
+// 3. 12-18 陳老闆：要看「現在幾個人在線上」→ 畫面在前景時每 60 秒送一個「還在」訊號（只送一行字，不碰畫面、音樂、記憶體；切到背景就停）
+if (KEY) setInterval(() => { try { if (!ph || document.visibilityState !== 'visible') return; let where = ''; try { const a = (JSON.parse(sessionStorage.getItem('wyPlace') || 'null') || {}).at; if (a) where = a.k === 'hall' ? 'hall' + a.i : a.k === 'castle' ? 'castle' + (a.f || '') : a.k } catch (e) { } if (window.__wyMagicOn) where = 'magic'; window.wyTrack('heartbeat', { where }) } catch (e) { } }, 60000);
 export default window.wyTrack;
