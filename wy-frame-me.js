@@ -165,7 +165,7 @@ export async function frameMe(id, opt = {}) {
     const first = await make(list[0], luck); let lastUrl = first.url;
     /* v545 存證寫真館：關掉相框照視窗時，把最後看到的那張收進相簿（方形縮圖）；相簿滿了才問要換哪張 */
     const ISN = ['德威陽城堡', '訴訟法律島', '醫療法律島', '家庭生活島', '企業商務島', '法律知識島'];
-    sheet({ url: first.url, msg: first.msg, more: list.length > 1, next: async () => { i = (i + 1) % list.length; const r = await make(list[i], ''); lastUrl = r.url; return r }, done: () => { me = null; try { const s = list[i]; const isl = typeof s === 'number' ? s : 0; import('./wy-album2.js?v=662').then(A => A.addPhoto(lastUrl, { kind: 'frame', title: '相框照・' + (typeof s === 'number' ? ISN[s] || '德威陽群島' : '環遊世界'), focusY: .5 })) } catch (e) { } } });
+    sheet({ url: first.url, msg: first.msg, more: list.length > 1, next: async () => { i = (i + 1) % list.length; const r = await make(list[i], ''); lastUrl = r.url; return r }, done: () => { me = null; try { const s = list[i]; const isl = typeof s === 'number' ? s : 0; import('./wy-album2.js?v=922').then(A => A.addPhoto(lastUrl, { kind: 'frame', title: '相框照・' + (typeof s === 'number' ? ISN[s] || '德威陽群島' : '環遊世界'), focusY: .5 })) } catch (e) { } } });
   } catch (e) { console.error('frameMe', e) }
   finally { w.remove(); busy = false }
 }

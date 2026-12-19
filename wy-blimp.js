@@ -52,7 +52,7 @@
     const o = document.createElement('div'); o.id = 'wyBlimpOv';
     o.innerHTML = `<div class="card"><h2>恭喜獲得！</h2><p style="margin:6px 0 10px">謝謝您看完林律師的採訪</p><div class="gifts"><div><img src="gift-tvframe.jpg?v=542" alt="">德威陽電視台相框</div><div><img src="gift-mic.jpg?v=542" alt="">金色麥克風</div></div><span class="btn" data-a="h" style="font-size:16px;padding:9px 16px">拿在手上</span><span class="btn" data-a="p" style="font-size:16px;padding:9px 16px">去拍照</span><br><span class="btn g" data-a="x">關閉</span></div>`;
     document.body.appendChild(o); confetti(); sfx('shine');
-    o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('點自己的角色，就能播一則快訊') } else if (b.dataset.a === 'p') import('./wy-frame-me.js?v=901').then(m => m.frameMe('fr-tv')) });
+    o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('點自己的角色，就能播一則快訊') } else if (b.dataset.a === 'p') import('./wy-frame-me.js?v=922').then(m => m.frameMe('fr-tv')) });
   }
   // ---------- 表演 ----------
   /* 12-15 22:5x 陳老闆：飛艇表演要「看得到」也「不碰屋頂」。原本先決定畫面右上方那條視線，再把高度硬拉到屋頂之上 → 鏡頭低、建築高時被拉出畫面外（只看到提示字、看不到飛艇）。

@@ -40,7 +40,7 @@
 .say img{width:46px;flex:none}.say,.who{max-width:100%;box-sizing:border-box}.say span,.who span,.who b,.res .rule2,.res small,.res b{line-break:strict;word-break:keep-all!important;text-wrap:pretty;min-width:0}.say>span,.who>div{flex:1;min-width:0}
 </style><style>/* v514 網站內嵌（iframe）用：透明底＋右上金色關閉鈕 */
 body.emb{background:transparent!important;padding:0!important}
-.xcl{position:absolute;top:-4px;right:-4px;z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 21px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424,0 4px 10px #0005;cursor:pointer;display:none}
+/* 12-19 陳老闆：關閉鈕原本超出外框 4px，被視窗邊緣切掉 → 收進框內 */.xcl{position:absolute;top:7px;right:7px;z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 21px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424,0 4px 10px #0005;cursor:pointer;display:none}
 body.emb .xcl{display:block}
 body.emb .tabs{display:none!important}
 body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!important}body.emb .card{transform-origin:top center;margin:0 auto!important}
@@ -176,4 +176,4 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
 <script>/* v514 網站內嵌 */(function(){const Q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(!Q.has('embed'))return;document.body.classList.add('emb');
 const card=document.querySelector('.card');if(card){const x=document.createElement('button');x.className='xcl';x.setAttribute('aria-label','關閉');x.textContent='×';x.onclick=()=>{try{const st=document.getElementById('stage');if(st)st.innerHTML=''}catch(e){}parent.postMessage('wy2fClose','*')};card.append(x)}
 /* v515 視窗一定完整放進框內：內容比框高就等比縮小，標題列和關閉鈕不會被切掉 */const fit=()=>{if(!card)return;card.style.transform='none';const h=card.scrollHeight+12,w=card.offsetWidth+8;const k=Math.min(1,innerHeight/h,innerWidth/w);card.style.transform=k<1?'scale('+k+')':'none';card.style.marginTop=k<1?'4px':(Math.max(4,(innerHeight-h)/2))+'px'};fit();addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200);
-})();</script><script src="wy-letter-lite.js?v=662"></script><script src="wy-linelink.js?v=542"></script></body></html>
+})();</script><script src="wy-letter-lite.js?v=922"></script><script src="wy-linelink.js?v=542"></script></body></html>

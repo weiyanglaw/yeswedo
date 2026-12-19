@@ -372,4 +372,22 @@ loadCase(pickCase());cover();
 <script src="wy-linelink.js?v=542"></script><style>/* 12-10 陳老闆：全站關閉鍵統一（同 2 樓遊戲的金色圓鈕、右上角）；劇情播放中也能離開 */#wyXc{position:fixed;right:max(8px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:2147483000;width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:linear-gradient(#F6DC9A,#C9963C);color:#4A3420;font:900 22px/1 WYRound,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px #0006;padding:0;cursor:pointer}</style>
 <button id="wyXc" type="button" aria-label="關閉">×</button>
 <script>(function(){const b=document.getElementById('wyXc');if(!/embed=1/.test(location.hash)){b.remove();return}b.addEventListener('click',e=>{e.stopPropagation();try{parent.postMessage('wy2fClose','*')}catch(x){}})})()</script>
-</body></html>
+<script>/* 12-20 陳老闆：德威陽漫畫也用全站同一張信紙（花邊、郵票、叉叉右上），漫畫內容原封不動放在信紙裡 */
+(function(){if(!/embed=1/.test(location.hash))return;
+const st=document.createElement('style');st.textContent=`html,body{background:transparent!important;margin:0;height:100%;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+.card{position:relative;box-sizing:border-box;width:100%;max-width:440px;height:calc(100dvh - 12px);padding:8px;border-radius:30px;background:linear-gradient(#FFEFB8,#E9C46A 35%,#C08A2E 70%,#F3D27A);box-shadow:0 8px 20px #0008;display:flex}
+.card>.in{flex:1;display:flex;flex-direction:column;min-height:0;border-radius:24px;border:1.5px solid #8A6424;position:relative;padding:14px 12px 10px}
+.hd{display:flex;align-items:center;gap:8px}.hd b{font:900 20px WYRound,sans-serif;color:#1A2C66}
+.rule{height:3px;background:linear-gradient(90deg,#E9C46A,#C08A2E);border-radius:2px}
+.cstage{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#0B1238;box-shadow:0 0 0 2.5px #E4BC62}
+.cstage #app{position:absolute!important;left:0;top:0;margin:0!important;transform-origin:0 0}
+.foot{margin-top:8px}
+#wyXc{position:fixed!important;top:7px!important;right:7px!important;left:auto!important;z-index:2147483000!important}`;document.head.appendChild(st);
+const app=document.getElementById('app');const card=document.createElement('div');card.className='card';
+card.innerHTML='<div class="in"><div class="hd"><b>德威陽漫畫</b></div><div class="rule"></div><div class="cstage"></div><div class="foot"></div></div>';
+document.body.insertBefore(card,app);card.querySelector('.cstage').appendChild(app);
+const x=document.getElementById('wyXc');if(x)x.classList.add('xcl');
+const fit=()=>{const S=card.querySelector('.cstage');const W=S.clientWidth,H=S.clientHeight;app.style.transform='';const aw=app.offsetWidth,ah=app.offsetHeight;if(!aw||!ah)return;const k=Math.min(W/aw,H/ah);app.style.transform='scale('+k+')';app.style.left=((W-aw*k)/2)+'px';app.style.top=((H-ah*k)/2)+'px';S.style.background=getComputedStyle(app).backgroundColor};
+fit();addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200)})();
+</script><script src="wy-letter-lite.js?v=922"></script></body></html>

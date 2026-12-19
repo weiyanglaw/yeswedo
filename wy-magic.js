@@ -531,8 +531,8 @@ function resultCard(opt, picks, first) { kit(); clearCard(); bubble(''); showSea
   try { localStorage.setItem('wyMgResult', JSON.stringify(data)) } catch (e) { }
   const card = $(frameHTML(`<div style="text-align:center"><div style="width:104px;height:104px;margin:0 auto 4px;border-radius:50%;background:#fff url(mg-seal.png) center/auto 72% no-repeat;border:4px solid #E2B847;box-shadow:0 0 14px #ffd76a"></div><div class="rib" style="background:${tc};color:${seals === 2 ? '#2A3A50' : '#fff'};text-shadow:${seals === 3 ? '0 1px 0 #8A5A1C' : 'none'}">${tn}</div><div class="q" style="margin-top:4px">德威陽智慧殿堂五關全部闖過！</div><div class="ico">${picks.map(k => `<span>${SHORT[k].slice(0, 2)}</span>`).join('')}<span>決賽</span></div></div><div class="row2"><button type="button" class="go share">分享成績</button><button type="button" class="go g2 again">再玩一次</button></div><button type="button" class="go g2 back" style="margin-top:8px">結案有法度，回島上</button>`)); QK.appendChild(card);
   card.querySelector('.back').onclick = () => exit(); card.querySelector('.again').onclick = () => { exit(true, true); setTimeout(() => { try { startMagic(opt) } catch (e) { const z = window.__wyZeroCover; window.__wyZeroCover = null; try { z && z.remove() } catch (x) { } window.__wyMagicOn = false; window.__wyIsleRestore && window.__wyIsleRestore().then(() => { window.__wyIsleOff = 0 }) } }, 300) };
-  card.querySelector('.share').onclick = () => import('./wy-mg-card.js?v=875').then(m => m.openResultCard(data)).catch(e => console.error(e));
-  if (first) setTimeout(() => { if (running) import('./wy-mg-card.js?v=875').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
+  card.querySelector('.share').onclick = () => import('./wy-mg-card.js?v=922').then(m => m.openResultCard(data)).catch(e => console.error(e));
+  if (first) setTimeout(() => { if (running) import('./wy-mg-card.js?v=922').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
 
 let mgSeen = false;
 async function run(opt) {
@@ -588,7 +588,7 @@ async function run(opt) {
   try { f.contentWindow.__fin = { q: FQ.q } } catch (e) { } /* 12-02：最後一關泡泡原本固定寫借據那題，和下方題目不同 */
   await drive(f, 0, 7.05, { skip: false }); if (!(running && my === runId)) return;
   try { const d = f.contentDocument; [0, 1, 2].forEach(i => { const c = d.getElementById('c' + i); if (c) { c.style.pointerEvents = 'none'; c.textContent = 'ABC'[i] + ' ' + FQ.o[i] } }) } catch (e) { }
-  window.__wyMgCur = '總決賽'; const rf = await askQ(FQ, 'fin'); if (!(running && my === runId)) return;
+  window.__wyMgCur = '總決賽'; /* 12-18 陳老闆（最後一題舊題目框和新視窗疊在一起）：答題時場景裡原本的哈姆太郎題目框先藏起來，只留新視窗；答完再放回來給後面的動畫用 */ const finDlg = (() => { try { return f.contentDocument.getElementById('dlg') } catch (e) { return null } })(); if (finDlg) finDlg.style.visibility = 'hidden'; const rf = await askQ(FQ, 'fin'); if (finDlg) finDlg.style.visibility = ''; if (!(running && my === runId)) return;
   if (rf.dead) return failScreen(opt);
   clearCard(); showSeals(false);
   try { f.contentWindow.__fin = { q: FQ.q, sel: FQ.a, line: rf.miss ? '想通了！星圖畫好，星光門要打開囉！' : '答對了！星圖畫好，星光門要打開囉！' } } catch (e) { }

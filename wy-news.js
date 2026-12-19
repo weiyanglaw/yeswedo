@@ -1,6 +1,6 @@
 // v530 德威陽日報里程碑＋節日賀卡（照 11-26 定稿：分享機制定案、x_news／x_cny／x_cny2）
 // 日報：每個里程碑一輩子出刊一次；賀卡：只在春節期間，第一次進站跳一次；每次造訪最多跳一次提示（日報 > 節日 > 島民證）
-import {shareCanvas,saveCanvas,folderAdd} from './wy-share.js?v=662';
+import {shareCanvas,saveCanvas,folderAdd} from './wy-share.js?v=922';
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const nm=()=>{try{return (JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}').name||'').trim()||'島民'}catch(e){return '島民'}};
 const ML={
@@ -14,7 +14,7 @@ function reached(k){if(k==='isles')return LS.get('wy-isles6',[]).length>=6;if(k=
 function tpe(){const d=new Date(Date.now()+8*3600e3);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:'日一二三四五六'[d.getUTCDay()]}}
 function nwData(k,issue,n){const M=ML[k],t=tpe();return {issue:'第 '+issue+' 期',md:t.m+'.'+String(t.d).padStart(2,'0'),yw:t.y+'　星期'+t.w,h1:M.h1(n),h2:M.h2,l1:M.l1,l2:M.l2,body:M.body(n),cap:M.cap(n),quote:M.quote}}
 async function photo(){try{const li=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
- const [bg,im]=await Promise.all([li('idc-castle.jpg?v=530'),window.wyPhotoShot?window.wyPhotoShot().then(li):null]);
+ const [bg,im]=await Promise.all([li('idc-castle.jpg?v=530'),window.wyPhotoShot?window.wyPhotoShot({row:1}).then(li):null]);
  const c=document.createElement('canvas');c.width=1000;c.height=780;const x=c.getContext('2d');x.fillStyle='#CFE9FA';x.fillRect(0,0,1000,780);
  if(bg)x.drawImage(bg,40,0,720,560,0,0,1000,778);
  if(im){const h=700,w=im.width*h/im.height;x.drawImage(im,(1000-w)/2,780-h+30,w,h)}

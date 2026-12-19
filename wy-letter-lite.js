@@ -19,6 +19,8 @@
 .card .foot svg{width:18px;height:18px}.card .foot a{background:radial-gradient(circle at 50% 30%,#8BE08E,#33B54A 60%,#1E9437);color:#fff;text-decoration:none;border-radius:999px;padding:2px 9px;border:2px solid #fff;box-shadow:0 0 0 2px #E6C27A;font:900 12px WYRound,system-ui,sans-serif}
 .card .big,.card .ov button{background:radial-gradient(circle at 50% 28%,${H},${M} 55%,${D})!important;color:#fff!important;border:3px solid #fff!important;border-radius:999px!important;box-shadow:0 0 0 3px #E6C27A,0 5px 0 3px #C99A45!important;font-weight:900!important;transition:transform .08s}
 .card .big:active,.card .ov button:active{transform:translateY(4px);box-shadow:0 0 0 3px #E6C27A,0 1px 0 3px #C99A45!important}
+.xcl,.xclose{width:40px!important;height:40px!important;border-radius:50%!important;background:#fff!important;border:3.5px solid #F0C96A!important;box-shadow:0 4px 0 #E0A94A,0 6px 8px rgba(42,26,5,.25)!important;color:#8A6424!important;font:900 22px/33px WYRound,'PingFang TC','Noto Sans TC',system-ui!important;padding:0!important;text-align:center;justify-content:center;align-items:center}/* 12-20 陳老闆：全站叉叉同一款（白底金圈），位置一律右上角 */
+.card>.in>.stamp{display:none!important}
 .wyl-x{position:absolute;right:14px;top:22px;width:40px;height:40px;border-radius:50%;background:#fff;border:3.5px solid #F0C96A;box-shadow:0 4px 0 #E0A94A;color:#8A6424;font:900 22px/33px WYRound,system-ui;text-align:center;z-index:9;padding:0}`;
   function go() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);

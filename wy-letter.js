@@ -37,7 +37,9 @@ const SUN = '<svg viewBox="0 0 24 24" width="22" height="22" style="flex:none"><
 const mix = (h, w, t) => { const c = parseInt(h.slice(1), 16), r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255, W = parseInt(w.slice(1), 16), R = (W >> 16) & 255, G = (W >> 8) & 255, B = W & 255; const f = x => Math.round(x).toString(16).padStart(2, '0'); return '#' + f(r + (R - r) * t) + f(g + (G - g) * t) + f(b + (B - b) * t); };
 const lum = c => { const m = String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if (!m) return 1; if (m[4] !== undefined && +m[4] < .3) return 1; return (.299 * m[1] + .587 * m[2] + .114 * m[3]) / 255; };
 /* v524 陳老闆 11-24 定稿「信紙動森花邊v2」：全站信紙同一款，只換島色、標題、郵票 */
-function scal(top) { const L = 'var(--wyL)', S = 'var(--wyL2)';
+function scal(top, box) { const L = 'var(--wyL)', S = 'var(--wyL2)';
+  /* 12-20 陳老闆：四角花邊不能凸出框外 → 每一層都裁在信紙內（原本只有最後一層有 padding-box，其餘畫進透明金框，圓角處凸出） */
+  if (box) { const r = scal(top), out = []; let d = 0, b = 0; for (let i = 0; i < r.length; i++) { const c = r[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && !d) { out.push(r.slice(b, i)); b = i + 1; } } out.push(r.slice(b)); return out.map(l => l.trim() + ' ' + box).join(','); }
   return top ? `linear-gradient(${L},${L}) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 3px/100% 2px no-repeat,radial-gradient(circle at 10px 0,${L} 9.5px,transparent 10px) 0 6px/20px 12px repeat-x,radial-gradient(circle at 10px 0,${S} 9.5px,transparent 10px) 0 9px/20px 12px repeat-x`
     : `linear-gradient(${L},${L}) 0 100%/100% 7px no-repeat,repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 calc(100% - 3px)/100% 2px no-repeat,radial-gradient(circle at 10px 12px,${L} 9.5px,transparent 10px) 0 calc(100% - 6px)/20px 12px repeat-x,radial-gradient(circle at 10px 12px,${S} 9.5px,transparent 10px) 0 calc(100% - 9px)/20px 12px repeat-x`; }
 function styleBtns(panel) {
@@ -62,7 +64,7 @@ function dress(shell, key) {
   const pcs = getComputedStyle(panel); const padL = parseFloat(pcs.paddingLeft) || 0, padR = parseFloat(pcs.paddingRight) || 0, padT = parseFloat(pcs.paddingTop) || 0, padB = parseFloat(pcs.paddingBottom) || 0;
   imp(panel, {
     border: '8px solid transparent', 'border-radius': '34px',
-    background: `${scal(true)} padding-box,${scal(false)} padding-box,linear-gradient(#FFFBF2,#FFFBF2) padding-box,${GOLD} border-box`,
+    background: `${scal(true, 'padding-box')},${scal(false, 'padding-box')},linear-gradient(#FFFBF2,#FFFBF2) padding-box,${GOLD} border-box`,
     'box-shadow': 'inset 0 0 0 1.5px #8A6424,0 7px 0 #C99A45,0 14px 22px rgba(20,12,0,.35)', color: '#4A3420',
     'padding-top': (padT + 24) + 'px', 'padding-bottom': (padB + 22) + 'px',
     ...(wasPos === 'static' ? { position: 'relative' } : {}),
@@ -79,29 +81,29 @@ function dress(shell, key) {
   if (!heading) {
     heading = [...panel.querySelectorAll('[id*="Title"],[class*="Title"],[class*="title"]')].find(n => n.offsetParent && !n.closest('button') && n.textContent.trim().length <= 24 && !n.querySelector('p,div')) || [...panel.querySelectorAll('div,p,strong,b,span')].find(n => { if (!n.offsetParent || n.closest('button,.rib') || n.children.length > 2) return false; const t = n.textContent.trim(); if (!t || t.length > 24 || /德威陽國際法律事務所/.test(t)) return false; const cs = getComputedStyle(n); return parseFloat(cs.fontSize) >= 14 && (parseInt(cs.fontWeight) || 400) >= 700; });
   }
-  const peek = shell.querySelector('img.peek,[id$="Lin"]'); const peekMode = !!peek;
+  const peek = shell.querySelector('img.peek,[id$="Lin"]'); const peekMode = !!peek; const hdPeek = false;/* 12-20 陳老闆 A 款：人物改站框上緣左側，叉叉、郵票、抬頭全部跟其他島同一格式 */
   const head = document.createElement('div'); head.className = 'wyl-head';
-  head.style.cssText = `display:flex;align-items:center;gap:8px;padding-right:${peekMode ? 84 : 50}px;text-align:left;${peekMode ? 'align-self:stretch;box-sizing:border-box;' : ''}`;/* 12-14 3 樓：林律師站到框外上緣，抬頭只需讓出郵票的位置，靠左排 */
+  head.style.cssText = `display:flex;align-items:center;gap:8px;padding-right:${hdPeek ? 84 : 50}px;text-align:left;${hdPeek ? 'align-self:stretch;box-sizing:border-box;' : ''}`;/* 12-14 3 樓：林律師站到框外上緣，抬頭只需讓出郵票的位置，靠左排 */
   head.innerHTML = `<img src="office-logo-256.png" alt="" style="width:62px;height:62px;margin:-6px -4px -6px -8px;object-fit:contain;flex:none;filter:brightness(.72) saturate(1.2)"><div class="wyl-ht" style="min-width:0;flex:1"><div class="wyl-firm">德威陽國際法律事務所<small>WEI &amp; YANG INTERNATIONAL LAW FIRM</small></div></div>`;
   const rule = document.createElement('div'); rule.className = 'wyl-rule';
-  rule.style.cssText = `height:3px;background:${GOLD};margin:8px ${peekMode ? 0 : 84}px 6px 0;border-radius:2px`;
+  rule.style.cssText = `height:3px;background:${GOLD};margin:8px ${hdPeek ? 0 : 84}px 6px 0;border-radius:2px`;
   if (heading) { let anc = heading; while (anc.parentElement && anc.parentElement !== panel) anc = anc.parentElement; anc.before(head); head.after(rule);
     const tw = document.createElement('div'); tw.className = 'wyl-tw'; tw.innerHTML = SUN; rule.after(tw); tw.append(heading); heading.classList.add('wyl-title');
     imp(heading, { margin: '0', color: isle[2], 'font-size': heading.textContent.trim().length > 12 ? '16.5px' : '20px', width: 'auto', 'max-width': 'none', display: 'block', 'font-weight': '900', 'line-height': '1.3', 'text-align': 'left', 'font-family': "'PingFang TC','Noto Sans TC',system-ui", padding: '0', 'letter-spacing': '0', background: 'none' });
     if (padL < 8) { tw.style.marginLeft = '14px'; }
-    if (peekMode) tw.style.marginRight = '0';
+    if (hdPeek) tw.style.marginRight = '0';
   } else { const first = [...panel.children].find(n => n.nodeType === 1 && !n.matches('button,style,script')); first ? first.before(head) : panel.prepend(head); head.after(rule); }
   panel.append(stamp);
   if (padL < 8) { head.style.marginLeft = '14px'; rule.style.marginLeft = '14px'; }
-  if (peekMode) stamp.classList.add('wyl-peek');
+  if (hdPeek) stamp.classList.add('wyl-peek');
   /* 12-14 19:2x 陳老闆：3 樓林律師改 A 型（全站同一組全身圖、同比例），一律腳踩框上緣右上角，不壓名字、不踩郵票 */
-  if (peekMode) { const who = +(peek.dataset && peek.dataset.who) || 0; const fz = window.wyFigSize ? window.wyFigSize(who) : { w: 78, h: 89 }; peek.src = window.wyFigSrc ? window.wyFigSrc(who) : 'wy-cm-full-staff' + who + '.png';
+  if (peekMode) { panel.dataset.wylPeek = '1'; panel.style.setProperty('margin-top', '84px', 'important');/* 12-20：人物站在框上緣，視窗往下讓出人物的高度，整個（含人物）一頁放得下 */ const who = +(peek.dataset && peek.dataset.who) || 0; const fz = window.wyFigSize ? window.wyFigSize(who) : { w: 78, h: 89 }; peek.src = window.wyFigSrc ? window.wyFigSrc(who) : 'wy-cm-full-staff' + who + '.png';
     let tx = 0; const put = () => { try { if (!peek.isConnected || !panel.offsetParent) return; const P = panel.getBoundingClientRect(); const S = peek.style;
-      { const lg = head.firstElementChild; if (lg) { const L = lg.getBoundingClientRect().left - tx; tx = Math.min(0, Math.round(P.left + 26 - L)); head.style.transform = tx ? `translateX(${tx}px)` : ''; } }/* 抬頭靠左，名字和郵票之間留空 */ S.setProperty('width', fz.w + 'px', 'important'); S.setProperty('height', fz.h + 'px', 'important'); S.setProperty('object-fit', 'contain', 'important');
-      if (getComputedStyle(peek).position === 'fixed') { S.setProperty('left', (P.right + 6 - fz.w) + 'px', 'important'); S.setProperty('top', (P.top + 6 - fz.h) + 'px', 'important'); S.setProperty('right', 'auto', 'important') }
-      else { const op = (peek.offsetParent || document.body).getBoundingClientRect(); S.setProperty('top', (P.top + 6 + (+(peek.dataset && peek.dataset.dy) || 0) - fz.h - op.top) + 'px', 'important'); S.setProperty('right', (op.right - P.right - 6) + 'px', 'important'); S.setProperty('left', 'auto', 'important') } } catch (e) { } };
+      if (hdPeek) { const lg = head.firstElementChild; if (lg) { const L = lg.getBoundingClientRect().left - tx; tx = Math.min(0, Math.round(P.left + 26 - L)); head.style.transform = tx ? `translateX(${tx}px)` : ''; } }/* 抬頭靠左，名字和郵票之間留空 */ S.setProperty('width', fz.w + 'px', 'important'); S.setProperty('height', fz.h + 'px', 'important'); S.setProperty('object-fit', 'contain', 'important');
+      if (getComputedStyle(peek).position === 'fixed') { S.setProperty('left', (P.left + 22) + 'px', 'important'); S.setProperty('top', (P.top + 6 - fz.h) + 'px', 'important'); S.setProperty('right', 'auto', 'important') }
+      else { const op = (peek.offsetParent || document.body).getBoundingClientRect(); S.setProperty('top', (P.top + 6 + (+(peek.dataset && peek.dataset.dy) || 0) - fz.h - op.top) + 'px', 'important'); S.setProperty('left', (P.left + 22 - op.left) + 'px', 'important'); S.setProperty('right', 'auto', 'important') } } catch (e) { } };
     /* 12-15 03:3x 陳老闆：人物站在框上時，框上方也要有名牌（跟有法度／無法度確認框同一款藍色緞帶） */
-    try { if (!panel.querySelector('.wyl-nm')) { const NM = ['林律師', '夢奇奇飼養者', '哈姆太郎', '薪水掌門人'][+(peek.dataset && peek.dataset.who) || 0]; const nm = document.createElement('b'); nm.className = 'wyl-nm'; nm.textContent = NM; nm.style.cssText = "position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:6px 30px;margin:0;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,'Noto Sans TC',sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap;z-index:3;pointer-events:none"; if (getComputedStyle(panel).position === 'static') panel.style.position = 'relative'; panel.appendChild(nm) } } catch (e) { }
+    try { if (false && !panel.querySelector('.wyl-nm')) {/* 12-20 陳老闆：框上的名牌（林律師）拿掉 */ const NM = ['林律師', '夢奇奇飼養者', '哈姆太郎', '薪水掌門人'][+(peek.dataset && peek.dataset.who) || 0]; const nm = document.createElement('b'); nm.className = 'wyl-nm'; nm.textContent = NM; nm.style.cssText = "position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:6px 30px;margin:0;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,'Noto Sans TC',sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap;z-index:3;pointer-events:none"; if (getComputedStyle(panel).position === 'static') panel.style.position = 'relative'; panel.appendChild(nm) } } catch (e) { }
     requestAnimationFrame(put); for (const t of [120, 400, 800, 1300, 2000]) setTimeout(put, t); window.addEventListener('resize', put); }/* 視窗進場動畫期間位置會變，多量幾次 */
   // 底部膠囊條＋兩端小太陽＋LINE 果凍鈕
   const foot = document.createElement('div'); foot.className = 'wyl-foot';
@@ -126,8 +128,8 @@ function dress(shell, key) {
     if (!hidden) {
       window.__wylT = performance.now(); document.body.classList.add('wyl-open'); const r = panel.getBoundingClientRect(); const z = parseFloat(panel.style.zoom) || 1;
       if ((n++ % 20) === 0) { styleBtns(panel);  }
-      if (cb) { if (!px) { px = cb.cloneNode(true); px.removeAttribute('id'); px.removeAttribute('onclick'); px.dataset.wylBody = '1'; px.onclick = e => { e.preventDefault(); e.stopPropagation(); const cur = cb && cb.isConnected ? cb : (closeBtnOf(panel) || closeBtnOf(shell)); if (cur) cur.click(); }; document.body.append(px); cb.style.setProperty('display', 'none', 'important'); if (peekMode) head.style.paddingLeft = '44px'; }
-        px.style.setProperty('left', (peekMode ? Math.max(4, r.left + 14) : Math.min(innerWidth - 48, r.right - 58)) + 'px', 'important'); /* v566 陳老闆：關閉鈕跟郵票太近 → 關閉鈕移到信紙右上角邊框上（一半在框外），跟郵票上下分開 */ { let L0 = peekMode ? Math.max(4, r.left + 14) : Math.min(innerWidth - 48, r.right - 58), T0 = Math.max(4, r.top - 14 * z); /* 不壓到右上角選單鈕：重疊時改放在選單鈕左邊 */ const mb = document.getElementById('wyMenuBtn'); if (mb && mb.getClientRects().length && getComputedStyle(mb).visibility !== 'hidden' && +getComputedStyle(mb).opacity > .1 && !document.body.classList.contains('wyModal')) { /* 12-17 14:2x 陳老闆（叉叉在奇怪的地方）：視窗開著時選單鈕已經隱藏（透明），不用再讓位 → 叉叉固定在右上角 */ const q = mb.getBoundingClientRect(); if (q.width && L0 < q.right + 6 && L0 + 40 > q.left - 6 && T0 < q.bottom + 22 && T0 + 40 > q.top - 4) L0 = Math.max(4, q.left - 52) } px.style.setProperty('left', L0 + 'px', 'important'); px.style.setProperty('top', T0 + 'px', 'important') } } }
+      if (cb) { if (!px) { px = cb.cloneNode(true); px.removeAttribute('id'); px.removeAttribute('onclick'); px.dataset.wylBody = '1'; px.onclick = e => { e.preventDefault(); e.stopPropagation(); const cur = cb && cb.isConnected ? cb : (closeBtnOf(panel) || closeBtnOf(shell)); if (cur) cur.click(); }; document.body.append(px); cb.style.setProperty('display', 'none', 'important');  }
+        px.style.setProperty('left', Math.min(innerWidth - 48, r.right - 58) + 'px', 'important'); /* v566 陳老闆：關閉鈕跟郵票太近 → 關閉鈕移到信紙右上角邊框上（一半在框外），跟郵票上下分開 */ { let L0 = Math.min(innerWidth - 48, r.right - 58), T0 = Math.max(4, r.top - 14 * z); /* 不壓到右上角選單鈕：重疊時改放在選單鈕左邊 */ const mb = document.getElementById('wyMenuBtn'); if (mb && mb.getClientRects().length && getComputedStyle(mb).visibility !== 'hidden' && +getComputedStyle(mb).opacity > .1 && !document.body.classList.contains('wyModal')) { /* 12-17 14:2x 陳老闆（叉叉在奇怪的地方）：視窗開著時選單鈕已經隱藏（透明），不用再讓位 → 叉叉固定在右上角 */ const q = mb.getBoundingClientRect(); if (q.width && L0 < q.right + 6 && L0 + 40 > q.left - 6 && T0 < q.bottom + 22 && T0 + 40 > q.top - 4) L0 = Math.max(4, q.left - 52) } px.style.setProperty('left', L0 + 'px', 'important'); px.style.setProperty('top', T0 + 'px', 'important') } } }
     requestAnimationFrame(follow);
   };
   follow();
@@ -199,11 +201,14 @@ export function setupLetters() {
     document.querySelectorAll('#wy3M .c').forEach(c => list.add(c));
     list.forEach(el => {
       if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+      /* 12-20 陳老闆：視窗不能超過一頁、不能往下滑 → 拿掉視窗自己的高度上限（原本超過就切掉或要捲動），改成整個等比例縮到一頁放得下 */
+      if (el.dataset && el.dataset.wyLetter && !el.dataset.wylFull) { el.dataset.wylFull = '1'; el.style.setProperty('max-height', 'none', 'important'); el.style.setProperty('overflow', 'visible', 'important'); }
       const z = parseFloat(el.style.zoom) || 1;
       const h = el.getBoundingClientRect().height / z;
       if (!h) return;
-      const want = h > H ? Math.max(.6, H / h) : 1;
+      const HH = H - (el.dataset && el.dataset.wylPeek ? 84 : 0); const want = h > HH ? Math.max(.6, HH / h) : 1;
       if (Math.abs(want - z) > .01) el.style.zoom = want.toFixed(3);
+      if (el.dataset && el.dataset.wylPeek) el.style.setProperty('margin-top', Math.round(84 / want) + 'px', 'important');
     });
   };
   setInterval(fit, 400); addEventListener('resize', fit);

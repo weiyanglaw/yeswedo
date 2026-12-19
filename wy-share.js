@@ -18,9 +18,29 @@ export async function shareCanvas(canvas,fname,title){
  const file=new File([blob],fname+'.jpg',{type:'image/jpeg'});let ok=false;
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:title||'德威陽島',text:TXT+URL0+' '+TAG});ok=true}}catch(e){if(e&&e.name==='AbortError')return}
  if(!ok){try{if(navigator.share){await navigator.share({title:title||'德威陽島',text:TXT+' '+TAG,url:URL0});ok=true}}catch(e){if(e&&e.name==='AbortError')return}}
- if(!ok){saveCanvas(canvas,fname,blob);ok=true}
+ if(!ok){/* 12-18 玩家回報：按分享只會存圖、傳不到 LINE。原因：手機上圖片處理完時，「這次是使用者按的」那個許可已經過期（或 LINE／IG 內建瀏覽器沒有分享功能），系統直接拒絕 → 只剩存圖。
+   改成：跳出分享選單，讓玩家再按一下（重新取得許可），可選分享圖片、傳到 LINE、存到手機 */sharePick(canvas,fname,blob,file,title);return}
  if(grantStamp())tip('今天的金色分享章已蓋上');
 }
+function sharePick(canvas,fname,blob,file,title){try{const old=document.getElementById('wySharePick');if(old)old.remove();
+ /* 12-20 陳老闆：分享視窗用全站同一張信紙（花邊、郵票、叉叉右上），不另外設計 */
+ const can=!!(navigator.canShare&&navigator.canShare({files:[file]}));const txt=TXT+URL0+' '+TAG;
+ const o=document.createElement('div');o.id='wySharePick';o.style.cssText='position:fixed;inset:0;z-index:2147482000;background:rgba(14,22,48,.55);display:flex;align-items:center;justify-content:center;padding:14px';
+ const B='display:block;width:100%;min-height:50px;margin-top:12px;border-radius:999px;font:900 17px WYRound,-apple-system,sans-serif;cursor:pointer;';
+ let pv='';try{pv=blob?URL.createObjectURL(blob):canvas.toDataURL('image/jpeg',.85)}catch(e){}
+ /* 12-20 陳老闆選 A：照 Pokémon GO 拍照分享——先看到要分享的那張圖，再選怎麼分享；不另放取消鈕，右上叉叉關閉 */
+ o.innerHTML='<div style="position:relative;width:min(360px,92vw);padding:4px 14px 6px;text-align:center"><button type="button" data-k="x" aria-label="關閉">×</button><h3 style="margin:0">分享有法度</h3>'+
+  (pv?'<div style="margin:8px auto 4px;width:88%;background:#fff;padding:7px;border-radius:10px;box-shadow:0 0 0 2.5px #E6C27A,0 6px 12px rgba(0,0,0,.2);transform:rotate(-1.5deg)"><img src="'+pv+'" alt="" style="display:block;width:100%;max-height:38vh;object-fit:contain;border-radius:4px"></div>':'')+
+  (can?'<button type="button" data-k="img" style="'+B+'background:#1A2C66;color:#fff">分享圖片（LINE、IG、FB…）</button>':'')+
+  '<div style="display:flex;gap:10px"><button type="button" data-k="line" class="wyl-keep" style="'+B+'flex:1;border:3px solid #fff;background:radial-gradient(circle at 50% 30%,#8BE08E,#33B54A 60%,#1E9437);color:#fff;box-shadow:0 0 0 3px #E6C27A,0 5px 0 3px #C99A45">傳到 LINE</button>'+
+  '<button type="button" data-k="save" style="'+B+'flex:1;background:#fff;color:#4A3420">存到手機</button></div></div>';
+ const done=()=>{o.remove();try{if(pv&&pv.startsWith('blob:'))URL.revokeObjectURL(pv)}catch(e){}};
+ o.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b&&e.target!==o)return;const k=b?b.dataset.k:'x';
+  if(k==='img'){try{await navigator.share({files:[file],title:title||'德威陽島',text:txt});done();if(grantStamp())tip('今天的金色分享章已蓋上')}catch(err){if(!(err&&err.name==='AbortError')){saveCanvas(canvas,fname,blob);done()}}return}
+  if(k==='line'){try{window.open('https://line.me/R/share?text='+encodeURIComponent(txt),'_blank')||(location.href='https://line.me/R/share?text='+encodeURIComponent(txt))}catch(err){}done();if(grantStamp())tip('今天的金色分享章已蓋上');return}
+  if(k==='save'){saveCanvas(canvas,fname,blob);done();return}
+  done()});
+ document.body.appendChild(o);try{window.wyLetterDress&&window.wyLetterDress(o)}catch(e){}}catch(e){saveCanvas(canvas,fname,blob)}}
 export function saveCanvas(canvas,fname,blob0){if(!blob0)canvas=fitPlatform(canvas);const go=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fname+'.jpg';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)};if(blob0)go(blob0);else canvas.toBlob(b=>b&&go(b),'image/jpeg',.92)}
 export function sharedToday(){return stampState().last===today()}
 export function shareDays(){return stampState().n||0}
@@ -28,3 +48,4 @@ export function shareDays(){return stampState().n||0}
 export function folderAdd(kind,data){let L0=null;try{L0=JSON.parse(localStorage.getItem('wyShareFolder')||'[]')}catch(e){}try{const L=JSON.parse(localStorage.getItem('wyShareFolder')||'[]').filter(x=>x.kind!==kind||kind!=='idcard');L.unshift({kind,data,at:Date.now()});localStorage.setItem('wyShareFolder',JSON.stringify(L.slice(0,12)))}catch(e){}try{if(kind!=='idcard'&&!(L0||[]).some(x=>x.kind===kind)&&window.wyLogoNotify)window.wyLogoNotify()}catch(e){}}
 export function folderList(){try{return JSON.parse(localStorage.getItem('wyShareFolder')||'[]')}catch(e){return[]}}
 window.wyShare={shareCanvas,saveCanvas,sharedToday,shareDays,folderAdd,folderList};
+try{window.wySharePick=sharePick}catch(e){}

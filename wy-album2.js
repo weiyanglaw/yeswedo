@@ -94,7 +94,7 @@ async function shareCard(p) {
   try { const se = await img('wy-seal-red.png'); g.save(); g.translate(W - 170, 470); g.rotate(-.24); g.drawImage(se, -85, -85, 170, 170); g.restore() } catch (e) { }
   if (gold) { g.save(); g.translate(150, 150); g.rotate(-.66); g.fillStyle = '#C8342B'; g.fillRect(-190, -26, 380, 52); g.fillStyle = '#FFE7B0'; g.font = '900 30px WYRound'; g.fillText('本店限定', 0, 2); g.restore() }
   g.fillStyle = gold ? '#4A2E08' : '#F4D27C'; g.font = '800 26px WYRound'; g.fillText('yeswedo.weiandyang.com　LINE @wylaw', W / 2, 1272);
-  try { const S = window.wyShare || (await import('./wy-share.js?v=662')); await S.shareCanvas(c, '德威陽存證寫真館', '德威陽存證寫真館') } catch (e) { console.error('album share', e) }
+  try { const S = window.wyShare || (await import('./wy-share.js?v=922')); await S.shareCanvas(c, '德威陽存證寫真館', '德威陽存證寫真館') } catch (e) { console.error('album share', e) }
 }
 export { shareCard };
 window.wyAlbum2 = { openAlbum, addPhoto, toSquare, shareCard, close: () => { if (el && el.style.display !== 'none') close() } };   // 12-10：拍相框照前先收相簿（一次一件事）
