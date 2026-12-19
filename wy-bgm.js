@@ -9,10 +9,23 @@
    改法（跟大型遊戲一樣的串流）：背景音樂不再用播放器，每首切成 10 秒一段（單聲道 24kHz，每段約 80KB），直接在同一條網頁音效通道一段接一段播；
    同時只解開「正在播＋下一段」，播完就丟，記憶體固定約 2MB；段與段之間 0.08 秒交叉接，聽不出接縫 */
 const SEG = 10, PRE = .1, XF = .08, RATE = 24000;
-const NSEG = { day: 9, night: 11, castle: 14, hall: 9 };
+const NSEG = { day: 9, night: 11, castle: 14, hall: 9 , xmasday: 16, xmasnight: 13, cnyday: 12, cnynight: 13, valday: 11, valnight: 15, qixiday: 13, qixinight: 18 };
 const url = (k, i) => 'wy-bgm-' + k + '-' + i + '.m4a?v=898';
 // 每首曲尾有淡出／靜音：在這個秒數前開始交叉接回開頭，循環聽不出斷點（依實測曲尾音量）
-const LOOP = { day: { end: 89.4, x: 1.6 }, night: { end: 102.6, x: 1.2 }, castle: { end: 138.0, x: 2.2 }, hall: { end: 81.4, x: 1.4 } };
+const LOOP = { day: { end: 89.4, x: 1.6 }, night: { end: 102.6, x: 1.2 }, castle: { end: 138.0, x: 2.2 }, hall: { end: 81.4, x: 1.4 } , xmasday: { end: 156.2, x: 1.4 }, xmasnight: { end: 125.8, x: 1.5 }, cnyday: { end: 113.0, x: 1.6 }, cnynight: { end: 120.2, x: 1.2 }, valday: { end: 101.6, x: 1.4 }, valnight: { end: 141.0, x: 1.4 }, qixiday: { end: 124.4, x: 1.2 }, qixinight: { end: 178.3, x: 1.8 } };
+/* 12-20 陳老闆：節日音樂（12-17 定案）——只在節日期間把島上白天／晚上換成節日曲，台北時間判斷；其他時間照原本 4 首。
+   聖誕節 12/20～12/26（每年固定）；春節＝小年夜到開工前一天，每年照人事總處辦公日曆查表（2027：2/4～2/10）；情人節 2/11～2/14（12-20 04:32 改）；七夕前 7 天到七夕當天（12-20 04:32 改；農曆，每年查表，2027：8/1～8/8）。端午、中秋不換。檔案還沒到的節日不換（NSEG 沒有就照原曲）。測試：網址加 ?bgmfest=xmas */
+function fest() {
+  try { const q = /[?&]bgmfest=(\w+)/.exec(location.search); if (q) return q[1] } catch (e) { }
+  const d = new Date(Date.now() + 8 * 3600e3), m = d.getUTCMonth() + 1, day = d.getUTCDate();
+  if (m === 12 && day >= 20 && day <= 26) return 'xmas';
+  const y = d.getUTCFullYear(), md = m * 100 + day;
+  const CNY = { 2027: [204, 210] }, c = CNY[y]; if (c && md >= c[0] && md <= c[1]) return 'cny'; /* 春節優先（若與情人節重疊） */
+  if (m === 2 && day >= 11 && day <= 14) return 'val';
+  const QIXI = { 2027: [801, 808] }, q = QIXI[y]; if (q && md >= q[0] && md <= q[1]) return 'qixi';
+  return '';
+}
+function isleKey(night) { const f = fest(), k = night ? 'night' : 'day'; return (f && NSEG[f + k]) ? f + k : k }
 const VOL = .32, DUCK = .11, FADE = 1.0, AHEAD = 4;
 
 let AC = null, master = null, cur = null, want = null, unlocked = false, lastDuck = -1, segMB = 0;
@@ -84,11 +97,12 @@ function place() {
   const g = window.__wyGame; if (!g) return null;
   if (g.inside && g.inside()) { const r = g.room && g.room(); return (r >= 1 && r <= 4) ? 'hall' : 'castle' }
   let ph = 'day'; try { ph = window.__wyPhaseNow ? window.__wyPhaseNow() : 'day' } catch (e) { }
-  return ph === 'night' ? 'night' : 'day';
+  return isleKey(ph === 'night');
 }
 const NEXT = { day: ['castle', 'hall'], night: ['castle', 'hall'], castle: ['day', 'night'], hall: ['day', 'night'] };
+const isIsle = k => /(day|night)$/.test(k);
 const pre = new Set();
-function prefetch(key) { for (const k of (NEXT[key] || [])) { if (k === 'day' || k === 'night') { let ph = 'day'; try { ph = window.__wyPhaseNow() } catch (e) { } if ((ph === 'night') !== (k === 'night')) continue } if (pre.has(k)) continue; pre.add(k); setTimeout(() => { try { fetch(url(k, 0), { cache: 'force-cache' }).then(r => r.blob()).catch(() => pre.delete(k)) } catch (e) { } }, 3000) } } /* 下一首只先下載進快取（不解開、不佔記憶體），換地方時才解開 */
+function prefetch(key) { for (const k0 of (NEXT[isIsle(key) ? (/night$/.test(key) ? 'night' : 'day') : key] || [])) { let k = k0; if (k === 'day' || k === 'night') { let ph = 'day'; try { ph = window.__wyPhaseNow() } catch (e) { } if ((ph === 'night') !== (k === 'night')) continue; k = isleKey(k === 'night') } if (pre.has(k)) continue; pre.add(k); setTimeout(() => { try { fetch(url(k, 0), { cache: 'force-cache' }).then(r => r.blob()).catch(() => pre.delete(k)) } catch (e) { } }, 3000) } } /* 下一首只先下載進快取（不解開、不佔記憶體），換地方時才解開 */
 
 function soundOn() { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } }
 function tick() {
