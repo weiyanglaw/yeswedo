@@ -9,12 +9,13 @@ export function buildPopBook(name){
   for(let x=140;x<w-120;x+=90){L.scroll(g,x,34,.45,4,1);L.scroll(g,x,h-34,.45,4,-1)}
   if(title){// ribbon banner
    g.save();g.translate(w/2,h*.16);g.fillStyle='#7A1E2E';g.beginPath();g.moveTo(-300,-48);g.lineTo(300,-48);g.lineTo(340,0);g.lineTo(300,48);g.lineTo(-300,48);g.lineTo(-340,0);g.closePath();g.fill();g.strokeStyle='#F0C46A';g.lineWidth=5;g.stroke();
-   g.fillStyle='#F6D98A';g.font='900 64px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.textBaseline='middle';g.fillText(title,0,4);g.restore();
+   g.fillStyle='#F6D98A';{let fz=TFZ||64;g.font='900 '+fz+'px WYRound,"Noto Serif CJK TC"';while(fz>34&&g.measureText(title).width>560){fz-=2;g.font='900 '+fz+'px WYRound,"Noto Serif CJK TC"'}}/* 12-20 陳老闆：關名太長自動縮字，不超出紅色標題帶 */g.textAlign='center';g.textBaseline='middle';g.fillText(title,0,4);g.restore();
    if(sub){g.fillStyle='#6A4418';g.font='700 40px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.fillText(sub,w/2,h*.9)}}};
  const pageC=(title,sub)=>cvs(820,1040,(g,w,h)=>pageBase(g,w,h,title,sub));
  /* 12-15 陳老闆 100 分版：故事書＝這位遊客自己的闖關日記（每頁一關：關名、該關金色圓章、學到的一句法律重點、答對金星／答錯「下次就會了」；最後一頁冒險總結）。字畫在原本的書頁上，不加圖 */
  const wrap=(g,t,maxW)=>{const out=[];let cur='';for(const ch of t){if(g.measureText(cur+ch).width>maxW&&cur&&!'，。、！？；：」）'.includes(ch)){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out};
- const pageE=(e)=>cvs(820,1040,(g,w,h)=>{pageBase(g,w,h,e.t,null);g.textAlign='center';g.textBaseline='middle';
+ /* 12-20 陳老闆：故事書每頁是這位遊客自己的闖關紀錄，不能用預先畫好的圖（預先畫好的是沒有紀錄時的預設內容）→ 現場畫；先空跑一次 WYB 讓後面預先畫好的圖編號不變 */let TFZ=0;/* 故事書 6 頁標題統一字大小（以最長的關名為準） */const liveCvs=(w,h,f)=>{try{globalThis.WYB&&WYB.cvs(1,1,()=>{})}catch(x){}const k=228/h,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=228;const g=c.getContext('2d');g.scale(k,k);f(g,w,h);return c};/* 陳老闆：直接畫成小圖（180×228，跟原本預先畫好的圖同一級），6 頁合計約 0.98MB，不經過大畫布 */
+ const pageE=(e)=>liveCvs(820,1040,(g,w,h)=>{pageBase(g,w,h,e.t,null);g.textAlign='center';g.textBaseline='middle';
   if(e.sum){g.fillStyle='#5A3408';g.font='900 78px WYRound,"Noto Serif CJK TC"';g.fillText(e.l1,w/2,h*.38);g.fillStyle='#C9902A';g.font='900 110px WYRound,"Noto Serif CJK TC"';g.fillText(e.l2,w/2,h*.52);g.fillStyle='#5A3408';g.font='800 64px WYRound,"Noto Serif CJK TC"';g.fillText(e.l3,w/2,h*.72);return}
   /* 金色圓章（關名前兩字） */g.save();g.translate(w/2,h*.34);const gr=g.createRadialGradient(-25,-25,8,0,0,95);gr.addColorStop(0,'#FFF1C0');gr.addColorStop(.55,'#E9C46A');gr.addColorStop(1,'#B8862E');g.fillStyle=gr;g.beginPath();g.arc(0,0,92,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#8C6420';g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,75,0,7);g.stroke();g.fillStyle='#5A3408';g.font='900 56px WYRound,"Noto Serif CJK TC"';g.fillText(({Sunset:'夕陽'})[e.s]||(/^[\u4e00-\u9fff]/.test(String(e.s||''))?String(e.s).slice(0,2):'★'),0,4);g.restore();
   g.fillStyle='#3A2A14';g.font='800 68px WYRound,"Noto Serif CJK TC"';const L2=wrap(g,e.x,w-150).slice(0,4);L2.forEach((ln,i)=>g.fillText(ln,w/2,h*.6+i*84-(L2.length-1)*42));
@@ -34,6 +35,7 @@ export function buildPopBook(name){
  const okN=LOG.filter(o=>o[2]).length,sc=Math.max(0,Math.min(3,+(QS.get('sc')||0)));
  ENT.push({t:'冒險總結',sum:1,l1:`答對 ${LOG.length?okN:5}／${LOG.length||5} 關`,l2:'★'.repeat(sc)+'☆'.repeat(3-sc),l3:'法律探險家，下次見！'});
  const scenes=[[0],[1],[2]];
+ {try{const q=document.createElement('canvas').getContext('2d');let fz=64;const fit=()=>{q.font='900 '+fz+'px WYRound,"Noto Serif CJK TC"';return ENT.every(e=>q.measureText(e.t).width<=560)};while(fz>34&&!fit())fz-=2;TFZ=fz}catch(x){TFZ=0}}
  const eMat=e=>new THREE.MeshStandardMaterial({map:T(pageE(e)),roughness:.85,side:THREE.DoubleSide});const leftMats=[0,2,4].map(i=>eMat(ENT[i]));const leftG=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH).translate(-PW/2,0,0),leftMats[0]);leftG.position.z=.025;G.add(leftG);
  const rightMats=[1,3,5].map(i=>eMat(ENT[i]));
  const right=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH).translate(PW/2,0,0),rightMats[0]);right.position.z=.025;G.add(right);
