@@ -6,7 +6,7 @@ const mix = (h, t, f) => { const n = i => parseInt(h.slice(i, i + 2), 16); const
 const css = `
 @font-face{font-family:"WYSerifB";src:url(wy-serif-b.woff?v=510) format("woff");font-weight:900;font-display:swap}
 @font-face{font-family:"WYSerifS";src:url(wy-serif-s.woff?v=510) format("woff");font-weight:600;font-display:swap}
-#wyTitleA2{position:fixed;z-index:66;left:calc(12px + env(safe-area-inset-left,0px));top:calc(24px + env(safe-area-inset-top,0px));width:min(300px,calc(100vw - 86px));height:62px;pointer-events:none;display:none}
+#wyTitleA2{position:fixed;z-index:66;left:calc(12px + env(safe-area-inset-left,0px));top:calc(34px + env(safe-area-inset-top,0px));width:min(300px,calc(100vw - 86px));height:62px;pointer-events:none;display:none}
 #wyTitleA2 .pl{position:absolute;inset:0;border-radius:16px;box-shadow:0 5px 0 var(--d),0 9px 16px #0003,inset 0 1px 0 #ffffff66;background:linear-gradient(180deg,var(--l),var(--c) 60%,var(--m))}
 #wyTitleA2 .f1{position:absolute;inset:4px;border-radius:12px;border:1.3px solid #f3d58a}
 #wyTitleA2 .f2{position:absolute;inset:7px;border-radius:9px;border:.7px solid #fff3c8aa}
@@ -14,8 +14,8 @@ const css = `
 #wyTitleA2 .t{position:absolute;left:10px;right:10px;top:22px;text-align:center;font:900 18px/1 WYRound,"WYSerifB","Noto Serif TC","Songti TC",serif;letter-spacing:1.5px;color:#fffaf0;text-shadow:0 2px 0 var(--s);white-space:nowrap;overflow:hidden}
 #wyTitleA2 .t b{font-size:13.5px;color:#ffe7a0;margin-right:6px;font-weight:900}
 #wyTitleA2 .s{position:absolute;left:0;right:0;bottom:10px;text-align:center;font:600 8px/1 WYRound,"WYSerifS","Noto Serif TC",serif;letter-spacing:2.2px;color:#fff0c8;white-space:nowrap}
-#wyTitleA2 .lg{position:absolute;left:50%;top:-21px;margin-left:-19px;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#f3e2b8);border:1.5px solid #c9963c;box-shadow:0 0 0 2px #fff8e6,0 0 0 3px #d9b46a,0 3px 6px #0003;display:grid;place-items:center}
-#wyTitleA2 .lg img{width:29px;height:auto}
+#wyTitleA2 .lg{position:absolute;left:50%;top:-29px;margin-left:-24px;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffdf6,#f3e2b8);border:1.5px solid #c9963c;box-shadow:0 0 0 2px #fff8e6,0 0 0 3px #d9b46a,0 3px 6px #0003;display:grid;place-items:center}
+#wyTitleA2 .lg img{height:37px;width:auto;display:block}/* 12-20 陳老闆（3F 標題 Logo 下面的 WEIYANG 超出圓框、壓在金線上）：圓徽放大 38→48px（標題牌往下 10px 讓位，Logo 頂端比原本還低 2px，不碰 iPhone 動態島）、整顆 Logo（含 WEIYANG）收在圓裡，城堡 1F/2F/3F 與四館同一個元件一起改 */
 #wyTitleA2 .sun{position:absolute;right:-8px;top:-10px;width:24px;height:24px}
 #wyTitleA2.night .sun .d{display:none}#wyTitleA2:not(.night) .sun .n{display:none}
 #officeUI>div:first-child>strong.wyA2Hidden{visibility:hidden!important}

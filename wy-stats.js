@@ -35,4 +35,14 @@ Storage.prototype.setItem = function (k, v) {
 };
 // 3. 12-18 陳老闆：要看「現在幾個人在線上」→ 畫面在前景時每 60 秒送一個「還在」訊號（只送一行字，不碰畫面、音樂、記憶體；切到背景就停）
 if (KEY) setInterval(() => { try { if (!ph || document.visibilityState !== 'visible') return; let where = ''; try { const a = (JSON.parse(sessionStorage.getItem('wyPlace') || 'null') || {}).at; if (a) where = a.k === 'hall' ? 'hall' + a.i : a.k === 'castle' ? 'castle' + (a.f || '') : a.k } catch (e) { } if (window.__wyMagicOn) where = 'magic'; window.wyTrack('heartbeat', { where }) } catch (e) { } }, 60000);
+// 4. 12-20 陳老闆：步驟紀錄——看人是在哪一步離開（只記步驟名稱和第幾秒，每步一次；不碰畫面、聲音、載入）
+if (KEY) { const T0 = performance.now(), sent = {}; const step = s => { if (sent[s]) return; sent[s] = 1; (window.__wySteps = window.__wySteps || []).push(s); window.wyTrack('step', { s, sec: Math.round((performance.now() - T0) / 1000) }) };
+  const vis = id => { const e = document.getElementById(id); if (!e) return false; const c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05 };
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('#startExplore,#lineExplore'); if (t) step(t.id === 'lineExplore' ? '3_start_line' : '3_start') }, true);
+  let n = 0; const tk = setInterval(() => { try { n++; if (n > 600) { clearInterval(tk); return }
+    if (vis('guSplash')) step('1_loading');
+    if (vis('creator') && !vis('guSplash')) step('2_select');
+    { const sl = document.querySelector('#wyOp .slot'); if (sl && sl.offsetParent) step('4_letter') }
+    if ((sent['3_start'] || sent['3_start_line'] || sent['4_letter'] || (() => { try { return !!localStorage.getItem('weiyangVisitorProfile') } catch (e) { return false } })()) && window.__wyGame && !document.getElementById('wyOp') && !vis('creator') && !vis('guSplash')) { step('5_island'); clearInterval(tk) }
+  } catch (e) { } }, 700) }
 export default window.wyTrack;

@@ -1,7 +1,7 @@
 // 德威陽｜有法度 v494 沖繩海上熱鬧版：翡翠漸層海、白沙灘、椰子樹、扶桑花、城堡島重做（草地＋廣場＋橋頭）、
 // 中間的骨牌花田 Logo、可愛的船／海鷗／遊客／攤位、遠方小島。
 import {buildLuxFountain} from './wy-fountain.js?v=662';
-export function setupSea(T, c){
+export function setupSea(T, c){const _wp=new T.Vector3();
  const scene=c.scene, xy=c.xy, G=c.groups(), CEN=c.center, SEA=-1.25;
  const MC=new Map();const M=(col,o)=>{const k=col+(o?JSON.stringify(o):'');if(!MC.has(k))MC.set(k,new T.MeshStandardMaterial({color:col,roughness:.62,...(o||{})}));return MC.get(k)};
  const gold=M('#F0C75E',{metalness:.5,roughness:.3}),navy=M('#1F3460',{roughness:.5}),white=M('#FFFFFF');
@@ -247,5 +247,13 @@ export function setupSea(T, c){
  /* v509：等島名立牌擺好、旁邊的樹收起來之後才合併（合併後的樹就拿不掉了）；最多等 25 秒 */
  {const t0=performance.now();const go=()=>{freeze(root);try{const bg=c.bridgeGroups?c.bridgeGroups():[];if(bg.length)freeze(bg)}catch(e){}};const wait=()=>{if(window.wySignCams)setTimeout(go,9000);else if(performance.now()-t0>25000)go();else setTimeout(wait,500)};setTimeout(wait,300)}
  let t=0,last=performance.now();(function tick(){requestAnimationFrame(tick);const now=performance.now();const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;const inside=c.inside&&c.inside();root.visible=!inside;for(const f of frozen)f.visible=!inside;if(inside)return;/* v564 知識島蓋住整個畫面時，島上的海浪、花田先不算（看不到；原本每格都在算，產生大量暫時記憶體），出來後接著動 */if((window.__wyMagicOn&&!window.__wyMagicLoading)||window.__wyIsleOff)return;for(const f of movers){try{f(t,dt)}catch(e){}}})();
+/* 12-20 陳老闆（沙灘可以走、不能下海）：沙灘上的椰子樹、扶桑花、陽傘躺椅、攤位、寄居蟹、螃蟹加碰撞；只算貼在沙上、人會撞到的那一段（椰子葉、傘面不算）。沙灘範圍交給 index.html 判斷能不能走 */
+ {const ST=SEA+1.05;const bx=new T.Box3(),u=new T.Box3();const solids=[];
+  root.updateMatrixWorld(true);
+  root.children.forEach(ch=>{if(!ch.visible)return;let near=null;ch.getWorldPosition(_wp);for(const I of isles){const d=Math.hypot(_wp.x-I.x,_wp.z-I.z);if(d>I.r+.5&&d<I.r+5.4){near=I;break}}if(!near)return;
+   u.makeEmpty();ch.traverse(o=>{if(!o.isMesh||!o.geometry||o.isInstancedMesh)return;bx.setFromObject(o);if(bx.isEmpty())return;if(bx.min.y>ST+1.5||bx.max.y<ST+.3)return;if(bx.max.x-bx.min.x>8||bx.max.z-bx.min.z>8)return;u.union(bx)});
+   if(u.isEmpty())return;const w=u.max.x-u.min.x,d=u.max.z-u.min.z;if(Math.max(w,d)<.1)return;const pad=ch.userData.dyn?.45:0;
+   const e={x:(u.min.x+u.max.x)/2,z:(u.min.z+u.max.z)/2,hx:Math.max(.12,w/2*.9)+pad,hz:Math.max(.12,d/2*.9)+pad};solids.push(e);c.addSolid&&c.addSolid(e.x,e.z,e.hx,e.hz)});
+  window.wyBeach={isles:isles.map(I=>({x:I.x,z:I.z,r:I.r})),top:ST,flat:2.2,run:4.3,drop:1.6,sea:SEA,solids};}
 window.wySeaReady=true;
  return root}

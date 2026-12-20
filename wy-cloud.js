@@ -34,7 +34,7 @@ async function save(force) {
 function mark() { dirty = true; clearTimeout(timer); timer = setTimeout(save, 4000) }
 if (on) {
   const orig = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === window.localStorage) { if (wanted(k)) mark(); else if (k === 'wyAlbum2') markPhotos() } };
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === window.localStorage) { if (wanted(k)) mark(); else if (k === 'wyAlbum2') markPhotos(); if (k === 'wyPersona') afterPersona() } };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty && key()) { try { fetch(API + '/v1/save', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-WY-Key': key() }, body: JSON.stringify({ data: collect() }) }) } catch (e) { } } });
   setTimeout(() => { if (hasProgress()) { dirty = true; save() } }, 6000);
 }
@@ -109,13 +109,18 @@ async function fromLine() {
 }
 
 // ---- 第一次扭到扭蛋：提醒一次 ----
-function firstTip() {
+function firstTip(why) {
   if (!on || meta().tip || lineBound()) return; setMeta({ tip: 1 }); dirty = true; save(true);
-  dlg(`<h3>要保存您的進度嗎？</h3><div class="warn">角色、收藏和相簿目前存在這支手機。清除瀏覽器資料、換瀏覽器開，或 iPhone 超過 7 天沒來，可能會不見。用 LINE 保存後，隨時找得回來。</div>
+  dlg(`<h3>${why === 'ps' ? '要保存您的鑑定結果嗎？' : '要保存您的進度嗎？'}</h3><div class="warn">${why === 'ps' ? '法律人格、' : ''}角色、收藏和相簿目前存在這支手機。清除瀏覽器資料、換瀏覽器開，或 iPhone 超過 7 天沒來，可能會不見。用 LINE 保存後，隨時找得回來。</div>
   <button class="b l" data-a="line">用 LINE 保存</button><button class="b n" data-a="x">無法度</button>${NOTE}`, { line: bindLine });
 }
 /* 12-20 陳老闆：選角時沒按 LINE 保存的人，第一次逛完一館（出館回到島上）時提醒一次（跟第一次扭到扭蛋共用「只提醒一次」） */
-if (on) { let wasIn = false; const tw = setInterval(() => { try { if (meta().tip || lineBound()) { clearInterval(tw); return } const G = window.__wyGame; if (!G || !G.inside) return; const ins = !!G.inside(); if (wasIn && !ins) { clearInterval(tw); setTimeout(firstTip, 2500) } wasIn = ins } catch (e) { } }, 1000) }
+/* 12-20 陳老闆（兩個提醒不要撞在一起、不要太吵）：第一次出館改由夢奇奇邀請法律人格鑑定（index.html）；LINE 保存提醒改成「鑑定完、結果視窗關掉後」問一次；沒去鑑定的人，等下一次出館才問 */
+const psEN = /en\.html/.test(location.pathname) || /^en/i.test(document.documentElement.lang || '');
+const psAsked = () => { if (psEN) return true; try { const t = +localStorage.getItem('wyPsAsk') || 0; return t > 0 && Date.now() - t > 60000 } catch (e) { return true } };
+const psDone = () => { try { return !!localStorage.getItem('wyPersona') } catch (e) { return false } };
+if (on) { let wasIn = false; const tw = setInterval(() => { try { if (meta().tip || lineBound()) { clearInterval(tw); return } const G = window.__wyGame; if (!G || !G.inside) return; const ins = !!G.inside(); if (wasIn && !ins && (psAsked() || psDone())) { clearInterval(tw); setTimeout(firstTip, 2500) } wasIn = ins } catch (e) { } }, 1000) }
+let psWait = 0; function afterPersona() { if (!on || psWait || meta().tip || lineBound()) return; psWait = 1; let n = 0; const go = () => { try { if (meta().tip || lineBound()) return; const busy = (window.wyModalOpen && window.wyModalOpen()) || (window.__wyGame && window.__wyGame.inside && window.__wyGame.inside() && false); if (busy) { if (n++ < 900) setTimeout(go, 1000); return } setTimeout(() => firstTip('ps'), 1500) } catch (e) { } }; setTimeout(go, 3000) }
 // ---- 「我的收藏」裡的保存區塊（給 wy-gacha.js 用） ----
 function panelHTML() {
   if (!on) return '<p class="tx">收藏存在這支手機的瀏覽器裡。</p>';
