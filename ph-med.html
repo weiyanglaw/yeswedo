@@ -66,6 +66,7 @@ function drawCam(){const c=$('#cam'),g=c.getContext('2d');g.clearRect(0,0,200,26
   g.fillStyle='#E6C27A';g.beginPath();g.arc(100,92,40,0,7);g.fill();g.fillStyle='#174A39';g.beginPath();g.arc(100,92,32,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(90,82,10,0,7);g.fill();if(logo.naturalWidth)g.drawImage(gold(logo,40,'#F6DC9A'),80,72)}
 logo.onload=drawCam;drawCam();
+/* v929 12-20 陳老闆：照片裡的人物用遊客自己的角色（由島上的主畫面拍全身照：側身揮手、加亮、邊緣光）；拍不到時才用原本的圖 */try{const P=window.parent;if(P&&P!==window&&P.wyHeadShot&&P.localStorage.getItem('weiyangVisitorProfile')){me.style.visibility='hidden';P.wyHeadShot('fullf').then(u=>{if(u){me.onload=()=>{me.style.visibility='';me.onload=null};me.src=u}else me.style.visibility=''}).catch(()=>{me.style.visibility=''});setTimeout(()=>{me.style.visibility=''},4000)}}catch(e){try{me.style.visibility=''}catch(e2){}}
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='喀嚓！';setTimeout(shoot,550)};
 function shoot(){$('#bub').classList.remove('on');$('#hint').textContent='X 光掃描中…';const sc=$('#scan'),r=me.getBoundingClientRect(),st=$('#stage').getBoundingClientRect();sc.style.left=(r.left-st.left-6)+'px';sc.style.width=(r.width+12)+'px';sc.style.opacity=1;const t0=performance.now();const y0=r.top-st.top,y1=r.bottom-st.top;

@@ -66,6 +66,7 @@ function drawCam(){const c=$('#cam'),g=c.getContext('2d');g.clearRect(0,0,200,26
   g.fillStyle='#E6C27A';g.beginPath();g.arc(100,92,40,0,7);g.fill();g.fillStyle='#6E1F36';g.beginPath();g.arc(100,92,32,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(90,82,10,0,7);g.fill();if(logo.naturalWidth)g.drawImage(gold(logo,40,'#F6DC9A'),80,72)}
 logo.onload=drawCam;drawCam();
+/* v929 12-20 陳老闆：照片裡的人物用遊客自己的角色（由島上的主畫面拍全身照：側身揮手、加亮、邊緣光）；拍不到時才用原本的圖 */try{const P=window.parent;if(P&&P!==window&&P.wyHeadShot&&P.localStorage.getItem('weiyangVisitorProfile')){me.style.visibility='hidden';P.wyHeadShot('fullf').then(u=>{if(u){me.onload=()=>{me.style.visibility='';me.onload=null};me.src=u}else me.style.visibility=''}).catch(()=>{me.style.visibility=''});setTimeout(()=>{me.style.visibility=''},4000)}}catch(e){try{me.style.visibility=''}catch(e2){}}
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='喀嚓！';setTimeout(shoot,550)};
 function shoot(){$('#bub').classList.remove('on');$('#hint').textContent='德威陽一家集合囉！';const f=$('#flash');setTimeout(()=>{f.style.background='#FFF3D6';f.style.opacity=.95;setTimeout(()=>f.style.opacity=0,220);setTimeout(paint,300)},900)}
@@ -93,7 +94,7 @@ function paint(){const W=1000,H=1350,c=document.createElement('canvas');c.width=
   // 人物：後排林律師、夢奇奇站著；前排哈姆太郎、訪客（中）、薪水掌門人坐著
   /* 依頭的寬度統一比例（包包頭、馬尾不會讓人變小） */ const put=(img,cx,by,h)=>{if(!img.naturalWidth)return;const w=h*img.naturalWidth/img.naturalHeight;g.drawImage(img,cx-w/2,by-h,w,h)};
   put(ST[0],sx-150,sy-60,300);put(ST[1],sx+150,sy-60,315);
-  put(ST[2],sx-255,sy+120,255);put(ST[3],sx+258,sy+128,350);put(me,sx,sy+135,290);
+  put(ST[2],sx-255,sy+120,255);put(ST[3],sx+258,sy+128,350);put(me,sx,sy+140,330);/* v929：遊客是主角，比同仁稍大 */
   // 油畫效果：暖色調＋筆觸紋理＋暗角
   const im=g.getImageData(X0,Y0,PW,PH),d=im.data;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let y=0;y<PH;y++)for(let x=0;x<PW;x++){const i=(y*PW+x)*4;const n=(Math.sin(x*.18+Math.sin(y*.05)*3)*Math.cos(y*.21+x*.02))*9+(rnd()-.5)*10;d[i]=Math.min(255,d[i]*1.04+n+6);d[i+1]=Math.min(255,d[i+1]*.98+n);d[i+2]=Math.min(255,d[i+2]*.88+n-6)}
@@ -102,7 +103,7 @@ function paint(){const W=1000,H=1350,c=document.createElement('canvas');c.width=
   // 名牌（大字、排得下）
   const py=Y0+PH+28,ph=H-py-60;const pl=g.createLinearGradient(0,py,0,py+ph);pl.addColorStop(0,'#2B1A12');pl.addColorStop(1,'#4A2A1A');g.fillStyle=pl;g.beginPath();g.roundRect(X0+10,py,PW-20,ph,16);g.fill();g.strokeStyle='#E6C27A';g.lineWidth=3;g.stroke();
   g.fillStyle='#F6DC9A';g.textAlign='center';g.textBaseline='middle';g.font='700 54px WYRound,"Noto Serif TC","Songti TC",serif';g.fillText('德威陽一家，歡迎您',W/2,py+56);
-  g.font='600 32px WYRound,"Noto Sans TC",sans-serif';g.fillStyle='#FFF0CC';g.fillText(MYNAME+'　與德威陽四位成員',W/2,py+118);
+  /* v929：名字放大、金色 */{const B='　與德威陽四位成員';let fa=46;const FA=n=>'900 '+n+'px WYRound,"Noto Sans TC",sans-serif',FB='600 30px WYRound,"Noto Sans TC",sans-serif';g.font=FB;const wb=g.measureText(B).width;g.font=FA(fa);while(fa>30&&g.measureText(MYNAME).width+wb>PW-70){fa-=2;g.font=FA(fa)}const wa=g.measureText(MYNAME).width;const x0=W/2-(wa+wb)/2;g.textAlign='left';g.fillStyle='#FFD978';g.fillText(MYNAME,x0,py+116);g.font=FB;g.fillStyle='#FFF0CC';g.fillText(B,x0+wa,py+118);g.textAlign='center'}
   g.font='600 28px WYRound,"Noto Sans TC",sans-serif';g.fillStyle='#E8D3A6';g.fillText('婚姻家事・親權扶養・遺囑繼承・家事保護',W/2,py+172);
   g.font='700 30px WYRound,"Noto Sans TC",sans-serif';g.fillStyle='#F6DC9A';g.fillText('德威陽國際法律事務所　LINE：@wylaw',W/2,py+226);g.font='400 18px WYRound,"Noto Sans TC",sans-serif';g.fillStyle='#C9B48A';g.fillText('趣味內容',W/2,py+268);g.textAlign='left';
   $('#pass').src=c.toDataURL('image/jpeg',.9);$('#card').style.display='flex';$('#hint').textContent='全家福完成！'}

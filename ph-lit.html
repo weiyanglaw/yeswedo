@@ -67,13 +67,14 @@ function drawCam(){const c=$('#cam'),g=c.getContext('2d');g.clearRect(0,0,200,26
   g.fillStyle='#E6C27A';g.beginPath();g.arc(100,92,40,0,7);g.fill();g.fillStyle='#9A4420';g.beginPath();g.arc(100,92,32,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(90,82,10,0,7);g.fill();if(logo.naturalWidth)g.drawImage(gold(logo,40,'#F6DC9A'),80,72)}
 logo.onload=drawCam;drawCam();
+/* v929 12-20 陳老闆：照片裡的人物用遊客自己的角色（由島上的主畫面拍全身照：側身揮手、加亮、邊緣光）；拍不到時才用原本的圖 */try{const P=window.parent;if(P&&P!==window&&P.wyHeadShot&&P.localStorage.getItem('weiyangVisitorProfile')){me.style.visibility='hidden';P.wyHeadShot('full').then(u=>{if(u){me.onload=()=>{me.style.visibility='';me.onload=null};me.src=u}else me.style.visibility=''}).catch(()=>{me.style.visibility=''});setTimeout(()=>{me.style.visibility=''},4000)}}catch(e){try{me.style.visibility=''}catch(e2){}}
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='喀嚓！';setTimeout(shoot,550)};
 function shoot(){$('#bub').classList.remove('on');$('#hint').textContent='選一句台詞';$('#pick').style.display='block'}
 document.addEventListener('click',e=>{const b=e.target.closest('#pick .btn');if(!b)return;LINE=+b.dataset.l;$('#pick').style.display='none';const f=$('#flash');(()=>{f.style.background='#FFE9D6';f.style.opacity=.95;setTimeout(()=>f.style.opacity=0,220);setTimeout(makeCard,300)})()});
 // 漫畫格：三句台詞各有不同的法庭場景（不跟林律師合照）
 // 異議！＝法庭律師席、我有證據！＝證據白板、有法度！＝法院大門前正義天秤
-let LINE=0;const LINES=['異議！','我有證據！','有法度！'];const MQ=new Image();MQ.src='ph-lit-mq_ref.png';const JUDGE=new Image();JUDGE.src='ph-lit-judge.png';const TH=new Image();TH.src='ph-lit-tpl_head.png';const TF=new Image();TF.src='ph-lit-tpl_foot.png';
+let LINE=0;const LINES=['異議！','我有證據！','有法度！'];const MQ=new Image();MQ.src='ph-lit-mq_ref.png';const JUDGE=new Image();JUDGE.src='ph-lit-judge.png';const TH=new Image();TH.src='ph-lit-tpl_head.png?v=929';const TF=new Image();TF.src='ph-lit-tpl_foot.png';
 function scales(g,sx,sy,S,col){g.save();g.strokeStyle=col;g.fillStyle=col;g.lineWidth=5*S;g.lineCap='round';
   g.beginPath();g.moveTo(sx,sy-40*S);g.lineTo(sx,sy+60*S);g.stroke();g.beginPath();g.moveTo(sx-26*S,sy+64*S);g.lineTo(sx+26*S,sy+64*S);g.lineWidth=9*S;g.stroke();g.lineWidth=5*S;
   g.beginPath();g.arc(sx,sy-46*S,8*S,0,7);g.fill();g.beginPath();g.moveTo(sx-62*S,sy-28*S);g.quadraticCurveTo(sx,sy-40*S,sx+62*S,sy-28*S);g.stroke();

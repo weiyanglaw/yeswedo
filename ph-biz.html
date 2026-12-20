@@ -66,6 +66,7 @@ function drawCam(){const c=$('#cam'),g=c.getContext('2d');g.clearRect(0,0,200,26
   g.fillStyle='#E6C27A';g.beginPath();g.arc(100,92,40,0,7);g.fill();g.fillStyle='#33245E';g.beginPath();g.arc(100,92,32,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(90,82,10,0,7);g.fill();if(logo.naturalWidth)g.drawImage(gold(logo,40,'#F6DC9A'),80,72)}
 logo.onload=drawCam;drawCam();
+/* v929 12-20 陳老闆：照片裡的人物用遊客自己的角色（由島上的主畫面拍全身照：側身揮手、加亮、邊緣光）；拍不到時才用原本的圖 */try{const P=window.parent;if(P&&P!==window&&P.wyHeadShot&&P.localStorage.getItem('weiyangVisitorProfile')){me.style.visibility='hidden';P.wyHeadShot('full').then(u=>{if(u){me.onload=()=>{me.style.visibility='';me.onload=null};me.src=u}else me.style.visibility=''}).catch(()=>{me.style.visibility=''});setTimeout(()=>{me.style.visibility=''},4000)}}catch(e){try{me.style.visibility=''}catch(e2){}}
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='喀嚓！';setTimeout(shoot,550)};
 function shoot(){$('#bub').classList.remove('on');$('#hint').textContent='封面拍攝中…';const f=$('#flash');setTimeout(()=>{f.style.background='#F1E6FF';f.style.opacity=.95;setTimeout(()=>f.style.opacity=0,220);setTimeout(makeCard,300)},900)}
@@ -78,10 +79,10 @@ function makeCard(){const W=900,H=1200,c=document.createElement('canvas');c.widt
     /* 事務所名稱帶（大、清楚） */ g.fillStyle='rgba(20,10,50,.78)';g.fillRect(0,214,W,76);g.fillStyle='#F6DC9A';g.fillRect(0,214,W,4);g.fillRect(0,286,W,4);g.font='800 38px WYRound,"Noto Sans TC",sans-serif';g.fillText('德威陽國際法律事務所',40,256);g.font='600 22px WYRound,"Noto Sans TC",sans-serif';g.fillStyle='#FFFFFF';g.fillText('林柏均律師：台灣律師・美國紐約州律師',430,258);
   { const lx=165,ly=432,lr=112;g.fillStyle='rgba(42,26,90,.92)';g.beginPath();g.arc(lx,ly,lr,0,7);g.fill();g.strokeStyle='#F6DC9A';g.lineWidth=8;g.stroke();g.lineWidth=2;g.beginPath();g.arc(lx,ly,lr-14,0,7);g.stroke();if(logo.naturalWidth)g.drawImage(gold(logo,256,'#F6DC9A'),lx-95,ly-95,190,190) }
   // 封面人物
-  const mw=400;g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=30;g.drawImage(me,W-mw-10,H-mw-290,mw,mw);g.restore();
+  /* v929：人物放大、腳下陰影 */const mw=540;{const sx=W-mw+40+mw/2,sy=H-258;const rg=g.createRadialGradient(sx,sy,4,sx,sy,mw*.3);rg.addColorStop(0,'rgba(10,5,30,.6)');rg.addColorStop(1,'rgba(10,5,30,0)');g.save();g.translate(sx,sy);g.scale(1,.16);g.translate(-sx,-sy);g.fillStyle=rg;g.beginPath();g.arc(sx,sy,mw*.3,0,7);g.fill();g.restore()}g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=30;g.drawImage(me,W-mw+40,H-mw-250,mw,mw);g.restore();
   // 大標
-  g.fillStyle='#F6DC9A';g.font='900 74px WYRound,"Noto Sans TC",sans-serif';g.fillText('年度風雲人物',40,H-250);
-  g.fillStyle='#FFFFFF';g.font='700 46px WYRound,"Noto Sans TC",sans-serif';g.fillText(MYNAME,40,H-186);
+  /* v929：名字當封面主標（白字＋金線），年度風雲人物改金色小標；名字太長自動縮字 */g.fillStyle='#F6DC9A';g.font='900 46px WYRound,"Noto Sans TC",sans-serif';g.fillText('年度風雲人物',40,H-262);
+  {let fs=66;const F=n=>'900 '+n+'px WYRound,"Noto Sans TC",sans-serif';g.font=F(fs);while(fs>40&&g.measureText(MYNAME).width>W-80){fs-=4;g.font=F(fs)}g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;g.shadowOffsetY=4;g.fillStyle='#FFFFFF';g.fillText(MYNAME,40,H-192);g.restore();const tw=Math.min(g.measureText(MYNAME).width,W-80);g.fillStyle='#E6C27A';g.fillRect(40,H-176,tw,5)}
   // 封面小標（左側）
   const tags=['合約看三遍的經營哲學','跨國生意，先問德威陽','公司治理的第一課','中・英・日 三語談判'];
   tags.forEach((t,i)=>{const y=620+i*76;g.fillStyle='rgba(20,10,50,.55)';g.fillRect(36,y-34,440,52);g.fillStyle='#F6DC9A';g.fillRect(40,y-30,8,44);g.fillStyle='#FFFFFF';g.font='700 30px WYRound,"Noto Sans TC",sans-serif';g.fillText(t,62,y)});

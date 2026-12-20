@@ -80,6 +80,7 @@ function flyShip(from,to,ms,cb){const t0=performance.now();cancelAnimationFrame(
 let idle=true;(function drift(){if(!idle)return;flyShip([110,4],[-50,6],16000,()=>{setTimeout(()=>{if(idle){setShip(110,4);drift()}},2500)})})();
 const DOCK=[28,9.5];
 // 走到拍照點
+/* v929 12-20 陳老闆：照片裡的人物用遊客自己的角色（由島上的主畫面拍全身照：側身揮手、加亮、邊緣光）；拍不到時才用原本的圖 */try{const P=window.parent;if(P&&P!==window&&P.wyHeadShot&&P.localStorage.getItem('weiyangVisitorProfile')){me.style.visibility='hidden';P.wyHeadShot('full').then(u=>{if(u){me.onload=()=>{me.style.visibility='';me.onload=null};me.src=u}else me.style.visibility=''}).catch(()=>{me.style.visibility=''});setTimeout(()=>{me.style.visibility=''},4000)}}catch(e){try{me.style.visibility=''}catch(e2){}}
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='喀嚓！';setTimeout(shoot,550)};
 function shoot(){$('#bub').classList.remove('on');idle=false;$('#hint').textContent='德威陽號正在停靠城堡…';
