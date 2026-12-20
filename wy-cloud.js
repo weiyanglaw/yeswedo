@@ -7,7 +7,7 @@ import {jbCss,JB_HEAD,JB_SPARK} from './wy-jbox.js?v=662';
 const WY_TRIAL = (() => { try { return localStorage.getItem('wyTrial') === '1' && localStorage.getItem('wyCloudTest') !== '1' } catch (e) { return false } })();/* 12-17 陳老闆：要用試玩手機測 LINE 保存 → 開過 /cloudtest 的手機，雲端照常開（統計仍不送） */
 const API = WY_TRIAL ? '' : (window.WY_CLOUD || '').replace(/\/+$/, '');
 const KK = 'wyCloudKey', META = 'wyCloudMeta';
-const SKIP = new Set([KK, META, 'wy-test-skip', 'wy507Album']);   // 相簿照片太大不上雲端（照片可存到手機相簿）
+const SKIP = new Set([KK, META, 'wy-test-skip', 'wy507Album', 'wyAlbum2']);   // 12-20：紀念相簿另外一張一張存（見下方「相簿照片」）   // 相簿照片太大不上雲端（照片可存到手機相簿）
 const MAXV = 32 * 1024, on = !!API;
 const ls = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } }, del: k => { try { localStorage.removeItem(k) } catch (e) { } } };
 const meta = () => { try { return JSON.parse(ls.get(META) || '{}') } catch (e) { return {} } };
@@ -24,7 +24,7 @@ async function ensureKey() { if (key()) return key(); const j = await call('/v1/
 
 // ---- 自動存檔 ----
 let dirty = false, timer = 0, saving = false, status = on ? 'idle' : 'off';
-const hasProgress = () => { const g = ls.get('wyGacha'); return !!(ls.get('weiyangVisitorProfile') || (g && g.length > 40)) };
+const hasProgress = () => !!ls.get('weiyangVisitorProfile');   // 12-20 陳老闆：建好角色才存上雲端（原本進站還沒建角色就會建一筆空資料）
 async function save(force) {
   if (!on || saving || (!dirty && !force) || !hasProgress()) return; saving = true; dirty = false;
   try { await ensureKey(); await call('/v1/save', { method: 'PUT', body: JSON.stringify({ data: collect() }) }); status = 'saved'; setMeta({ saved: Date.now() }) }
@@ -34,12 +34,27 @@ async function save(force) {
 function mark() { dirty = true; clearTimeout(timer); timer = setTimeout(save, 4000) }
 if (on) {
   const orig = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === window.localStorage && wanted(k)) mark() };
+  Storage.prototype.setItem = function (k, v) { orig.call(this, k, v); if (this === window.localStorage) { if (wanted(k)) mark(); else if (k === 'wyAlbum2') markPhotos() } };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && dirty && key()) { try { fetch(API + '/v1/save', { method: 'PUT', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-WY-Key': key() }, body: JSON.stringify({ data: collect() }) }) } catch (e) { } } });
   setTimeout(() => { if (hasProgress()) { dirty = true; save() } }, 6000);
 }
 const subs = new Set(); function emit() { subs.forEach(f => { try { f(status) } catch (e) { } }) }
 const lineBound = () => !!meta().line;
+
+// ---- 相簿照片（12-20 陳老闆：照片上雲端）：每張一筆；相簿有變動 5 秒後同步（新照片上傳、刪掉的照片雲端也刪） ----
+let ptimer = 0, psyncing = false, photosOff = false;
+const album = () => { try { return JSON.parse(ls.get('wyAlbum2') || '[]') } catch (e) { return [] } };
+function markPhotos() { if (!on) return; clearTimeout(ptimer); ptimer = setTimeout(syncPhotos, 5000) }
+async function syncPhotos() {
+  if (!on || psyncing || photosOff || !key() || !hasProgress()) return; psyncing = true;
+  try { const L = album().filter(x => x && x.id && x.img && /^[0-9A-Za-z_-]{1,40}$/.test(x.id)); const have = new Set((await call('/v1/photos/ids')).ids || []);
+    for (const x of L) if (!have.has(x.id)) await call('/v1/photo/' + x.id, { method: 'PUT', body: JSON.stringify({ t: x.t || Date.now(), data: JSON.stringify(x) }) });
+    if ([...have].some(id => !L.find(x => x.id === id))) await call('/v1/photos/keep', { method: 'POST', body: JSON.stringify({ ids: L.map(x => x.id) }) }) }
+  catch (e) { clearTimeout(ptimer); if (e.status === 404) { photosOff = true; return } ptimer = setTimeout(syncPhotos, 30000) }   // 雲端還沒有照片功能（404）：這次造訪不再試
+  finally { psyncing = false }
+}
+async function pullPhotos(k) { try { const j = await call('/v1/photos', {}, k); const P = (j.photos || []).map(x => { try { return JSON.parse(x.data) } catch (e) { return null } }).filter(Boolean).sort((a, b) => (b.t || 0) - (a.t || 0)); if (P.length) ls.set('wyAlbum2', JSON.stringify(P)) } catch (e) { } }
+if (on) setTimeout(() => { if (key() && hasProgress()) syncPhotos() }, 9000);
 
 // ---- 小視窗 ----
 function css() { if (document.getElementById('wyCloudCss')) return; const s = document.createElement('style'); s.id = 'wyCloudCss'; s.textContent = `
@@ -56,28 +71,38 @@ function css() { if (document.getElementById('wyCloudCss')) return; const s = do
 #wyCl .ok{width:54px;height:54px;border-radius:50%;margin:0 auto 8px;background:#06C755;color:#fff;font-size:30px;line-height:54px;font-weight:900}`; s.textContent += jbCss('#wyCl .c'); document.head.appendChild(s) }
 function dlg(html, acts = {}) { css(); document.getElementById('wyCl')?.remove(); const o = document.createElement('div'); o.id = 'wyCl'; o.innerHTML = '<div class="c">' + JB_HEAD + '<button class="jbX" data-a="x">×</button>' + html + JB_SPARK + '</div>'; document.body.appendChild(o); const close = () => o.remove();
   o.addEventListener('click', e => { if (e.target === o) return close(); const a = e.target.closest('[data-a]'); if (!a) return; const f = acts[a.dataset.a]; close(); f && f() }); return close }
-const NOTE = '<small>只存遊戲裡的名字、角色、裝備與收藏。LINE 只用來認出是您本人，不會取得名稱、頭像或電話，也不用加任何好友。</small>';
+const NOTE = '<small>只存遊戲裡的名字、角色、裝備、收藏與相簿。LINE 只用來認出是您本人，不會取得名稱、頭像或電話，也不用加任何好友。</small>';
 
 // ---- LINE 保存（綁定）與找回 ----
 async function goLine(mode) {
   try { if (mode === 'bind') { await ensureKey(); dirty = true; await save(true) } const j = await call('/v1/line/state', { method: 'POST', body: JSON.stringify({ mode }) }, mode === 'bind' ? key() : null); setMeta({ pending: mode }); location.href = j.url }
-  catch (e) { dlg(`<h3>暫時連不上</h3><p>網路好像不太穩，請稍後再試一次。</p><button class="b n" data-a="x">知道了</button>`) }
+  catch (e) { window.__wyLineGo = 0; try { sessionStorage.removeItem('wyLineGo'); sessionStorage.removeItem('wyResume') } catch (e2) { } dlg(`<h3>暫時連不上</h3><p>網路好像不太穩，請稍後再試一次，或直接按「完成創建・開始探索」。</p><button class="b n" data-a="x">知道了</button>`) }
 }
 const bindLine = () => goLine('bind');
 const restoreLine = () => goLine('restore');
+function toast(t) { css(); const d = document.createElement('div'); d.textContent = t; d.style.cssText = 'position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:99996;background:#FFFBF2;color:#1E7A46;border:2px solid #06C755;border-radius:999px;padding:8px 18px;font:800 15px WYRound,"PingFang TC",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.2);transition:opacity .4s'; document.body.appendChild(d); setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 450) }, 2600) }
+/* 12-20：選角畫面〔用 LINE 保存並開始〕：先存好角色，記下「回來直接開始」，再去 LINE */
+async function startWithLine() { window.__wyLineGo = 1; try { sessionStorage.setItem('wyLineGo', '1') } catch (e) { } return goLine('bind') }
 async function fromLine() {
   const m = location.hash.match(/wyline=([0-9A-Za-z]{24}|expired|cancel|error)/); if (!m) return;
   history.replaceState(null, '', location.pathname + location.search); setMeta({ pending: null });
   const fail = t => dlg(`<h3>${t}</h3><p>可以再試一次，或之後在選單「我的收藏」裡再按「用 LINE 保存」。</p><button class="b n" data-a="x">知道了</button>`);
   if (m[1] === 'cancel') return; if (m[1].length !== 24) return fail('LINE 沒有完成');
   let r; try { r = await call('/v1/line/claim', { method: 'POST', body: JSON.stringify({ state: m[1] }) }, null) } catch (e) { return fail('暫時連不上') }
-  if (r.result === 'bound') { setMeta({ line: 1 }); window.wyTrack && window.wyTrack('line_bind'); emit(); return dlg(`<div class="ok">✓</div><h3>已用 LINE 保存</h3><p>之後換手機，開場選「我已經是島民」，按「用 LINE 找回」就能找回角色和收藏。</p><button class="b g" data-a="x">好</button>`) }
+  if (r.result === 'bound') {
+    /* 12-20：選角畫面按〔用 LINE 保存並開始〕的人。LINE 回來若跳到另一個瀏覽器（例如 IG 裡開、回來變 Safari），這裡沒有角色 → 用雲端發的新鑰匙把角色、收藏、相簿接過來，再自動開始 */
+    if (!ls.get('weiyangVisitorProfile') && r.key) { try { const j = await call('/v1/save', {}, r.key); ls.set(KK, r.key); for (const [k, v] of Object.entries(j.data || {})) if (wanted(k)) ls.set(k, v); await pullPhotos(r.key); setMeta({ line: 1, tip: 1 }); window.wyTrack && window.wyTrack('line_bind');
+        let pf = null; try { pf = JSON.parse(ls.get('weiyangVisitorProfile') || 'null') } catch (e) { } if (pf) { sessionStorage.setItem('wyResume', JSON.stringify({ t: Date.now(), pf })); sessionStorage.setItem('wyLineGo', '1') } location.reload(); return } catch (e) { return fail('暫時連不上') } }
+    if (r.key && !key()) ls.set(KK, r.key);
+    setMeta({ line: 1, tip: 1 }); window.wyTrack && window.wyTrack('line_bind'); emit(); syncPhotos();
+    if (sessionStorage.getItem('wyLineGo') || window.__wyLineGo) return toast('已用 LINE 保存');
+    return dlg(`<div class="ok">✓</div><h3>已用 LINE 保存</h3><p>之後換手機，開場選「我已經是島民」，按「用 LINE 找回」就能找回角色、收藏和相簿。</p><button class="b g" data-a="x">好</button>`) }
   if (r.result === 'taken') return dlg(`<h3>這個 LINE 已經保存了另一位島民</h3><p>如果要用那位島民繼續玩，請在開場選「我已經是島民」，按「用 LINE 找回」。</p><button class="b n" data-a="x">知道了</button>`);
   if (r.result === 'none') return dlg(`<h3>這個 LINE 還沒有保存過島民資料</h3><p>原本那支手機上，要先在島上按過「用 LINE 保存」，才找得回來。</p><button class="b n" data-a="x">知道了</button>`);
   if (r.result === 'restored') {
-    try { const j = await call('/v1/save', {}, r.key); ls.set(KK, r.key); for (const [k, v] of Object.entries(j.data || {})) if (wanted(k)) ls.set(k, v); setMeta({ line: 1, tip: 1 }); ls.set('wy-opened', '1'); window.wyTrack && window.wyTrack('line_restore');
+    try { const j = await call('/v1/save', {}, r.key); ls.set(KK, r.key); for (const [k, v] of Object.entries(j.data || {})) if (wanted(k)) ls.set(k, v); await pullPhotos(r.key); setMeta({ line: 1, tip: 1 }); ls.set('wy-opened', '1'); window.wyTrack && window.wyTrack('line_restore');
       let name = '島民'; try { name = JSON.parse(j.data.weiyangVisitorProfile || '{}').name || name } catch (e) { }
-      return dlg(`<div class="ok">✓</div><h3>歡迎回來，${esc(name)}！</h3><p>角色、裝備和收藏都回來了。</p><button class="b g" data-a="go">回到島上</button>`, { go: () => location.reload() }) }
+      return dlg(`<div class="ok">✓</div><h3>歡迎回來，${esc(name)}！</h3><p>角色、裝備、收藏和相簿都回來了。</p><button class="b g" data-a="go">回到島上</button>`, { go: () => location.reload() }) }
     catch (e) { return fail('暫時無法找回') }
   }
   fail('LINE 沒有完成');
@@ -86,9 +111,11 @@ async function fromLine() {
 // ---- 第一次扭到扭蛋：提醒一次 ----
 function firstTip() {
   if (!on || meta().tip || lineBound()) return; setMeta({ tip: 1 }); dirty = true; save(true);
-  dlg(`<h3>要保存您的收藏嗎？</h3><div class="warn">收藏目前存在這支手機。換手機、清除瀏覽器資料，或 iPhone 超過 7 天沒來，收藏可能會不見。用 LINE 保存後，換手機也找得回來。</div>
-  <button class="b l" data-a="line">用 LINE 保存我的收藏</button><button class="b n" data-a="x">先不用，繼續玩</button>${NOTE}`, { line: bindLine });
+  dlg(`<h3>要保存您的進度嗎？</h3><div class="warn">角色、收藏和相簿目前存在這支手機。清除瀏覽器資料、換瀏覽器開，或 iPhone 超過 7 天沒來，可能會不見。用 LINE 保存後，隨時找得回來。</div>
+  <button class="b l" data-a="line">用 LINE 保存</button><button class="b n" data-a="x">無法度</button>${NOTE}`, { line: bindLine });
 }
+/* 12-20 陳老闆：選角時沒按 LINE 保存的人，第一次逛完一館（出館回到島上）時提醒一次（跟第一次扭到扭蛋共用「只提醒一次」） */
+if (on) { let wasIn = false; const tw = setInterval(() => { try { if (meta().tip || lineBound()) { clearInterval(tw); return } const G = window.__wyGame; if (!G || !G.inside) return; const ins = !!G.inside(); if (wasIn && !ins) { clearInterval(tw); setTimeout(firstTip, 2500) } wasIn = ins } catch (e) { } }, 1000) }
 // ---- 「我的收藏」裡的保存區塊（給 wy-gacha.js 用） ----
 function panelHTML() {
   if (!on) return '<p class="tx">收藏存在這支手機的瀏覽器裡。</p>';
@@ -119,6 +146,6 @@ async function checkInbox() {
 }
 if (on) setTimeout(checkInbox, 10000);
 
-window.wyCloud = { on, key, checkInbox, save: () => save(true), status: () => status, onStatus: f => subs.add(f), lineBound, bindLine, restoreLine, firstTip, panelHTML, howToRestore, shareCode, shareInfo, visit, inbox };
+window.wyCloud = { on, key, startWithLine, syncPhotos, checkInbox, save: () => save(true), status: () => status, onStatus: f => subs.add(f), lineBound, bindLine, restoreLine, firstTip, panelHTML, howToRestore, shareCode, shareInfo, visit, inbox };
 if (on) fromLine();
 export default window.wyCloud;
