@@ -57,10 +57,7 @@ export function setupOpening(T, c){
  #wyOp .hands i.on{animation:wyOpHand .35s cubic-bezier(.3,1.7,.5,1) forwards}
  @keyframes wyOpHand{100%{opacity:1;transform:none}}
  #wyOp .go.gone{display:none!important}
- .wyOpCf{position:fixed;width:9px;height:14px;top:-20px;z-index:2147482100;pointer-events:none;border-radius:2px}
- #wyLetterView{position:fixed;inset:0;z-index:2147482500;background:#0b1424d9;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;font-family:${F}}
- #wyLetterView img{max-width:100%;max-height:76vh;border-radius:12px;box-shadow:0 10px 40px #000}
- #wyLetterView p{color:#fff;margin:0;font-size:14px}#wyLetterView button{border:2px solid #D9B56A;background:#1A2B4C;color:#FFE7B0;border-radius:999px;padding:9px 22px;font:inherit}`;
+ .wyOpCf{position:fixed;width:9px;height:14px;top:-20px;z-index:2147482100;pointer-events:none;border-radius:2px}`;
  document.head.appendChild(st);
  const LOGO='office-logo-1280.png';
  const kind='letter';
@@ -96,7 +93,7 @@ export function setupOpening(T, c){
   const ct=new T.CatmullRomCurve3([V(0,0,-56),V(0,0,-56),V(0,2,-30),V(a.x,2,a.z),V(a.x,a.y+1.3,a.z)],false,'centripetal');
   path={cp,ct,t0:performance.now(),dur:5200};try{window.wyFieldPlay&&window.wyFieldPlay()}catch(e){}requestAnimationFrame(camTick)}
  let ov=null,stamped=false,nudgeT=0;
- function done(){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}try{const u=window.__wyOpBlob;if(u){window.__wyOpBlob=null;setTimeout(()=>URL.revokeObjectURL(u),3000)}}catch(e){}window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');if(ov){ov.remove();ov=null}clearTimeout(nudgeT);try{localStorage.setItem('wy-opened','1')}catch(e){}addMenu()}
+ function done(){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}try{const u=window.__wyOpBlob;if(u){window.__wyOpBlob=null;setTimeout(()=>URL.revokeObjectURL(u),3000)}}catch(e){}window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');if(ov){ov.remove();ov=null}clearTimeout(nudgeT);try{localStorage.setItem('wy-opened','1')}catch(e){}}
  function skip(){if(path){window.__wyQuietUntil=performance.now()+5000;path.dur=1;return}/* v516 陳老闆：按「跳過」也要進去很順：島還沒整理好時，改成直接幫您蓋章、播 YES, WE DO!，等島好了再起飛 */if(ov&&(!window.wyWorldReady||window.wyPropReady===false)){if(!stamped){const sk=ov.querySelector('.skip');if(sk)sk.style.display='none';stamp()}return}window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;if(ov){ov.remove();ov=null}window.wyOpeningOn=false;document.body.classList.remove('wy-opening');const a=c.actor().position;c.camera.position.set(a.x+6,11,a.z+19);c.orbit.target.set(a.x,a.y+1.3,a.z);try{c.orbit.update()}catch(e){}c.follow();done()}
  /* v545 開場影片（12-04 定稿）：每次進站都播（約 15 秒：白天→白雲轉場→夕陽→夜晚→落地），下方【跳過】；
     播放時 3D 暫停不畫；播完或跳過，用白雲蓋上再打開接回遊戲；影片播完立刻從記憶體清掉 */
@@ -134,32 +131,11 @@ export function setupOpening(T, c){
   const fit=()=>{if(!ov)return;const L=ov.querySelector('.letter');if(!L||L.classList.contains('away'))return;const gone=go.classList.contains('gone');const gTop=innerHeight-(parseFloat(getComputedStyle(go).bottom)||innerHeight*.09)-(go.offsetHeight||52);const top=Math.max(gone?200:70,innerHeight*.1)/* v553 陳老闆：蓋章後上面要留位置給「YES, WE DO!」和四個小人，手機矮的時候不能被切掉 */,bot=(gone?innerHeight*.9:gTop)-16,av=Math.max(200,bot-top),h=L.offsetHeight;const k=Math.min(1,av/h);L.style.scale=k<1?String(k):'';L.style.transformOrigin='0 0'/* v553 陳老闆：縮小時要以卡片中心縮（原本以未位移的框縮，整張往右偏，手機右邊被切） */;L.style.top=(h*k<=av?Math.min(innerHeight/2,bot-h*k/2):top+av/2)+'px'};
   setTimeout(()=>{try{window.wyGetWaveStickers&&window.wyGetWaveStickers()}catch(e){}},1600);setTimeout(prewarm,2600);/* v516：四人揮手貼圖趁看律師函時先畫好，蓋章那一下才不會頓 */fit();requestAnimationFrame(fit);setTimeout(fit,350);setTimeout(fit,900);setTimeout(fit,1800);try{document.fonts&&document.fonts.ready.then(fit)}catch(e){}addEventListener('resize',fit);ov.__fit=fit;
 }
- // 選單：我的律師函（存圖分享）
- function addMenu(){const card=document.querySelector('.guMenu .guCard');if(!card||card.querySelector('[data-m="letter"]'))return;const it=document.createElement('div');it.className='guMi';it.dataset.m='letter';it.innerHTML=`<b>我的律師函</b><small>存圖分享</small>`;it.onclick=e=>{e.stopPropagation();openLetter()};card.insertBefore(it,card.children[1]||null)}
  function load(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
- async function openLetter(){let v=document.getElementById('wyLetterView');if(!v){v=document.createElement('div');v.id='wyLetterView';v.innerHTML='<img alt="分享圖"><p>長按圖片即可儲存或分享</p><button type="button">回到島上</button>';document.body.appendChild(v);v.querySelector('button').onclick=()=>{v.style.display='none';/* 12-11 一線 v601：關掉就放掉分享圖（1080×1350 解碼約 5.6MB），下次打開照原本重畫 */v.querySelector('img').removeAttribute('src')}}
-  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-  const bg=g.createRadialGradient(540,400,50,540,500,900);bg.addColorStop(0,'#2E4A7A');bg.addColorStop(1,'#0E1A31');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  const rr=(x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
-  g.fillStyle='#D9B56A';rr(54,54,972,1060,40);g.fill();g.fillStyle='#FFF8EC';rr(64,64,952,1040,34);g.fill();
-  const HS=heads();const [logo,...hs]=await Promise.all([load(LOGO),...HS.map(load)]);
-  if(logo)g.drawImage(logo,104,100,110,110);g.textBaseline='middle';g.fillStyle='#1A2B4C';g.font='900 60px '+S;g.fillText('有法度律師函',236,140);
-  g.fillStyle='#8A6224';g.font='28px '+F;g.fillText('德威陽國際法律事務所',238,190);g.fillStyle='#F26D8E';rr(860,96,120,52,26);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText('趣味',920,123);g.textAlign='left';
-  g.fillStyle='#D9B56A';g.fillRect(104,256,872,5);
-  let y=320;const n=name();const ln=(k,v,col)=>{g.fillStyle='#8A6224';g.font='36px '+F;g.fillText(k,110,y);g.fillStyle=col||'#1A2B4C';g.fillText(v,290,y);y+=72};
-  const wrap=(t,x,mw,lh)=>{/* v514 只在標點後換行（同網頁上的律師函），太長的片段才逐字換 */const seg=t.match(/[^，。、；：！？]*[，。、；：！？]?/g).filter(Boolean);let s='';const out=()=>{g.fillText(s,x,y);y+=lh;s=''};for(const p of seg){if(g.measureText(s+p).width<=mw){s+=p;continue}if(s)out();if(g.measureText(p).width<=mw){s=p;continue}for(const ch of p){if(g.measureText(s+ch).width>mw)out();s+=ch}}if(s)out()};
-  if(kind==='letter'){ln('受文者',n+'　台端','#C8342B');g.fillStyle='#8A6224';g.font='36px '+F;g.fillText('主旨',110,y);g.fillStyle='#1A2B4C';wrap('恭喜台端正式成為有法度島民。',290,690,58);y+=14;g.font='36px '+F;['一、德威陽城堡與訴訟、醫療、家庭、企業、知識五座主題島，隨時歡迎探索。','二、台端如玩得太開心而忘記時間，本所概不負責。'].forEach(t=>{wrap(t,110,860,58);y+=10})}
-
-  const hy=Math.min(Math.max(y+10,600),660);const roomH=y+10<=hy;if(roomH)hs.forEach((im,i)=>{if(im)g.drawImage(im,170+i*190,hy,150,150)});if(roomH){g.fillStyle='#8A6224';g.font='28px '+F;g.textAlign='center';g.fillText('四位成員歡迎您入島',540,hy+178)}g.textAlign='left';
-  if(hs[0])g.drawImage(hs[0],104,880,150,150);g.fillStyle='#1A2B4C';g.font='700 36px '+F;g.fillText('德威陽國際法律事務所',266,900);g.fillStyle='#8A6224';g.font='26px '+F;g.fillText('主持律師',266,948);g.fillStyle='#1A2B4C';g.font='700 34px '+F;g.fillText('林柏均',382,948);g.fillStyle='#6B5A3E';g.font='26px '+F;g.fillText('台灣・美國紐約州律師｜中英日三語',266,990);g.fillText('前上市公司法務長',266,1026);g.fillStyle='#888';g.font='24px '+F;g.fillText('中華民國 '+today(),266,1058);
-  g.save();g.translate(860,960);g.rotate(-8*Math.PI/180);g.globalAlpha=.9;g.fillStyle='#C8342B';const RG=RING||await ringP;if(RG)g.drawImage(RG,-104,-104,208,208);g.textAlign='center';g.textBaseline='middle';/* v522 印章字鎖在圓圈內、上下置中（與網頁版同比例） */const fit=(t,f,w,y)=>{g.font=f;const m=g.measureText(t).width||w;g.save();g.translate(0,y);g.scale(w/m,1);g.fillText(t,0,0);g.restore()};fit('有法度','900 34px '+S,96,-15);fit('YES, WE DO!','700 13.5px Arial,sans-serif',81,14);g.restore();g.textBaseline='middle';
-  g.textAlign='center';g.fillStyle='#aaa';g.font='21px '+F;g.fillText('本函為網站遊戲趣味內容，不具任何法律效力',540,1088);
-  g.fillStyle='#FFE7B0';g.font='40px '+F;g.fillText('我在德威陽，有法度！',540,1172);g.fillStyle='#C9D4EA';g.font='28px '+F;g.fillText('LINE @wylaw　｜　Google 搜尋「德威陽 有法度」',540,1236);g.fillStyle='#D9B56A';g.font='24px '+F;g.fillText('weiandyang.com',540,1288);
-  v.querySelector('img').src=cv.toDataURL('image/jpeg',.9);v.style.display='flex';try{document.querySelector('.guMenu')?.classList.remove('on')}catch(e){}}
- window.wyOpening={play,skip,openLetter};
+ window.wyOpening={play,skip};
  const btn=document.getElementById('startExplore');
  if(btn)btn.addEventListener('click',()=>{if(btn.disabled)return;window.__wyStartT=performance.now();
   let seen=false;try{/* v510 陳老闆：律師函開場每次進站都播（可按「跳過」）；只有測試程式會略過 */seen=localStorage.getItem('wy-test-skip')==='1'}catch(e){}/* 13:4x 主線（記住進度／重新選角色）：同分頁重新載入回原位、或選單「重新選角色」回來，不重播律師函與開場（旗標只在這個分頁） */try{if(sessionStorage.getItem('wyNoOp')==='1'){sessionStorage.removeItem('wyNoOp');seen=true}}catch(e){}
-  if(seen){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}setTimeout(addMenu,30);return}
+  if(seen){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}return}
   play();setTimeout(()=>{if(!document.getElementById('creator')?.classList.contains('finished')){try{window.__wyOpVidFree&&window.__wyOpVidFree()}catch(e){}if(ov){ov.remove();ov=null}window.__wyLetterCover=false;window.wyOpeningOn=false;document.body.classList.remove('wy-opening');return}const cam=c.camera;cam.position.set(0,165,140);c.orbit.target.set(0,0,-56);try{c.orbit.update()}catch(e){}},30)},true);
 }
