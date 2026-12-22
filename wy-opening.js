@@ -17,7 +17,7 @@ export function setupOpening(T, c){
  #wyOp .hd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;border-bottom:2px solid #D9B56A;padding-bottom:9px;margin-bottom:9px}
  #wyOp .hd img{width:92px;height:92px;margin:-12px 0 -10px;filter:drop-shadow(0 2px 4px #8A622433)}#wyOp .hd b{display:block;font-family:${S};font-size:27px;letter-spacing:5px;color:#1A2B4C;margin-top:2px}#wyOp .hd small{display:block;font-size:13.5px;color:#8A6224;letter-spacing:3px;font-weight:700}
  #wyOp .hd small.hd2{margin-top:3px;font-size:12.5px;line-height:1.5;letter-spacing:.5px;color:#6B5A3E;font-weight:500}
- #wyOp .promo{margin-top:10px;padding:8px 8px;border-radius:10px;background:#1A2B4C;color:#FFE7B0;text-align:center;font-size:17px;letter-spacing:1px;letter-spacing:.5px;line-height:1.5}#wyOp .promo b{color:#fff;font-weight:800}
+ #wyOp .promo{margin-top:10px;padding:8px 8px;border-radius:10px;background:#1A2B4C;color:#FFE7B0;text-align:center;font-size:17px;letter-spacing:1px;letter-spacing:.5px;line-height:1.5}#wyOp .promo b{color:#fff;font-weight:800}#wyOp .letter:not(.cert) .promo{margin:8px auto 0;width:max-content;border-radius:999px;padding:1px 18px;font-size:12px;letter-spacing:0;line-height:1.5;background:linear-gradient(180deg,#FBEBB8,#E2B95E 55%,#C99A44);box-shadow:0 0 0 1.5px #8C6420,inset 0 1px 0 #FFF6D8;color:#4A2E0A;text-shadow:0 1px 0 #FFF3CF}#wyOp .letter:not(.cert) .promo b{color:#4A2E0A;font-size:12.5px;letter-spacing:1px}/* 12-22 陳老闆：第一次進站律師函的 LINE 改成跟法顧證書一樣的金色小膠囊（原本深藍大長條不美觀），只改外觀 */
  #wyOp .row{font-size:15px;line-height:1.75}#wyOp .row.sub{font-size:15px;font-weight:700;color:#3B2A14}#wyOp ol.cn{list-style:none;padding-left:0;margin:6px 0 0;font-size:14.5px;line-height:1.7}#wyOp ol.cn li{display:flex;gap:2px}#wyOp ol.cn .cl2{font-style:normal}#wyOp ol.cn .cl2>i{font-style:normal;display:inline-block}#wyOp .row,#wyOp ol.cn li>span+*{text-wrap:pretty}#wyOp ol.cn li span{flex:none;color:#8A6224}#wyOp .sig .fm{display:block;font-size:16px;color:#1A2B4C;letter-spacing:2px;white-space:nowrap;margin-bottom:3px}#wyOp .sig .tt{font-size:11.5px;color:#8A6224}#wyOp .sig .nm{font-size:15px;color:#1A2B4C;letter-spacing:2px}#wyOp .sig .cr{font-size:11.5px;color:#6B5A3E;white-space:normal}#wyOp .k{display:inline-block;min-width:4.2em;color:#8A6224}#wyOp .who{color:#C8342B;font-size:17px;font-weight:700}
  #wyOp ol{margin:2px 0 0;padding-left:1.5em;font-size:13px;line-height:1.65}
  #wyOp ol li,#wyOp .row{word-break:normal;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty}
@@ -220,7 +220,25 @@ export function setupOpening(T, c){
  function skip(){if(path){window.__wyQuietUntil=performance.now()+5000;path.dur=1;return}/* v516 陳老闆：按「跳過」也要進去很順：島還沒整理好時，改成直接幫您蓋章、播 YES, WE DO!，等島好了再起飛 */if(ov&&(!window.wyWorldReady||window.wyPropReady===false)){if(!stamped){const sk=ov.querySelector('.skip');if(sk)sk.style.display='none';stamp()}return}window.__wyLetterCover=false;window.__wyQuietUntil=performance.now()+5000;if(ov){ov.remove();ov=null}window.wyOpeningOn=false;document.body.classList.remove('wy-opening');const a=c.actor().position;c.camera.position.set(a.x+6,11,a.z+19);c.orbit.target.set(a.x,a.y+1.3,a.z);try{c.orbit.update()}catch(e){}c.follow();done()}
  /* v545 開場影片（12-04 定稿）：每次進站都播（約 15 秒：白天→白雲轉場→夕陽→夜晚→落地），下方【跳過】；
     播放時 3D 暫停不畫；播完或跳過，用白雲蓋上再打開接回遊戲；影片播完立刻從記憶體清掉 */
- function vidPlay(){const v=ov&&ov.querySelector('.vid');if(!v||v.error||v.readyState<2)return false;window.__wyVidGo=1;
+ function vidPlay(){if(CF||window.__wyHushDone)return vidPlay0();const v=ov&&ov.querySelector('.vid');if(!v||v.error||v.readyState<2)return false;window.__wyHushDone=1;window.__wyHushT=performance.now();/* 12-22 陳老闆定：第一次進站，慶祝後 2 秒「法律，可以是另一個世界。／○○，世界為您展開。」字往前衝接開場影片；第二次以後（法顧證書）不跑。影片沒準備好就走原本的起飛 */
+  /* 第一次進站：慶祝後 2 秒。不新增整片畫面：只改原本就在的天空那一片的顏色；新增的只有一小塊字 */
+  const sky=ov.querySelector('.sky');const hid=[];ov.querySelectorAll('.cl,.letter,.yes,.heads,.go,.point').forEach(e=>{hid.push(e);e.style.visibility='hidden'});const vd0=v.style.display;v.style.display='none';
+  if(sky){sky.style.transition='none';sky.style.opacity='1'}
+  const T1=document.createElement('div');T1.style.cssText='position:absolute;left:0;right:0;top:40%;text-align:center;pointer-events:none';
+  T1.innerHTML='<div class="hl" style="margin:0 auto 18px;height:1px;width:0;background:linear-gradient(90deg,transparent,#F1D79A 30%,#FFF8EC 50%,#F1D79A 70%,transparent)"></div><div class="q1" style="display:inline-block;font-size:25px;font-weight:700;letter-spacing:7px;padding-left:7px;color:#F1D79A;white-space:nowrap;opacity:0"></div><div class="q2" style="margin-top:16px;font-size:15px;letter-spacing:4px;padding-left:4px;color:#FFF8EC;white-space:nowrap;opacity:0"></div>';
+  const nm=(document.getElementById('visitorName')&&document.getElementById('visitorName').value.trim())||'島民';
+  const hl=T1.querySelector('.hl'),q1=T1.querySelector('.q1'),q2=T1.querySelector('.q2');q1.textContent='法律，可以是另一個世界。';q2.textContent=nm+'，世界為您展開。';{const SF='"Songti TC","STSong","Noto Serif CJK TC","Noto Serif TC","PMingLiU","MingLiU",serif';q1.style.setProperty('font-family',SF,'important');q2.style.setProperty('font-family',SF,'important')}ov.appendChild(T1);
+  const C=x=>Math.min(1,Math.max(0,x)),E=k=>{k=C(k);return k*k*(3-2*k)},t0=performance.now();let fired=false;
+  const mix=(a,b,k)=>a.map((v,i)=>Math.round(v+(b[i]-v)*k)),rgb=a=>'rgb('+a.join(',')+')';
+  const NV=[[14,26,49],[26,43,76],[34,54,95]],GD=[[246,223,168],[255,246,220],[233,201,138]],SK=[[198,232,249],[198,232,249],[165,224,225]],BG=[[191,227,255],[234,246,255],[255,244,230]];
+  const f=n=>{if(!T1.isConnected)return;const T=n-t0;
+   const a=E(T/350),g=E((T-1670)/220),b=E((T-1870)/150);let c=[0,1,2].map(i=>mix(BG[i],NV[i],a));c=c.map((x,i)=>mix(x,GD[i],g));c=c.map((x,i)=>mix(x,SK[i],b));
+   if(sky)sky.style.background='linear-gradient(180deg,'+rgb(c[0])+','+rgb(c[1])+' 55%,'+rgb(c[2])+')';
+   hl.style.width=140*E((T-150)/450)+'px';q1.style.opacity=E((T-250)/300);q2.style.opacity=E((T-600)/300)*(1-C((T-1770)/120));
+   const k=C((T-1650)/350),sc=1+14*k*k*k;T1.style.transformOrigin='50% 40px';T1.style.transform='scale('+sc+')';T1.style.opacity=1-C((T-1900)/100);
+   if(T>=1850&&v.style.display==='none')v.style.display=vd0;if(T>=2000&&!fired){fired=true;T1.remove();setTimeout(()=>{hid.forEach(e=>e.style.visibility='')},400);if(!vidPlay0()){const w0=performance.now();const tryV=()=>{if(vidPlay0())return;if(performance.now()-w0>1200){if(sky)sky.style.opacity='0';flyDown();return}setTimeout(tryV,100)};tryV()}return}
+   requestAnimationFrame(f)};requestAnimationFrame(f);return true}
+ function vidPlay0(){const v=ov&&ov.querySelector('.vid');if(!v||v.error||v.readyState<2)return false;window.__wyVidGo=1;
   const a=c.actor().position;c.camera.position.set(a.x+6,11,a.z+19);c.orbit.target.set(a.x,a.y+1.3,a.z);try{c.orbit.update()}catch(e){}
   window.__wyPause3D=true;v.classList.add('on');try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>end())});
   const sk=ov.querySelector('.vskip');sk.classList.add('on');let ended=false;
