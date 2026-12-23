@@ -226,6 +226,8 @@
   '<div class="guMi wyLangSw" style="display:none"><b>語言</b><div class="guSeg" style="white-space:nowrap;flex:none"><span data-lang="zh" class="on" style="white-space:nowrap">中文</span><span data-lang="en" style="white-space:nowrap">English</span></div></div>'+/* 12-16 陳老闆：中英文切換，樣式同「天空」「音效」列；語言名稱用該語言自己的寫法 */'<a class="guMi line" href="https://line.me/R/ti/p/@wylaw" target="_blank" rel="noopener"><b>LINE 諮詢</b><small>@wylaw</small></a>'+
   
   '<div class="guMi" data-m="collection"><b>我的收藏</b><small>玻璃罩小島、存檔碼</small></div>'+
+  '<div class="guMi" data-m="myletter"><b>我的律師函</b><small>第一次登島的那一張</small></div>'+
+  '<div class="guMi" data-m="mycert"><b>今日法顧證書</b><small>這次登島的那一張</small></div>'+
   '<div class="guMi" data-m="album"><b>存證寫真館</b><small>開箱紀念照、相框照</small></div>'+
   '<div class="guMi" data-m="sound"><b>音效</b><div class="guSeg"><span data-s="on">開</span><span data-s="off">關</span></div></div>'+'</div>';
  const toast=document.createElement('div');toast.className='gu guToast gone';toast.textContent='搖桿走動　點標示互動';
@@ -386,7 +388,7 @@
   else if(m==='sound'){const s=e.target.closest('[data-s]');soundOn=s?s.dataset.s==='on':!soundOn;try{localStorage.setItem('wy-sound',soundOn?'on':'off')}catch(err){}syncMenu();syncSnd();if(soundOn)window.wySfx('tap')}
   else if(m==='home'){menu.classList.remove('on');const h=$('home');if(h)h.click()}
   else if(m==='photo'){menu.classList.remove('on');takePhoto()}
-  else if(m==='album'){menu.classList.remove('on');try{window.wyOpenAlbum&&window.wyOpenAlbum()}catch(err){}}else if(m==='collection'){menu.classList.remove('on');try{window.wyOpenDome?window.wyOpenDome():window.wyGachaOpen('collection')}catch(err){}}else if(m==='wardrobe'){menu.classList.remove('on');try{window.wyGachaOpen&&window.wyGachaOpen(m)}catch(err){}}});
+  else if(m==='album'){menu.classList.remove('on');try{window.wyOpenAlbum&&window.wyOpenAlbum()}catch(err){}}else if(m==='collection'){menu.classList.remove('on');try{window.wyOpenDome?window.wyOpenDome():window.wyGachaOpen('collection')}catch(err){}}else if(m==='myletter'||m==='mycert'){menu.classList.remove('on');try{window.wyShowMyCard&&window.wyShowMyCard(m==='mycert'?'cert':'letter')}catch(err){}}else if(m==='wardrobe'){menu.classList.remove('on');try{window.wyGachaOpen&&window.wyGachaOpen(m)}catch(err){}}});
  /* 主按鈕：大門前改為「進入」 */
  document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closest('#interact');if(!it||!playing)return;press(it);window.wySfx('tap');
   if(mode==='out'&&atDoor>=0){e.stopImmediatePropagation();e.preventDefault();const g=G();g&&g.enter(atDoor)}
