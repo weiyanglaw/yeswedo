@@ -8,7 +8,7 @@
   var cur = { sh: 0, shMs: 0, tx: 0, txMs: 0, txPx: 0, js: {}, net: [], big: [], dc: 0 };
   function reset() { cur = { sh: 0, shMs: 0, tx: 0, txMs: 0, txPx: 0, js: {}, net: [], big: [], dc: 0 } }
   function caller() { try { var s = (new Error().stack || '').split('\n'); for (var i = 2; i < s.length; i++) { var m = s[i].match(/\/([^\/?:#]+\.(?:js|html))[^:]*:(\d+)/); if (m && !/^three|wy-perf/.test(m[1])) return m[1] + ':' + m[2] } } catch (e) { } return '?' }
-  var dcSum = 0, dcN = 0, glc = null;
+  var dcSum = 0, dcN = 0, glc = null, pidN = 0, thumbs = [], pidC = {}, tbox = null;
   function src() { try { var s = (new Error().stack || '').split('\n'); for (var i = 2; i < s.length; i++) { var m = s[i].match(/\/([^\/?:#]+\.(?:js|html))/); if (m && m[1] !== 'wy-perf.en.js') return m[1] } } catch (e) { } return '?' }
   function addJs(k, d) { if (d < 25) return; cur.js[k] = (cur.js[k] || 0) + d }
   /* 1. 顯示晶片：畫面特效準備、圖片上傳 */
@@ -21,7 +21,7 @@
     });
     ['texImage2D', 'texSubImage2D', 'compressedTexImage2D', 'texImage3D'].forEach(function (n) {
       var o = gl[n]; if (!o) return;
-      gl[n] = function () { var t = performance.now(); try { return o.apply(gl, arguments) } finally { var d = performance.now() - t; cur.tx++; cur.txMs += d; try { var a = arguments, im = a[a.length - 1]; var w = (im && (im.width || im.videoWidth)) || a[3] || 0, h = (im && (im.height || im.videoHeight)) || a[4] || 0; if (typeof w === 'number' && typeof h === 'number') cur.txPx += w * h; if (d > 30) { var tg = im && im.tagName ? im.tagName.toLowerCase() : (im && im.constructor ? im.constructor.name : typeof im); var sr = (im && im.src) ? String(im.src).split('/').pop().split('?')[0].slice(0, 28) : ''; cur.big.push(w + 'x' + h + tg + (sr ? ':' + sr : '') + ' ' + Math.round(d) + 'ms@' + caller()) } } catch (e) { } } };
+      gl[n] = function () { var t = performance.now(); try { return o.apply(gl, arguments) } finally { var d = performance.now() - t; cur.tx++; cur.txMs += d; try { var a = arguments, im = a[a.length - 1]; var w = (im && (im.width || im.videoWidth)) || a[3] || 0, h = (im && (im.height || im.videoHeight)) || a[4] || 0; if (typeof w === 'number' && typeof h === 'number') cur.txPx += w * h; if (d > 30) { var tg = im && im.tagName ? im.tagName.toLowerCase() : (im && im.constructor ? im.constructor.name : typeof im); var sr = (im && im.src) ? String(im.src).split('/').pop().split('?')[0].slice(0, 28) : ''; var pid = ''; if (im && im.tagName === 'CANVAS') { if (!im.__wyPid) { im.__wyPid = ++pidN; try { var tc = document.createElement('canvas'); tc.width = 64; tc.height = Math.max(8, Math.round(64 * h / (w || 1))); tc.getContext('2d').drawImage(im, 0, 0, tc.width, tc.height); thumbs.push([im.__wyPid, tc.toDataURL(), w + 'x' + h]) } catch (e) { } } pid = '#' + im.__wyPid; pidC[im.__wyPid] = (pidC[im.__wyPid] || 0) + 1 } cur.big.push(pid + ' ' + w + 'x' + h + tg + (sr ? ':' + sr : '') + ' ' + Math.round(d) + 'ms@' + caller()) } } catch (e) { } } };
     });
     ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced'].forEach(function (n) { var o = gl[n]; if (!o) return; gl[n] = function () { cur.dc++; if (gl.canvas !== glc && gl.canvas && gl.canvas.width > 300) glc = gl.canvas; return o.apply(gl, arguments) } });
     return gl;
@@ -76,9 +76,10 @@
   function draw() {
     if (!box) return;
     var el = land ? (performance.now() - land) / 1000 : 0;
-    box.textContent = '英文版量測器｜停住' + n + '次 最久' + Math.round(worst) + 'ms 共' + (tot / 1000).toFixed(1) + 's' + (land ? '｜落地' + el.toFixed(0) + 's' : '') + '\n畫面' + (glc ? glc.width + 'x' + glc.height : '?') + ' dpr' + devicePixelRatio + ' 每格平均畫' + (dcN ? Math.round(dcSum / dcN) : 0) + '次\n' + log.join('\n');
+    if (tbox && thumbs.length) tbox.innerHTML = thumbs.slice(-6).map(function (t) { return '<span style="display:inline-block;margin:2px 4px;text-align:center;color:#FF9"><img src="' + t[1] + '" style="width:64px;background:#fff;display:block">#' + t[0] + ' ' + t[2] + ' 傳' + (pidC[t[0]] || 0) + '次</span>' }).join('');
+    box.firstChild.textContent = '英文版量測器｜停住' + n + '次 最久' + Math.round(worst) + 'ms 共' + (tot / 1000).toFixed(1) + 's' + (land ? '｜落地' + el.toFixed(0) + 's' : '') + '\n畫面' + (glc ? glc.width + 'x' + glc.height : '?') + ' dpr' + devicePixelRatio + ' 每格平均畫' + (dcN ? Math.round(dcSum / dcN) : 0) + '次\n' + log.join('\n');
   }
-  function mk() { if (box || !document.body) return; box = document.createElement('pre'); box.id = 'wyPerfBox'; box.style.cssText = 'position:fixed;left:4px;right:4px;top:4px;z-index:2147483647;margin:0;padding:6px 8px;background:rgba(0,0,0,.72);color:#9F9;font:11px/1.35 Menlo,monospace;white-space:pre-wrap;pointer-events:none;border-radius:8px;max-height:46vh;overflow:hidden'; document.body.appendChild(box); draw() }
+  function mk() { if (box || !document.body) return; box = document.createElement('div'); box.id = 'wyPerfBox'; box.appendChild(document.createElement('pre')); box.firstChild.style.cssText = 'margin:0;font:inherit;white-space:pre-wrap'; tbox = document.createElement('div'); box.appendChild(tbox); box.style.cssText = 'position:fixed;left:4px;right:4px;top:4px;z-index:2147483647;margin:0;padding:6px 8px;background:rgba(0,0,0,.72);color:#9F9;font:11px/1.35 Menlo,monospace;white-space:pre-wrap;pointer-events:none;border-radius:8px;max-height:60vh;overflow:hidden'; document.body.appendChild(box); draw() }
   if (document.body) mk(); else document.addEventListener('DOMContentLoaded', mk);
   R.call(window, tick);
 })();
