@@ -52,7 +52,7 @@
     const o = document.createElement('div'); o.id = 'wyBlimpOv';
     o.innerHTML = `<div class="card"><h2>You got them!</h2><p style="margin:6px 0 10px">Thanks for watching Attorney Pochun Lin’s interview</p><div class="gifts"><div><img src="gift-tvframe.jpg?v=542" alt="">Wei & Yang TV Frame</div><div><img src="gift-mic.jpg?v=542" alt="">Golden Microphone</div></div><span class="btn" data-a="h" style="font-size:16px;padding:9px 16px">Hold it</span><span class="btn" data-a="p" style="font-size:16px;padding:9px 16px">Take a photo</span><br><span class="btn g" data-a="x">Close</span></div>`;
     document.body.appendChild(o); confetti(); sfx('shine');
-    o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('Tap your character to broadcast a news flash') } else if (b.dataset.a === 'p') import('./wy-frame-me.en.js?v=895').then(m => m.frameMe('fr-tv')) });
+    o.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; close(); if (b.dataset.a === 'h') { try { window.wyGachaEquip('mic') } catch (err) { } toast('Tap your character to broadcast a news flash') } else if (b.dataset.a === 'p') import('./wy-frame-me.en.js?v=944e').then(m => m.frameMe('fr-tv')) });
   }
   // ---------- 表演 ----------
   /* 12-15 22:5x 陳老闆：飛艇表演要「看得到」也「不碰屋頂」。原本先決定畫面右上方那條視線，再把高度硬拉到屋頂之上 → 鏡頭低、建築高時被拉出畫面外（只看到提示字、看不到飛艇）。

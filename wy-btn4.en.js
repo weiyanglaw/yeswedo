@@ -79,7 +79,7 @@ export function install() {
     const sync = () => { mo.disconnect(); let txt = ''; for (const n of b.childNodes) if (n.nodeType === 3) txt += n.nodeValue; txt = txt.trim();
       let l = b.querySelector('.b4l'); if (!l) { l = document.createElement('span'); l.className = 'b4l'; b.appendChild(l) } if (txt && l.textContent !== txt) l.textContent = txt; mo.observe(b, O) };
     mo = new MutationObserver(sync); sync() };
-  const introOne = b => { if (b.__b4) return; b.__b4 = 1; const sync = () => b.classList.toggle('b4i', b.textContent.trim() === 'About'); new MutationObserver(sync).observe(b, O); sync() };
+  const introOne = b => { if (b.__b4) return; b.__b4 = 1; const sync = () => b.classList.toggle('b4i', b.textContent.trim() === 'Intro'); new MutationObserver(sync).observe(b, O); sync() };
   const menuOne = b => { if (b.__b4) return; b.__b4 = 1; const s = document.createElement('span'); s.className = 'b4b'; b.appendChild(s) };
   const scan = () => { for (const b of document.querySelectorAll(PANO.join(','))) panoOne(b);
     const it = document.getElementById('interact'); if (it) introOne(it);

@@ -45,8 +45,16 @@ function ensure() {
     if (d.t === 'close') closePhoto();
     if (d.t === 'photo' && d.src) shrink(d.src).then(src => { const A = load(); const first = !A[ISL[d.k][0]]; A[ISL[d.k][0]] = src; if (!store(A)) { delete A.set; store(A) } if (first && ISL.every(i => A[i[0]])) setTimeout(() => { closePhoto(); openSet() }, 1800) }); });
 }
-function shrink(src) { return new Promise(r => { const im = new Image(); im.onload = () => { const s = Math.min(1, 1000 / im.width); const c = document.createElement('canvas'); c.width = im.width * s | 0; c.height = im.height * s | 0; c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); r(c.toDataURL('image/jpeg', .82)) }; im.onerror = () => r(src); im.src = src }) }
-export function openPhoto(i) { ensure(); const k = ISL[i] && ISL[i][0]; if (!k) return; frame.innerHTML = '<iframe allow="web-share" src="./ph-' + k + '.html?v=596"></iframe>'; frame.style.display = 'block'; try { window.wySfx && window.wySfx('open') } catch (e) { } }
+/* 12-21 陳老闆（相機照片全黑）：原本每張開一張約 1000×2000 的新畫布、用完不放，iPhone 畫布總量滿了就給空白 → 存成全黑。
+   改成：縮到 720 寬、用完馬上把畫布縮回 0；存之前檢查是否全黑，全黑就等一下重做一次，還是黑就存原圖。 */
+function isBlack(im) { try { const t = document.createElement('canvas'); t.width = t.height = 12; const g = t.getContext('2d'); g.drawImage(im, 0, 0, 12, 12); const d = g.getImageData(0, 0, 12, 12).data; t.width = t.height = 0; let mx = 0; for (let i = 0; i < d.length; i += 4) mx = Math.max(mx, d[i], d[i + 1], d[i + 2]); return mx < 18 } catch (e) { return false } }
+function loadIm(src) { return new Promise(r => { const im = new Image(); im.onload = () => r(im); im.onerror = () => r(null); im.src = src }) }
+async function shrinkOnce(src) { const im = await loadIm(src); if (!im || !im.width) return null; const s = Math.min(1, 720 / im.width); const c = document.createElement('canvas'); c.width = im.width * s | 0; c.height = im.height * s | 0; const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); const url = c.toDataURL('image/jpeg', .82); c.width = c.height = 0; const out = await loadIm(url); return (out && !isBlack(out)) ? url : null }
+async function shrink(src) { let u = await shrinkOnce(src); if (!u) { await new Promise(r => setTimeout(r, 700)); u = await shrinkOnce(src) } return u || src }
+/* 已經存成全黑的舊相機照：清掉，那格變回「還沒拍」，遊客重拍即可（寫真館的島上相機照也讀這一份） */
+function purgeBlack() { try { const A = load(); const ks = ISL.map(i => i[0]).filter(k => A[k]); if (!ks.length) return; let n = ks.length, bad = 0; ks.forEach(k => loadIm(A[k]).then(im => { if (!im || isBlack(im)) { delete A[k]; bad++ } if (--n === 0 && bad) { delete A.set; store(A) } })) } catch (e) { } }
+setTimeout(() => { try { (window.requestIdleCallback || (f => setTimeout(f, 1)))(purgeBlack) } catch (e) { } }, 12000);
+export function openPhoto(i) { ensure(); const k = ISL[i] && ISL[i][0]; if (!k) return; frame.innerHTML = '<iframe allow="web-share" src="./ph-' + k + '.en.html?v=931"></iframe>'; frame.style.display = 'block'; try { window.wySfx && window.wySfx('open') } catch (e) { } }
 function closePhoto() { if (!frame) return; frame.style.display = 'none'; frame.innerHTML = '' }
 function shell(title, sub, inner) {
   box.innerHTML = `<div class="c"><div class="br"><img alt="Wei & Yang International Law Firm" src="./office-logo-256.png"><div><b>Wei & Yang International Law Firm</b><small>YES, WE DO!</small></div><button class="x" data-a="close" aria-label="Close">×</button></div><div class="bd"><h3>${title}</h3>${sub ? `<p class="sub">${sub}</p>` : ''}${inner}</div></div>`;
@@ -74,7 +82,7 @@ function openSet() {
       g.fillStyle = ISL[k][2]; g.beginPath(); g.roundRect(x + 16, y + ch - 58, 200, 44, 12); g.fill(); g.fillStyle = '#F6DC9A'; g.font = '800 26px WYRound,"Noto Sans TC",sans-serif'; g.textAlign = 'center'; g.fillText(ISL[k][1], x + 116, y + ch - 28) });
     if (logo.naturalWidth) g.drawImage(logo, 58, 1382, 88, 88);
     g.fillStyle = '#1F2E5C'; g.textAlign = 'center'; g.font = '800 34px WYRound,"Noto Sans TC",sans-serif'; g.fillText('Wei & Yang International Law Firm', W / 2, 1420); g.font = '700 28px WYRound,"Noto Sans TC",sans-serif'; g.fillText(LINE, W / 2, 1462);
-    const url = c.toDataURL('image/jpeg', .86); cur = { url, name: 'WeiYang-keepsake-set.jpg' };
+    const url = c.toDataURL('image/jpeg', .86); c.width = c.height = 0; cur = { url, name: 'WeiYang-keepsake-set.jpg' };
     shell('Wei & Yang Keepsake Set', 'You’ve collected keepsakes from the castle and all five islands!', `<img class="big" src="${url}" alt="Wei & Yang Keepsake Set"><div class="row"><button class="a" data-a="save">Save</button><button class="a" data-a="share">Share</button><button class="b" data-a="grid">Back to album</button></div><div class="toast" id="wyABt"></div><div class="wy"><b>How Wei & Yang Can Help</b>We assess your legal needs and plan the right approach.</div>`);
   };
   let n = 0; const done = () => { if (++n >= 7) draw() }; [...ims, logo].forEach(im => im.complete ? done() : (im.onload = im.onerror = done));

@@ -51,7 +51,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
  const bags={};
  /* 12-11 三線（陳老闆核准）：第一次進館（指南自動出現的那一次），該館駐點同仁趴在指南卡上緣探頭，提醒點跳動的小太陽；跟著指南一起關。
     駐點：訴訟館＝夢奇奇飼養者、醫療館＝薪水掌門人、家事館＝哈姆太郎、企業館＝林律師。頭像用現有 Q 版圖 ph-lit-staff0~3.png（0 林律師、1 夢奇奇飼養者、2 哈姆太郎、3 薪水掌門人）。
-    對話框沿用全站同仁對話框（wy-staffbox.js 對 .wyGHCloud 的金框奶油底、寶藍緞帶名牌、兩側小太陽），字型 WYRound。這一次不跑原本的宣傳介紹人，避免兩個人搶同一塊位置；之後再按指南按鈕打開，照舊是宣傳介紹人。 */
+    對話框沿用全站同仁對話框（wy-staffbox.en.js 對 .wyGHCloud 的金框奶油底、寶藍緞帶名牌、兩側小太陽），字型 WYRound。這一次不跑原本的宣傳介紹人，避免兩個人搶同一塊位置；之後再按指南按鈕打開，照舊是宣傳介紹人。 */
  const TIP_KEY={lit:'wy-guide-litigation-v482',med:'wy-guide-medical-v165',fam:'wy-guide-family-v165',biz:'wy-guide-business-v413',castle:'wy-guide-castle-v196',c2:'wy-guide-2f-v1',c3:'wy-guide-3f-v1',ctea:'wy-guide-tea-v1'};/* 12-11 陳老闆：城堡指南卡（wyMainGuide）由夢奇奇飼養者探頭，台詞相同；12-11 一線：城堡 2F（含茶水間）、3F 指南卡（index 的 wyFloorGuide2／wyFloorGuide3）同樣由夢奇奇飼養者探頭 */
  const TIP_WHO={lit:1,med:3,fam:2,biz:0,castle:1,c2:1,c3:1};const TIP_LINE='<span style="display:block">Tap the bouncing little suns!</span><span style="display:block">Swipe to look around the room!</span>';/* 22:0x 陳老闆：左右滑的教學併在小太陽這句後面一起講，不另外分開 *//* 14:5x 陳老闆：排成兩行，第二行整句不拆 *//* 12-11 陳老闆：分兩行固定斷在逗號後，「小太陽喔！」不拆開 */
  const tipPending={};for(const k in TIP_KEY){let seen=false;try{seen=localStorage.getItem(TIP_KEY[k])==='yes'}catch(e){}tipPending[k]=!seen}
@@ -79,7 +79,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
  const tipFig=document.createElement('div');tipFig.className='wyGT';tipFig.innerHTML='<img alt="">';document.body.appendChild(tipFig);
  const tipCloud=document.createElement('div');tipCloud.className='wyGHCloud wyGTCloud';tipCloud.innerHTML='<small></small><span></span>';document.body.appendChild(tipCloud);
  let tipCfg=null,tipTimers=[],tipWho=1;
-/* 12-11 二線：指南卡讓位（探頭提醒、宣傳介紹人共用）。wy-cards.js 樣式表有 .wyc{overflow:visible!important;max-height:none!important}，行內一般值蓋不過，這裡一律行內 !important。
+/* 12-11 二線：指南卡讓位（探頭提醒、宣傳介紹人共用）。wy-cards.en.js 樣式表有 .wyc{overflow:visible!important;max-height:none!important}，行內一般值蓋不過，這裡一律行內 !important。
    步驟：還原原本行內值→量卡片自然高度→可用高度＝視窗高−保留區−底部留白（含瀏海／Home 條安全區）→超過才設 max-height＋卡片內部捲動（橫向 hidden，避免右上光暈造成橫捲）→以設完後的實際高度重算 top，讓卡片頂端落在保留區下方、底端不出畫面。卡片收起時（unfitCard）還原。 */
  const FIT_P=['top','max-height','overflow','overflow-x','overflow-y','overscroll-behavior','-webkit-overflow-scrolling','box-sizing'],FIT_BOTTOM=10,FIT_MIN=200;
  let fitProbe=null;function fitSafe(){if(!fitProbe){fitProbe=document.createElement('div');fitProbe.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(fitProbe)}const c=getComputedStyle(fitProbe);return [parseFloat(c.paddingTop)||0,parseFloat(c.paddingBottom)||0]}
@@ -126,7 +126,7 @@ export function setupGuideHosts(THREE,buildChibi,STAFF,list){
   /* 12-11 陳老闆：指南卡有進場動畫、之後還會被 fitCard 移位；探頭每格跟著卡片實際位置走，確保一直站在卡片上緣（卡片收起即停） */
   {const cfg0=cfg;let last='';const follow=()=>{if(tipCfg!==cfg0)return;const r=cfg0.el.getBoundingClientRect(),k=r.left+'|'+r.top+'|'+r.width;if(k!==last){last=k;tipPlace()}requestAnimationFrame(follow)};requestAnimationFrame(follow)}
   tipTimers.push(setTimeout(()=>tipFig.classList.add('up'),350));
-  tipTimers.push(setTimeout(()=>{tipFit();tipPlace();tipCloud.classList.add('on')},1100));/* 字型載入後對話框高度若變，重算 */
+  tipTimers.push(setTimeout(()=>{/* 12-17 15:4x 陳老闆（企業島按導覽，卡片先在下面、林律師講話時又跳上來）：卡片位置第一次就定好，之後只在「真的不夠放」時往下讓，不再往上跳 */try{if(tipCfg){const r=tipCfg.el.getBoundingClientRect(),need=Math.ceil(tipReserve()+fitSafe()[0]);if(r.top<need-2)tipFit()}}catch(e){}tipPlace();tipCloud.classList.add('on')},1100));/* 字型載入後對話框高度若變，重算 */
   return true}
  function tipHide(cfg){if(!tipCfg||(cfg&&tipCfg!==cfg))return;{const e0=tipCfg.el;setTimeout(()=>{try{if(!tipCfg||tipCfg.el!==e0)e0.classList.remove('wyFigOn')}catch(e){}},450)}tipTimers.forEach(clearTimeout);tipTimers=[];tipCfg=null;tipCloud.classList.remove('on');tipFig.classList.remove('peek','up');tipFig.classList.add('out');
   tipTimers.push(setTimeout(()=>{tipFig.style.display='none';tipCloud.style.display='none'},450))}
@@ -197,7 +197,7 @@ export function setupCornerHost(THREE,buildChibi,STAFF){
  function hide(){window.wyFigBHide&&window.wyFigBHide()}
  cloud.querySelector('.x').onclick=hide;
  const voice=(k,text)=>{try{window.wySpeak&&window.wySpeak(NAMES[k],text)}catch(e){}};/* 12-15：四位都發聲 */
- function sayHost(k,text,ms,n){if(!window.wyFigB)return;/* 12-17：知識島、傳送門轉場、收藏小島進行中，角落人物先不出來（原本會蓋在「0」轉場、知識島畫面上），結束後再講；最多等 3 分鐘 */if(window.__wyMagicOn||window.__wyMagicBusy||window.__wyIsleOff||window.__wyZeroLock||window.__wyDomeOn){if((n||0)<180)setTimeout(()=>sayHost(k,text,ms,(n||0)+1),1000);return}window.wyFigB(k,NAMES[k],text,ms||0);voice(k,text)}
+ function sayHost(k,text,ms,n){if(!window.wyFigB)return;/* 12-17：知識島、傳送門轉場、收藏小島進行中，角落人物先不出來（原本會蓋在「0」轉場、知識島畫面上），結束後再講；最多等 3 分鐘 */if(window.__wyMagicOn||window.__wyMagicBusy||window.__wyIsleOff||window.__wyZeroLock||window.__wyDomeOn||(window.wyModalOpen&&window.wyModalOpen())/* 12-17 12:0x 陳老闆（歡迎卡還開著，夢奇奇泡泡兩三個疊在卡片上）：全站視窗規則——前面有視窗開著，角落人物的泡泡先排隊，視窗關掉才出來，一次一個 */){if((n||0)<180)setTimeout(()=>sayHost(k,text,ms,(n||0)+1),1000);return}window.wyFigB(k,NAMES[k],text,ms||0);voice(k,text)}
  function say(room,text,ms){const R=ROOM[room];if(!R)return;sayHost(R.host,text,ms)}
  window.wyCornerSay=(hostIdx,text,ms)=>sayHost(hostIdx,text,ms);
  window.wyCornerRemind=room=>{const R=ROOM[room];if(R)say(room,wyPick(WY_REMIND[R.key]),0)};

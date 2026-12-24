@@ -167,7 +167,7 @@ export function setupDoors(T, { scene, game }) {
   function enterSeq(i, done) {
     const d = doors[i], A = game.actor && game.actor();
     if (busy) return;
-    /* 13:4x 主線（陳老闆 iPhone 進館沒有轉場、沒有 Logo）：根因＝wy-zero.js 原本在 wy-doors 最後才動態載入，第一次（無快取）點建築時傳送門還沒就緒，走了沒有轉場的備用分支。
+    /* 13:4x 主線（陳老闆 iPhone 進館沒有轉場、沒有 Logo）：根因＝wy-zero.en.js 原本在 wy-doors 最後才動態載入，第一次（無快取）點建築時傳送門還沒就緒，走了沒有轉場的備用分支。
        改成：傳送門還沒就緒就先等它（最多 8 秒，期間鎖住不重複觸發），就緒後照正常傳送門；真的等不到才走備用分支（備用分支也有柔光＋Logo 圓章 0.8 秒） */
     /* 13:4x：這一館的大門還沒找到（島剛載好，大門每 2 秒掃一次）→ 立刻再掃，最多等 8 秒找到大門再走傳送門；原本直接無轉場進館 */
     if (!d && i >= 0 && i <= 4 && !enterSeq.dwaited) { try { scan() } catch (e) { } if (!doors[i]) { busy = true; const t0d = performance.now(); const iv2 = setInterval(() => { try { scan() } catch (e) { } if (doors[i] || performance.now() - t0d > 8000) { clearInterval(iv2); busy = false; enterSeq.dwaited = 1; try { enterSeq(i, done) } finally { enterSeq.dwaited = 0 } } }, 250); return } return enterSeq(i, done) }
@@ -264,8 +264,8 @@ export function setupDoors(T, { scene, game }) {
   let pre = false; const preIv = setInterval(() => { try { if (pre) return; if (!document.getElementById('wyOp') && !(game.actor && game.actor())) return; pre = true; clearInterval(preIv);
     const K = ['forest', 'beach', 'ice', 'cake', 'rainbow', 'gear', 'undersea', 'potion', 'observ', 'skytower', 'western', 'ruins', 'train', 'toyshop', 'mirror', 'balloon', 'fcny', 'fval', 'fduan', 'fqixi', 'fmoon', 'fxmas'];
     const B = './';   /* 12-17：3D 零件改放自己網站（外部網站連不上時整站停在藍色畫面） */
-    const L = ['wy-magic.en.js?v=897', 'wy-mg-open.en.html?v=897', 'wy-mg-scroll.webp', 'wy-mg-stair.en.html?v=897', 'wy-mg-fin.en.html?v=897', 'wy-mg-hall.en.html?v=897', 'wy-mg-qbank.en.js?v=892', 'wy-mg-sfx.js?v=662', 'wy-mg-card.en.js?v=892', 'wy-mg-ac.en.js?v=892','wy-three-base.js?v=895','wy-mg-inst.js?v=895','wy-mg-slim.js?v=895', 'wy-mg-slim.js?v=895', 'wy-mg-lux.en.js?v=892', 'wy-mg-lux.en.js?v=892', 'wy-mg-fx.js', 'wy-mg-hw.json', 'wy-mg-popbook.en.js?v=892', 'wy-mg-popup.en.js?v=892', 'wy-three-cap.js?v=896', 'wy-share.en.js?v=892', 'wy-linelink.js?v=542', 'chibi-avatar.en.js?v=892', 'staff.en.js?v=892', 'wy-font.js', 'wy-heads.js', 'wy-outfit.js', 'mg-seal.png', 'mg-train-floorlogo.png', 'official-logo.png', 'weiyang-logo-tight-v102h.png', B + 'three-addon-RoomEnvironment.js?v=895', B + 'three-addon-RoundedBoxGeometry.js?v=895'];
-    K.forEach(k => { L.push(`wy-mg-s-${k}.en.html?v=897`, `wy-mg-p-${k}.jpg`, `wyb-wy-mg-s-${k}.en.json?v=895`) });
+    const L = ['wy-magic.en.js?v=944e', 'wy-mg-open.en.html?v=944e', 'wy-mg-scroll.webp', 'wy-mg-stair.en.html?v=944e', 'wy-mg-fin.en.html?v=944e', 'wy-mg-hall.en.html?v=944e', 'wy-mg-qbank.en.js?v=944e', 'wy-mg-sfx.js?v=906', 'wy-mg-card.en.js?v=944e', 'wy-mg-ac.en.js?v=944e','wy-three-base.js?v=895','wy-mg-inst.js?v=895','wy-mg-slim.js?v=895', 'wy-mg-slim.js?v=895', 'wy-mg-lux.en.js?v=944e', 'wy-mg-lux.en.js?v=944e', 'wy-mg-fx.js', 'wy-mg-hw.json', 'wy-mg-popbook.en.js?v=944e', 'wy-mg-popup.en.js?v=944e', 'wy-three-cap.js?v=896', 'wy-share.en.js?v=944e', 'wy-linelink.js?v=542', 'chibi-avatar.en.js?v=944e', 'staff.en.js?v=510', 'wy-font.js', 'wy-heads.js', 'wy-outfit.js', 'mg-seal.png', 'mg-train-floorlogo.png', 'official-logo.png', 'weiyang-logo-tight-v102h.png', B + 'three-addon-RoomEnvironment.js?v=895', B + 'three-addon-RoundedBoxGeometry.js?v=895'];
+    K.forEach(k => { L.push(`wy-mg-s-${k}.html?v=895`, `wy-mg-p-${k}.jpg`, `wyb-wy-mg-s-${k}.json?v=895`) });
     L.push('wyb-common.json?v=895', 'wyb-wy-mg-open.en.json?v=895', 'wyb-wy-mg-stair.en.json?v=895', 'wyb-wy-mg-fin.en.json?v=895', 'wyb-wy-mg-hall.en.json?v=896');   /* 12-07 晚：知識島預先畫好的圖，跟場景一起先下載，進去不用等 */
     let n = 0; const next = () => { if (n >= L.length) return; const u = L[n++]; fetch(u, { cache: 'force-cache' }).catch(() => { }).finally(() => setTimeout(next, 30)) }; next(); next(); /* 一次兩個慢慢下載，不搶開場影片的頻寬 */
   } catch (e) { } }, 1000);

@@ -11,7 +11,7 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 function shuffle(a, r) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a }
 
 let ac = null;
-function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
+function au() { try { ac = (ac && ac.state !== 'closed') ? ac : new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
 function __wyK(k,ms){try{const W=(window.parent&&window.parent.wySfx)?window.parent:window;if(!W.wySfx)return false;const Q=__wyR.q||(__wyR.q={n:[],t:0,mute:0});W.wySfx(k);Q.mute=performance.now()+(ms||0);return true}catch(e){return false}}function __wyOn(){try{return !!((window.parent&&window.parent.wySfx)||window.wySfx)}catch(e){return false}}function __wyR(f){/* 12-16 陳老闆：小遊戲音效統一成全站 6 種（點擊、答錯、得到、完成…）；同一瞬間的幾個音合成一個判斷；沒有主網站時照原聲 */try{const W=(window.parent&&window.parent.wySfx)?window.parent:window;if(!W.wySfx)return false;const Q=__wyR.q||(__wyR.q={n:[],t:0,mute:0});const now=performance.now();if(now<Q.mute)return true;const fs=Array.isArray(f)?f:[f];if(!Q.n.length){Q.t=now;setTimeout(()=>{const n=Q.n;Q.n=[];const fr=n.filter(x=>x>0);let k='tap';if(fr.length){const lo=Math.min(...fr),hi=Math.max(...fr),asc=fr.length>1&&fr[fr.length-1]>fr[0],desc=fr.length>1&&fr[fr.length-1]<fr[0];if(desc&&fr.length>=2||(hi<=330))k='wrong';else if(fr.length>=3&&asc)k='done';else if(fr.length===2||hi>=1150)k='ding'}try{W.wySfx(k)}catch(e){}},0)}for(const x of fs)Q.n.push(+x||0);return true}catch(e){return false}}function note(...a){if(!__wyR(a[0]))return note0(...a)}function note0(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 const chime = () => [784, 988, 1319].forEach((f, i) => note(f, i * .06, .15, .055));
 
@@ -171,8 +171,8 @@ const isNight = m => { const h = (m / 60) % 24; return h >= 19 || h < 6 };
 let W = null, WR = null;
 export function openWindow() {
   ensure(); stopAll(); const B = getN(WKEY);
-  shell('Where Is the Attorney Today?', `<div class="start"><img src="${LIN}" alt="Attorney Pochun Lin" style="width:110px;height:110px;object-fit:contain"><p>Attorney Pochun Lin is busy from morning to midnight.<br>Court in Taipei, then a meeting with New York.</p><p>Drag the telescope and <b style="color:#b0782a">tap Attorney Pochun Lin with the golden briefcase</b>.<br>Keep up as long as you can. Lose him three times and it’s over!</p>${B ? `<p style="color:#5277CC">Your best chase: ${hmLong(B)}</p>` : ''}<button class="big" data-a="go-win">Pick up the telescope</button></div>
-  <div class="say" id="bSay"><b>Professor Dream</b>He gets livelier at night. See how late you can keep up!</div>`);
+  shell('Where Is the Attorney Today?', `<div class="start"><img src="${LIN}" alt="Attorney Pochun Lin" style="width:110px;height:110px;object-fit:contain"><p>Attorney Lin is busy until midnight.<br>Court in Taipei, then a New York call.</p><p>Drag the telescope and <b style="color:#b0782a">tap Lin with the gold briefcase</b>.<br>Lose him three times and it’s over!</p>${B ? `<p style="color:#5277CC">Your best chase: ${hmLong(B)}</p>` : ''}<button class="big" data-a="go-win">Pick up the telescope</button></div>
+  <div class="say" id="bSay"><b>Professor Dream</b>He gets livelier at night. Can you keep up?</div>`);
 }
 function playWindow() {
   stopAll();
@@ -290,8 +290,8 @@ const LOT = [
 let C = null, CR = null;
 export function openCoffee() {
   ensure(); stopAll(); const B = getN(CKEY);
-  shell('How Many Cups Today?', `<div class="start"><img src="${LIN}" alt="Attorney Pochun Lin" style="width:110px;height:110px;object-fit:contain"><p>Attorney Pochun Lin gets livelier as the night goes on.<br>Taipei cases done, New York ones arrive.</p><p><b style="color:#b0782a">Hold to pour, and let go at the gold line</b>.<br>Three stages, nine cups: Taipei, New York, Tokyo.<br>Keep Attorney Pochun Lin going till dawn!</p>${B ? `<p style="color:#5277CC">Coffee machine record: ${hmLong(B)}</p>` : ''}<button class="big" data-a="go-cof">Start pouring</button></div>
-  <div class="say" id="bSay"><b>Prince Hamlet</b>Let’s see if the coffee machine can keep up with Attorney Pochun Lin!</div>`);
+  shell('How Many Cups Today?', `<div class="start"><img src="${LIN}" alt="Attorney Pochun Lin" style="width:110px;height:110px;object-fit:contain"><p>Attorney Lin gets livelier at night.<br>Taipei done, New York arrives.</p><p><b style="color:#b0782a">Hold to pour, release at the gold line</b>.<br>Nine cups: Taipei, New York, Tokyo.<br>Keep him going till dawn!</p>${B ? `<p style="color:#5277CC">Coffee machine record: ${hmLong(B)}</p>` : ''}<button class="big" data-a="go-cof">Start pouring</button></div>
+  <div class="say" id="bSay"><b>Prince Hamlet</b>Can the coffee machine keep up with him?</div>`);
 }
 function playCoffee() {
   stopAll();

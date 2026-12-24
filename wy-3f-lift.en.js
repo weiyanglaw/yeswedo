@@ -6,7 +6,7 @@ const LOGO = './office-logo-512.png', LIN = './full-wyF.png';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pickI = (n, last) => { let i; do { i = Math.floor(Math.random() * n) } while (i === last && n > 1); return i };
 let ac = null;
-function au() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
+function au() { try { ac = (ac && ac.state !== 'closed') ? ac : new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } }
 function note(f, t = 0, d = .12, v = .05, type = 'triangle') { const a = au(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), n = a.currentTime + t; o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .01); g.gain.exponentialRampToValueAtTime(.0005, n + d); o.connect(g).connect(a.destination); o.start(n); o.stop(n + d + .05) }
 
 const PLATES = [['Taiwan & US Attorney', '#1f3b57'], ['Former Listed Co. GC', '#7a1f2b'], ['Chinese, English, Japanese', '#5277CC'], ['Pro Bono Attorney', '#b0782a'], ['Government Advisor', '#3a3f8a'], ['US LL.M.', '#5a2d6e'], ['Corporate Law Lecturer', '#2b5f7a'], ['Working Around the Clock', '#8a3d10']];
@@ -116,8 +116,8 @@ const best = () => { try { return +localStorage.getItem(KEY) || 0 } catch (e) { 
 let S = null, R = null;
 export function openLift() {
   ensure(); stopAll(); const B = best();
-  shell('The Weight of Expertise', `<div class="start"><img src="${LIN}" alt="Attorney Pochun Lin" style="width:110px;height:110px;object-fit:contain"><p>Every credential Attorney Pochun Lin holds<br>is a solid weight plate.</p><p><b style="color:#b0782a">Swipe quickly in the direction of the arrows</b>.<br>Get them all right to lift, then add a plate!</p><div class="demo"><i>${arw('U')}</i><i>${arw('L')}</i><i>${arw('U')}</i></div>${B ? `<p style="color:#5277CC">Your best: ${B} kg</p>` : ''}<button class="big" data-a="go">Start lifting</button></div>
-  <div class="say" id="lSay"><b>Prince Hamlet</b>See how many credentials you can stack for Attorney Pochun Lin in 15 seconds!</div>`);
+  shell('The Weight of Expertise', `<div class="start"><img src="${LIN}" alt="Attorney Pochun Lin" style="width:110px;height:110px;object-fit:contain"><p>Each of Attorney Lin’s credentials<br>is a solid weight plate.</p><p><b style="color:#b0782a">Swipe the arrows fast</b>.<br>All right, lift and add a plate!</p><div class="demo"><i>${arw('U')}</i><i>${arw('L')}</i><i>${arw('U')}</i></div>${B ? `<p style="color:#5277CC">Your best: ${B} kg</p>` : ''}<button class="big" data-a="go">Start lifting</button></div>
+  <div class="say" id="lSay"><b>Prince Hamlet</b>How many credentials can you stack in 15 seconds?</div>`);
 }
 function play() {
   stopAll();

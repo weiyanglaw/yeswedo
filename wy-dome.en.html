@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script src="wy-desk.en.js?v=892"></script><script src="wy-enfit.js?v=892"></script>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script src="wy-desk.en.js?v=944e"></script><script src="wy-enfit.js?v=944e"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>My Collection</title><link rel="stylesheet" href="wy-font.css?v=535"><script>/* 12:3x 陳老闆核准（丙）：不在小島頁重新載入字型（原本 wy-font.js 在這頁重抓、重解析 4 個字型檔約 1.78MB，並等它好才開始建小島）。3D 字卡、人物用的畫布一律向主頁要（主頁字型早已就緒、畫布寫字的字型設定也在主頁），這頁不再等字型；頁面上的文字仍用 wy-font.css（需要時才載）。單獨開這頁（沒有主頁）時照原本載 wy-font.js */(function(){try{const P=window.parent;if(P&&P!==window&&P.__wyMain&&P.document){const PD=P.document,ce=document.createElement.bind(document);document.createElement=function(t,o){return String(t).toLowerCase()==='canvas'?PD.createElement('canvas'):ce(t,o)};return}}catch(e){}document.write('<script src="wy-font.js?v=535"><\/script>')})();</script>
 <script>/* v543 借用遊戲本體畫面：陣列型別改用本體的，顯示卡才認得 */try{const P=window.parent;if(P&&P!==window&&P.__wyMain){for(const k of['ArrayBuffer','Float32Array','Float64Array','Uint8Array','Uint8ClampedArray','Uint16Array','Uint32Array','Int8Array','Int16Array','Int32Array','DataView'])window[k]=P[k]}}catch(e){}</script>
@@ -62,7 +62,7 @@ html,body{height:100%;overflow:hidden;background:#EAF7F6;font-family:WYRound,"No
 <button class="rb" id="exit"><i></i><span>Leave</span></button><button class="rb" id="savecode"><i></i><span>Save collection</span></button>
 <div class="load" id="load">Preparing your island…</div>
 <script type="module">
-import * as THREE from 'three';import {RoomEnvironment} from './wy-room-env-r164.js?v=670';import {buildChibi} from './chibi-avatar.en.js?v=892';import * as IN from './wy-mg-inst.js?v=895';import {slim,watch} from './wy-mg-slim.js?v=895';
+import * as THREE from 'three';import {RoomEnvironment} from './wy-room-env-r164.js?v=670';import {buildChibi} from './chibi-avatar.en.js?v=944e';import * as IN from './wy-mg-inst.js?v=895';import {slim,watch} from './wy-mg-slim.js?v=895';
 await (window.wyFontsReady||Promise.resolve());/* 12-12 全站字型統一：等昭源環方載入後才畫字（同魔法律各頁做法）；12:3x（丙）：由主頁開時沒有 wyFontsReady（畫布用主頁的、字型已就緒），不等 */
 {
 const $=id=>document.getElementById(id);
@@ -423,5 +423,5 @@ LOOP(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;const k=1-Math.pow(.03,dt);
 function hideLoad(){const L=$('load');if(!L||hideLoad.on)return;hideLoad.on=1;L.style.transition='opacity .18s';requestAnimationFrame(()=>{L.style.opacity=0;setTimeout(()=>L.remove(),200)})}setTimeout(hideLoad,2500);
 window.__st=setMode;window.__CAM=CAM;window.__dbg=()=>({s:simT-openedAt,o:openT});window.__open=openCat;window.__go=go;
 }
-</script><script>/* v545 陳老闆：玻璃罩上方改「○○的收藏小島」；第一次打開說明一次 */(function(){try{const p=JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}');let n=(p.name||'').trim();if(n.length>8)n=n.slice(0,8);document.getElementById('ttl').textContent=n?n+'’s Collection Island':'My Collection Island';if(!localStorage.getItem('wyDomeIntro')){localStorage.setItem('wyDomeIntro','1');const h=document.getElementById('hint');if(h){const old=h.textContent;h.textContent='This is your collection island. Everything you win from the gacha is displayed here (saved on your device)';setTimeout(()=>{if(h.textContent.indexOf('Collection Island')>=0)h.textContent=old},6500)}}}catch(e){}})();</script>
+</script><script>/* v545 陳老闆：玻璃罩上方改「○○的收藏小島」；第一次打開說明一次 */(function(){try{const p=JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}');let n=(p.name||'').trim();if(n.length>8)n=n.slice(0,8);document.getElementById('ttl').textContent=n?n+'’s Collection Island':'My Collection Island';if(!localStorage.getItem('wyDomeIntro')){localStorage.setItem('wyDomeIntro','1');const h=document.getElementById('hint');if(h){const old=h.textContent;h.textContent='Your collection island: every gacha prize lands here (saved on your device)';setTimeout(()=>{if(/collection island/i.test(h.textContent))h.textContent=old},6500)/* 12-23 原本大小寫不符，說明一直不會換回「點玻璃罩」提示；句子也縮短 */}}}catch(e){}})();</script>
 </body></html>

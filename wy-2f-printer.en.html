@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script src="wy-desk.en.js?v=892"></script><script src="wy-enfit.js?v=892"></script><script>/* v567 內嵌頁用主站同一個 AudioContext，觸控時叫主站恢復聲音 */(function(){try{var P=parent;if(P&&P!==window&&P.__wyACShared){var W=function(){return P.__wyACShared()};W.prototype=P.AudioContext.prototype;window.AudioContext=W;window.webkitAudioContext=W;['touchend','pointerup','click'].forEach(function(t){window.addEventListener(t,function(){try{P.__wyAudioWake()}catch(e){}},{capture:true,passive:true})})}}catch(e){}})();</script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Office Rebellion</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script src="wy-desk.en.js?v=944e"></script><script src="wy-enfit.js?v=944e"></script><script>/* v567 內嵌頁用主站同一個 AudioContext，觸控時叫主站恢復聲音 */(function(){try{var P=parent;if(P&&P!==window&&P.__wyACShared){var W=function(){return P.__wyACShared()};W.prototype=P.AudioContext.prototype;window.AudioContext=W;window.webkitAudioContext=W;['touchend','pointerup','click'].forEach(function(t){window.addEventListener(t,function(){try{P.__wyAudioWake()}catch(e){}},{capture:true,passive:true})})}}catch(e){}})();</script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Office Rebellion</title>
 <style>
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}body{margin:0;background:#0b1f2f;overflow:hidden;font-family:WYRound,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#4A3420;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:6px}
@@ -33,6 +33,7 @@
 .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 #C08A2E}
 .res{max-width:100%}.res>*{max-width:100%}.res .rule2{width:100%}
 .ov{background:rgba(255,251,242,.985)}.res.start{gap:14px}.res.start .ttl{font:900 30px WYRound,sans-serif;color:#1A2C66;letter-spacing:2px}
+.res.start .kk{max-width:372px;box-sizing:border-box;font:700 13.5px/1.4 WYRound,sans-serif;color:#6B4A16;background:#FFF3D2;border:1.5px solid #E2C88C;border-radius:14px;padding:8px 12px;text-align:center}.res.start .kk b{color:#2E7D32;font:inherit!important;font-weight:900!important;display:inline!important;letter-spacing:0!important}.res.start .hero{width:118px!important}/* 12-23 陳老闆：乖乖包裝保留中文（台灣特色），英文版加一句由來說明 */
 .res.start .hero{width:150px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.15));animation:bob 1.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-6px)}}
 .steps{display:flex;gap:10px;justify-content:center;width:100%}.steps div{flex:1;font-size:14px!important;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:16px;background:#FFF8EA;border:2px solid #E2C88C;font:900 15px/1.3 WYRound,sans-serif;color:#4A3420;text-align:left;text-wrap:balance}
 .steps i{font-style:normal;width:24px;height:24px;border-radius:50%;background:linear-gradient(#FFE27A,#C9963C);color:#4A3420;display:inline-flex;align-items:center;justify-content:center;font:900 14px WYRound,sans-serif;flex:none}
@@ -40,7 +41,7 @@
 .say img{width:46px;flex:none}.say,.who{max-width:100%;box-sizing:border-box}.say span,.who span,.who b,.res .rule2,.res small,.res b{line-break:strict;word-break:keep-all!important;text-wrap:pretty;min-width:0}.say>span,.who>div{flex:1;min-width:0}
 </style><style>/* v514 網站內嵌（iframe）用：透明底＋右上金色關閉鈕 */
 body.emb{background:transparent!important;padding:0!important}
-.xcl{position:absolute;top:-4px;right:-4px;z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 21px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424,0 4px 10px #0005;cursor:pointer;display:none}
+/* 12-19 陳老闆：關閉鈕原本超出外框 4px，被視窗邊緣切掉 → 收進框內 */.xcl{position:absolute;top:7px;right:7px;z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 21px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424,0 4px 10px #0005;cursor:pointer;display:none}
 body.emb .xcl{display:block}
 body.emb .tabs{display:none!important}
 body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!important}body.emb .card{transform-origin:top center;margin:0 auto!important}
@@ -167,7 +168,7 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
       ov.style.display = 'flex'; $('#rtA').onclick = start; try{if(parent!==window)parent.postMessage({wySeenDone:'2f-printer'},'*')}catch(e){} [784, 988, 1175, 1568].forEach((f, i) => tone(f, .2, 'triangle', .1, i * .1))
     }
     reset(); draw(0, 0);
-    ov.innerHTML = `<div class="res start"><b class="ttl">Office Rebellion</b><img class="hero" src="${IMG.kuai}"><div class="steps"><div><i>1</i>Watch the red light</div><div><i>2</i>Flick up</div><div><i>3</i>Harder for far</div></div><button class="big" id="rtA">Start</button></div>`;
+    ov.innerHTML = `<div class="res start"><b class="ttl">Office Rebellion</b><img class="hero" src="${IMG.kuai}"><div class="kk">Across Taiwan, offices and even power plants put a green <b>Kuai Kuai</b> (“behave”) on machines. Ours guards the copier: 700 pages, no jams.</div><div class="steps"><div><i>1</i>See red</div><div><i>2</i>Flick up</div><div><i>3</i>Harder</div></div><button class="big" id="rtA">Start</button></div>`;
     ov.style.display = 'flex'; $('#rtA').onclick = () => { ac(); start() };
   }
   window.wyRiotGame = game;
@@ -176,4 +177,4 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
 <script>/* v514 網站內嵌 */(function(){const Q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(!Q.has('embed'))return;document.body.classList.add('emb');
 const card=document.querySelector('.card');if(card){const x=document.createElement('button');x.className='xcl';x.setAttribute('aria-label','Close');x.textContent='×';x.onclick=()=>{try{const st=document.getElementById('stage');if(st)st.innerHTML=''}catch(e){}parent.postMessage('wy2fClose','*')};card.append(x)}
 /* v515 視窗一定完整放進框內：內容比框高就等比縮小，標題列和關閉鈕不會被切掉 */const fit=()=>{if(!card)return;card.style.transform='none';const h=card.scrollHeight+12,w=card.offsetWidth+8;const k=Math.min(1,innerHeight/h,innerWidth/w);card.style.transform=k<1?'scale('+k+')':'none';card.style.marginTop=k<1?'4px':(Math.max(4,(innerHeight-h)/2))+'px'};fit();addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200);
-})();</script><script src="wy-letter-lite.en.js?v=892"></script><script src="wy-linelink.js?v=542"></script></body></html>
+})();</script><script src="wy-letter-lite.en.js?v=944e"></script><script src="wy-linelink.js?v=542"></script></body></html>

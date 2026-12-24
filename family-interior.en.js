@@ -52,6 +52,7 @@ export function createFamilyInterior(scene, THREE, makeStaffChibi){
     shelfBox(.28,.68+(i%3)*.11,.66,x,yy,.24,i%3===0?wine:i%3===1?bookPaper:bookNavy,'heritage');
     shelfBox(.04,.50,.69,x+.07,yy,.25,gold);
   }
+  heritageShelf.traverse(o=>{if(o.isMesh){o.userData.wyNoOcc=1;const p=o.geometry.parameters;if(p&&p.width>4)o.userData.wyNoMerge=1}});/* 12-17 15:4x 陳老闆（家庭島走路時書櫃一下深色一下變成空架子）：書櫃本體跟房間其他同色家具被合成一大塊，鏡頭轉動時整塊被「擋住人物就變淡」誤判 → 書櫃本體與層板不合併、不參與變淡（書櫃靠牆，不會擋到人） */
  // v408: refined heirloom writing desk, preserving the original location and interaction.
  const brass=mat('#D9B982'),ivory=mat('#FFF7ED'),burgundy=mat('#813E50'),rosewood=mat('#6D3949');
  function roundedSlab(w,d,r,thickness,x,y,z,m,action){
@@ -223,7 +224,7 @@ export function createFamilyInterior(scene, THREE, makeStaffChibi){
 }
 
 export function createFamilyExperience(){
-  /* v595 二線：舊題庫 scenarios、WY_FAM_OPT、Family Meeting沙發 SOFA、舊接待櫃檯 familyFunLines 已無入口，移除（四區與沙發由 wy-fam-play.js、接待櫃檯由 reception-card.js 處理）；保留Prince Hamlet對話 */
+  /* v595 二線：舊題庫 scenarios、WY_FAM_OPT、Family Meeting沙發 SOFA、舊接待櫃檯 familyFunLines 已無入口，移除（四區與沙發由 wy-fam-play.js、接待櫃檯由 reception-card.en.js 處理）；保留Prince Hamlet對話 */
  const el=document.createElement('section');el.id='wyFamilyExperience';el.style.cssText='display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:85;width:min(92vw,440px);max-height:68dvh;overflow-y:auto;background:#F4DFE4;color:#713F4C;border:2px solid #D2AD77;border-radius:18px;padding:14px;box-shadow:0 15px 38px #33212b66;font:14px/1.6 WYRound,system-ui,sans-serif';
  el.innerHTML='<div class="wy415Brand"><img src="office-logo-256.png" alt="Wei & Yang International Law Firmofficial logo"><div><strong>Wei & Yang International Law Firm</strong><small>WEI &amp; YANG INTERNATIONAL LAW FIRM</small></div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="wyFamilyTitle"></b><button id="wyFamilyClose" aria-label="Close">✕</button></div><p id="wyFamilyBody" style="margin:12px 0"></p><div id="wyFamSvc" style="display:none;margin:0 0 10px;padding:9px 10px;background:#F3D3DC;border:1px solid #D9A3B2;border-left:5px solid #C6A25D;border-radius:10px"><strong style="display:block;font-size:16px;margin-bottom:3px;color:#5A1F30">How Wei & Yang Can Help</strong><span style="display:block;font-size:13px;font-weight:600;line-height:1.5;color:#6B2A3C"></span></div><div id="wyFamilyChoices" style="display:grid;gap:7px"></div><small style="display:block;margin-top:10px;color:#8C6872">Wei & Yang｜YES, WE DO! · General legal information. Each case needs its own assessment.</small>';
  document.body.append(el);const title=el.querySelector('#wyFamilyTitle'),body=el.querySelector('#wyFamilyBody'),choices=el.querySelector('#wyFamilyChoices');

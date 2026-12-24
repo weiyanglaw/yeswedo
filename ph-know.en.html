@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="wy-desk.en.js?v=892"></script><script src="wy-enfit.js?v=892"></script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script>
+<meta charset="utf-8"><script src="wy-desk.en.js?v=944e"></script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Law Quest Island | Book of Lawgic</title>
 <style>
@@ -66,6 +66,7 @@ function drawCam(){const c=$('#cam'),g=c.getContext('2d');g.clearRect(0,0,200,26
   g.fillStyle='#E6C27A';g.beginPath();g.arc(100,92,40,0,7);g.fill();g.fillStyle='#16465A';g.beginPath();g.arc(100,92,32,0,7);g.fill();
   g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.arc(90,82,10,0,7);g.fill();if(logo.naturalWidth)g.drawImage(gold(logo,40,'#F6DC9A'),80,72)}
 logo.onload=drawCam;drawCam();
+/* v929 12-20 陳老闆：照片裡的人物用遊客自己的角色（由島上的主畫面拍全身照：側身揮手、加亮、邊緣光）；拍不到時才用原本的圖 */try{const P=window.parent;if(P&&P!==window&&P.wyHeadShot&&P.localStorage.getItem('weiyangVisitorProfile')){me.style.visibility='hidden';P.wyHeadShot('fullf').then(u=>{if(u){me.onload=()=>{me.style.visibility='';me.onload=null};me.src=u}else me.style.visibility=''}).catch(()=>{me.style.visibility=''});setTimeout(()=>{me.style.visibility=''},4000)}}catch(e){try{me.style.visibility=''}catch(e2){}}
 let atSpot=false;
 $('#spot').onclick=()=>{if(atSpot)return;atSpot=true;me.style.left='40%';me.style.top='92%';$('#bub').classList.add('on');$('#hint').textContent='Click!';setTimeout(shoot,550)};
 function shoot(){$('#bub').classList.remove('on');$('#hint').textContent='Casting the cover…';const f=$('#flash');setTimeout(()=>{f.style.background='#DFF6FF';f.style.opacity=.95;setTimeout(()=>f.style.opacity=0,220);setTimeout(makeCard,300)},900)}
@@ -103,7 +104,7 @@ function makeCard(){const W=900,H=1200,c=document.createElement('canvas');c.widt
   g.fillStyle='rgba(10,30,44,.55)';g.fillRect(132,H-250,W-194,108);g.fillStyle='#E6C27A';g.fillRect(132,H-250,W-194,3);g.fillRect(132,H-145,W-194,3);
   g.fillStyle='#F6DC9A';g.font='800 36px WYRound,sans-serif';g.fillText('Wei & Yang International Law Firm',cx,H-203);g.fillStyle='#FFFFFF';g.font='600 24px WYRound,sans-serif';g.fillText('LINE: @wylaw　yeswedo.weiandyang.com',cx,H-163);
   g.fillStyle='rgba(255,255,255,.75)';g.font='400 16px WYRound,sans-serif';g.fillText('Just for fun, not a real publication',cx,H-95);
-  $('#pass').src=c.toDataURL('image/jpeg',.9);$('#card').style.display='flex';$('#hint').textContent='You’re on the cover of the book!'}
+  $('#pass').src=c.toDataURL('image/jpeg',.9);try{c.width=c.height=0}catch(e){};$('#card').style.display='flex';$('#hint').textContent='You’re on the cover of the book!'}
 $('#closeCard').onclick=()=>{$('#card').style.display='none';showDone();atSpot=false;me.style.left='74%';me.style.top='92%';};
 function showDone(){const h=$('#hint');h.textContent='Saved to My Keepsake Album. View it anytime from the menu';h.style.display='block';clearTimeout(window.__tt);window.__tt=setTimeout(()=>{h.textContent='Tap the camera to take a photo'},2600)}
 
@@ -112,7 +113,7 @@ function showDone(){const h=$('#hint');h.textContent='Saved to My Keepsake Album
 <style>#wyBack{position:fixed;right:10px;top:10px;z-index:20;padding:8px 14px;border-radius:999px;border:3px solid #E6C27A;background:#fff;color:#1F2E5C;font:800 14px WYRound,"Noto Sans TC",sans-serif}
 #wyAct{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}#wyAct .btn{padding:10px 16px;font-size:15px}
 .hud{right:110px!important}</style>
-<button id="wyBack" type="button">Back to the island</button>
+<button id="wyBack" type="button">Back to the island</button><script src="wy-phback.en.js?v=944e"></script>
 <script>
 (()=>{const K=5;const post=m=>{try{parent.postMessage(Object.assign({wy507:1,k:K},m),'*')}catch(e){}};
 document.getElementById('wyBack').onclick=()=>post({t:'close'});setTimeout(()=>{const sp=document.getElementById('spot');if(sp)sp.click()},700);
@@ -120,7 +121,7 @@ const pass=document.getElementById('pass');let last='';
 new MutationObserver(()=>{if(pass.src&&pass.src!==last&&pass.src.startsWith('data:')){last=pass.src;post({t:'photo',src:pass.src})}}).observe(pass,{attributes:true,attributeFilter:['src']});
 const card=document.getElementById('card'),cb=document.getElementById('closeCard');const sm=card.querySelector('small');
 const row=document.createElement('div');row.id='wyAct';const sv=document.createElement('button');sv.className='btn';sv.textContent='Save';const sh=document.createElement('button');sh.className='btn';sh.textContent='Share';
-cb.textContent='Keep exploring';cb.parentNode.insertBefore(row,cb);row.append(sv,sh,cb);/* v524：拍完只留「存到手機」「分享」 */if(sm)sm.remove();cb.style.display='none';try{const d=document.getElementById('done');if(d)d.remove()}catch(e){}window.showDone=function(){};
+cb.textContent='Take another';cb.parentNode.insertBefore(row,cb);row.append(sv,sh,cb);/* v524：拍完只留「存到手機」「分享」 */if(sm)sm.remove();/* 12-21 陳老闆：拍完不用回島上，按 Take another 或點卡片外面就回這台相機再拍 */cb.addEventListener('click',()=>{let n=0;const h=document.getElementById('hint');const t=setInterval(()=>{const sp=document.getElementById('spot');if(++n>16||!sp||(h&&h.textContent==='Click!')){clearInterval(t);return}sp.click()},300)});card.addEventListener('click',e=>{if(e.target===card)cb.click()});try{const d=document.getElementById('done');if(d)d.remove()}catch(e){}window.showDone=function(){};
 const blob=async()=>(await fetch(pass.src)).blob();
 sv.onclick=async()=>{const a=document.createElement('a');a.href=pass.src;a.download='WeiYang-keepsake.jpg';document.body.append(a);a.click();a.remove()};
 sh.onclick=async()=>{try{const b=await blob();const f=new File([b],'WeiYang-keepsake.jpg',{type:b.type});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Wei & Yang | YES, WE DO!',text:'I took a keepsake photo on the Wei & Yang 3D islands! https://yeswedo.weiandyang.com/en.html'});else if(navigator.share)await navigator.share({title:'Wei & Yang | YES, WE DO!',url:'https://yeswedo.weiandyang.com/'});else sv.onclick()}catch(e){}};

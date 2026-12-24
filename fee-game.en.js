@@ -6,18 +6,18 @@
  const OR='#e8803f';
  const LINE='LINE: @wylaw　｜　Web: weiandyang.com';
  const TABS={
-  civil:{name:'Civil',lead:'Based on the amount claimed, at the District Court:',
+  civil:{name:'Civil',lead:'By amount claimed, first instance:',
    slips:[['Up to NT$100,000','1,500'],['NT$500,000','6,700'],['NT$1,000,000','13,200']],
-   lv:'Appeals to the High Court or Supreme Court: 1.5 times the District Court fee',
-   wy:'We estimate the amount in dispute and the court fee, plan your claims, and work out the costs before you file.'},
+   lv:'Second and third instance: 1.5× the first',
+   wy:'We estimate the amount in dispute and court fee, and plan your claims before you file.'},
   criminal:{name:'Criminal',lead:'Criminal cases have no court fees:',
    slips:[['Investigation','None'],['Trial','None'],['Appeal','None']],
-   lv:'No court fees from the District Court to the Supreme Court',
-   wy:'We time the criminal complaint and any attached civil claim, organize the facts and losses, and plan your recovery.'},
-  admin:{name:'Administrative',lead:'A flat fee per case, regardless of amount, at the trial court:',
+   lv:'No court fees at any instance',
+   wy:'We time the complaint and civil claim, organize facts and losses, and plan recovery.'},
+  admin:{name:'Administrative',lead:'Flat fee per case, first instance:',
    slips:[['Ordinary','4,000'],['Summary','2,000'],['Traffic ruling','300']],
-   lv:'Three tiers, two instances. Final appeal: 1.5 times the trial court fee',
-   wy:'We confirm the right procedure and fee, review the decision and appeal ruling, and plan your claims and evidence.'}
+   lv:'Final appeal: 1.5× the first instance',
+   wy:'We confirm procedure and fee, review the decisions, and plan claims and evidence.'}
  };
  const ORDER=['civil','criminal','admin'];
  let box,tab='civil',fv=new Set();
@@ -72,10 +72,10 @@
   box=document.createElement('div');box.id='wyFee';
   box.innerHTML=css()+'<div class="fe-brand"><img alt="Wei & Yang International Law Firm" src="./office-logo-256.png"><div><b>Wei & Yang International Law Firm</b><small>YES, WE DO!</small></div><button class="fe-x" data-close="1" aria-label="Close">×</button></div>'+
    '<div class="fe-title"><h1>What Does It Cost to Go to Court?</h1><p>Resolution Island｜Fee Counter</p></div>'+
-   '<div class="fe-body"><div class="fe-vs"><div class="court"><b>Court Fees</b>The fee you pay the court when you sue or appeal.</div></div>'+
+   '<div class="fe-body"><div class="fe-vs"><div class="court"><b>Court Fees</b>Paid to the court when you sue or appeal.</div></div>'+
    '<div class="fe-tabs">'+ORDER.map(k=>'<button type="button" data-t="'+k+'">'+TABS[k].name+'</button>').join('')+'</div><div class="fe-panel" id="fePanel"></div></div>'+
    
-   '<div class="fe-small">Civil fees are for property claims. The court sets the final amount.</div>';
+   '<div class="fe-small">Civil fees are for property claims; the court sets the final amount.</div>';
   document.body.appendChild(box);
   box.querySelectorAll('.fe-tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render();fv.add(tab);if(fv.size===ORDER.length)try{window.wySeenDone&&window.wySeenDone('fee')}catch(e){}});
   box.addEventListener('click',e=>{if(e.target.closest('[data-close]'))box.style.display='none'});
