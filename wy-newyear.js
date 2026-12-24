@@ -2,7 +2,7 @@
 // 12-24 改：1/1～1/3 可重播（右上「跨年煙火」鈕）；正在網站上的人到點自動全螢幕播放，晚進來的人從當下秒數接著看，放完自動關
 (function(){
  /* 12-24 陳老闆：煙火與按鈕只在「人在島上外面、沒在玩任何東西、沒開任何視窗」時出現——城堡 1～3 樓、四館館內、知識島關卡、扭蛋、相機、對話、任何信紙視窗都不會蓋上去 */
- const wyFree=()=>{try{if(window.__wyIsleFree&&!window.__wyIsleFree())return false;if(window.wyIsPlaying&&window.wyIsPlaying())return false;return true}catch(e){return false}};
+ const wyFree=()=>{try{/* 12-24 陳老闆（看完台北場按 × 後，畫面變成全島空拍、過一下人物才回來）：開場還沒跑完（律師函、法顧證書、開場影片、鏡頭降落）、載入畫面、重新進站的開場影片都還在時，不能播 */if(window.wyOpeningOn||window.__wyLetterCover||document.body.classList.contains('wy-opening')||document.getElementById('wyOp')||document.getElementById('guSplash')||document.getElementById('wyRj'))return false;if(window.__wyIsleFree&&!window.__wyIsleFree())return false;if(window.wyIsPlaying&&window.wyIsPlaying())return false;return true}catch(e){return false}};
  const SH=[{k:'tp',src:'wy-fw-taipei.mp4',zero:11,len:60,at:y=>Date.UTC(y,11,31,16,0,0)},{k:'ny',src:'wy-fw-ny.mp4',zero:14,len:62,at:y=>Date.UTC(y+1,0,1,5,0,0)}];
  const soundOn=()=>{try{return localStorage.getItem('wy-sound')!=='off'&&localStorage.getItem('wy-sound')!=='0'}catch(e){return true}};
  let on=false;
