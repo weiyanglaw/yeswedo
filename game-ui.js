@@ -201,12 +201,12 @@
      const LEAF=(a,l,d)=>'<svg viewBox="0 0 20 8" style="--a:'+a+'deg;--d:'+d+'s;width:'+l+'px" aria-hidden="true"><path d="M1.2 4C5 .6 13 .4 18.8 4C13 7.6 5 7.4 1.2 4Z" fill="#E9C46A" stroke="#1A2B4C" stroke-width="1.6" stroke-linejoin="round"/></svg>';
      box.innerHTML='<div class="w">'+SUN+'<div class="bb"></div><div class="fan">'+LEAF(-12,15,.35)+LEAF(38,19,.42)+LEAF(88,14,.49)+'</div></div>';
      const w=box.querySelector('.w'),bb=box.querySelector('.bb');let k=0;
-     const next=()=>{if(!sp.isConnected)return;if(k>=SAY.length){setTimeout(()=>{window.__guSayDone=1},200);return}const [n,t]=SAY[k++];ds.forEach(d=>d.classList.remove('talk'));ds[n].classList.add('talk');hd.classList.add('talking');
+     const next=()=>{if(!sp.isConnected)return;if(k>=SAY.length){if(window.__wyResumeHold&&window.__guHold&&window.wyRejoinAsk){try{window.wyRejoinAsk(sp,ds,hd,box,w,bb)}catch(e){}}setTimeout(()=>{window.__guSayDone=1},200);return}const [n,t]=SAY[k++];ds.forEach(d=>d.classList.remove('talk'));ds[n].classList.add('talk');hd.classList.add('talking');
       box.style.width=hd.offsetWidth+'px';w.classList.remove('go');bb.textContent=t;const W=hd.offsetWidth,hb=hd.getBoundingClientRect(),db=ds[n].getBoundingClientRect(),x=db.left+db.width/2-hb.left,bw=bb.offsetWidth;const l=Math.max(18,Math.min(W-bw-22,x-bw/2));
       w.style.left=l+'px';w.style.transformOrigin=Math.max(10,Math.min(bw-10,x-l))+'px 0';void w.offsetWidth;w.classList.add('go');setTimeout(next,1000)/* v546：每句 1 秒，看得完 */};
      setTimeout(next,4*180-160)/* v546 陳老闆：開始講前的空等縮短 */}}
    const cr=document.getElementById('creator');const ready=!!window.__wyGame||(cr&&cr.style.display&&cr.style.display!=='none');
-   /* v546 陳老闆：四人講完不留空白，一起把進度條推到滿（推的動作全用畫面通道跑，背景再忙也不停）；推至少 1.2 秒，背景好了最後一推、夢奇奇喊開島；推的時候背景最重的工作先停 */if(headsOn&&window.__guSayDone&&!pushT&&!window.__guHold){pushT=performance.now();window.__guPushing=1;const s3=sp.querySelector('.say3');if(s3){s3.innerHTML='<div class="pl"><small>林律師</small>大家一起推！</div><div class="pl"><small>哈姆太郎</small>嘿咻！嘿咻！</div><div class="pl"><small>薪水掌門人</small>再一點點就到了！</div><div class="pl fin"><small>夢奇奇飼養者</small>好了！開島！</div>'}sp.style.setProperty('--p0',String(prog/100));bar.style.transform='';sp.querySelectorAll('.hd div').forEach(d=>d.classList.remove('talk'));sp.querySelector('.hd').classList.remove('talking');sp.classList.add('push')}if(pushT&&!done&&!window.__guHold&&((ready&&performance.now()-pushT>1200)||performance.now()-pushT>8000)){done=true;sp.classList.add('pushed');try{window.wySfx&&window.wySfx('pop')}catch(e){}setTimeout(()=>{sp.classList.add('out');window.__guPushing=0;setTimeout(()=>{sp.remove();clearInterval(step)},450)},750)}
+   /* v546 陳老闆：四人講完不留空白，一起把進度條推到滿（推的動作全用畫面通道跑，背景再忙也不停）；推至少 1.2 秒，背景好了最後一推、夢奇奇喊開島；推的時候背景最重的工作先停 */if(headsOn&&window.__guSayDone&&!pushT&&!window.__guHold&&!window.__wyRjWait){pushT=performance.now();window.__guPushing=1;const s3=sp.querySelector('.say3');if(s3){s3.innerHTML='<div class="pl"><small>林律師</small>大家一起推！</div><div class="pl"><small>哈姆太郎</small>嘿咻！嘿咻！</div><div class="pl"><small>薪水掌門人</small>再一點點就到了！</div><div class="pl fin"><small>夢奇奇飼養者</small>好了！開島！</div>'}sp.style.setProperty('--p0',String(prog/100));bar.style.transform='';sp.querySelectorAll('.hd div').forEach(d=>d.classList.remove('talk'));sp.querySelector('.hd').classList.remove('talking');sp.classList.add('push')}if(pushT&&!done&&!window.__guHold&&!window.__wyRjWait&&((ready&&performance.now()-pushT>1200)||performance.now()-pushT>8000)){done=true;sp.classList.add('pushed');try{window.wySfx&&window.wySfx('pop')}catch(e){}setTimeout(()=>{sp.classList.add('out');window.__guPushing=0;setTimeout(()=>{sp.remove();clearInterval(step)},450)},750)}
    if(performance.now()-t0>20000&&!done&&!pushT&&!window.__guHold){done=true;window.__guPushing=0;sp.classList.add('out');setTimeout(()=>{sp.remove();clearInterval(step)},650)}},120);
  })();
  /* ---------- 元件 ---------- */
@@ -481,7 +481,7 @@
  (()=>{let k0=0,shown=false,done=false;try{done=localStorage.getItem('wyTut')==='1'}catch(e){}/* 12-15 12:2x：看過也可從右邊「新手提示」鈕重看 */
   const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、收藏、音效開關<br>都在這裡！'},{sel:null,t:'走到大門口就會進去！<span class="pz"><i></i><i></i></span>'}];
   const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyNews')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside())||window.__wyMagicOn||window.__wyMagicBusy||window.__wyIsleOff||window.__wyZeroLock||window.__wyDomeOn||window.__wyInDoorLock||(window.wyModalOpen&&window.wyModalOpen());/* 12-17：知識島、傳送門、收藏小島進行中，新手導覽不跳出來蓋住畫面；12-17 12:2x 陳老闆（新手提示疊在歡迎卡上）：有視窗或角落泡泡時也先等，一次一個 */
-  const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
+  const tutCss=()=>{if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
 #wyTut .dim{position:fixed;inset:0;background:rgba(14,22,44,.42);transition:opacity .3s}
 #wyTut .ring{position:fixed;border-radius:50%;box-shadow:0 0 0 4px #FFE7A8,0 0 0 8px #D9A84E,0 0 0 9999px rgba(14,22,44,.42);animation:wyTutP 1.3s ease-in-out infinite;transition:all .35s cubic-bezier(.3,1.3,.5,1)}
 @keyframes wyTutP{50%{box-shadow:0 0 0 6px #FFE7A8,0 0 0 11px #D9A84E,0 0 0 9999px rgba(14,22,44,.42)}}
@@ -495,7 +495,8 @@
 #wyTut .pz i+i{animation-name:wyPzR}
 @keyframes wyPzL{50%{transform:translateX(-32px)}}
 @keyframes wyPzR{50%{transform:translateX(32px)}}
-#wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}
+#wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}};/* 12-24：CSS 抽成一段，跨年煙火提示共用同一款 */
+  const show=()=>{shown=true;tutCss();
    const ov=document.createElement('div');ov.id='wyTut';ov.innerHTML='<div class="dim"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap">點一下繼續</span><span class="pg"></span></div>';document.body.appendChild(ov);
    let mq=null;/* 12-14 陳老闆：A 型，夢奇奇飼養者全身站在框右上角 */try{window.wyFigA&&window.wyFigA(ov.querySelector('.box'),1)}catch(e){}
    let i=0;const put=()=>{const S=STEPS[i],ring=ov.querySelector('.ring'),dim=ov.querySelector('.dim'),box=ov.querySelector('.box');ov.querySelector('.tx').innerHTML=S.t;ov.querySelector('.pg').textContent='';/* 12-12 陳老闆：不顯示頁碼 */ov.querySelector('.tap').textContent=i<STEPS.length-1?'點一下繼續':'點一下開始探險！';box.style.animation='none';void box.offsetWidth;box.style.animation='';
@@ -509,6 +510,33 @@
    ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{window.wySfx&&window.wySfx('tap')}catch(_){}i++;if(i>=STEPS.length){try{localStorage.setItem('wyTut','1')}catch(_){}ov.remove();return}put()},true);
    addEventListener('resize',()=>{if(ov.isConnected)put()});
    /* 12-17 12:3x 陳老闆（新手提示和館內歡迎卡疊在一起）：提示還沒看完就進了館／城堡，提示先收起來（不算看過），回到島上沒有其他視窗時再從頭出現，一次一個 */const wv=setInterval(()=>{if(!ov.isConnected){clearInterval(wv);return}const G=window.__wyGame;if(G&&G.inside&&G.inside()){clearInterval(wv);ov.remove();shown=false;k0=0;const iv2=setInterval(()=>{if(shown){clearInterval(iv2);return}try{if(localStorage.getItem('wyTut')==='1'){clearInterval(iv2);return}}catch(e){}if(busy()){k0=0;return}if(!k0)k0=performance.now();if(performance.now()-k0>2500){clearInterval(iv2);show()}},400)}},300)};
+  /* 12-24 陳老闆（重新整理、10 分鐘內回來，停在「燈全關了」卡 7 秒）：四句講完，夢奇奇飼養者講一句、下面一顆「回島上」。
+     按下去馬上播開場影片（有聲音：iPhone 規定要訪客點的那一下才准出聲），影片播放時島在後面建好；影片播完、島也好了，直接回到原位。
+     影片檔在載入畫面時就先下載成一份（跟第一次來的人同一支、同一種做法），播完立刻放掉。 */
+  let rjU=null,rjP=null;const rjGet=()=>{if(rjP)return rjP;rjP=fetch('wy-opening.mp4?v=941').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{rjU=URL.createObjectURL(b);return rjU}).catch(()=>null);return rjP};
+  {const pre=setInterval(()=>{if(window.__wyResumeHold){clearInterval(pre);rjGet()}else if(!document.getElementById('guSplash'))clearInterval(pre)},200)}
+  const rjSnd=()=>{try{return localStorage.getItem('wy-sound')!=='off'&&localStorage.getItem('wy-sound')!=='0'}catch(e){return true}};
+  window.wyRejoinAsk=(sp,ds,hd,box,w,bb)=>{if(sp.querySelector('.rjGo'))return;
+   ds.forEach(d=>d.classList.remove('talk'));if(ds[1])ds[1].classList.add('talk');hd.classList.add('talking');
+   const W=hd.offsetWidth,hb=hd.getBoundingClientRect(),db=ds[1].getBoundingClientRect();box.style.width=W+'px';w.classList.remove('go');bb.style.whiteSpace='nowrap';bb.textContent='經確認：只是離席，並非離家出走。';
+   const x=db.left+db.width/2-hb.left,bw=bb.offsetWidth,l=Math.max(8,Math.min(W-bw-8,x-bw/2));w.style.left=l+'px';w.style.transformOrigin=Math.max(10,Math.min(bw-10,x-l))+'px 0';void w.offsetWidth;w.classList.add('go');
+   const st=document.createElement('style');st.textContent='#guSplash .rjGo{margin-top:6px;border:none;border-radius:999px;padding:13px 30px;font:inherit;font-size:17px;font-weight:800;letter-spacing:2px;white-space:nowrap;background:linear-gradient(180deg,#FFE7A8,#D9A84E);color:#4A2E08;box-shadow:0 0 0 3px #fff,0 6px 0 3px #8A6224,0 12px 22px #0004;cursor:pointer;animation:guUp .45s both;-webkit-tap-highlight-color:transparent}#guSplash .rjGo:active{transform:translateY(3px)}#wyRj{position:fixed;inset:0;z-index:2147483100;background:#BFE3FF}#wyRj video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}#wyRj.out{opacity:0;transition:opacity .6s}';document.head.appendChild(st);
+   window.__wyRjWait=1;/* 按鈕出現後，等訪客按才繼續 */const g=document.createElement('button');g.type='button';g.className='rjGo';g.textContent='回島上';
+   const bar=sp.querySelector('.bar');(bar&&bar.parentNode===sp?bar:box).insertAdjacentElement('afterend',g);
+   g.addEventListener('click',()=>{if(g.disabled)return;g.disabled=true;window.__wyRjWait=0;try{window.wySfx&&window.wySfx('tap')}catch(e){}
+    const ov=document.createElement('div');ov.id='wyRj';const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.preload='auto';ov.appendChild(v);document.body.appendChild(ov);
+    v.src=rjU||'wy-opening.mp4?v=941';v.muted=!rjSnd();/* 要在點的這一下就呼叫播放，才有聲音 */const p=v.play();if(p&&p.catch)p.catch(()=>{v.muted=true;v.play().catch(()=>{})});
+    if(!rjU&&rjP)rjP.then(u=>{if(u&&v.currentTime<.3&&!v.ended){const t=v.currentTime;v.src=u;try{v.currentTime=t}catch(e){}v.play().catch(()=>{})}});
+    v.addEventListener('playing',()=>{v.style.opacity='1';window.__wyPause3D=true/* 影片蓋滿畫面時島先不畫，手機力氣給影片和建島 */},{once:true});
+    let fin=false;const end=()=>{if(fin)return;fin=true;const wait=setInterval(()=>{if(document.getElementById('guSplash'))return;/* 島還沒好：影片停在最後一格等 */clearInterval(wait);window.__wyPause3D=false;requestAnimationFrame(()=>requestAnimationFrame(()=>{ov.classList.add('out');setTimeout(()=>{try{v.pause();v.removeAttribute('src');v.load()}catch(e){}ov.remove();try{rjU&&URL.revokeObjectURL(rjU)}catch(e){}rjU=null;rjP=null},650)}))},200)};
+    v.addEventListener('ended',end);v.addEventListener('error',end);setTimeout(end,30000)})};
+  /* 12-24 陳老闆（跨年煙火提醒照新手提示同一款：金圈圈住按鈕、夢奇奇飼養者講一句、點一下就關） */
+  window.wyTutOne=(sel,html,tapTxt)=>{try{if(document.getElementById('wyTut'))return false;const el=document.querySelector(sel);if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4)return false;tutCss();
+   const ov=document.createElement('div');ov.id='wyTut';ov.dataset.one='1';ov.innerHTML='<div class="dim" style="opacity:0"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap"></span></div>';ov.querySelector('.tx').innerHTML=html;ov.querySelector('.tap').textContent=tapTxt;document.body.appendChild(ov);try{window.wyFigA&&window.wyFigA(ov.querySelector('.box'),1)}catch(e){}
+   const ring=ov.querySelector('.ring'),box=ov.querySelector('.box'),R=Math.max(r.width,r.height)/2+10,cx=r.left+r.width/2,cy=r.top+r.height/2;Object.assign(ring.style,{left:(cx-R)+'px',top:(cy-R)+'px',width:2*R+'px',height:2*R+'px'});let fh=100;try{fh=window.wyFigSize?window.wyFigSize(1).h:100}catch(e){}box.style.top=(cy+R+fh+14)+'px';/* 夢奇奇飼養者站在框上，不擋住金圈 */
+   try{window.wySfx&&window.wySfx('pop')}catch(e){}
+   ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()},true);
+   ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{window.wySfx&&window.wySfx('tap')}catch(_){}ov.remove()},true);return true}catch(e){return false}};
   window.wyTutReplay=()=>{if(!document.getElementById('wyTut'))show()};if(done)return;
   const iv=setInterval(()=>{if(shown){clearInterval(iv);return}if(busy()){k0=0;return}if(!k0)k0=performance.now();if(performance.now()-k0>2500){clearInterval(iv);show()}},400)})();
  /* v553 陳老闆：已經在城堡島上，「回城堡」按鈕就藏起來；在其他島、橋上、館內才出現 */
