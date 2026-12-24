@@ -481,7 +481,7 @@
  (()=>{let k0=0,shown=false,done=false;try{done=localStorage.getItem('wyTut')==='1'}catch(e){}/* 12-15 12:2x：看過也可從右邊「新手提示」鈕重看 */
   const STEPS=[{sel:'#wyJoyBase,#joy',t:'輕輕推是觀光，<br>催到底衝衝衝！'},{sel:'.guBadge .guEm',t:'點左上角的 Logo，<br>島民證、收藏、音效開關<br>都在這裡！'},{sel:null,t:'走到大門口就會進去！<span class="pz"><i></i><i></i></span>'}];
   const busy=()=>!document.body.classList.contains('gu-play')||document.getElementById('wyOp')||document.getElementById('wyIssue')||document.getElementById('wyNews')||document.getElementById('wyTalk')||document.getElementById('wyGacha')||document.getElementById('wyEggLock')||document.body.classList.contains('wyl-open')||(window.__wyGame&&window.__wyGame.inside&&window.__wyGame.inside())||window.__wyMagicOn||window.__wyMagicBusy||window.__wyIsleOff||window.__wyZeroLock||window.__wyDomeOn||window.__wyInDoorLock||(window.wyModalOpen&&window.wyModalOpen());/* 12-17：知識島、傳送門、收藏小島進行中，新手導覽不跳出來蓋住畫面；12-17 12:2x 陳老闆（新手提示疊在歡迎卡上）：有視窗或角落泡泡時也先等，一次一個 */
-  const show=()=>{shown=true;if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
+  const tutCss=()=>{if(!document.getElementById('wyTutCss')){const st=document.createElement('style');st.id='wyTutCss';st.textContent=`#wyTut{position:fixed;inset:0;z-index:2147482300;font-family:WYRound,"Noto Sans TC",sans-serif;-webkit-user-select:none;user-select:none}
 #wyTut .dim{position:fixed;inset:0;background:rgba(14,22,44,.42);transition:opacity .3s}
 #wyTut .ring{position:fixed;border-radius:50%;box-shadow:0 0 0 4px #FFE7A8,0 0 0 8px #D9A84E,0 0 0 9999px rgba(14,22,44,.42);animation:wyTutP 1.3s ease-in-out infinite;transition:all .35s cubic-bezier(.3,1.3,.5,1)}
 @keyframes wyTutP{50%{box-shadow:0 0 0 6px #FFE7A8,0 0 0 11px #D9A84E,0 0 0 9999px rgba(14,22,44,.42)}}
@@ -495,7 +495,8 @@
 #wyTut .pz i+i{animation-name:wyPzR}
 @keyframes wyPzL{50%{transform:translateX(-32px)}}
 @keyframes wyPzR{50%{transform:translateX(32px)}}
-#wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}
+#wyTut img.mq{position:fixed;width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 6px #0005);pointer-events:none}`;document.head.appendChild(st)}};/* 12-24：CSS 抽成一段，跨年煙火提示共用同一款 */
+  const show=()=>{shown=true;tutCss();
    const ov=document.createElement('div');ov.id='wyTut';ov.innerHTML='<div class="dim"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap">點一下繼續</span><span class="pg"></span></div>';document.body.appendChild(ov);
    let mq=null;/* 12-14 陳老闆：A 型，夢奇奇飼養者全身站在框右上角 */try{window.wyFigA&&window.wyFigA(ov.querySelector('.box'),1)}catch(e){}
    let i=0;const put=()=>{const S=STEPS[i],ring=ov.querySelector('.ring'),dim=ov.querySelector('.dim'),box=ov.querySelector('.box');ov.querySelector('.tx').innerHTML=S.t;ov.querySelector('.pg').textContent='';/* 12-12 陳老闆：不顯示頁碼 */ov.querySelector('.tap').textContent=i<STEPS.length-1?'點一下繼續':'點一下開始探險！';box.style.animation='none';void box.offsetWidth;box.style.animation='';
@@ -509,6 +510,13 @@
    ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{window.wySfx&&window.wySfx('tap')}catch(_){}i++;if(i>=STEPS.length){try{localStorage.setItem('wyTut','1')}catch(_){}ov.remove();return}put()},true);
    addEventListener('resize',()=>{if(ov.isConnected)put()});
    /* 12-17 12:3x 陳老闆（新手提示和館內歡迎卡疊在一起）：提示還沒看完就進了館／城堡，提示先收起來（不算看過），回到島上沒有其他視窗時再從頭出現，一次一個 */const wv=setInterval(()=>{if(!ov.isConnected){clearInterval(wv);return}const G=window.__wyGame;if(G&&G.inside&&G.inside()){clearInterval(wv);ov.remove();shown=false;k0=0;const iv2=setInterval(()=>{if(shown){clearInterval(iv2);return}try{if(localStorage.getItem('wyTut')==='1'){clearInterval(iv2);return}}catch(e){}if(busy()){k0=0;return}if(!k0)k0=performance.now();if(performance.now()-k0>2500){clearInterval(iv2);show()}},400)}},300)};
+  /* 12-24 陳老闆（跨年煙火提醒照新手提示同一款：金圈圈住按鈕、夢奇奇飼養者講一句、點一下就關） */
+  window.wyTutOne=(sel,html,tapTxt)=>{try{if(document.getElementById('wyTut'))return false;const el=document.querySelector(sel);if(!el)return false;const r=el.getBoundingClientRect();if(r.width<4)return false;tutCss();
+   const ov=document.createElement('div');ov.id='wyTut';ov.dataset.one='1';ov.innerHTML='<div class="dim" style="opacity:0"></div><div class="ring"></div><div class="box"><b class="nm">夢奇奇飼養者</b><span class="tx"></span><span class="tap"></span></div>';ov.querySelector('.tx').innerHTML=html;ov.querySelector('.tap').textContent=tapTxt;document.body.appendChild(ov);try{window.wyFigA&&window.wyFigA(ov.querySelector('.box'),1)}catch(e){}
+   const ring=ov.querySelector('.ring'),box=ov.querySelector('.box'),R=Math.max(r.width,r.height)/2+10,cx=r.left+r.width/2,cy=r.top+r.height/2;Object.assign(ring.style,{left:(cx-R)+'px',top:(cy-R)+'px',width:2*R+'px',height:2*R+'px'});let fh=100;try{fh=window.wyFigSize?window.wyFigSize(1).h:100}catch(e){}box.style.top=(cy+R+fh+14)+'px';/* 夢奇奇飼養者站在框上，不擋住金圈 */
+   try{window.wySfx&&window.wySfx('pop')}catch(e){}
+   ov.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation()},true);
+   ov.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{window.wySfx&&window.wySfx('tap')}catch(_){}ov.remove()},true);return true}catch(e){return false}};
   window.wyTutReplay=()=>{if(!document.getElementById('wyTut'))show()};if(done)return;
   const iv=setInterval(()=>{if(shown){clearInterval(iv);return}if(busy()){k0=0;return}if(!k0)k0=performance.now();if(performance.now()-k0>2500){clearInterval(iv);show()}},400)})();
  /* v553 陳老闆：已經在城堡島上，「回城堡」按鈕就藏起來；在其他島、橋上、館內才出現 */
