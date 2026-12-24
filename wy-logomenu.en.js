@@ -1,5 +1,5 @@
 // v542 左上 Logo 選單（陳老闆 12-03 22:54 定稿）：點左上名牌旁的 Logo 圓章，下面展開Lawlander ID／Score Card／Wei & Yang Gazette／New Year Card
-// 新卡片（Score Card、日報、賀卡）拿到時，小光點飛進 Logo＋紅點；Lawlander ID核發的飛入動畫在 wy-idcard.js
+// 新卡片（Score Card、日報、賀卡）拿到時，小光點飛進 Logo＋紅點；Lawlander ID核發的飛入動畫在 wy-idcard.en.js
 (function(){
  const st=document.createElement('style');st.textContent=`
  .guBadge .guEm{pointer-events:auto!important;cursor:pointer;box-shadow:0 0 0 3px #D9B56A,0 0 0 6px #FFE59Acc,0 5px 0 3px var(--d),0 9px 14px #0004!important}
@@ -23,7 +23,7 @@
  function go(k){close();try{window.wySfx&&window.wySfx('tap')}catch(e){}
   if(k==='idcard')window.wyIdCard&&window.wyIdCard.open();
   else if(k==='collection'){try{window.wyOpenDome?window.wyOpenDome():window.wyGachaOpen&&window.wyGachaOpen('collection')}catch(e){}}/* 同主選單「My Collection」 */
-  else if(k==='magic')import('./wy-mg-card.en.js?v=892').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
+  else if(k==='magic')import('./wy-mg-card.en.js?v=944e').then(m=>m.openResultCard(J('wyMgResult','null'))).catch(e=>console.error(e));
   else if(k==='news'&&window.wyNews){const nd=J('wyNewsDone','[]');window.wyNews.openNews(nd[nd.length-1],nd.length)}
   else if(k==='cny'&&window.wyNews)window.wyNews.openCny()}
  function open(force){if(document.getElementById('wyLmMenu')){close();return}

@@ -1,6 +1,6 @@
 // v528 島民證：第一次逛完一座島回到島上時出現一次，之後放在選單「島民證」
-import {prep,drawCard,disposeSpin,releaseImgs} from './wy-idcard-draw.en.js?v=892';
-import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=892';
+import {prep,drawCard,disposeSpin,releaseImgs} from './wy-idcard-draw.en.js?v=944e';
+import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=944e';
 const KIND={'學生':'Student Lawlander','家管／退休':'Home Lawlander','自由工作者／自營業':'Boss Lawlander','商業／貿易／企業經營':'Boss Lawlander','其他':'Mystery Lawlander','不願透露':'Mystery Lawlander','':'Mystery Lawlander','Student':'Student Lawlander','Homemaker / Retired':'Home Lawlander','Freelancer / Self-employed':'Boss Lawlander','Business / Trade':'Boss Lawlander','Other':'Mystery Lawlander','Prefer not to say':'Mystery Lawlander'};
 function prof(){try{return JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}')}catch(e){return{}}}
 function visited(){try{return JSON.parse(localStorage.getItem('wy-isles6')||'[]')}catch(e){return[]}}
@@ -10,7 +10,7 @@ function firstDate(){let d=localStorage.getItem('wyIdDate');if(!d){const t=new D
 export function cardData(){const p=prof();const V=visited();const pe=persona();return{name:(p.name||'Lawlander').slice(0,14),kind:KIND[p.industry]||'Lawlander',title:titleOf(V.length),date:firstDate(),done:V.length,persona:pe.name,pdesc:pe.desc}}
 function opts(d,t){return{pc:'x',bb:[0,0,1,1],bg:'cd',night:false,badges:'panel',spin:true,fantasy:true,t,...d}}
 let busy=false;
-function hint(){/* v534：島民證「待鑑定」點了直接開始鑑定，不用走到 3F（陳老闆 12-01 同意） */import('./wy-persona.en.js?v=897').then(m=>m.openPersona({fromCard:true})).catch(e=>console.error(e))}
+function hint(){/* v534：島民證「待鑑定」點了直接開始鑑定，不用走到 3F（陳老闆 12-01 同意） */import('./wy-persona.en.js?v=944e').then(m=>m.openPersona({fromCard:true})).catch(e=>console.error(e))}
 export async function openIdCard(first){if(busy)return;busy=true;
  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(14,20,40,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;opacity:0;transition:opacity .35s';
  const hd=document.createElement('div');hd.textContent=first?'Congratulations! Your Lawlander ID is issued':'My Lawlander ID';hd.style.cssText='color:#FFE7B0;font-weight:900;font-size:18px;letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.5)';
@@ -28,7 +28,14 @@ export async function openIdCard(first){if(busy)return;busy=true;
   if(alive){drawCard(opts(d,4));disposeSpin()}
   bS.onclick=()=>{folderAdd('idcard',{});shareCanvas(cv,'Wei & Yang Lawlander ID','Wei & Yang Lawlander ID')};
   bD.onclick=()=>saveCanvas(cv,'Wei & Yang Lawlander ID');
-  cv.addEventListener('click',e=>{if(d.persona!=='Pending')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1080,y=(e.clientY-r.top)/r.height*1350;if(x>440&&x<840&&y>1010&&y<1170)hint()});
+  /* 12-18 陳老闆：還沒鑑定 → 法律人格欄下方出現扭蛋同款白手套（右手、指向欄位）；點欄位在島民證上直接跳出詢問視窗（後面不能點），〔有法度〕才關島民證去鑑定，〔無法度〕回島民證；不再等關掉島民證才問 */
+  /* 12-18 09:48 陳老闆：不限次數，測過也一直有手指、可以重測 */if(alive){const PN=[...String(d.persona||'')].length||3;const GL=`<svg viewBox="0 0 80 90" width="30" height="34" style="overflow:visible;filter:drop-shadow(0 3px 2px rgba(20,30,60,.3))"><g stroke="#C99A45" stroke-width="3.2" stroke-linejoin="round" fill="#fff"><path d="M58 40c0-4 3-6.5 6.5-6.5S71 36 71 40v12"/><path d="M46 37c0-4 3-6.5 6.5-6.5S59 33 59 37v8"/><path d="M34 35c0-4 3-6.5 6.5-6.5S47 31 47 35v8"/><rect x="18" y="4" width="15" height="42" rx="7.5"/><path d="M14 46c0-5 3.5-8 8-8h42c5 0 8 4 8 9v8c0 12-8 20-20 20H32c-11 0-18-8-18-18z"/><path d="M14 52c-6-2-10 1-10 6 0 4 3 7 8 8l6 1"/></g><path d="M36 44v7M48 44v6M60 46v6" stroke="#E6C27A" stroke-width="2.2" stroke-linecap="round"/><circle cx="56" cy="60" r="4.2" fill="#FFB8C8"/><path d="M20 74h44l2 6c1 4-2 8-6 8H24c-4 0-7-4-6-8z" fill="#F7D27A" stroke="#C99A45" stroke-width="3"/></svg>`;
+   if(!document.getElementById('wyIdGlSt')){const t=document.createElement('style');t.id='wyIdGlSt';t.textContent='@keyframes wyIdGl{0%,100%{transform:rotate(180deg) translateY(4px)}45%,60%{transform:rotate(180deg) translateY(-4px) scale(.95)}}.wyIdGl{position:absolute;pointer-events:none;z-index:3;animation:wyIdGl 1s ease-in-out infinite}.wyIdAsk{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(14,22,48,.55);pointer-events:auto}.wyIdAsk .bx{width:min(84%,330px);background:#FFF9EC;border:3px solid #D9B56A;border-radius:22px;padding:20px 18px 16px;box-shadow:0 10px 30px #0006;text-align:center;font-family:WYRound,"Noto Sans TC",sans-serif}.wyIdAsk p{margin:0 0 16px;font-size:17px;line-height:1.6;font-weight:800;color:#2A3A66}.wyIdAsk .r{display:flex;gap:12px;justify-content:center}.wyIdAsk button{flex:1;max-width:130px;height:46px;border-radius:23px;border:0;font:900 17px WYRound,"Noto Sans TC",sans-serif;cursor:pointer}.wyIdAsk .y{background:linear-gradient(#F6D98A,#D9A84E);color:#3A2408;box-shadow:0 4px 0 #A8782E}.wyIdAsk .n{background:#F4ECDD;color:#4A3420;box-shadow:0 4px 0 #C9B48E}';document.head.appendChild(t)}
+   const host=cv.parentElement;if(host&&getComputedStyle(host).position==='static')host.style.position='relative';
+   const gl=document.createElement('div');gl.className='wyIdGl';gl.innerHTML=GL;host&&host.appendChild(gl);
+   const place=()=>{try{const r=cv.getBoundingClientRect(),h=host.getBoundingClientRect();gl.style.left=(r.left-h.left+r.width*(566/1080))+'px';gl.style.top=(r.top-h.top+r.height*(898/1350))+'px'}catch(e){}};place();setTimeout(place,300);window.addEventListener('resize',place);
+   const ask=()=>{/* 12-18 陳老闆：用全站統一的「有法度／無法度」確認框（wyAskBox） */const yes=()=>{close();setTimeout(hint,420)};if(window.wyAskBox)window.wyAskBox(1,d.persona==='Pending'?'Introvert or extrovert?<br>YES, WE DO! asks something better:<br>which Legal Persona are you?':'Attorney Lin remembers you as “'+String(d.persona).replace(/[<>&]/g,'')+'”.<br>Disagree? Take the assessment again!',()=>{},yes,{bgNone:1,stay:'Assess Me Now'});else yes()};
+   cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1080,y=(e.clientY-r.top)/r.height*1350;if(x>440&&x<840&&y>1010&&y<1170)ask()})}
  }catch(e){console.error('idcard',e);box.textContent='Lawlander ID unavailable right now'}
 }
 // 記錄去過的島（城堡0、四島1-4、法律知識島5）

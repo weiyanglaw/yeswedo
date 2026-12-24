@@ -5,10 +5,10 @@ const TERMS = [
   ['Not legal advice', 'Nothing here is legal advice, and using the site does not create an attorney-client relationship. For a real legal matter, please consult a lawyer.'],
   ['Taiwan law', 'Content is based on Taiwan law and is simplified for play. Laws change, and outcomes depend on the facts of each case.'],
   ['Your privacy', 'This English version does not collect your name, phone number or email. Your settings stay on this device. We use an analytics service (PostHog) to record visits and activity on this site, including your IP address, to estimate your country and city. This is used only for statistics and to improve the site.'],
-  ['Background music', 'Background music on this site comes from OpenTracks (formerly DOVA-SYNDROME) and is used as background music under that site’s music license. Copyright in each track belongs to its composer; Wei & Yang International Law Firm claims no rights in the music. Tracks: “Sunahama wo Mezashite” by Noru, “Nichiyoubi no Daibouken” by Noru, “Ryukyu Odori” by Keisuke Ito, and “Happy days” by Make a field Music. Users may not download, extract, copy, distribute or otherwise reuse the music on this site.'],
+  ['Background music', 'Background music on this site comes from OpenTracks (formerly DOVA-SYNDROME) and Pixabay, and is used as background music under each site’s music license. Copyright in each track belongs to its composer; Wei & Yang International Law Firm claims no rights in the music. Tracks: “Sunahama wo Mezashite” by Noru, “Nichiyoubi no Daibouken” by Noru, “Ryukyu Odori” by Keisuke Ito, “Happy days” by Make a field Music, “Happy Christmas” by Edamame88, and “Jingle Bells” by ViacheslavStarostin. Users may not download, extract, copy, distribute or otherwise reuse the music on this site.'],
   ['Language', 'If the English and Chinese versions differ, the Chinese version prevails.']
 ];
-const NUM = ['1', '2', '3', '4', '5'];
+const NUM = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
 // 角色名稱過濾（陳老闆 11-22：不要擋太多，只擋不雅字詞；冒用、不法責任由使用者自負，見條款第十點）
 const BLOCK = ['幹你', '幹妳', '靠北', '靠杯', '操你', '肏', '屌', '屁眼', '雞巴', '機掰', '雞掰', '王八蛋', '婊子', '賤人', '去死', '白痴', '智障', '腦殘', '妓女', '強姦', 'fuck', 'shit', 'bitch'];
 export function cleanName(n) { n = String(n || '').trim(); const low = n.toLowerCase().replace(/\s+/g, ''); if (!n || BLOCK.some(w => low.includes(w))) return 'Law Explorer'; return n }
@@ -33,8 +33,8 @@ export function setupTerms() {
   #wyTerms .ok{margin:8px 16px 14px;border:0;border-radius:13px;background:#1A2B4C;color:#F3D9A4;font:inherit;font-size:15px;font-weight:800;padding:11px;letter-spacing:1px}`;
   document.head.appendChild(st);
   const note = document.createElement('div'); note.id = 'wyTermsNote';
-  note.innerHTML = 'By tapping Start, you agree to our<br><a role="button" tabindex="0">Terms &amp; Disclaimer</a>';
-  btn.insertAdjacentElement('afterend', note);
+  note.innerHTML = 'By tapping Start, you agree to our <br><a role="button" tabindex="0">Terms &amp; Disclaimer</a>';
+  (document.getElementById('wcLineGo') || btn).insertAdjacentElement('afterend', note); /* 12-20：選角畫面有〔用 LINE 保存並開始〕時，同意說明放在它下面 */
   const ov = document.createElement('div'); ov.id = 'wyTerms';
   ov.innerHTML = `<div class="card"><div class="bar"><img src="office-logo-256.png" alt="Wei &amp; Yang"><div><b>Wei &amp; Yang</b><small>International Law Firm</small></div></div>
    <h3>Terms &amp; Disclaimer</h3><p class="lead">Welcome to the YES, WE DO! islands.<br>By tapping Start, you agree to the following:</p>

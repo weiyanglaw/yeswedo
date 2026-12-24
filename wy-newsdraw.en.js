@@ -333,9 +333,9 @@ news(){seed=11;velvet('#3A332C','#16120F');const pw=980,ph=1260;g.save();g.trans
  box(40,NW.issue,NW.md,NW.yw);box(pw-166,'Weather','Sunny','Clear talk ahead');
  g.fillStyle=ink;g.fillRect(40,208,pw-80,5);g.fillStyle=foil(g,40,216,pw-40,220);g.fillRect(40,217,pw-80,3);
  // ticker
- rr(40,232,pw-80,40,20);g.fillStyle='#F1E6CC';g.fill();T('Today: All six islands open　｜　New at the Castle 2F store　｜　Lawgic awaits challengers',pw/2,259,'700 20px '+SANS,'#5A4A2A','center');
+ rr(40,232,pw-80,40,20);g.fillStyle='#F1E6CC';g.fill();T('Today: All six islands open   |   New at the Castle 2F store   |   Lawgic awaits challengers',pw/2,259,'700 20px '+SANS,'#5A4A2A','center');
  // kicker ribbon
- g.fillStyle=red;g.beginPath();g.moveTo(40,292);g.lineTo(210,292);g.lineTo(196,312);g.lineTo(210,332);g.lineTo(40,332);g.closePath();g.fill();T('EXCLUSIVE',56,322,'900 28px '+SANS,'#FFFFFF');
+ g.fillStyle=red;g.beginPath();g.moveTo(40,292);g.lineTo(256,292);g.lineTo(242,312);g.lineTo(256,332);g.lineTo(40,332);g.closePath();g.fill();T('EXCLUSIVE',56,322,'900 28px '+SANS,'#FFFFFF');
  {let fs=72;g.font='900 72px '+SERIF;const mw=pw-80;const w0=g.measureText(NW.h1).width;if(w0>mw)fs=Math.floor(72*mw/w0);T(NW.h1,40,410,'900 '+fs+'px '+SERIF,ink)}T(NW.h2,42,458,'700 28px '+SERIF,'#8A6A2A');
  // photo full color with gold mat
  const ix=40,iy=486,iw=600,ih=470;shadowed(()=>{g.fillStyle='#FFFFFF';g.fillRect(ix-8,iy-8,iw+16,ih+16)},12,4,.25);cover(IM.photo,ix,iy,iw,ih);g.strokeStyle=foil(g,ix,iy,ix+iw,iy+ih);g.lineWidth=4;g.strokeRect(ix,iy,iw,ih);
@@ -350,9 +350,9 @@ news(){seed=11;velvet('#3A332C','#16120F');const pw=980,ph=1260;g.save();g.trans
  // ad box navy
  shadowed(()=>{rr(40,1046,580,172,12);g.fillStyle=ink;g.fill()},10,4,.3);g.strokeStyle=foil(g,40,1046,620,1218);g.lineWidth=2.5;rr(48,1054,564,156,8);g.stroke();
  g.beginPath();g.arc(110,1132,50,0,7);g.fillStyle='#FFF';g.fill();g.strokeStyle=foil(g,60,1082,160,1182);g.lineWidth=5;g.stroke();foilLogo(80,1096,60,1);
- foilText('Wei & Yang Law Firm',182,1094,'900 30px '+SERIF,'left',1);T('Managing Attorney Pochun Lin',184,1132,'900 24px '+SERIF,'#FFFFFF');T('Taiwan & New York Attorney',184,1164,'700 19px '+SANS,'#C9D4EA');T('LINE @wylaw　weiandyang.com',184,1194,'700 19px '+SANS,'#E9D9A8');
+ foilText('Wei & Yang Law Firm',182,1094,'900 30px '+SERIF,'left',1);T('Managing Attorney Pochun Lin',184,1132,'900 24px '+SERIF,'#FFFFFF');T('Taiwan & New York Attorney',184,1164,'700 19px '+SANS,'#C9D4EA');T('LINE @wylaw   weiandyang.com',184,1194,'700 19px '+SANS,'#E9D9A8');
  // quote card
- rr(646,1046,294,172,12);g.fillStyle='#F1E6CC';g.fill();g.strokeStyle=foil(g,646,1046,940,1218);g.lineWidth=2;g.stroke();T('Attorney Pochun Lin says',668,1088,'900 28px '+SERIF,red);wrap(NW.quote,668,1130,250,36,'700 23px '+SERIF,ink);if(QV===1){g.save();g.translate(800,1204);g.transform(1,0,-.3,1,0,0);T('Pochun Lin',0,0,'500 30px '+SERIF,'#1F2E6A');g.restore();}
+ rr(646,1046,294,172,12);g.fillStyle='#F1E6CC';g.fill();g.strokeStyle=foil(g,646,1046,940,1218);g.lineWidth=2;g.stroke();T('Attorney Lin says',668,1088,'900 28px '+SERIF,red);wrap(NW.quote,668,1130,250,36,'700 23px '+SERIF,ink);if(QV===1){g.save();g.translate(800,1204);g.transform(1,0,-.3,1,0,0);T('Pochun Lin',0,0,'500 30px '+SERIF,'#1F2E6A');g.restore();}
  if(QV===2){g.fillStyle='rgba(184,32,44,.12)';rr(660,1180,268,30,15);g.fill();T('Next issue: news from the capsules?',794,1202,'900 17px '+SANS,red,'center')}
  if(QV===3){g.strokeStyle='rgba(138,106,42,.4)';g.setLineDash([3,4]);g.beginPath();g.moveTo(668,1180);g.lineTo(918,1180);g.stroke();g.setLineDash([]);T('Tip: pause three seconds before signing',668,1206,'700 17px '+SANS,'#8A6A2A')}
  g.fillStyle=red;g.fillRect(0,ph-14,pw,14);T('yeswedo.weiandyang.com',pw-40,ph-26,'700 16px '+SANS,'#8A6A2A','right');

@@ -1,6 +1,6 @@
 // v530 德威陽日報里程碑＋節日賀卡（照 11-26 定稿：分享機制定案、x_news／x_cny／x_cny2）
 // 日報：每個里程碑一輩子出刊一次；賀卡：只在春節期間，第一次進站跳一次；每次造訪最多跳一次提示（日報 > 節日 > 島民證）
-import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=892';
+import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=944e';
 const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const nm=()=>{try{return (JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}').name||'').trim()||'Lawlander'}catch(e){return 'Lawlander'}};
 const ML={
@@ -14,7 +14,7 @@ function reached(k){if(k==='isles')return LS.get('wy-isles6',[]).length>=6;if(k=
 function tpe(){const d=new Date(Date.now()+8*3600e3);return {y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),w:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getUTCDay()]}}
 function nwData(k,issue,n){const M=ML[k],t=tpe();return {issue:'No. '+issue,md:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][t.m-1]+' '+t.d,yw:t.y+'　'+t.w,h1:M.h1(n),h2:M.h2,l1:M.l1,l2:M.l2,body:M.body(n),cap:M.cap(n),quote:M.quote}}
 async function photo(){try{const li=u=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
- const [bg,im]=await Promise.all([li('idc-castle.jpg?v=530'),window.wyPhotoShot?window.wyPhotoShot().then(li):null]);
+ const [bg,im]=await Promise.all([li('idc-castle.jpg?v=530'),window.wyPhotoShot?window.wyPhotoShot({row:1}).then(li):null]);
  const c=document.createElement('canvas');c.width=1000;c.height=780;const x=c.getContext('2d');x.fillStyle='#CFE9FA';x.fillRect(0,0,1000,780);
  if(bg)x.drawImage(bg,40,0,720,560,0,0,1000,778);
  if(im){const h=700,w=im.width*h/im.height;x.drawImage(im,(1000-w)/2,780-h+30,w,h)}
@@ -29,9 +29,9 @@ function sheet(title,cv,fname,onShare){if(!isleFree()){setTimeout(()=>sheet(titl
  ov.append(im,row);document.body.appendChild(ov);requestAnimationFrame(()=>ov.style.opacity='1');
  const close=()=>{ov.style.opacity='0';setTimeout(()=>ov.remove(),320)};bX.onclick=()=>{try{window.wySfx&&window.wySfx('tap')}catch(e){}close()};
  bD.onclick=()=>saveCanvas(cv,fname);bS.onclick=()=>{try{onShare&&onShare()}catch(e){}shareCanvas(cv,fname,title)}}
-export async function openNews(k,issue){if(!ML[k]){const d=LS.get('wyNewsDone',[]).filter(x=>ML[x]);k=d[d.length-1]||'isles';issue=Math.max(1,d.length)}const n=nm();const {drawNews}=await import('./wy-newsdraw.en.js?v=892');const cv=await drawNews(nwData(k,issue,n),await photo(),n);sheet('Wei & Yang Gazette',cv,'Wei & Yang Gazette',()=>folderAdd('news',{k,issue}))}
+export async function openNews(k,issue){if(!ML[k]){const d=LS.get('wyNewsDone',[]).filter(x=>ML[x]);k=d[d.length-1]||'isles';issue=Math.max(1,d.length)}const n=nm();const {drawNews}=await import('./wy-newsdraw.en.js?v=944e');const cv=await drawNews(nwData(k,issue,n),await photo(),n);sheet('Wei & Yang Gazette',cv,'Wei & Yang Gazette',()=>folderAdd('news',{k,issue}))}
 function gz(y){return '甲乙丙丁戊己庚辛壬癸'[((y-4)%10+10)%10]+'子丑寅卯辰巳午未申酉戌亥'[((y-4)%12+12)%12]}
-export async function openCny(kind){const n=nm(),t=tpe();const y=t.m>=10?t.y+1:t.y;const {drawCny}=await import('./wy-newsdraw.en.js?v=892');let av='';try{av=window.wyHeadShot?await window.wyHeadShot('bust'):''}catch(e){}const cv=await drawCny(kind||(Math.random()<.5?'cny':'cny2'),av,n,gz(y));sheet('Wei & Yang New Year Card',cv,'Wei & Yang New Year Card',()=>folderAdd('cny',{}))}
+export async function openCny(kind){const n=nm(),t=tpe();const y=t.m>=10?t.y+1:t.y;const {drawCny}=await import('./wy-newsdraw.en.js?v=944e');let av='';try{av=window.wyHeadShot?await window.wyHeadShot('bust'):''}catch(e){}const cv=await drawCny(kind||(Math.random()<.5?'cny':'cny2'),av,n,gz(y));sheet('Wei & Yang New Year Card',cv,'Wei & Yang New Year Card',()=>folderAdd('cny',{}))}
 window.wyNews={openNews,openCny};
 function tick(){if(busy||!isleFree()||hasUI()||(window.wyIsPlaying&&window.wyIsPlaying())||!window.wyWorldReady||document.getElementById('guSplash')||window.wyOpeningOn)return;let shown=false;try{shown=!!sessionStorage.getItem('wyPrompt')}catch(e){}if(shown)return;
  const done=LS.get('wyNewsDone',[]);const k=ORDER.find(x=>!done.includes(x)&&reached(x));

@@ -1,5 +1,5 @@
 // v528 Lawgic Score Card（Share用圖片 1080×1350）：星空大廳＋星座、Logo 獎章、等級緞帶、剩下的圓章、各關小圖示、Pochun Lin簽名
-import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=892';
+import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=944e';
 const L=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
 function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 function star(g,x,y,r){g.beginPath();for(let k=0;k<8;k++){const a=k*Math.PI/4,q=k%2?r*.4:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fill()}
@@ -15,11 +15,11 @@ export async function drawResult(d){const W=1080,H=1350,c=document.createElement
  // 緞帶標題
  g.fillStyle='#2F7FA0';rr(g,W/2-170,438,340,64,12);g.fill();g.strokeStyle='#F3D47C';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.font='900 34px WYRound,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Wei & Yang Hall of Wisdom',W/2,471);
  // Logo 獎章
- g.save();g.shadowColor='#FFD76A';g.shadowBlur=40;g.fillStyle='#fff';g.beginPath();g.arc(W/2,330,120,0,7);g.fill();g.restore();g.lineWidth=12;g.strokeStyle='#E2B847';g.beginPath();g.arc(W/2,330,120,0,7);g.stroke();if(seal)g.drawImage(seal,W/2-96,234,192,192);
+ g.save();g.shadowColor='#FFD76A';g.shadowBlur=40;g.fillStyle='#fff';g.beginPath();g.arc(W/2,330,120,0,7);g.fill();g.restore();g.lineWidth=12;g.strokeStyle='#E2B847';g.beginPath();g.arc(W/2,330,120,0,7);g.stroke();if(seal){/* 12-18 陳老闆：Logo 圖是方的，四角露出來 → 裁成圓形貼合金框 */g.save();g.beginPath();g.arc(W/2,330,114,0,7);g.clip();g.fillStyle='#fff';g.fillRect(W/2-120,210,240,240);{const sh=184,sw=sh*seal.width/seal.height;g.drawImage(seal,W/2-sw/2,330-sh/2,sw,sh)}g.restore()}
  // 等級緞帶
  const t=TC[d.score]||TC[1];const gr=g.createLinearGradient(0,540,0,620);gr.addColorStop(0,t[0]);gr.addColorStop(.5,t[1]);gr.addColorStop(1,t[2]);g.fillStyle=gr;g.beginPath();g.moveTo(170,545);g.lineTo(W-170,545);g.lineTo(W-200,580);g.lineTo(W-170,615);g.lineTo(170,615);g.lineTo(200,580);g.closePath();g.fill();g.fillStyle=t[3];g.font='900 46px WYRound,sans-serif';g.fillText(d.tier,W/2,582);
  // 圓章
- for(let i=0;i<3;i++){const x=W/2-120+i*120,y=700;g.save();if(i>=d.score)g.globalAlpha=.35;g.fillStyle='#fff';g.beginPath();g.arc(x,y,46,0,7);g.fill();g.lineWidth=7;g.strokeStyle=i<d.score?'#E2B847':'#BBBBBB';g.stroke();if(seal){if(i>=d.score)g.filter='grayscale(1)';g.drawImage(seal,x-36,y-36,72,72)}g.restore()}
+ for(let i=0;i<3;i++){const x=W/2-120+i*120,y=700;g.save();if(i>=d.score)g.globalAlpha=.35;g.fillStyle='#fff';g.beginPath();g.arc(x,y,46,0,7);g.fill();g.lineWidth=7;g.strokeStyle=i<d.score?'#E2B847':'#BBBBBB';g.stroke();if(seal){if(i>=d.score)g.filter='grayscale(1)';g.beginPath();g.arc(x,y,42,0,7);g.clip();{const sh=70,sw=sh*seal.width/seal.height;g.drawImage(seal,x-sw/2,y-sh/2,sw,sh)}}g.restore()}
  g.fillStyle='#1D2B3A';g.font='900 50px WYRound,sans-serif';g.fillText('Cleared all five stages of the Wei & Yang Hall of Wisdom!',W/2,815);
  // 各關小圖示
  const S=[...(d.scenes||[]),'Grand Final'];const sw=150,x0=W/2-(S.length-1)*sw/2;S.forEach((n,i)=>{const x=x0+i*sw,y=930;const cg=g.createRadialGradient(x-14,y-14,4,x,y,52);cg.addColorStop(0,'#8FD7EA');cg.addColorStop(.7,'#3C93B6');g.fillStyle=cg;g.beginPath();g.arc(x,y,50,0,7);g.fill();g.lineWidth=5;g.strokeStyle='#E2B847';g.stroke();g.fillStyle='#fff';g.font='900 26px WYRound,sans-serif';g.fillText(n.slice(0,2),x,y);g.fillStyle='#2F7FA0';g.font='800 20px WYRound,sans-serif';g.fillText(n,x,y+76)});

@@ -1,5 +1,5 @@
 // v528 選單「Share Folder」：可以分享的東西都在這裡（Lawlander ID、Lawgic Score Card），只存參數，點開再畫
-import {sharedToday,shareDays} from './wy-share.en.js?v=892';
+import {sharedToday,shareDays} from './wy-share.en.js?v=944e';
 export function openFolder(){
  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99980;background:rgba(14,20,40,.6);display:flex;align-items:center;justify-content:center;padding:16px';
  const card=document.createElement('div');card.style.cssText='width:min(360px,92vw);background:#FFF8EA;border-radius:22px;border:3px solid #D9B56A;box-shadow:0 12px 40px rgba(0,0,0,.4);padding:16px;color:#4A3420';
@@ -15,7 +15,7 @@ export function openFolder(){
  const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)close()});
  card.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;try{window.wySfx&&window.wySfx('tap')}catch(err){}const k=b.dataset.k;close();
   if(k==='idcard')window.wyIdCard&&window.wyIdCard.open();
-  else if(k==='magic')import('./wy-mg-card.en.js?v=892').then(m=>m.openResultCard(mg)).catch(err=>console.error(err));
+  else if(k==='magic')import('./wy-mg-card.en.js?v=944e').then(m=>m.openResultCard(mg)).catch(err=>console.error(err));
   else if(k==='news'&&window.wyNews)window.wyNews.openNews(nd[nd.length-1],nd.length);
   else if(k==='cny'&&window.wyNews)window.wyNews.openCny()});
 }

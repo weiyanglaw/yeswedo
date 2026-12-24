@@ -70,7 +70,7 @@ const CSS=`
 #wyLF .lf-luck b{display:block;font-size:12px;color:#5277CC;letter-spacing:.15em;margin-bottom:2px}
 #wyLF .lf-luck span{font-size:17px;font-weight:800;color:#17402f;line-height:1.55}
 #wyLF .lf-tip{font-size:14px;line-height:1.65;color:#2d3b36;margin:8px 2px}
-#wyLF .lf-wy{margin-top:8px;background:#FDE3C8;border:1px solid #E9B98A;border-left:5px solid #C6A25D;border-radius:10px;padding:9px 10px;color:#5A3216;font-weight:600;font-size:13px;line-height:1.5}
+#wyLF .lf-wy{margin-top:6px;background:#FDE3C8;border:1px solid #E9B98A;border-left:5px solid #C6A25D;border-radius:10px;padding:7px 10px;color:#5A3216;font-weight:600;font-size:13px;line-height:1.4}
 #wyLF .lf-wy>b{display:block;font-size:16px;font-weight:800;margin-bottom:3px;color:#8A3D10}
 #wyLF .lf-wy:after{content:"${LINE}";display:block;margin-top:5px;padding-top:4px;border-top:1px dashed currentColor;font-size:13px;font-weight:700;color:#8A3D10}
 #wyLF .lf-row{display:flex;gap:9px;margin-top:11px}
@@ -80,18 +80,18 @@ const CSS=`
 #wyLF .np{background:#fff;border:1.5px solid #cfe3d9;border-radius:6px;box-shadow:0 6px 18px #3E5FAE26;transform-origin:50% 0;animation:npOpen .6s cubic-bezier(.3,1.25,.5,1)}
 @keyframes npOpen{0%{transform:perspective(600px) rotateX(-88deg);opacity:.3}100%{transform:none;opacity:1}}
 #wyLF .np-head{background:#5277CC;color:#f3d48c;text-align:center;padding:9px 6px 7px;border-radius:5px 5px 0 0}
-#wyLF .np-head b{display:block;font:900 30px WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;letter-spacing:.18em}
+#wyLF .np-head b{display:block;font:900 23px WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;letter-spacing:.06em;white-space:nowrap}
 #wyLF .np-head small{display:block;font-size:10px;letter-spacing:.3em;color:#e8cf95}
 #wyLF .np-date{display:flex;justify-content:space-between;font-size:11.5px;color:#3E5FAE;font-weight:700;padding:5px 9px;border-bottom:2px solid #5277CC}
-#wyLF .np-main{padding:10px 11px 12px}
+#wyLF .np-main{padding:10px 11px 12px}/* 英文：日報跟中文同大小（陳老闆 12-20 18:27） */.lf-np .np-main{padding:8px 10px 9px}.lf-np .np-h{line-height:1.3!important;margin-bottom:6px}.lf-np .np-sub{margin-bottom:5px}.lf-np .np-motto{margin-top:6px;padding:6px 8px}.lf-np .lf-wy{padding:6px 9px;margin-top:5px}.lf-np .np-head{padding:6px 6px 5px!important}.lf-np .np-head img{width:44px!important;height:44px!important}.lf-np .np-date{padding:4px 9px}.lf-np .np-s{line-height:1.35}
 #wyLF .np-tag{display:inline-block;background:#e0503f;color:#fff;font-size:11px;font-weight:800;padding:2px 7px;border-radius:4px;margin-bottom:5px}
-#wyLF .np-h{font:900 22px/1.4 WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;color:#14201b;margin:0 0 8px}
+#wyLF .np-h{font:900 22px/1.3 WYRound,'Noto Serif TC','Songti TC','PMingLiU',serif;color:#14201b;margin:0 0 7px}
 #wyLF .np-cols{display:flex;gap:10px;align-items:flex-start}
 #wyLF .np-pic{flex:none;width:86px;height:70px;border-radius:5px;background:linear-gradient(160deg,#bfe9d6,#7ccbaa);display:flex;align-items:center;justify-content:center;font:900 26px WYRound,'Noto Serif TC',serif;color:#fff;text-shadow:0 2px 0 #5277CC66}
-#wyLF .np-s{font-size:14px;line-height:1.65;color:#2d3b36;margin:0}
+#wyLF .np-s{font-size:14px;line-height:1.45;color:#2d3b36;margin:0}
 #wyLF .np-s b{color:#5277CC}
-#wyLF .np-sub{font-size:14.5px;font-weight:700;color:#3E5FAE;line-height:1.6;margin:0 0 8px;padding-left:9px;border-left:4px solid #c6a25d}
-#wyLF .np-motto{margin-top:10px;padding:9px 10px;border:1.5px dashed #8fcdb0;border-radius:8px;background:#f2faf6;font:700 15px/1.6 WYRound,'Noto Serif TC','Songti TC',serif;color:#17402f}
+#wyLF .np-sub{font-size:14.5px;font-weight:700;color:#3E5FAE;line-height:1.4;margin:0 0 7px;padding-left:9px;border-left:4px solid #c6a25d}
+#wyLF .np-motto{margin-top:8px;padding:7px 9px;border:1.5px dashed #8fcdb0;border-radius:8px;background:#f2faf6;font:700 15px/1.4 WYRound,'Noto Serif TC','Songti TC',serif;color:#17402f}
 #wyLF .np-motto b{display:block;font:800 12px WYRound,system-ui,'Noto Sans TC',sans-serif;color:#5277CC;letter-spacing:.15em;margin-bottom:2px}
 `;
 
@@ -146,7 +146,7 @@ export function openLatte(){
  ensure();const fest=festToday();lastL=pick(LATTE.length,lastL);const p=LATTE[lastL];
  const sets=p[2].filter(x=>!(fest&&x[3]));const f=sets[Math.floor(Math.random()*sets.length)];
  box.className='';
- box.innerHTML=shell('Latte Art Fortune｜Today’s Legal Luck',
+ box.innerHTML=shell('Latte Fortune｜Legal Luck',
   `<div class="lf-stage">${svgLatte(p[1])}</div>
   <div class="lf-res"><p class="lf-name">${esc(p[0])}</p>
   <div class="lf-luck"><b>Today’s Fortune</b><span>${esc(f[0])}</span></div>

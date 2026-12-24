@@ -177,7 +177,7 @@ const CSS = `#wyGacha .feat{margin:4px auto 10px;padding:12px 12px 10px;border-r
 #wyGacha .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:4px 0 10px}
 #wyGacha .it{position:relative;padding:6px 2px;border-radius:14px;background:#fff;border:2px solid #fff;box-shadow:0 0 0 2px #EBD9B0;text-align:center;font:800 11px/1.25 inherit;color:#4A3420;cursor:pointer;min-height:64px}
 #wyGacha .it i{display:block;width:30px;height:30px;margin:0 auto 4px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #E6C27A}
-#wyGacha .it.off{color:#B9AA8C;cursor:default}#wyGacha .it.off i{background:#E9E2D2!important;box-shadow:0 0 0 1.5px #D8CDB4}#wyGacha .it.off i:after{content:"？";display:block;font:900 15px/26px inherit;color:#fff}
+#wyGacha .it.off{color:#B9AA8C;cursor:default}#wyGacha .it.off i{background:#E9E2D2!important;box-shadow:0 0 0 1.5px #D8CDB4}#wyGacha .it.off i:after{content:"?";display:block;font:900 15px/26px inherit;color:#fff}
 #wyGacha .it.on{box-shadow:0 0 0 3px #5277CC}
 #wyGacha .tabs{display:flex;gap:5px;flex-wrap:wrap;margin:2px 0 8px}#wyGacha .tabs button{flex:1;min-width:60px;padding:6px 4px;border-radius:999px;border:2px solid #fff;background:#FFF3D2;box-shadow:0 0 0 2px #E6C27A;font:900 12.5px inherit;color:#8A6424;cursor:pointer}#wyGacha .tabs button.on{background:#5277CC;color:#fff}
 #wyGacha textarea,#wyGacha input{width:100%;box-sizing:border-box;border-radius:12px;border:2px solid #E6C27A;padding:8px;font:700 12px/1.4 WYRound,monospace}
@@ -207,8 +207,8 @@ function slipHTML(it) {
 }
 function prizeHTML(it, r) {
   if (it.cat === 'cookie' || it.cat === 'goldcookie') return `<div class="prize ckwrap"><img src="${it.cat === 'goldcookie' ? 'ck-shell.jpg' : 'ck-petal.jpg'}" alt="">${slipHTML(it)}<b class="ckname">${it.name}</b></div>`;
-  { const sx = ['outfit', 'hair', 'emote'].includes(it.cat) ? '-' + (((window.wyAvatarProfile || {}).gender === 'female') ? 'f' : 'm') : ''; const fr = it.cat === 'frame'; const w = fr ? 120 : 132, h = fr ? 150 : 132; return `<div class="prize"><div style="width:${w}px;height:${h}px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center"><img src="gi-${it.id}${sx}${fr ? '.en' : ''}.webp?v=896" alt="${it.name}" style="max-width:${w}px;max-height:${h}px;object-fit:contain;filter:drop-shadow(0 3px 5px #0003)" onerror="this.outerHTML=this.dataset.fb" data-fb='${icon(it).replace(/'/g, '&#39;')}'></div><b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? '・Already collected' : ''}</small></div>` }/* 12-17 sync zh: prize thumbnail */
-  return `<div class="prize">${icon(it)}<b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? '・Already collected' : ''}</small></div>`;
+  { const sx = ['outfit', 'hair', 'emote'].includes(it.cat) ? '-' + (((window.wyAvatarProfile || {}).gender === 'female') ? 'f' : 'm') : ''; const fr = it.cat === 'frame'; const w = fr ? 120 : 132, h = fr ? 150 : 132; return `<div class="prize"><div style="width:${w}px;height:${h}px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center"><img src="gi-${it.id}${sx}${fr ? '.en' : ''}.webp?v=896" alt="${it.name}" style="max-width:${w}px;max-height:${h}px;object-fit:contain;filter:drop-shadow(0 3px 5px #0003)" onerror="this.outerHTML=this.dataset.fb" data-fb='${icon(it).replace(/'/g, '&#39;')}'></div><b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? ' · Already collected' : ''}</small></div>` }/* 12-17 sync zh: prize thumbnail */
+  return `<div class="prize">${icon(it)}<b>${it.name}</b><small>${catName[it.cat] || ''}${r.dup ? ' · Already collected' : ''}</small></div>`;
 }
 
 // ---------- 橋上扭蛋 ----------
@@ -296,7 +296,7 @@ function askEgg(egg, obj, isle, stamp) {
   /* 14:1x 陳老闆：選「Teleport and open it」直接播最近那一館的傳送門轉場送進館內（不再自己走）；知識島沒有館 → 送城堡。提示寫清楚會被傳送到哪、找誰 */
   const nk0 = nearIsle(), dk = nk0 === 'know' ? 'castle' : nk0, who = STAFF[dk] || 'Professor Dream'; const kind = egg.t === 'r' ? 'a golden egg' : egg.t === 's' ? 'a pearl egg' : 'an egg';
   const place = dk === 'castle' ? 'Wei & Yang Castle' : (ISLN[dk] || 'the nearest hall') + ' hall';
-  const c = panel(dk || isle, `You got ${kind}!`/* 15:5x 主線：郵票島名跟要傳送去的館一致（原本用機台所在的島，醫療機台會標訴訟島） */, `<p class="tx" style="text-align:center">Want to see what’s inside right now?<br>Your portal is ready.<br>One tap takes you to <b>${place}</b>,<br>where ${who} is waiting to open it with you!</p>${stamp ? `<div class="note">Today’s spin earns you a YES, WE DO! stamp</div>` : ''}<div class="row"><button type="button" class="bt go">Teleport and open it</button><button type="button" class="bt keep">Save it for later</button></div>`);
+  const c = panel(dk || isle, `You got ${kind}!`/* 15:5x 主線：郵票島名跟要傳送去的館一致（原本用機台所在的島，醫療機台會標訴訟島） */, `<p class="tx" style="text-align:center">Curious what’s inside?<br>Your portal is ready.<br><span style="white-space:nowrap">One tap to <b>${place}</b>.</span><br><span style="white-space:nowrap">${who} will open it with you!</span></p>${stamp ? `<div class="note">Today’s spin earns you a YES, WE DO! stamp</div>` : ''}<div class="row"><button type="button" class="bt go">Teleport and open it</button><button type="button" class="bt keep">Save it for later</button></div>`);
   let decided = false;
   const fin = how => { if (decided) return; decided = true; closePanel(true); try { window.wyCamBack && window.wyCamBack() } catch (e) { }
     if (how === 'go') { S.eggs.push(egg); save(); if (obj) { folEgg = obj; folEgg.userData.tier = egg.t } eggHint(true); const di = IDX.indexOf(dk); setTimeout(() => { try { const G = window.__wyGame; if (G && G.enter && !(G.inside && G.inside()) && di >= 0) G.enter(di) } catch (e) { console.error('egg go', e) } }, 450) }
@@ -313,7 +313,7 @@ function eggHint(force) {
   const n = S.eggs.length; if (!n) { hintIsle = null; return } const k = nearIsle(); if (!force && k === hintIsle) return; hintIsle = k;
   const who = STAFF[k] || 'Professor Dream'; let d = document.getElementById('wyEggHint'); if (d) d.remove();
   d = document.createElement('div'); d.id = 'wyEggHint'; d.style.cssText = 'position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:99980;padding:28px 20px 14px;min-width:230px;max-width:84vw;box-sizing:border-box;text-align:center;color:#4A3420;font:800 16px/1.6 WYRound,"Noto Sans TC",sans-serif;pointer-events:none;transition:opacity .4s;background:radial-gradient(circle at 12px 12px,#F3E2BC 1.4px,transparent 1.6px) 0 0/18px 18px,#FFF9EC;border:4px solid #E6C27A;border-radius:28px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #F3DDA6,0 6px 0 #C99A45,0 12px 22px rgba(0,0,0,.28)';
-  d.innerHTML = `<b style="position:absolute;left:50%;top:-18px;transform:translateX(-50%);padding:5px 28px;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap">${who}</b>${(() => { try { return window.__wyGame && window.__wyGame.inside && window.__wyGame.inside() } catch (e) { return false } })() ? `You brought ${n} eggs. Let me open them!` : `You brought ${n} eggs! Come inside and I’ll open them for you!`}`; document.body.appendChild(d); try { window.wySfx && window.wySfx('ding') } catch (e) { }
+  d.innerHTML = `<b style="position:absolute;left:50%;top:-18px;transform:translateX(-50%);padding:5px 28px;background:linear-gradient(var(--wyRibA,#6C8FDB),var(--wyRibB,#4F72C4) 55%,var(--wyRibC,#3A5AA8));color:#FFF8EA;font:900 15px/1.2 WYRound,sans-serif;letter-spacing:1px;border:2.5px solid #fff;box-shadow:0 0 0 2.5px #E6C27A,0 4px 0 2.5px #C99A45;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap">${who}</b>${(() => { try { return window.__wyGame && window.__wyGame.inside && window.__wyGame.inside() } catch (e) { return false } })() ? (n > 1 ? `You brought ${n} eggs. Let me open them!` : `You brought an egg. Let me open it!`) : (n > 1 ? `You brought ${n} eggs! Come inside and I’ll open them for you!` : `You brought an egg! Come inside and I’ll open it for you!`)}`; document.body.appendChild(d); try { window.wySfx && window.wySfx('ding') } catch (e) { }
   setTimeout(() => { d.style.opacity = 0; setTimeout(() => d.remove(), 450) }, 4200);
 }
 // ---------- 進建築開蛋 ----------
@@ -353,7 +353,7 @@ function onEnter(island) { // island: 'castle'|'lit'|'med'|'fam'|'biz'|'know'
     const scan = async () => { const G = window.__wyGame; const rv = G && G.roomView && G.roomView(); if (!rv) return false; const root = o => { let q = o; while (q && q.parent) q = q.parent; return q };
       const SM = (window.__wyStaffModels || []).filter(m => root(m) === rv.scene); if (!SM.length) return false; const ref = folEgg && root(folEgg) === rv.scene ? folEgg.getWorldPosition(new T.Vector3()) : rv.camera.position.clone(); let sm = SM[0], bd = 1e9; for (const m of SM) { const d = m.getWorldPosition(new T.Vector3()).distanceTo(ref); if (d < bd) { bd = d; sm = m } }
       const sp = sm.getWorldPosition(new T.Vector3()); const own = folEgg && root(folEgg) === rv.scene ? folEgg : null; const ap = own ? own.getWorldPosition(new T.Vector3()) : sp.clone().add(rv.camera.position.clone().sub(sp).setY(0).normalize().multiplyScalar(2));
-      const M = await import('./wy-eggscan.js?v=892'); const e2 = await M.eggScan(T, { scene: rv.scene, camera: rv.camera, egg: own, staffPos: sp, actorPos: ap, colors: egg.c, sfx: null, pan: null, method: ({ castle: 'tablet', lit: 'tablet', med: 'calc', fam: 'laptop', know: 'laptop', biz: 'pen' })[island] || 'tablet' });
+      const M = await import('./wy-eggscan.js?v=906'); const e2 = await M.eggScan(T, { scene: rv.scene, camera: rv.camera, egg: own, staffPos: sp, actorPos: ap, colors: egg.c, sfx: null, pan: null, method: ({ castle: 'tablet', lit: 'tablet', med: 'calc', fam: 'laptop', know: 'laptop', biz: 'pen' })[island] || 'tablet' });
       return () => { try { if (!e2) return; if (e2.userData && e2.userData.scanOwn) { e2.parent && e2.parent.remove(e2); EF.disposeObj && EF.disposeObj(e2); return } const so = e2.userData && e2.userData.scanOrig; if (so && so.parent) { so.parent.attach(e2); if (so.scale) e2.scale.copy(so.scale); if (so.quaternion) e2.quaternion.copy(so.quaternion) } } catch (e) { } } };
     import('./wy-talk.en.js?v=892').then(m => m.openTalk({ name: staff, lines: { zh: [first, mt[0]] }, onEnd: async () => { let back = null; try { back = await Promise.race([scan(), new Promise(r => setTimeout(() => r(false), 4000))]) } catch (e) { } m.openTalk({ name: staff, lines: { zh: [mt[1]] }, onEnd: () => { try { back && back() } catch (e) { } go() } }) } })).catch(go);
   };
@@ -372,12 +372,15 @@ function memoMake(island, rare) {
   if (memoP) return memoP; const run = memoRun.slice(); memoRun = [];
   const holdIt = [...run].reverse().find(x => x.it.cat === 'prop' || x.it.cat === 'follower');
   const standIt = [...run].reverse().find(x => x !== holdIt && ['frame', 'emote', 'cookie', 'goldcookie', 'hair', 'effect', 'outfit'].includes(x.it.cat));
-  memoP = (async () => { const M = await import('./wy-memo.en.js?v=892'); const A = await import('./wy-album2.en.js?v=892');
+  memoP = (async () => { const M = await import('./wy-memo.en.js?v=944e'); const A = await import('./wy-album2.en.js?v=944e');
     const c = await M.memoShot({ island, stand: standIt && !holdIt ? standIt.it.name : standIt && holdIt ? standIt.it.name : '', hold: holdIt ? async inner => { const m = await g3(); if (!m) return; const id = holdIt.it.id; if (MODEL[id]) m.placeOnChibi(inner, MODEL[id]); else if (m.placeObjOnChibi) m.placeObjOnChibi(inner, makeProp(id), id === 'mic' || id === 'gavel') } : null });
     const sq = await A.toSquare(c, .5); return { id: 'm' + Date.now().toString(36), t: Date.now(), kind: 'memo', isl: island, rare: !!rare, title: (rare ? 'Unboxing Memory · Castle 2F Store' : 'Unboxing Memory · ' + (ISLN[island] || 'Wei & Yang Islands')), items: run.map(x => x.it.name), img: sq } })();
   memoP.catch(e => console.error('memo', e)); return memoP }
-function memoSave() { const P = memoP; memoP = null; if (!P) return; P.then(async p => { const A = await import('./wy-album2.en.js?v=892'); const L = (() => { try { return JSON.parse(localStorage.getItem('wyAlbum2') || '[]') } catch (e) { return [] } })(); if (L.some(x => x.id === p.id)) return; const { img: im0, ...rest } = p; A.addPhoto(im0, Object.assign(rest, { focusY: .5 })) }).catch(() => { }) }
-function memoShare(btn) { const P = memoP; if (!P) return; if (btn) { btn.disabled = true; btn.textContent = 'Making your keepsake card...' } P.then(async p => { const A = await import('./wy-album2.en.js?v=892'); await A.shareCard(p) }).catch(e => console.error('memo share', e)).finally(() => { if (btn) { btn.disabled = false; btn.textContent = 'Share this moment' } }) }
+/* 12-20 陳老闆（照原神、Pokémon GO、動森：照片由玩家決定要不要留）：開箱紀念照不再自動收進相簿，按〔存進相簿〕才存 */
+function memoKeep(btn) { const P = memoP; if (!P) return; if (btn) { btn.disabled = true; btn.textContent = 'Saving to Album…' } P.then(async p => { const A = await import('./wy-album2.en.js?v=944e'); const L = (() => { try { return JSON.parse(localStorage.getItem('wyAlbum2') || '[]') } catch (e) { return [] } })(); if (L.some(x => x.id === p.id)) { if (btn) btn.textContent = 'Saved to Album'; return } const { img: im0, ...rest } = p; A.addPhoto(im0, Object.assign(rest, { focusY: .5 }), () => { if (!btn) return; let ok = false; try { ok = JSON.parse(localStorage.getItem('wyAlbum2') || '[]').some(x => x.id === p.id) } catch (e) { } btn.textContent = ok ? 'Saved to Album' : 'Save to Album'; btn.disabled = ok }) /* 相簿滿了選「新的不存」→ 按鈕回到可按 */ }).catch(() => { if (btn) { btn.disabled = false; btn.textContent = 'Save to Album' } }) }
+function memoDrop() { memoP = null }
+function memoSave() { const P = memoP; memoP = null; if (!P) return; P.then(async p => { const A = await import('./wy-album2.en.js?v=944e'); const L = (() => { try { return JSON.parse(localStorage.getItem('wyAlbum2') || '[]') } catch (e) { return [] } })(); if (L.some(x => x.id === p.id)) return; const { img: im0, ...rest } = p; A.addPhoto(im0, Object.assign(rest, { focusY: .5 })) }).catch(() => { }) }
+function memoShare(btn) { const P = memoP; if (!P) return; if (btn) { btn.disabled = true; btn.textContent = 'Making your keepsake card...' } P.then(async p => { const A = await import('./wy-album2.en.js?v=944e'); await A.shareCard(p) }).catch(e => console.error('memo share', e)).finally(() => { if (btn) { btn.disabled = false; btn.textContent = 'Share this moment' } }) }
 function openEgg(egg, island) {
   const it = egg.it || BY[egg.id] || { id: 'cookie', name: 'Wei & Yang Fortune Cookie', cat: 'cookie' };
   const col = ISL[island] ? ISL[island][1] : null;
@@ -389,16 +392,16 @@ function openEgg(egg, island) {
   const reveal = c => setTimeout(() => { S.opened = (S.opened || 0) + 1;
     S.eggs.splice(S.eggs.indexOf(egg), 1); const r = grant(it, col); memoRun.push({ it }); if (it.cat !== 'cookie' && it.cat !== 'goldcookie') S.mem = Object.assign(S.mem || {}, { item: it.name }); save(); refreshEgg(); applyEquip(); try { window.wyTrack && window.wyTrack('gacha_prize', { cat: it.cat, id: it.id }) } catch (e) { }
     c.querySelector('.egg').outerHTML = prizeHTML(it, r);
-    { const ft = c.querySelector('.wyl-foot'); (ft ? h => ft.insertAdjacentHTML('beforebegin', h) : h => c.insertAdjacentHTML('beforeend', h))(`${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">${STAFF[island] || 'Professor Dream'}：${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">Add my character</button>' : it.cat !== 'cookie' && it.cat !== 'goldcookie' ? '<button type="button" class="bt w">My Collection</button>' : ''}<button type="button" class="bt k">OK</button></div>`) }
-    const w = c.querySelector('.bt.w'); if (w) w.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-14 陳老闆：按「我的收藏」開蛋卡一起關掉，直接看到收藏小島 */ try { (window.wyOpenDome || openWardrobe)() } catch (e) { openWardrobe() } }; { const f = c.querySelector('.bt.f'); if (f) f.onclick = () => { import('./wy-frame-me.en.js?v=895').then(m => m.frameMe(it.id)) } }
+    { const ft = c.querySelector('.wyl-foot'); (ft ? h => ft.insertAdjacentHTML('beforebegin', h) : h => c.insertAdjacentHTML('beforeend', h))(`${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">${STAFF[island] || 'Professor Dream'}: ${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">Add my character</button>' : it.cat !== 'cookie' && it.cat !== 'goldcookie' ? '<button type="button" class="bt w">My Collection</button>' : ''}<button type="button" class="bt k">OK</button></div>`) }
+    const w = c.querySelector('.bt.w'); if (w) w.onclick = () => { (opening = false, window.__wyEggOpening = false); try { closePanel() } catch (e) { } /* 12-14 陳老闆：按「我的收藏」開蛋卡一起關掉，直接看到收藏小島 */ try { (window.wyOpenDome || openWardrobe)() } catch (e) { openWardrobe() } }; { const f = c.querySelector('.bt.f'); if (f) f.onclick = () => { import('./wy-frame-me.en.js?v=944e').then(m => m.frameMe(it.id)) } }
     if (S.eggs.length) c.querySelector('.bt.k').textContent = `Open the next one (${S.eggs.length} left)`;
-    if (!S.eggs.length) { memoMake(island, false); const kb = c.querySelector('.bt.k'); kb.insertAdjacentHTML('afterend', '<button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">Share this moment</button>'); const sb = c.querySelector('.bt.sm'); if (sb) sb.onclick = () => memoShare(sb) }
+    if (!S.eggs.length) { memoMake(island, false); const kb = c.querySelector('.bt.k'); kb.insertAdjacentHTML('afterend', '<button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">Share this moment</button><button type="button" class="bt sm keep" style="font-size:13px;padding:7px 14px">Save to Album</button>'); const sb = c.querySelector('.bt.sm:not(.keep)'); if (sb) sb.onclick = () => memoShare(sb); const kp = c.querySelector('.bt.sm.keep'); if (kp) kp.onclick = () => memoKeep(kp) }
     c.querySelector('.bt.k').onclick = () => { (opening = false, window.__wyEggOpening = false); closePanel(); if (S.eggs.length) { quickNext = true; window.__wyEggOpening = true /* 開下一顆之間不讓導覽卡、人物泡泡插進來 */ } setTimeout(() => onEnter(island), 400); setTimeout(() => { try { window.wyCloud && window.wyCloud.firstTip() } catch (e) { } }, 900) };  // v534 第一次扭到：提醒用 LINE 保存（只一次）
-    onClose = () => { (opening = false, window.__wyEggOpening = false); if (!S.eggs.length) setTimeout(memoSave, 600); if (it.cat === 'emote') setTimeout(() => emote(it.id, { reply: false }), 350) }; // 開蛋後馬上表演抽到的動作；最後一顆關掉時把紀念照收進相簿
+    onClose = () => { (opening = false, window.__wyEggOpening = false); if (!S.eggs.length) memoDrop(); if (it.cat === 'emote') setTimeout(() => emote(it.id, { reply: false }), 350) }; // 開蛋後馬上表演抽到的動作；最後一顆關掉時放掉紀念照（12-20 起不自動收進相簿）
     try { window.wyLetterDress && window.wyLetterDress(ov, island) } catch (e) { }
   }, cheerC ? 0 : 500); /* 12-12 已舉過頭看過獎品：面板直接顯示獎品，不再等蛋裂 */
 }
-/* 12-12 獎品舉過頭（陳老闆 18:28 定稿甲）：人物原地小跳＋雙手原長往上揮兩下，獎品從頭頂蹦出浮在頭上（動作在 chibi-avatar.js cheer()）。
+/* 12-12 獎品舉過頭（陳老闆 18:28 定稿甲）：人物原地小跳＋雙手原長往上揮兩下，獎品從頭頂蹦出浮在頭上（動作在 chibi-avatar.en.js cheer()）。
    有 3D 模型用模型，沒有就用金框小卡；整套停 1.5 秒後才出「你得到了○○！」（播既有得獎音效 shine），面板關掉時收回。不新增模型、貼圖檔、音檔 */
 let cheerC = null, cheerTex = null;
 function cheerChibi() { try { const G = window.__wyGame; if (G && G.inside && G.inside()) { const cs = G.cams && G.cams(); const ia = cs && cs.roomRoot && indoorActor(cs.roomRoot); return ia ? ia.userData.chibi : null } const b = body(); return b ? b.userData.chibi : null } catch (e) { return null } }
@@ -434,8 +437,8 @@ function openStore() {
   const six = ['#5277CC', '#EF9B6B', '#5CBF9B', '#D46F84', '#9A80D0', '#1E9AAE']; /* v596 含城堡章：六座島的章都有 */
   const all = six.every(c => ten.includes(c));
   const slots = Array.from({ length: 10 }, (_, i) => i < n ? `<i class="on" style="background:${S.stamps[i]}">有法度</i>` : '<i></i>').join('');
-  let html = `<p class="tx">Spin the capsule machines on the bridges to collect YES, WE DO! stamps. Ten stamps get you one spin at the store. Every store spin wins something you don’t have yet.</p><div class="stp">${slots}</div>`;
-  html += `<p class="tx" style="font-size:12.5px;color:#8A6424">New at the store this season:${SEASON_STORE[season()].map(x => x.name).join('、')}</p>`;
+  let html = `<p class="tx">Collect YES, WE DO! stamps at the bridge capsule machines. Ten stamps = one store spin, always something new.</p><div class="stp">${slots}</div>`;
+  html += `<p class="tx" style="font-size:12.5px;color:#8A6424">New this season: ${SEASON_STORE[season()].map(x => x.name).join(', ')}</p>`;
   html += n >= 10 ? `<div class="mc wyl-keep"><button type="button" class="knob" aria-label="Spin with 10 stamps"></button></div><p class="tx" style="text-align:center">${all ? 'Stamps from all six islands! This spin will be special' : 'Spin with 10 stamps'}</p>` : `<div class="note">Collect ${10 - n} more stamps to spin</div>`;
   const c = panel('castle', 'Wei & Yang Store', html);
   const k = c.querySelector('.knob'); if (!k) return;
@@ -445,10 +448,10 @@ function openStore() {
       const it = storeRoll(all); S.stamps.splice(0, 10); const r = grant(it, null); S.store = (S.store || 0) + 1; save(); applyEquip();
       ov.style.visibility = 'hidden'; const who = (window.wyIdCard && window.wyIdCard.cardData ? window.wyIdCard.cardData().name : 'Lawlander'); window.__wyEggSkip = (S.store || 0) > 1;
       EF.showDoc('castle', who, it.name, false).then(() => prizeCheer(it)).then(() => prizeSay('castle', it)).then(() => { if (!ov) { cheerOff(); return } ov.style.visibility = '';
-      c.innerHTML = `<h2 class="h2">Wei & Yang Store</h2>${prizeHTML(it, r)}${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">Professor Dream: ${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">Add my character</button>' : ''}<button type="button" class="bt">OK</button><button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">Share this moment</button></div><button type="button" class="gx" aria-label="Close">×</button>`;
+      c.innerHTML = `<h2 class="h2">Wei & Yang Store</h2>${prizeHTML(it, r)}${progLine(it, r) ? `<p class="tx" style="text-align:center;font-weight:900;color:#1A2A66">${progLine(it, r)}</p>` : ''}<p class="tx" style="text-align:center">Professor Dream: ${say(it, r)}</p><div class="row">${it.cat === 'frame' && !r.dup ? '<button type="button" class="bt f">Add my character</button>' : ''}<button type="button" class="bt">OK</button><button type="button" class="bt sm" style="font-size:13px;padding:7px 14px">Share this moment</button><button type="button" class="bt sm keep" style="font-size:13px;padding:7px 14px">Save to Album</button></div><button type="button" class="gx" aria-label="Close">×</button>`;
       /* v545 本店開箱紀念照：整張金色＋「本店限定」斜帶 */ memoRun = [{ it }]; memoP = null; memoMake('castle', true);
-      { const sb = c.querySelector('.bt.sm'); if (sb) sb.onclick = e => { e.stopPropagation(); memoShare(sb) } }
-      c.querySelectorAll('.bt:not(.sm),.gx').forEach(b => b.onclick = () => { closePanel(); setTimeout(memoSave, 600); if (b.classList.contains('f')) import('./wy-frame-me.en.js?v=895').then(m => m.frameMe(it.id)) });
+      { const sb = c.querySelector('.bt.sm:not(.keep)'); if (sb) sb.onclick = e => { e.stopPropagation(); memoShare(sb) }; const kp = c.querySelector('.bt.sm.keep'); if (kp) kp.onclick = e => { e.stopPropagation(); memoKeep(kp) } }
+      c.querySelectorAll('.bt:not(.sm),.gx').forEach(b => b.onclick = () => { closePanel(); setTimeout(memoDrop, 600); if (b.classList.contains('f')) import('./wy-frame-me.en.js?v=944e').then(m => m.frameMe(it.id)) });
       try { delete ov.querySelector('.gc').dataset.wyLetter; window.wyLetterDress && window.wyLetterDress(ov, 'castle') } catch (e) { }
       });
     }, 650);
@@ -458,7 +461,7 @@ function openStore() {
 const owned = id => !!S.own[id];
 function grid(list, sel, onPick) { return `<div class="grid">${list.map(it => `<div class="it${owned(it.id) ? '' : ' off'}${sel && sel(it) ? ' on' : ''}" data-id="${it.id}"><i style="background:${it.fit ? (it.fit.robe || it.fit.gown || it.fit.qipao || it.fit.coat || it.fit.top || it.fit.yukata || it.fit.velvet || it.fit.iceCoat || it.fit.nurseDress || '#E8C072') : it.look}"></i>${owned(it.id) ? it.name : '?'}</div>`).join('')}</div>` }
 function openWardrobe(tab = 'outfit') {
-  const tabs = [['outfit', 'Outfits'], ['hair', 'Hair'], ['prop', 'Handheld'], ['effect', 'Footprints'], ['follower', 'Buddies'], ['emote', 'Emotes']];
+  const tabs = [['outfit', 'Outfits'], ['hair', 'Hair'], ['prop', 'Props'], ['effect', 'Steps'], ['follower', 'Buddies'], ['emote', 'Emotes']];
   const list = ALL.filter(x => x.cat === tab && owned(x.id));
   const eq = S.eq || {};
   let html = `<div class="tabs">${tabs.map(([k, n]) => `<button type="button" data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>`;
@@ -473,7 +476,7 @@ function openWardrobe(tab = 'outfit') {
   const o = c.querySelector('.bt.off'); if (o) o.onclick = () => { S.eq = S.eq || {}; S.eq[tab] = null; save(); applyEquip(true); openWardrobe(tab) };
 }
 function openCollection(tab = 'outfit') {
-  const tabs = [['outfit', 'Outfits'], ['emote', 'Emotes'], ['frame', 'Frames'], ['hair', 'Hair'], ['prop', 'Handheld'], ['effect', 'Footprints'], ['follower', 'Buddies'], ['cookie', 'Cookie Album'], ['save', 'Save']];
+  const tabs = [['outfit', 'Outfits'], ['emote', 'Emotes'], ['frame', 'Frames'], ['hair', 'Hair'], ['prop', 'Props'], ['effect', 'Steps'], ['follower', 'Buddies'], ['cookie', 'Cookie Album'], ['save', 'Save']];
   let html = `<div class="tabs">${tabs.map(([k, n]) => `<button type="button" data-t="${k}" class="${k === tab ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   if (tab === 'cookie') { const L = [...new Set(S.cookies)]; html += L.length ? L.map(i => `<div class="note" style="text-align:left">${typeof i === 'string' ? '<small style="color:#B8322A">' + ((FESTS.find(x => x.k === i.split(':')[1]) || {}).n || '') + '</small> ' : ''}${ckText(i)}</div>`).join('') : `<div class="note">No fortune cookies yet</div>` }
   else if (tab === 'save') html += (window.wyCloud ? window.wyCloud.panelHTML() : '<p class="tx">Your collection is saved in this browser.</p>');  // v534：存檔碼拿掉（陳老闆：不要打字），改用 LINE 保存
@@ -563,7 +566,7 @@ function eggChip() {
   let d = document.getElementById('wyEggChip'); const n = S.eggs.length;
   if (!n) { if (d) d.remove(); return }
   if (!d) { d = document.createElement('div'); d.id = 'wyEggChip'; d.style.cssText = 'position:fixed;left:12px;top:calc(env(safe-area-inset-top) + 172px);z-index:9000;padding:5px 12px;border-radius:999px;background:#FFF9EC;border:2.5px solid #E6C27A;color:#4A3420;font:800 13.5px WYRound,"Noto Sans TC",sans-serif;box-shadow:0 3px 0 #C99A45;pointer-events:none'; document.body.appendChild(d) }
-  d.textContent = `${n} eggs waiting to open`;
+  d.textContent = n > 1 ? `${n} eggs waiting to open` : `1 egg waiting to open`;
 }
 /* 12-12 陳老闆：蛋數小卡碰到任何對話框（同仁提示、對話、雲朵、小提示）就先暫藏，對話框收掉才回來，絕不被壓住切字 */
 /* 12-12 00:50 陳老闆：轉扭蛋按鈕比照辦理——對話框蓋到就暫藏（class wyTalkHide），對話框收掉再出現 */
@@ -867,7 +870,7 @@ function sampleModel(fe) {
   const wantFit = fe.cat === 'outfit' && fe.fit ? fe : null;
   const want3d = g.userData.want3d; const out = mergeByMaterial(g);
   const swapIn = it => { const bb = new T.Box3().setFromObject(it); const sz = bb.getSize(new T.Vector3()), ct = bb.getCenter(new T.Vector3()); const k = (wantFit ? 1.45 : 1.05) / Math.max(sz.x, sz.y, sz.z, .01); it.scale.multiplyScalar(k); it.position.set(-ct.x * k, -ct.y * k, -ct.z * k); const tag = out.children[0] && out.children[0].userData; it.traverse(o => { o.castShadow = false; if (tag && tag.wyGacha !== undefined) o.userData.wyGacha = tag.wyGacha }); for (const c of [...out.children]) { out.remove(c); if (c.geometry) c.geometry.dispose() } out.add(it); try { window.wyBendObj && window.wyBendObj(it) } catch (e) { } };
-  if (wantFit) import('./chibi-avatar.en.js?v=892').then(({ buildChibi }) => { try { const P0 = window.wyAvatarProfile || {}; const fit = (wantFit.fitB && P0.gender === 'female') ? wantFit.fitB : wantFit.fit; const c = buildChibi(T, Object.assign({}, P0, { fit })); const grp = c && (c.group || c); if (!grp) return; const holder = new T.Group(); holder.add(grp); swapIn(holder) } catch (e) { console.warn('sampleFit', e) } }); // 合併時已放掉原本的形狀；材質是共用的，不放
+  if (wantFit) import('./chibi-avatar.en.js?v=944e').then(({ buildChibi }) => { try { const P0 = window.wyAvatarProfile || {}; const fit = (wantFit.fitB && P0.gender === 'female') ? wantFit.fitB : wantFit.fit; const c = buildChibi(T, Object.assign({}, P0, { fit })); const grp = c && (c.group || c); if (!grp) return; const holder = new T.Group(); holder.add(grp); swapIn(holder) } catch (e) { console.warn('sampleFit', e) } }); // 合併時已放掉原本的形狀；材質是共用的，不放
   /* v566 陳老闆：今日主打聽診器只剩藍色圓柱＋白球（簡化備用造型）→ 有精緻 3D 模型的小物，主打樣品改用身上同一個精緻模型（完整耳管、Y 型管、聽頭），大小照原本樣品 */
   if (want3d) g3().then(M3 => { try { if (!M3) return; const it = M3.buildItem(want3d); if (!it) return; swapIn(it) } catch (e) { console.warn('sample3d', e) } });
   return out;
@@ -1086,7 +1089,7 @@ function showPrompt(M, force) {
   /* 12-14 陳老闆定案：島外機台一律用圓圈；四種狀態＝平常／第一次（一輩子一次）／這台今天扭過／三台都扭完 */
   let st = force || 'norm'; if (!force && typeof M.mi === 'number') { today(); if (!S.used.includes(M.mi) && S.used.length < 3) { let hi = false; try { hi = !!localStorage.getItem('wyGachaHi') } catch (e) { } if (!hi) st = 'hi' } }   /* 12-14 15:18 陳老闆：只留第一次那幾句；扭過的、三台扭完都照平常顯示 */
   if (typeof M.mi === 'number' && (fe || st !== 'norm')) { const esc = t => String(t).replace(/[<>&]/g, ''), btn = `<div class="rw"><button type="button" class="pb" aria-label="${lbl}"><span>${lbl}</span></button>${TAPG}</div>`;
-    const body = st === 'hi' ? `<div class="l1">Jealous?</div><div class="l1">We only work three shifts a day</div>${fe ? `<div class="sep"></div><div class="l1 s"><span class="k">Today’s pick: </span>${esc(fe.name)}</div>` : ''}${btn}` : st === 'off' ? `<div class="l1">We’re closed.</div><div class="l1">See you tomorrow</div>` : `<div class="k">Today’s Pick</div><div class="l1">${esc(fe.name)}</div>${btn}`;
+    const body = st === 'hi' ? `<div class="l1">Jealous?</div><div class="l1">Only three shifts a day!</div>${fe ? `<div class="sep"></div><div class="l1 s"><span class="k">Today’s pick</span><br>${esc(fe.name)}</div>` : ''}${btn}` : st === 'off' ? `<div class="l1">We’re closed.</div><div class="l1">See you tomorrow</div>` : `<div class="k">Today’s Pick</div><div class="l1">${esc(fe.name)}</div>${btn}`;
     el.classList.add('grp', 'cir'); el.innerHTML = `<div class="in">${fe ? '<div class="ss"></div>' : ''}<div class="cc${st === 'norm' ? '' : ' flip'}${st === 'hi' && fe ? ' big' : ''}">${FRSVG}${body}</div></div>`;
     if (st === 'hi') { try { localStorage.setItem('wyGachaHi', '1') } catch (e) { } }
     if (st !== 'norm') { M.__mA = { k: st === 'hi' ? 'hop' : 'shake', t0: performance.now() + 250 }; try { window.wySfx && window.wySfx('ding') } catch (e) { } } }
@@ -1184,7 +1187,7 @@ function domeData() {
 }
 function domeUse(id, cat) {
   if (cat === 'emote') { emote(id); return 'Done! Close the glass dome to see it' }
-  if (cat === 'frame') { if (!S.own || !S.own[id]) return 'Not collected yet'; import('./wy-frame-me.en.js?v=895').then(m => m.frameMe(id)); return 'Putting you in the frame...' }
+  if (cat === 'frame') { if (!S.own || !S.own[id]) return 'Not collected yet'; import('./wy-frame-me.en.js?v=944e').then(m => m.frameMe(id)); return 'Putting you in the frame...' }
   if (!S.own || !S.own[id]) return 'Not collected yet';
   S.eq = S.eq || {}; S.eq[cat] = id; save(); applyEquip(true); return 'Changed! Close the glass dome to see it';
 }
@@ -1194,7 +1197,7 @@ export function initGacha(o) { // 很輕：先接上選單、開蛋、角色裝�
   window.wyGachaGift = ids => { let n = 0; for (const id of ids) if (BY[id] && !S.own[id]) { S.own[id] = 1; n++ } save(); return n };
   window.wyGachaEquip = id => { const it = BY[id]; if (!it) return; S.eq = S.eq || {}; S.eq[it.cat] = id; save(); applyEquip(true); attach() };
   window.wyGachaOwned = id => !!(S.own && S.own[id]); window.wyGachaCount = () => Object.keys(S.own || {}).length;
-  window.wyFramePose = (id, pose) => import('./wy-frame-me.en.js?v=895').then(m => m.frameMe(id, { pose: pose || null }));
+  window.wyFramePose = (id, pose) => import('./wy-frame-me.en.js?v=944e').then(m => m.frameMe(id, { pose: pose || null }));
   window.wyStoredEggs = () => S.stash.length; window.wyEggNestTap = nestTap;
   window.wyDomeData = domeData; window.wyDomeUse = domeUse; window.wyDomeBase = () => Object.assign({}, window.__wyGachaBase || {}, { gender: (window.wyAvatarProfile || {}).gender, skinHex: (window.wyAvatarProfile || {}).skinHex, hair: (window.wyAvatarProfile || {}).hair }); window.wyGachaEnter = i => onEnter(typeof i === 'number' ? IDX[i] : i);
   const R0 = window.weiyangRefreshAvatar; if (R0 && !R0.__wyG) { const R1 = function (...a) { const r = R0.apply(this, a); try { attach() } catch (e) { } return r }; R1.__wyG = 1; window.weiyangRefreshAvatar = R1 }

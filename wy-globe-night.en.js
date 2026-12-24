@@ -23,7 +23,7 @@ export function start(o) {
   let logo = null, guest = null, audio = null, cam = false, start0 = null, watched = false, photo = null, last = -1, alive = true;
   img('office-logo-512.png').then(i => logo = i).catch(() => { });
   const nm = (() => { try { const d = window.wyIdCard && window.wyIdCard.cardData && window.wyIdCard.cardData(); return (d && d.name) || '' } catch (e) { return '' } })();
-  if (nm) import('./wy-memo.en.js?v=892').then(m => m.guestShot()).then(c => { guest = { name: nm, img: c } }).catch(() => { guest = { name: nm } });
+  if (nm) import('./wy-memo.en.js?v=944e').then(m => m.guestShot()).then(c => { guest = { name: nm, img: c } }).catch(() => { guest = { name: nm } });
   const here = () => { try { const G = window.__wyGame, a = G && G.actor(); if (!a || o.inside()) return false; const [x, z] = (G.xy && G.xy[4]) || [42, -82]; return Math.hypot(a.position.x - x, a.position.z - z) < 34 && !(window.wyIsPlaying && window.wyIsPlaying()) } catch (e) { return false } };
   const sound = () => { try { return localStorage.getItem('wy-sound') !== 'off' } catch (e) { return true } };
   const stop = () => { if (!alive) return; alive = false; try { audio && audio.pause() } catch (e) { } audio = null; if (cam) { try { window.wyCamBack && window.wyCamBack() } catch (e) { } cam = false }
@@ -60,6 +60,6 @@ async function card(city, nm, photo, cv) {
   const url = c.toDataURL('image/jpeg', .9);
   const d2 = document.createElement('div'); d2.id = 'wyNightCard'; d2.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(10,16,40,.62);display:flex;align-items:center;justify-content:center;padding:12px;font-family:WYRound,"Noto Sans TC",sans-serif';
   d2.innerHTML = `<div style="position:relative;width:min(360px,92vw);background:#FFF8EC;border-radius:22px;padding:14px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;border:3px solid #E6C27A"><b style="font-size:19px;color:#1A2B4C">Tonight’s keepsake card</b><img src="${url}" alt="" style="max-width:100%;max-height:56vh;border-radius:10px;border:3px solid #E6C27A"><div style="display:flex;gap:10px"><button type="button" data-a="share" style="padding:9px 22px;border-radius:999px;border:2px solid #A8782C;background:linear-gradient(#FFE59A,#F4C552);font:900 15px WYRound;color:#4A2E08">Share</button><button type="button" data-a="close" style="padding:9px 22px;border-radius:999px;border:2px solid #E6C27A;background:#F3E6C8;font:900 15px WYRound;color:#8A5F1E">Keep it</button></div></div>`;
-  d2.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a && e.target !== d2) return; if (a && a.dataset.a === 'share') { import('./wy-share.en.js?v=892').then(S => S.shareCanvas(c, 'Wei & Yang Global Night', 'Wei & Yang Global Night')); return } d2.remove() });
+  d2.addEventListener('click', e => { const a = e.target.closest('[data-a]'); if (!a && e.target !== d2) return; if (a && a.dataset.a === 'share') { import('./wy-share.en.js?v=944e').then(S => S.shareCanvas(c, 'Wei & Yang Global Night', 'Wei & Yang Global Night')); return } d2.remove() });
   document.body.appendChild(d2);
 }

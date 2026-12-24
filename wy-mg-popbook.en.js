@@ -1,4 +1,4 @@
-import * as THREE from 'three';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.en.js?v=892';import * as POP from './wy-mg-popup.en.js?v=892';
+import * as THREE from 'three';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.en.js?v=944e';import * as POP from './wy-mg-popup.en.js?v=944e';
 const cvs=(w,h,f)=>globalThis.WYB?WYB.cvs(w,h,f):(c=>{c.width=w;c.height=h;f(c.getContext('2d'),w,h);return c})(document.createElement('canvas'));const T=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
 const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(t,a,b)=>cl((t-a)/(b-a));
 export function buildPopBook(name){
@@ -9,12 +9,13 @@ export function buildPopBook(name){
   for(let x=140;x<w-120;x+=90){L.scroll(g,x,34,.45,4,1);L.scroll(g,x,h-34,.45,4,-1)}
   if(title){// ribbon banner
    g.save();g.translate(w/2,h*.16);g.fillStyle='#7A1E2E';g.beginPath();g.moveTo(-300,-48);g.lineTo(300,-48);g.lineTo(340,0);g.lineTo(300,48);g.lineTo(-300,48);g.lineTo(-340,0);g.closePath();g.fill();g.strokeStyle='#F0C46A';g.lineWidth=5;g.stroke();
-   g.fillStyle='#F6D98A';g.font='900 64px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.textBaseline='middle';g.fillText(title,0,4,560);g.restore();
+   g.fillStyle='#F6D98A';{let fz=TFZ||64;g.font='900 '+fz+'px WYRound,"Noto Serif CJK TC"';while(fz>34&&g.measureText(title).width>560){fz-=2;g.font='900 '+fz+'px WYRound,"Noto Serif CJK TC"'}}g.textAlign='center';g.textBaseline='middle';g.fillText(title,0,4,560);g.restore();
    if(sub){g.fillStyle='#6A4418';g.font='700 40px WYRound,"Noto Serif CJK TC"';g.textAlign='center';g.fillText(sub,w/2,h*.9)}}};
  const pageC=(title,sub)=>cvs(820,1040,(g,w,h)=>pageBase(g,w,h,title,sub));
  /* 12-15 陳老闆 100 分版：故事書＝這位遊客自己的闖關日記（每頁一關：關名、該關金色圓章、學到的一句法律重點、答對金星／答錯「下次就會了」；最後一頁冒險總結）。字畫在原本的書頁上，不加圖 */
  const wrap=(g,t,maxW)=>{const out=[];let cur='';for(const w of String(t).split(' ')){const n=cur?cur+' '+w:w;if(g.measureText(n).width>maxW&&cur){out.push(cur);cur=w}else cur=n}if(cur)out.push(cur);return out};
- const pageE=(e)=>cvs(820,1040,(g,w,h)=>{pageBase(g,w,h,e.t,null);g.textAlign='center';g.textBaseline='middle';
+ /* v930 12-20：故事書每頁寫這位遊客自己的闖關紀錄 → 現場畫成 180×228 小圖（不用 WYB 預先畫好的預設內容）；每頁先空跑一次 WYB 讓後面編號不變 */let TFZ=0;const liveCvs=(w,h,f)=>{try{globalThis.WYB&&WYB.cvs(1,1,()=>{})}catch(x){}const k=228/h,c=document.createElement('canvas');c.width=Math.round(w*k);c.height=228;const g=c.getContext('2d');g.scale(k,k);f(g,w,h);return c};
+ const pageE=(e)=>liveCvs(820,1040,(g,w,h)=>{pageBase(g,w,h,e.t,null);g.textAlign='center';g.textBaseline='middle';
   if(e.sum){g.fillStyle='#5A3408';g.font='900 78px WYRound,"Noto Serif CJK TC"';g.fillText(e.l1,w/2,h*.38);g.fillStyle='#C9902A';g.font='900 110px WYRound,"Noto Serif CJK TC"';g.fillText(e.l2,w/2,h*.52);g.fillStyle='#5A3408';g.font='800 64px WYRound,"Noto Serif CJK TC"';g.fillText(e.l3,w/2,h*.72);return}
   /* 金色圓章（關名前兩字） */g.save();g.translate(w/2,h*.34);const gr=g.createRadialGradient(-25,-25,8,0,0,95);gr.addColorStop(0,'#FFF1C0');gr.addColorStop(.55,'#E9C46A');gr.addColorStop(1,'#B8862E');g.fillStyle=gr;g.beginPath();g.arc(0,0,92,0,7);g.fill();g.lineWidth=7;g.strokeStyle='#8C6420';g.stroke();g.lineWidth=3;g.beginPath();g.arc(0,0,75,0,7);g.stroke();g.fillStyle='#5A3408';g.font='900 56px WYRound,"Noto Serif CJK TC"';g.fillText((String(e.s||'').split(' ').filter(Boolean).map(x=>x[0].toUpperCase()).join('').slice(0,3)||'★'),0,4);g.restore();
   g.fillStyle='#3A2A14';g.font='800 56px WYRound,"Noto Serif CJK TC"';const L2=wrap(g,e.x,w-150).slice(0,5);L2.forEach((ln,i)=>g.fillText(ln,w/2,h*.6+i*84-(L2.length-1)*42));
@@ -29,11 +30,12 @@ export function buildPopBook(name){
  // spreads
  const QS=new URLSearchParams(location.search);let LOG=[];try{LOG=JSON.parse(QS.get('st')||'[]')}catch(e){LOG=[]}
  const short=x=>{x=String(x||'').replace(/\s+/g,' ').trim();const i=x.indexOf('. ');return (i>6?x.slice(0,i+1):x).slice(0,110)};
- const ENT=[];LOG.slice(0,5).forEach((o,i)=>{const fin=o[0]==='Grand final';ENT.push({t:fin?'Grand final':`Stage ${i+1}｜${o[0]}`,s:fin?'Final round':o[0],x:short(o[1])||'Law is part of everyday life.',ok:!!o[2]})});
+ const ENT=[];LOG.slice(0,5).forEach((o,i)=>{const fin=o[0]==='Grand final';ENT.push({t:fin?'Grand final':`Stage ${i+1} | ${o[0]}`,s:fin?'Final round':o[0],x:short(o[1])||'Law is part of everyday life.',ok:!!o[2]})});
  while(ENT.length<5)ENT.push({t:`Stage ${ENT.length+1}`,s:'Lawgic',x:'Law is part of everyday life.',ok:true});
  const okN=LOG.filter(o=>o[2]).length,sc=Math.max(0,Math.min(3,+(QS.get('sc')||0)));
- ENT.push({t:'Summary',sum:1,l1:`${LOG.length?okN:5}／${LOG.length||5} correct`,l2:'★'.repeat(sc)+'☆'.repeat(3-sc),l3:'See you soon!'});
+ ENT.push({t:'Summary',sum:1,l1:`${LOG.length?okN:5} / ${LOG.length||5} correct`,l2:'★'.repeat(sc)+'☆'.repeat(3-sc),l3:'See you soon!'});
  const scenes=[[0],[1],[2]];
+ {try{const q=document.createElement('canvas').getContext('2d');let fz=64;const fit=()=>{q.font='900 '+fz+'px WYRound,"Noto Serif CJK TC"';return ENT.every(e=>q.measureText(e.t).width<=560)};while(fz>34&&!fit())fz-=2;TFZ=fz}catch(x){TFZ=0}}
  const eMat=e=>new THREE.MeshStandardMaterial({map:T(pageE(e)),roughness:.85,side:THREE.DoubleSide});const leftMats=[0,2,4].map(i=>eMat(ENT[i]));const leftG=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH).translate(-PW/2,0,0),leftMats[0]);leftG.position.z=.025;G.add(leftG);
  const rightMats=[1,3,5].map(i=>eMat(ENT[i]));
  const right=new THREE.Mesh(new THREE.PlaneGeometry(PW,PH).translate(PW/2,0,0),rightMats[0]);right.position.z=.025;G.add(right);

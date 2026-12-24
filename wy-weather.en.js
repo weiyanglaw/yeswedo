@@ -186,7 +186,7 @@ function render() {
   <div class="studio"><div class="bar">${city}<small>${now.getMonth() + 1}/${now.getDate()} ${ttl}${W.est ? 'Seasonal estimate' : 'Live'}</small></div>
    <div class="stage"><img class="anchor" src="./${st[0]}" alt="${st[1]}"><div class="screen">${iconSVG(ICON(W.code), 64)}<div><div class="big">${W.t}°C</div><div class="cond">${DESC(W.code)}</div><div class="hl">High ${W.hi}° / Low ${W.lo}°</div></div></div></div>
    <div class="tip"><b>${st[1]} | Today’s legal tip</b>${P.line[0]}</div></div>
-  <div class="wy"><b>How Wei & Yang can help</b>${P.line[1]}</div>
+  <div class="wy"><b>How Wei & Yang Can Help</b>${P.line[1]}</div>
   <p class="note">Tips update daily with Taipei’s weather and calendar (where our office is). Based on Taiwan law.</p></div></div>`;
   box.style.display = 'flex';
 }

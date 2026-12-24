@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script src="wy-desk.en.js?v=892"></script><script src="wy-enfit.js?v=892"></script><script>/* v567 內嵌頁用主站同一個 AudioContext，觸控時叫主站恢復聲音 */(function(){try{var P=parent;if(P&&P!==window&&P.__wyACShared){var W=function(){return P.__wyACShared()};W.prototype=P.AudioContext.prototype;window.AudioContext=W;window.webkitAudioContext=W;['touchend','pointerup','click'].forEach(function(t){window.addEventListener(t,function(){try{P.__wyAudioWake()}catch(e){}},{capture:true,passive:true})})}}catch(e){}})();</script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Tea Room Retro Games</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><script src="wy-desk.en.js?v=944e"></script><script src="wy-enfit.js?v=944e"></script><script>/* v567 內嵌頁用主站同一個 AudioContext，觸控時叫主站恢復聲音 */(function(){try{var P=parent;if(P&&P!==window&&P.__wyACShared){var W=function(){return P.__wyACShared()};W.prototype=P.AudioContext.prototype;window.AudioContext=W;window.webkitAudioContext=W;['touchend','pointerup','click'].forEach(function(t){window.addEventListener(t,function(){try{P.__wyAudioWake()}catch(e){}},{capture:true,passive:true})})}}catch(e){}})();</script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Tea Room Retro Games</title>
 <style>
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%}body{margin:0;background:#0b1f2f;overflow:hidden;font-family:WYRound,'PingFang TC','Noto Sans TC',system-ui,sans-serif;color:#4A3420;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:6px}
@@ -14,6 +14,7 @@
 
 .ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(255,251,242,.93);border-radius:18px;padding:16px}
 .ov.lcd{background:rgba(169,194,74,.96);border-radius:6px}
+/* 12-19 陳老闆（貪食蛇開始畫面標題被切、開始鈕跑出綠色螢幕）：選單內容比螢幕高 → 字級、間距縮到整個放進螢幕 */.ov.lcd{padding:8px 10px;overflow:hidden}.lcd .res{gap:3px}.lcd .res>b{font-size:17px!important}.lcd .res .rule2{font-size:12px;line-height:1.4}.lcd .snpick{gap:2px}.lcd .snpick small{font-size:11px}.lcd .sndiff button{padding:4px 10px}.lcd .big{padding:8px 0;margin-top:6px;font-size:15px}
 .res{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;width:100%}
 .res small{font:800 13px WYRound,sans-serif;color:#8A6424}.res b{font:900 26px WYRound,sans-serif;color:#1A2C66}.res em{font:900 16px WYRound,sans-serif;font-style:normal;color:#fff;background:linear-gradient(#E9C46A,#C08A2E);padding:4px 16px;border-radius:14px}
 .lcd .res b{color:#2E3B12}.lcd .res small{color:#2E3B12}
@@ -44,7 +45,7 @@
 .lcdbar span{font-family:WYRound,"Courier New",monospace;font-weight:900;letter-spacing:1px}
 </style><style>/* v514 網站內嵌（iframe）用：透明底＋右上金色關閉鈕 */
 body.emb{background:transparent!important;padding:0!important}
-.xcl{position:absolute;top:-4px;right:-4px;z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 21px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424,0 4px 10px #0005;cursor:pointer;display:none}
+/* 12-19 陳老闆：關閉鈕原本超出外框 4px，被視窗邊緣切掉 → 收進框內 */.xcl{position:absolute;top:7px;right:7px;z-index:50;width:38px;height:38px;border-radius:50%;border:2px solid #fff;background:linear-gradient(#FFEFB8,#E9C46A 40%,#C08A2E);color:#5A3A10;font:900 21px/1 WYRound,sans-serif;box-shadow:0 3px 0 #8A6424,0 4px 10px #0005;cursor:pointer;display:none}
 body.emb .xcl{display:block}
 body.emb .tabs{display:none!important}
 body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!important}body.emb .card{transform-origin:top center;margin:0 auto!important}
@@ -280,4 +281,4 @@ body.emb{min-height:0!important;height:100vh;overflow:hidden;display:block!impor
 <script>/* v514 網站內嵌 */(function(){const Q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(!Q.has('embed'))return;document.body.classList.add('emb');
 const card=document.querySelector('.card');if(card){const x=document.createElement('button');x.className='xcl';x.setAttribute('aria-label','Close');x.textContent='×';x.onclick=()=>{try{const st=document.getElementById('stage');if(st)st.innerHTML=''}catch(e){}parent.postMessage('wy2fClose','*')};card.append(x)}
 /* v515 視窗一定完整放進框內：內容比框高就等比縮小，標題列和關閉鈕不會被切掉 */const fit=()=>{if(!card)return;card.style.transform='none';const h=card.scrollHeight+12,w=card.offsetWidth+8;const k=Math.min(1,innerHeight/h,innerWidth/w);card.style.transform=k<1?'scale('+k+')':'none';card.style.marginTop=k<1?'4px':(Math.max(4,(innerHeight-h)/2))+'px'};fit();addEventListener('resize',fit);setTimeout(fit,300);setTimeout(fit,1200);
-const g=+Q.get('g')||0,b=document.querySelectorAll('.tabs button');if(b[g])b[g].click();const t=document.querySelector('.hd b');if(t)t.textContent=g===1?'Wei & Yang Snake':'Wei & Yang Pinball';const sm=document.querySelector('.hd small');if(sm)sm.textContent='Wei & Yang 2F Tea Room';})();</script><script src="wy-letter-lite.en.js?v=892"></script><script src="wy-linelink.js?v=542"></script></body></html>
+const g=+Q.get('g')||0,b=document.querySelectorAll('.tabs button');if(b[g])b[g].click();const t=document.querySelector('.hd b');if(t)t.textContent=g===1?'Wei & Yang Snake':'Wei & Yang Pinball';const sm=document.querySelector('.hd small');if(sm)sm.textContent='Wei & Yang 2F Tea Room';})();</script><script src="wy-letter-lite.en.js?v=944e"></script><script src="wy-linelink.js?v=542"></script></body></html>
