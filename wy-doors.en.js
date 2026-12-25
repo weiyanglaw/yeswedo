@@ -262,10 +262,10 @@ export function setupDoors(T, { scene, game }) {
   } catch (e) { } }, 150);
   /* v554 陳老闆：遊戲不能開始玩才下載。律師函一出現就在背景把知識殿堂 22 個場景、場景照片、題庫、音效全部下載好（約 5MB，只下載、不畫 3D，不增加記憶體）。第一次就進知識島也不用等下載 */
   let pre = false; const preIv = setInterval(() => { try { if (pre) return; if (!document.getElementById('wyOp') && !(game.actor && game.actor())) return; pre = true; clearInterval(preIv);
-    const K = ['forest', 'beach', 'ice', 'cake', 'rainbow', 'gear', 'undersea', 'potion', 'observ', 'skytower', 'western', 'ruins', 'train', 'toyshop', 'mirror', 'balloon', 'fcny', 'fval', 'fduan', 'fqixi', 'fmoon', 'fxmas'];
+    /* 12-24 英文版：原本照中文版下載 22 關的中文場景檔（約 4MB，英文版用不到）→ 改成英文版實際會出現的 10 關、英文場景檔，網址與關卡實際讀的一模一樣才會用到快取 */ const K = ['forest', 'ice', 'undersea', 'observ', 'ruins', 'balloon', 'toyshop', 'rainbow', 'fcny', 'fval'];
     const B = './';   /* 12-17：3D 零件改放自己網站（外部網站連不上時整站停在藍色畫面） */
     const L = ['wy-magic.en.js?v=944e', 'wy-mg-open.en.html?v=944e', 'wy-mg-scroll.webp', 'wy-mg-stair.en.html?v=944e', 'wy-mg-fin.en.html?v=944e', 'wy-mg-hall.en.html?v=944e', 'wy-mg-qbank.en.js?v=944e', 'wy-mg-sfx.js?v=906', 'wy-mg-card.en.js?v=944e', 'wy-mg-ac.en.js?v=944e','wy-three-base.js?v=895','wy-mg-inst.js?v=895','wy-mg-slim.js?v=895', 'wy-mg-slim.js?v=895', 'wy-mg-lux.en.js?v=944e', 'wy-mg-lux.en.js?v=944e', 'wy-mg-fx.js', 'wy-mg-hw.json', 'wy-mg-popbook.en.js?v=944e', 'wy-mg-popup.en.js?v=944e', 'wy-three-cap.js?v=896', 'wy-share.en.js?v=944e', 'wy-linelink.js?v=542', 'chibi-avatar.en.js?v=944e', 'staff.en.js?v=510', 'wy-font.js', 'wy-heads.js', 'wy-outfit.js', 'mg-seal.png', 'mg-train-floorlogo.png', 'official-logo.png', 'weiyang-logo-tight-v102h.png', B + 'three-addon-RoomEnvironment.js?v=895', B + 'three-addon-RoundedBoxGeometry.js?v=895'];
-    K.forEach(k => { L.push(`wy-mg-s-${k}.html?v=895`, `wy-mg-p-${k}.jpg`, `wyb-wy-mg-s-${k}.json?v=895`) });
+    K.forEach(k => { L.push(`wy-mg-s-${k}.en.html?v=942`, `wy-mg-p-${k}.jpg`, `wyb-wy-mg-s-${k}.en.json?v=896`) });
     L.push('wyb-common.json?v=895', 'wyb-wy-mg-open.en.json?v=895', 'wyb-wy-mg-stair.en.json?v=895', 'wyb-wy-mg-fin.en.json?v=895', 'wyb-wy-mg-hall.en.json?v=896');   /* 12-07 晚：知識島預先畫好的圖，跟場景一起先下載，進去不用等 */
     let n = 0; const next = () => { if (n >= L.length) return; const u = L[n++]; fetch(u, { cache: 'force-cache' }).catch(() => { }).finally(() => setTimeout(next, 30)) }; next(); next(); /* 一次兩個慢慢下載，不搶開場影片的頻寬 */
   } catch (e) { } }, 1000);
