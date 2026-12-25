@@ -56,6 +56,9 @@ export function setupKtx(THREE, renderer, getScenes) {
           ct.matrixAutoUpdate = t.matrixAutoUpdate; if (!t.matrixAutoUpdate) ct.matrix.copy(t.matrix);
           ct.anisotropy = t.anisotropy; ct.magFilter = t.magFilter; ct.channel = t.channel; ct.name = t.name;
           ct.userData.__wyKtx = 1; ct.userData.__mf = 1; if (t.userData.wySlimSRGB) ct.userData.wySlimSRGB = 1; /* 12-12 名牌記號跟著壓縮版走（太陽提示、名牌大小都看 wyLabel） */ for (const k of ['wyLabel', 'wyText', 'aspect']) if (t.userData[k] !== undefined) ct.userData[k] = t.userData[k];   /* 12-10 A：省一半存法的圖要在畫面效果程式補 sRGB 轉換，換成壓縮版後照樣要補 */
+          /* 12-25 陳老闆（英文版走路每 0.3～0.5 秒頓一次）：每張都檢查要讀回顯示晶片，手機每次停 0.2～0.6 秒；英文版要換的圖很多（約 250 張）。
+             只有英文頁：前 6 張都檢查，全部正常就不再每張檢查；只要畫黑過一次，就照舊每張檢查。中文頁完全照舊。 */
+          const EN = /^en/i.test(document.documentElement.lang || ''); if (EN && BAD === 0 && (window.__wyKtxChk || 0) >= 6) { } else
           if (!looksOk(ct, t)) { ct.dispose(); BAD++; window.__wyKtxBad = BAD; if (BAD >= 2) { try { localStorage.setItem('wyNoKtx2', '1') } catch (e) { } } return }   /* 12-15：壓縮版畫成黑的 → 不換，保留原圖 */
           let used = 0; const at = [];
           for (const S of getScenes()) { if (!S) continue; S.traverse(o => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; for (const m of ms) { if (!m) continue; for (const k of SLOTS) if (m[k] === t) { m[k] = ct; at.push([m, k]); used++; T3SD(m) } } }) }
