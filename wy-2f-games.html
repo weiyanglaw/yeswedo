@@ -1104,4 +1104,4 @@ function xact(k){const a=$('#xa'),v=$('#xv');let n=0;if(k==='draft'){let dist=0,
   if(k==='draft'){a.querySelector('.xdraft').classList.add('done');say('（門後）補完了。這是抽象派。')}
   if(k==='door'){const L=['（門後）在忙！','（門後）真的在忙！','（門後）……是林律師嗎？','（門後）好啦好啦，再五分鐘。','（門後）這次是真的五分鐘。'];say(L[(n-1)%L.length]);const d=a.querySelector('.xdoor');d.classList.remove('knock');void d.offsetWidth;d.classList.add('knock');if(n===4){const s=document.createElement('b');s.className='xslip';s.textContent='請勿打擾';d.append(s)}}}}
 {const Q=new URLSearchParams(location.search+'&'+location.hash.slice(1));if(Q.has('embed')){document.body.classList.add('emb');const tg=+Q.get('g')||0;document.querySelectorAll('.tabs button').forEach((b,k)=>b.classList.toggle('on',k===tg));go(tg);const xc=document.getElementById('xclose');if(xc)xc.onclick=()=>{try{stop()}catch(e){}parent.postMessage('wy2fClose','*')}}else document.querySelectorAll('.tabs button')[0].click();}
-</script><script src="wy-linelink.js?v=542"></script><script src="wy-letter-lite.js?v=950"></script></body></html>
+</script><script src="wy-linelink.js?v=542"></script><script src="wy-letter-lite.js?v=951"></script></body></html>

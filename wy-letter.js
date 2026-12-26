@@ -135,7 +135,7 @@ function dress(shell, key) {
   follow();
 }
 function setVars(panel, isle) { panel.style.setProperty('--wyM', isle[1]); panel.style.setProperty('--wyD', isle[2]); panel.style.setProperty('--wyL', mix(isle[1], '#ffffff', .55)); panel.style.setProperty('--wyL2', mix(isle[1], '#ffffff', .78)); panel.style.setProperty('--wyH', mix(isle[1], '#ffffff', .4)); }
-const LCSS0 = `@keyframes wylPop{0%{transform:scale(.96);opacity:0}100%{transform:none;opacity:1}}
+const LCSS0 = `@keyframes wylPop{0%{opacity:0}100%{opacity:1}}
 @keyframes wylSt{0%{transform:scale(1.9) rotate(-12deg);opacity:0}70%{transform:scale(.94) rotate(6deg);opacity:1}100%{transform:rotate(5deg)}}
 .wyl-pop{animation:wylPop .2s ease}
 [data-wy-letter] .wyl-firm{font:900 17px/1.15 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;white-space:nowrap}
