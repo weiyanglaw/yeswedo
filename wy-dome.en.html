@@ -16,6 +16,7 @@ html,body{height:100%;overflow:hidden;background:#EAF7F6;font-family:WYRound,"No
 .top{position:fixed;top:max(14px,env(safe-area-inset-top));left:0;right:0;text-align:center;pointer-events:none}
 .plate{display:inline-block;background:#1A2A66;border:3px solid #E8BC52;border-radius:999px;padding:6px 22px 7px;box-shadow:0 4px 0 #0E1640}
 .plate b{font:900 20px WYRound,"Noto Serif TC","Noto Serif CJK TC",serif;color:#F6E3B0;letter-spacing:3px}
+/* 12-26 陳老闆：英文標題太長會碰到右上「Leave」→ 名牌寬度讓開按鈕，字放不下自動縮小 */.plate{max-width:calc(100vw - 2*(46px + 17px + 10px) - env(safe-area-inset-right,0px));box-sizing:border-box}.plate b{display:block;white-space:nowrap;letter-spacing:1.5px}
 .plate small{display:block;font-size:11px;color:#C9B486;letter-spacing:1px}
 .hint{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#1A2A66;background:rgba(255,253,246,.94);border:1.5px solid #E8BC52;border-radius:999px;padding:4px 12px}
 .exit{position:fixed;top:max(14px,env(safe-area-inset-top));right:12px;z-index:5;border:2.5px solid #E8BC52;background:#1A2A66;color:#F6E3B0;border-radius:999px;padding:7px 16px;font-weight:900;font-size:14px;box-shadow:0 3px 0 #0E1640}
@@ -344,7 +345,7 @@ const hlm=new THREE.MeshBasicMaterial({color:'#FFFFFF',transparent:true,opacity:
 for(const [a,w] of[[-.95,.07],[-.8,.025]]){const pts=[];for(let i=0;i<=30;i++){const t=.2+i/30*1.05;pts.push(new THREE.Vector3(Math.cos(a)*Math.cos(t)*DR*1.01,.8+Math.sin(t)*DR*1.01,-Math.sin(a)*Math.cos(t)*DR*1.01))}const m=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,w,6),hlm,0,0,0,DOME);m.renderOrder=10}
 {const y=.8+DR+.15;add(new THREE.CylinderGeometry(.12,.2,.3,20),GOLD,0,y,0,DOME);add(new THREE.TorusGeometry(.32,.07,12,40),GOLD,0,y+.5,0,DOME);add(new THREE.SphereGeometry(.1,12,10),GOLD2,0,y+.18,0,DOME)}
 // 名牌
-{const pt=tex(640,112,(g,w,h)=>{g.fillStyle='#1A2A66';g.beginPath();g.roundRect(6,6,w-12,h-12,50);g.fill();g.strokeStyle='#E8BC52';g.lineWidth=7;g.stroke();g.fillStyle='#F6E3B0';g.font=`900 46px ${SERIF}`;g.textAlign='center';g.textBaseline='middle';g.fillText('Wei & Yang Islands・My Collection',w/2,h/2+3,w-24)});add(new THREE.PlaneGeometry(2.6,.46),new THREE.MeshBasicMaterial({map:pt,transparent:true}),0,.3,3.56,D)}
+{/* 12-26 陳老闆：英文字太長貼到框 → 框跟著字寬加大、字放大，左右留足空間 */const NT='Wei & Yang Islands · My Collection',NF=`900 50px ${SERIF}`;const mc=document.createElement('canvas').getContext('2d');mc.font=NF;const NW=Math.max(640,Math.ceil(mc.measureText(NT).width)+130),NH=124;const pt=tex(NW,NH,(g,w,h)=>{g.fillStyle='#1A2A66';g.beginPath();g.roundRect(6,6,w-12,h-12,56);g.fill();g.strokeStyle='#E8BC52';g.lineWidth=7;g.stroke();g.fillStyle='#F6E3B0';g.font=NF;g.textAlign='center';g.textBaseline='middle';g.fillText(NT,w/2,h/2+3)});add(new THREE.PlaneGeometry(.52*NW/NH,.52),new THREE.MeshBasicMaterial({map:pt,transparent:true}),0,.3,3.56,D)}
 // ---- 收藏品繞圈台（在小島上方）
 const ORB=new THREE.Group();sc.add(ORB);const ring=new THREE.Group();ORB.add(ring);
 const orbitLine=add(new THREE.TorusGeometry(2.35,.018,6,128),GOLD2,0,0,0,ORB);orbitLine.rotation.x=Math.PI/2;
@@ -424,4 +425,4 @@ function hideLoad(){const L=$('load');if(!L||hideLoad.on)return;hideLoad.on=1;L.
 window.__st=setMode;window.__CAM=CAM;window.__dbg=()=>({s:simT-openedAt,o:openT});window.__open=openCat;window.__go=go;
 }
 </script><script>/* v545 陳老闆：玻璃罩上方改「○○的收藏小島」；第一次打開說明一次 */(function(){try{const p=JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}');let n=(p.name||'').trim();if(n.length>8)n=n.slice(0,8);document.getElementById('ttl').textContent=n?n+'’s Collection Island':'My Collection Island';if(!localStorage.getItem('wyDomeIntro')){localStorage.setItem('wyDomeIntro','1');const h=document.getElementById('hint');if(h){const old=h.textContent;h.textContent='Your collection island: every gacha prize lands here (saved on your device)';setTimeout(()=>{if(/collection island/i.test(h.textContent))h.textContent=old},6500)/* 12-23 原本大小寫不符，說明一直不會換回「點玻璃罩」提示；句子也縮短 */}}}catch(e){}})();</script>
-</body></html>
+<script>(function(){const b=document.getElementById('ttl');if(!b)return;const fit=()=>{b.style.fontSize='';let fs=20;while(b.scrollWidth>b.clientWidth+1&&fs>12){fs--;b.style.fontSize=fs+'px'}};new MutationObserver(fit).observe(b,{childList:true,characterData:true,subtree:true});addEventListener('resize',fit);fit();try{document.fonts&&document.fonts.ready.then(fit)}catch(e){}})()</script></body></html>

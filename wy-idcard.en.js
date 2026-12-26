@@ -1,5 +1,5 @@
 // v528 島民證：第一次逛完一座島回到島上時出現一次，之後放在選單「島民證」
-import {prep,drawCard,disposeSpin,releaseImgs} from './wy-idcard-draw.en.js?v=944e';
+import {prep,drawCard,disposeSpin,releaseImgs} from './wy-idcard-draw.en.js?v=968e';
 import {shareCanvas,saveCanvas,folderAdd} from './wy-share.en.js?v=944e';
 const KIND={'學生':'Student Lawlander','家管／退休':'Home Lawlander','自由工作者／自營業':'Boss Lawlander','商業／貿易／企業經營':'Boss Lawlander','其他':'Mystery Lawlander','不願透露':'Mystery Lawlander','':'Mystery Lawlander','Student':'Student Lawlander','Homemaker / Retired':'Home Lawlander','Freelancer / Self-employed':'Boss Lawlander','Business / Trade':'Boss Lawlander','Other':'Mystery Lawlander','Prefer not to say':'Mystery Lawlander'};
 function prof(){try{return JSON.parse(localStorage.getItem('weiyangVisitorProfile')||'{}')}catch(e){return{}}}
@@ -47,10 +47,10 @@ function watch(){setInterval(()=>{if(localStorage.getItem('wyIdShown'))return;if
 (function(){const st=document.createElement('style');st.textContent=`
 #wyIssue{position:fixed;inset:0;z-index:900;pointer-events:none;font-family:WYRound,"Noto Sans TC",sans-serif}
 #wyIssue .ray{position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(#FFF3B0aa,#FFD76A44 45%,transparent 70%);opacity:0}
-#wyIssue .mc{position:absolute;left:50%;top:50%;width:150px;height:96px;margin:-48px 0 0 -75px;border-radius:12px;background:linear-gradient(135deg,#2A3F7A,#16214A);border:3px solid #F3D27A;box-shadow:0 0 26px #FFD76A,0 6px 14px #0006;box-sizing:border-box;opacity:0}
-#wyIssue .mc i{position:absolute;left:8px;top:18px;width:54px;height:54px;border-radius:50%;background:#FFF6E0 center 35%/96% no-repeat;border:2px solid #F3D27A;box-sizing:border-box}
-#wyIssue .mc b{position:absolute;left:70px;top:20px;color:#F6DC9A;font-size:17px;letter-spacing:2px}
-#wyIssue .mc small{position:absolute;left:70px;top:48px;color:#fff;font-size:11px;line-height:1.35}
+#wyIssue .mc{position:absolute;left:50%;top:50%;width:212px;height:96px;margin:-48px 0 0 -106px;border-radius:12px;background:linear-gradient(135deg,#2A3F7A,#16214A);border:3px solid #F3D27A;box-shadow:0 0 26px #FFD76A,0 6px 14px #0006;box-sizing:border-box;opacity:0}
+#wyIssue .mc i{position:absolute;left:12px;top:18px;width:56px;height:56px;border-radius:50%;background:#FFF6E0 center 35%/96% no-repeat;border:2px solid #F3D27A;box-sizing:border-box}
+#wyIssue .mc b{position:absolute;left:82px;top:20px;color:#F6DC9A;font-size:16px;letter-spacing:.5px;white-space:nowrap}/* 12-26 陳老闆：英文「Lawlander ID」超出小卡 → 小卡加寬、字距收小 */
+#wyIssue .mc small{position:absolute;left:82px;top:48px;color:#fff;font-size:11px;line-height:1.35}
 #wyIssue .host{position:absolute;left:12px;top:22%;width:110px;height:134px;background:url(ph-fam-staff1.png) center/contain no-repeat;filter:drop-shadow(0 4px 8px #0006);opacity:0}
 #wyIssue .bub{position:absolute;left:122px;top:calc(22% + 18px);background:#FFFBF0;border:3px solid #E6C27A;border-radius:18px;padding:9px 13px;font-size:15px;font-weight:900;color:#1A2750;line-height:1.5;box-shadow:0 6px 14px #0004;opacity:0;transform-origin:left center}
 #wyIssue .bub:before{content:'';position:absolute;left:-14px;top:22px;border:8px solid transparent;border-right:12px solid #E6C27A}

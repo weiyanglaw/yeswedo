@@ -1,12 +1,12 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><script src="wy-desk.en.js?v=944e"></script><script src="wy-enfit.js?v=944e"></script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=896","three/addons/controls/OrbitControls.js":"./three-addon-OrbitControls.js?v=895","three/addons/environments/RoomEnvironment.js":"./three-addon-RoomEnvironment.js?v=895","three/addons/geometries/ConvexGeometry.js":"./three-addon-ConvexGeometry.js?v=895","three/addons/geometries/RoundedBoxGeometry.js":"./three-addon-RoundedBoxGeometry.js?v=895","three/addons/loaders/GLTFLoader.js":"./three-addon-GLTFLoader.js?v=895","three/addons/utils/BufferGeometryUtils.js":"./three-addon-BufferGeometryUtils.js?v=895","three/addons/loaders/KTX2Loader.js":"./three-addon-KTX2Loader.js?v=895"}}</script>
+<!DOCTYPE html><html><head><meta charset="utf-8"><script src="wy-desk.en.js?v=944e"></script><script src="wy-enfit.js?v=944e"></script><link rel="stylesheet" href="wy-font.css"><script src="wy-font.js"></script><script type="importmap">{"imports":{"three":"./wy-three-cap.js?v=954","three/addons/controls/OrbitControls.js":"./three-addon-OrbitControls.js?v=895","three/addons/environments/RoomEnvironment.js":"./three-addon-RoomEnvironment.js?v=895","three/addons/geometries/ConvexGeometry.js":"./three-addon-ConvexGeometry.js?v=895","three/addons/geometries/RoundedBoxGeometry.js":"./three-addon-RoundedBoxGeometry.js?v=895","three/addons/loaders/GLTFLoader.js":"./three-addon-GLTFLoader.js?v=895","three/addons/utils/BufferGeometryUtils.js":"./three-addon-BufferGeometryUtils.js?v=895","three/addons/loaders/KTX2Loader.js":"./three-addon-KTX2Loader.js?v=895"}}</script>
 <style>body{margin:0;background:#000;overflow:hidden}#ov{position:fixed;inset:0;pointer-events:none;font-family:WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
 #dlg{position:absolute;left:4%;right:4%;bottom:calc(4% + 150px);background:#FFF8E8;border:4px solid #C9963C;border-radius:26px;padding:24px 22px 18px;box-shadow:0 6px 0 #8A6424;opacity:0}@media (min-aspect-ratio:11/10){#dlg{left:max(4%,calc(50% - 560px));right:max(4%,calc(50% - 560px))}}
 #nm{position:absolute;top:-36px;left:22px;background:#1E8A9A;color:#fff;font-weight:900;font-size:36px;padding:5px 18px;border-radius:18px;border:3px solid #FFE9A8}
 #tx{font-size:48px;line-height:1.45;color:#4A3420;font-weight:700;min-height:3em}
 #qt{position:absolute;top:3%;left:5%;right:5%;text-align:center;font:900 40px WYRound,"Noto Sans CJK TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#FFF3D0;-webkit-text-stroke:2px #2A1606;paint-order:stroke fill;line-height:1.4;opacity:0}
-#cards{margin-top:6px}.cd{font-size:30px;font-weight:800;color:#1E5A62;background:#E8F6F4;border:3px solid #7FC8C8;border-radius:18px;padding:12px 18px;margin-top:12px;opacity:0;box-shadow:0 4px 0 #5FA8A8}.cd.sel{background:#FFE7A0;border-color:#C9963C;color:#5A3408;box-shadow:0 4px 0 #8A6424}
+
 #flash{position:absolute;inset:0;background:#060A20;opacity:0}
-</style></head><body><div id="ov"><div id="dlg"><div id="nm">Prince Hamlet</div><div id="tx"></div><div id="cards"><div class="cd" id="c0">A　The transfer record alone proves the loan</div><div class="cd" id="c1">B　You must also prove it was agreed as a loan</div><div class="cd" id="c2">C　Loans without an IOU are void</div></div></div><div id="flash"></div></div>
+</style></head><body><div id="ov"><div id="dlg"><div id="nm">Prince Hamlet</div><div id="tx"></div></div><div id="flash"></div></div>
 <script type="module">await (window.wyFontsReady||0);await (globalThis.WYB&&WYB.ready);
 import * as THREE from 'three';const __hf=(v,a)=>a>=.8?v:2*Math.atan(Math.tan(v*Math.PI/360)*.8/a)*180/Math.PI;import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';import * as L from './wy-mg-lux.en.js?v=944e';
 const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||720),H=+(Q.get('h')||900);
@@ -64,8 +64,6 @@ const featherT=T(cvs(256,1024,(g,w,h)=>{g.clearRect(0,0,w,h);const cx=w/2;for(le
  add(new THREE.ConeGeometry(.035,.3,10),GOLD,0,-.42,0,QL).rotation.x=Math.PI}
 // Hamtaro
 const HM=L.hamtaro();HM.position.set(3.35,-.1,.6);HM.scale.setScalar(1.0);HM.rotation.y=-.6;{const c=add(new THREE.CylinderGeometry(.85,.65,.16,32),new THREE.MeshStandardMaterial({color:'#F3EEE4',roughness:.3}),3.35,-.2,.6);add(new THREE.TorusGeometry(.85,.05,8,40),GOLD,3.35,-.12,.6).rotation.x=Math.PI/2}sc.add(HM);
-// answer cards (sprites)
-const card=(txt,ok)=>{const c=cvs(900,200,(g,w,h)=>{g.fillStyle='#FFF8E8';g.strokeStyle='#C9963C';g.lineWidth=10;const r=40;g.beginPath();g.roundRect(8,8,w-16,h-16,r);g.fill();g.stroke();g.fillStyle='#4A3420';g.font='800 60px WYRound,"Noto Sans CJK TC"';g.textBaseline='middle';g.fillText(txt,50,h/2+4)});const s=new THREE.Sprite(new THREE.SpriteMaterial({map:T(c),transparent:true,depthTest:false}));s.scale.set(4.5,1.0,1);s.renderOrder=10;sc.add(s);s.visible=false;return s};
 
 // writing
 const fontS='italic 700 168px WYRound,Lora, "Bitstream Charter", serif';
@@ -90,7 +88,7 @@ const doorRing=new THREE.Group();sc.add(doorRing);{const tex=T(cvs(1024,1024,(g,
 doorRing.visible=false;
 // ===== timeline =====
 const cam=new THREE.PerspectiveCamera(__hf(48,W/H),W/H,.1,300);const $=id=>document.getElementById(id);
-const __F=window.__fin||{};const LINES=[[0.6,'Final question! Write your answer with the magic quill.'],[5.2,()=>(window.__fin&&window.__fin.q)||__F.q||'You lent a friend money with no IOU, only a bank transfer record. What’s the likely problem in court?'] /* 12-02：泡泡裡的題目跟下方出的題目一致 */,[8.8,()=>(window.__fin&&window.__fin.line)||'Correct! The star gate opens!']];
+const __F=window.__fin||{};const LINES=[[0.6,'Final question! Write your answer with the magic quill.'] /* 12-26 陳老闆：舊題目框不再打題目（題目只在新的題目視窗）*/,[8.8,()=>(window.__fin&&window.__fin.line)||'Correct! The star gate opens!']];
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 window.__frame=(t)=>{
  // camera: orbit library -> settle on lectern
@@ -110,8 +108,7 @@ window.__frame=(t)=>{
  else {qp=V(lerp(-.4,1.9,ease(seg(t,5.8,6.6))),lerp(1.85,3.8,ease(seg(t,5.8,6.6))),0)}
  QL.position.copy(qp);QL.rotation.set(-.2,.8,lerp(.55,.35,Math.sin(t*3)*.5+.5));QL.scale.setScalar(.8);
  drawPages(seg(t,2.8,5.6),seg(t,8.2,10.2));
- // answers float out (6.0-8.0); B returns (7.4-8.2)
- [0,1,2].forEach(i=>{const e=$('c'+i);const on=seg(t,6.6+i*.15,6.9+i*.15);const gone=seg(t,8.6,8.8);e.style.display=(gone>=1||on<=0)?'none':'block';const SL=(window.__fin&&window.__fin.sel!=null)?window.__fin.sel:1;e.style.opacity=i===SL?on:on*(1-seg(t,7.9,8.3));e.classList.toggle('sel',t>7.6&&i===SL)});
+
  // page rises into door
  const rise=ease(seg(t,10.2,11.6));doorRing.visible=t>10.2;doorRing.position.set(0,lerp(1.2,4.6,rise),lerp(-.2,-.4,rise));doorRing.scale.setScalar(Math.max(.001,lerp(.3,.75,rise)));doorRing.rotation.z=t*.3;
  {HM.rotation.order='YXZ';const dx=cam.position.x-HM.position.x,dz=cam.position.z-HM.position.z,dy=cam.position.y-(HM.position.y+1.6);HM.rotation.y=Math.atan2(dx,dz);HM.rotation.x=-Math.min(.42,Math.atan2(dy,Math.hypot(dx,dz)))+Math.sin(t*2.4)*.03*(t>.6&&t<11.6?1:0);HM.rotation.z=0}HM.position.y=-.1+Math.abs(Math.sin(t*3))*(t>8.4&&t<9.6?.25:0);

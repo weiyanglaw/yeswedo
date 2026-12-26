@@ -114,7 +114,7 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
     kill(o) }
   /* v555 陳老闆：進知識島跟其他建築一樣，不要變暗、縮小、Loading。第一頁在背後準備時，島上畫面照常在動，準備好直接淡入 */
   const first = !snapSrc && !!window.__wyMagicLoading; let zin = false;
-  /* 12-09 陳老闆：樓梯到門口後由門邊角色接手（講話、推門、光），上一頁在講話時關掉、清完才建下一關 */ const dv = (door && snapSrc) ? doorTalk(snapSrc, door) : null; if (dv) { dimMs = 0; window.__wyDoorT = { arrive: door.at || performance.now(), talk: performance.now() }; await sleep(window.__wySeqMs || 600); await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 400 })); await dv.typed(); window.__wyDoorT.build = performance.now(); /* 12-10 陳老闆：不要等太久 → 台詞一打完（角色做動作、等開門那約 2 秒）就在背後開始建下一關（原本：門開了才開始建下一關：講話、點一下、按住的反應都不受建場景影響；推門、鏡頭、光都在顯示晶片上跑，建場景時照樣在動 */ if (!(running && my === runId)) { dv.el.remove(); return null } }
+  /* 12-09 陳老闆：樓梯到門口後由門邊角色接手（講話、推門、光），上一頁在講話時關掉、清完才建下一關 */ const dv = (door && snapSrc) ? doorTalk(snapSrc, door) : null; if (dv) { dimMs = 0; window.__wyDoorT = { arrive: door.at || performance.now(), talk: performance.now() }; await sleep(window.__wySeqMs || 600); await new Promise(r => (window.requestIdleCallback || setTimeout)(r, { timeout: 400 })); await dv.typed(); (window.__wyBC||(()=>{}))('door typed'); window.__wyDoorT.build = performance.now(); /* 12-10 陳老闆：不要等太久 → 台詞一打完（角色做動作、等開門那約 2 秒）就在背後開始建下一關（原本：門開了才開始建下一關：講話、點一下、按住的反應都不受建場景影響；推門、鏡頭、光都在顯示晶片上跑，建場景時照樣在動 */ if (!(running && my === runId)) { dv.el.remove(); return null } }
   const t0 = performance.now(); const vl = dv ? dv.el : first ? (() => { const d = document.createElement('div'); d.style.cssText = 'position:absolute;inset:0;pointer-events:none'; frameWrap.appendChild(d); return d })() : veil(snapSrc, label, zin);
   if (first) { dimMs = 0; try { host.style.background = 'transparent' } catch (e) { } }
   /* 12-07 陳老闆：知識島各頁的圖縮一半（最大 256）；有細線圓盤、書架的頁維持 512 */
@@ -123,18 +123,22 @@ async function load(url, { label = '', drv = false, dimMs = 700, inMs = 600, doo
   window.__wyMgCurUrl = url; const g = geom(); const f = document.createElement('iframe');
   f.src = frameUrl(url); (window.__wyBC||(()=>{}))('load ' + url.split('?')[0].replace('wy-mg-', '') + ' ' + g.VW + 'x' + g.VH + ' pr' + g.pr.toFixed(2));
   f.setAttribute('allow', 'autoplay'); place(f); f.style.pointerEvents = 'none'; /* 13:4x 主線（陳老闆 iPhone：進月台後鏡頭運鏡完全沒有、直接定住）：根因＝新的一頁在載入畫面底下準備時（透明但在最上層），手指點一下就會觸發該頁的「點一下跳過運鏡」，等很久時一定會點 → 運鏡直接跳到終點。準備期間不接手指，輪到它顯示時才接 */ f.style.opacity = '0'; f.style.position = 'absolute'; f.style.zIndex = '3'; f.style.transition = 'none'; frameWrap.appendChild(f); /* 12-02 新的一頁放在黑幕下面準備（手機有時會讓還沒顯示的畫面露出一角），要開始時改成黑幕慢慢淡掉 */
-  await new Promise((res) => { const t1 = performance.now(); const ck = () => { try { if (f.contentWindow && f.contentWindow.__done) return res() } catch (e) { } if (performance.now() - t1 > 60000) return res(); setTimeout(ck, 120) }; f.addEventListener('load', ck, { once: true }) });
+  await new Promise((res) => { const t1 = performance.now(); const ck = () => { try { if (f.contentWindow && f.contentWindow.__done) return res() } catch (e) { } if (performance.now() - t1 > 60000) return res(); setTimeout(ck, 120) }; f.addEventListener('load', () => { (window.__wyBC||(()=>{}))('html in'); ck() }, { once: true }) });
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
-  (window.__wyBC||(()=>{}))('loaded');
+  (window.__wyBC||(()=>{}))('loaded'); try { const T = f.contentWindow.__mgT; if (T) (window.__wyBC||(()=>{}))('  頁內：開始 ' + (T.t0 / 1000).toFixed(1) + ' 秒｜準備畫法 ' + (T.cMs / 1000).toFixed(1) + ' 秒／' + T.cN + ' 次（最長 ' + (T.cMax / 1000).toFixed(1) + '）｜共 ' + (f.contentWindow.performance.now() / 1000).toFixed(1) + ' 秒') } catch (e) { }
   // 背後先暖機：自己會動的場景讓它畫幾格，跟著時間走的頁由這裡推幾格（時間停住，畫面不會先跑掉）
   try { const w = f.contentWindow; if (drv && typeof w.__frame === 'function') { for (let i = 0; i < 14 && (running && my === runId); i++) { try { w.__frame(i < 8 ? (w.__wyWarmT || 0) : 0) } catch (e) { } await sleep(16) } /* 12-02 花徑：先用最後的樣子合併，整段都少畫很多次 */ } else { const tw = performance.now(); while ((running && my === runId) && performance.now() - tw < 1500 && !w.__wyInstInfo) await sleep(60) } const tc = performance.now(); const tick = async () => { if (drv && typeof w.__frame === 'function') { try { w.__frame(0) } catch (e) { } await sleep(40) } else await sleep(60) }; /* 12-02：跟著時間走的頁（樓梯、Final stage、結尾、花徑）也要等畫法和圖片準備好才開始，原本沒等到，一開始會停一下 */ while ((running && my === runId) && performance.now() - tc < 2500 && w.__wyWarmDone === false) await tick(); const tu = performance.now(); while ((running && my === runId) && performance.now() - tu < 5000 && w.__wyHold && !w.__wyUpDone && w.__wyInstInfo) await tick() } catch (e) { }
   const left = dimMs - (performance.now() - t0); if (left > 0) await sleep(left);
-  if (dv && (running && my === runId)) { try { window.__wyDoorT.loaded = performance.now() } catch (e) { } await dv.ready(); try { await dv.burst() } catch (e) { } inMs = 1000 } /* 門口：角色講完、門開成一片光、下一關也準備好，光才淡成下一關 */
+  if (dv && (running && my === runId)) { try { window.__wyDoorT.loaded = performance.now() } catch (e) { } (window.__wyBC||(()=>{}))('door wait'); await dv.ready(); (window.__wyBC||(()=>{}))('door open'); try { await dv.burst() } catch (e) { } (window.__wyBC||(()=>{}))('door burst'); inMs = 1000 } /* 門口：角色講完、門開成一片光、下一關也準備好，光才淡成下一關 */
   if (!(running && my === runId)) { kill(f); vl.remove(); return null }
-  try { f.contentWindow.__wyHold = false } catch (e) { } f.style.pointerEvents = '';
   cur = f; (window.__wyBC||(()=>{}))('active');
   let isl = null;
   /* v565 YES:ZERO：「0」畫滿才張開 */ if (first && ICV && ICV.__full) { try { await ICV.__full() } catch (e) { } }
+  if (!(running && my === runId)) { cur = null; kill(f); vl.remove(); return null }
+  let ws = 0; { const tw = Date.now(); try { while ((running && my === runId) && (f.contentWindow.__wyTexPend || 0) > 0 && Date.now() - tw < 8000) await sleep(50) } catch (e) { } ws = Date.now() - tw; if (ws > 30) (window.__wyBC||(()=>{}))('tex wait ' + (ws / 1000).toFixed(1) + 's' + ((f.contentWindow && f.contentWindow.__wyTexPend) ? ' 仍缺' + f.contentWindow.__wyTexPend : '')) } if (ws > 30) { try { const n = f.contentWindow.__wyTexRefresh && f.contentWindow.__wyTexRefresh(); if (n) (window.__wyBC||(()=>{}))('tex up ' + n) } catch (e) { } } /* 12-26 陳老闆（冰晶城堡一開始 Logo 是黑的）：場景裡的 Logo 等圖檔都載好才露出，不會先黑一下；最多等 8 秒（用 Date.now，不受關卡暫停時間影響） */
+  /* 12-26 陳老闆（第一關冰晶城堡：鏡頭沒先帶到 Logo、直接就定位）：原本在「0」還沒畫滿前就放行，運鏡在 0 底下先跑完，等 0 時手指一點也會直接跳到終點 → 0 畫滿、真的要顯示時才放行 */
+  if (!(running && my === runId)) { cur = null; kill(f); vl.remove(); return null }
+  try { f.contentWindow.__wyHold = false } catch (e) { } /* 12-26：光／0 還在淡出時的點擊不算「跳過運鏡」，淡完才接手指 */ setTimeout(() => { try { if (cur === f) f.style.pointerEvents = '' } catch (e) { } }, Math.max(inMs, 700) + 200);
   if (window.__wyMgShare) { if (first) isl = await islandCover(); if (!(running && my === runId)) { try { isl && isl.remove() } catch (e) { } cur = null; kill(f); vl.remove(); return null } window.__wyMgActive = f.contentWindow; shareOn(); try { const w = f.contentWindow; if (typeof w.__frame === 'function') w.__frame(0) } catch (e) { } if (first) window.__wyMagicLoading = false } /* 輪到這一頁時馬上畫第一格，畫面不會空一下 */
   if (first && !isl && ICV) { isl = ICV; ICV = null }
   if (first) { f.style.transition = 'opacity 700ms ease-out'; requestAnimationFrame(() => { f.style.opacity = '1'; if (isl) { if (isl.__reveal) isl.__reveal(); else { isl.style.transition = 'opacity 700ms ease-out'; isl.style.opacity = '0' } } }); setTimeout(() => { try { isl && isl.remove() } catch (e) { } try { if (!window.__wyMgShare) host.style.background = '' } catch (e) { } window.__wyMagicLoading = false; window.__wyMagicCovered = true; /* v564 安全版 B：知識島完全蓋住島上之後，才放掉節日裝飾在顯示晶片上的東西 */ try { window.__wyFestRelease && window.__wyFestRelease() } catch (e) { } }, 800) }
@@ -176,6 +180,8 @@ const DOOR_CSS = `#wyMagic .wymg-door{position:absolute;inset:0;overflow:hidden;
 #wyMagic .wymg-door .dsp{position:absolute;width:14px;height:14px;border-radius:50%;background:#FFF3C8;box-shadow:0 0 18px 6px #F3C96A;opacity:0;animation:wymgTw 1.8s ease-in-out infinite}
 #wyMagic .wymg-door .tap{position:absolute;inset:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #wyMagic .bub.dup:after{top:-17px;bottom:auto;left:var(--tx,50%);border:10px solid transparent;border-bottom:14px solid #E2B847}
+#wyMagic .bub.dup.notail:after{display:none}
+#wyMagic .bub.dr:after{display:none}
 #wyMagic .bub .dh{display:block;text-align:right;margin:2px 12px -4px 0;font-size:10.5px;font-weight:800;color:#A07A30;letter-spacing:.5px;line-height:1.3}
 #wyMagic .bub.dr .tx{display:block;white-space:normal;font-size:16px;line-height:1.45}/* 12-25 陳老闆：英文句子長，原本中文的一行不換行會超出框 → 自動換行 */
 #wyMagic .bub .nx{position:absolute;right:11px;bottom:4px;font-size:11px;line-height:1;color:#C9962E;opacity:0;pointer-events:none}
@@ -285,7 +291,7 @@ function doorTalk(snapSrc, d) {
     bub = $(`<div class="bub dr"><span class="nmt">${esc(who)}</span><span class="tx">${[...line].map(c => '<i style="font-style:normal;visibility:hidden">' + esc(c) + '</i>').join('')}</span>${hint ? '<small class="dh">Tap to show all · Hold to keep reading</small>' : ''}<b class="nx">▼</b></div>`); QK.appendChild(bub);
     chars = [...bub.querySelectorAll('.tx i')];
     const H = innerHeight, bh = bub.offsetHeight, top0 = bub.offsetTop; const [, dTop] = css(0, T - DH * .5) /* 門頂上還有太陽飾，一起算 */, [, dBot] = css(0, feetY + FW * .05), [chX] = css(cx, 0);
-    if (top0 < dBot && top0 + bh > dTop) { const nt = Math.min(H - bh - 14, dBot + 22); bub.style.top = nt + 'px'; bub.classList.add('dup'); const bl = bub.offsetLeft - bub.offsetWidth / 2; const nmt = bub.querySelector('.nmt'), nR = nmt ? nmt.offsetLeft + nmt.offsetWidth + 16 : 118; /* 12-26 陳老闆（換樓梯時林律師對話框的尖角壓在名字上）：英文名牌「Attorney Pochun Lin」比中文長，尖角至少放在名牌右邊 */ bub.style.setProperty('--tx', Math.max(Math.max(118, nR), Math.min(bub.offsetWidth - 30, chX - bl)) + 'px') }
+    if (top0 < dBot && top0 + bh > dTop) { const nt = Math.min(H - bh - 14, dBot + 22); bub.style.top = nt + 'px'; bub.classList.add('dup'); const bl = bub.offsetLeft - bub.offsetWidth / 2; const nmt = bub.querySelector('.nmt'), nR = nmt ? nmt.offsetLeft + nmt.offsetWidth + 6 : 96; /* 12-26 陳老闆（尖角位置）：尖角正對角色中間（尖角寬 20，往左扣 10）；會碰到名牌（英文名牌較長，如 Attorney Pochun Lin）時不放尖角，避免掛在名牌旁邊 */ const want = chX - bl - 10; if (want < nR) bub.classList.add('notail'); bub.style.setProperty('--tx', Math.max(nR, Math.min(bub.offsetWidth - 30, want)) + 'px') }
     startAt = performance.now(); doorAt = startAt + 3000; /* 沒碰：打字加停頓共 3 秒自動開門（12-25 陳老闆：時間維持跟中文一樣，英文台詞縮短到 43 字內，3 秒內打得完） */ try { window.__wyDoorT.say = startAt } catch (e) { } };
   setTimeout(() => { if (el.isConnected) say() }, 320);
   /* 點一下（還在打字）＝整句馬上出來，1 秒後自動開門；整句已出來再點一下＝馬上開門（像動物森友會按第二下）
@@ -507,7 +513,7 @@ function showSeals(on = true) { kit(); if (!sealEl) { sealEl = $(`<div class="se
 function frameHTML(inner, title = 'Hall of Wisdom') { return `<div class="card"><i class="lg"></i><div class="ttl">${title}</div><span class="st" style="right:14px;top:6px">✦</span><span class="st" style="left:56px;top:4px;font-size:9px">✦</span>${inner}</div>` }
 function bubble(txt, tag) { kit(); const old = QK.querySelector('.bub'); if (old) old.remove(); if (!txt) return; try { window.wySpeak && window.wySpeak('Prince Hamlet', txt) } catch (e) { } const b = $(`<div class="bub"><span class="nmt">Prince Hamlet</span>${tag ? `<span class="tg">${tag}</span>` : ''}${esc(txt)}</div>`); QK.appendChild(b); return b }
 function clearCard() { kit(); QK.querySelectorAll('.card,.sname').forEach(e => e.remove()) }
-function sceneName(k) { try { window.__wyMgCur = String(SCENES[k] || '').replace(/<[^>]*>/g, '') } catch (e) { } kit(); const e = $(`<div class="sname"><small>Hall of Wisdom</small><b>${SCENES[k]}</b></div>`); QK.appendChild(e); setTimeout(() => e.remove(), 2500) }
+function sceneName(k) { try { window.__wyMgCur = String(SCENES[k] || '').replace(/<[^>]*>/g, '') } catch (e) { } kit(); /* 12-26 陳老闆：關卡名稱只出現一次（場景自己的深藍名稱牌），主網站不再浮出第二次 */ }
 // 開場說明：四句台詞輪流從Prince Hamlet頭上泡泡冒出；第二句時三顆圓章亮起；下方「Start the challenge」＋免責小字
 function intro() { return new Promise((res) => { kit(); seals = 3; showSeals(false); clearCard(); let k = 0; const say = () => { bubble(OPEN_LINES[k]); if (k === 1) { showSeals(true); [...sealEl.children].forEach((e, i) => { e.classList.add('dim'); setTimeout(() => e.classList.remove('dim'), 250 + i * 260) }); S(12) } };
   say(); const card = $(frameHTML(`<div class="q" style="text-align:center">Start whenever you’re ready!</div><button type="button" class="go">Start the challenge</button><div class="fine">General information based on Taiwan law. Outcomes depend on the facts of each case.</div>`)); card.querySelector('.go').after(lvBtn(false)); QK.appendChild(card);
@@ -531,41 +537,42 @@ function resultCard(opt, picks, first) { kit(); clearCard(); bubble(''); showSea
   try { localStorage.setItem('wyMgResult', JSON.stringify(data)) } catch (e) { }
   const card = $(frameHTML(`<div style="text-align:center"><div style="width:104px;height:104px;margin:0 auto 4px;border-radius:50%;background:#fff url(mg-seal.png) center/auto 72% no-repeat;border:4px solid #E2B847;box-shadow:0 0 14px #ffd76a"></div><div class="rib" style="background:${tc};color:${seals === 2 ? '#2A3A50' : '#fff'};text-shadow:${seals === 3 ? '0 1px 0 #8A5A1C' : 'none'}">${tn}</div><div class="q" style="margin-top:4px">All five stages of the Hall of Wisdom cleared!</div><div class="ico">${picks.map(k => `<span>${SHORT[k].split(' ')[0]}</span>`).join('')}<span>Final round</span></div></div><div class="row2"><button type="button" class="go share">Share your score</button><button type="button" class="go g2 again">Play again</button></div><button type="button" class="go g2 back" style="margin-top:8px">Case closed. Back to the island</button>`)); QK.appendChild(card);
   card.querySelector('.back').onclick = () => exit(); card.querySelector('.again').onclick = () => { exit(true, true); setTimeout(() => { try { startMagic(opt) } catch (e) { const z = window.__wyZeroCover; window.__wyZeroCover = null; try { z && z.remove() } catch (x) { } window.__wyMagicOn = false; window.__wyIsleRestore && window.__wyIsleRestore().then(() => { window.__wyIsleOff = 0 }) } }, 300) };
-  card.querySelector('.share').onclick = () => import('./wy-mg-card.en.js?v=944e').then(m => m.openResultCard(data)).catch(e => console.error(e));
-  if (first) setTimeout(() => { if (running) import('./wy-mg-card.en.js?v=944e').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
+  card.querySelector('.share').onclick = () => import('./wy-mg-card.en.js?v=968e').then(m => m.openResultCard(data)).catch(e => console.error(e));
+  if (first) setTimeout(() => { if (running) import('./wy-mg-card.en.js?v=968e').then(m => m.openResultCard(data, true)).catch(() => { }) }, 900) }
 
 let mgSeen = false;
 async function run(opt) {
   try { mgSeen = localStorage.getItem('wyMgSeen') === '1'; localStorage.setItem('wyMgSeen', '1') } catch (e) { mgSeen = false }
   running = true; window.__wyMgLog = []; const my = ++runId; portUsed = new Set(); QK = null; sealEl = null; seals = 3; ui();
+  try { for (const u of ['wyb-common.json?v=895', 'wyb-wy-mg-open.en.json?v=896', 'wy-mg-inst.js?v=895', 'wy-mg-lux.en.js?v=944e', 'chibi-avatar.en.js?v=944e']) fetch(u, { credentials: 'same-origin' }).catch(() => { }) } catch (e) { } /* 12-26：第一頁的大檔跟收島同時下載（只下載進快取、不佔顯示晶片），收完島馬上能建第一頁 */
   try { sfx = await import('./wy-mg-sfx.js?v=906') } catch (e) { sfx = null }
   let QM = null; try { QM = await import('./wy-mg-qbank.en.js?v=944e') } catch (e) { console.error('qbank', e) }
   const pickQ = (k) => { const L = QM ? QM.live(QKEY[k] || k) : []; if (L.length) { /* 12-17 陳老闆（最後一題每次都一樣）：記住抽過的題目，同一關的題目全部輪完才重複，連續兩次一定不同 */ const sk = 'wyQs_' + k; let seen = []; try { seen = JSON.parse(localStorage.getItem(sk) || '[]') } catch (e) { } let pool = L.filter(x => !seen.includes(x.q)); if (!pool.length) { seen = seen.slice(-1); pool = L.filter(x => !seen.includes(x.q)); if (!pool.length) pool = L } const q = pool[Math.floor(Math.random() * pool.length)]; seen.push(q.q); try { localStorage.setItem(sk, JSON.stringify(seen.slice(-20))) } catch (e) { } return q } const o = QB[k] || []; const q = o[Math.floor(Math.random() * o.length)]; return q ? { q: q.q, o: q.o, a: q.a, h: 'Think again. What’s the key?', x: q.x, y: '' } : null };
   S(1); const TM = { at: new Date().toISOString().slice(5, 16), p: [] }, t00 = performance.now(), tm = (k) => { try { TM.p.push(k + ' ' + ((performance.now() - t00) / 1000).toFixed(1)); const L = JSON.parse(localStorage.getItem('wyMgT') || '[]'); if (L.length && L[L.length - 1].at === TM.at && L[L.length - 1].p.length < TM.p.length) L.pop(); L.push(TM); localStorage.setItem('wyMgT', JSON.stringify(L.slice(-4))) } catch (e) { } }; /* 12-26 陳老闆（光之隧道停在 0 很久，手機上 36 秒、電腦 2 秒）：每一段花幾秒記在這支手機，網址加 &log 看得到 */ tm('start');
   /* v565 卸島：先用雲霧幕蓋住，島上停止畫、放掉顯示晶片上的東西，等手機清一下，才開始蓋知識島第一頁 */
-  if (window.__wyIsleRelease && !window.__wyNoIsle) { const zc = window.__wyZeroCover; window.__wyZeroCover = null; if (zc) ICV = zc.el; else if (window.wyZero) { const c = window.wyZero.makeCover('in'); c.st.zoom = 1; c.st.alpha = 1; c.el.style.opacity = '0'; c.el.style.transition = 'opacity 380ms ease-out'; requestAnimationFrame(() => { c.el.style.opacity = '1' }); ICV = c.el } else ICV = isleCoverIn(false); await sleep(zc ? 60 : 420); if (!(running && my === runId)) return; try { if (window.__wyIsleRestoring) await Promise.race([window.__wyIsleRestoring, sleep(8000)]) } catch (e) { } if (!(running && my === runId)) return; tm('restored'); /* v570：剛回島又進來，先等回島做完，再把島收乾淨 */ window.__wyIsleOff = 1; try { window.__wyIsleRelease() } catch (e) { } /* 12-09 陳老闆：最高峰在剛進知識島那一刻（島還沒收完、第一頁已開始蓋）→ 等島上收完才開始蓋；隧道「0」本來就會等 */ try { await Promise.race([window.__wyIsleParking || Promise.resolve(), sleep(8000)]) } catch (e) { } tm('parked'); await sleep(zc ? 800 : 300); /* 卸完多給手機一點時間清理再開始蓋（隧道本來就在跑，不多等） */ if (!(running && my === runId)) return }
+  if (window.__wyIsleRelease && !window.__wyNoIsle) { const zc = window.__wyZeroCover; window.__wyZeroCover = null; if (zc) ICV = zc.el; else if (window.wyZero) { const c = window.wyZero.makeCover('in'); c.st.zoom = 1; c.st.alpha = 1; c.el.style.opacity = '0'; c.el.style.transition = 'opacity 380ms ease-out'; requestAnimationFrame(() => { c.el.style.opacity = '1' }); ICV = c.el } else ICV = isleCoverIn(false); await sleep(zc ? 60 : 420); if (!(running && my === runId)) return; try { if (window.__wyIsleRestoring) await Promise.race([window.__wyIsleRestoring, sleep(8000)]) } catch (e) { } if (!(running && my === runId)) return; tm('restored'); /* v570：剛回島又進來，先等回島做完，再把島收乾淨 */ window.__wyIsleOff = 1; try { window.__wyIsleRelease() } catch (e) { } /* 12-09 陳老闆：最高峰在剛進知識島那一刻（島還沒收完、第一頁已開始蓋）→ 等島上收完才開始蓋；隧道「0」本來就會等 */ try { await Promise.race([window.__wyIsleParking || Promise.resolve(), sleep(8000)]) } catch (e) { } tm('parked'); (window.__wyBC||(()=>{}))('park done'); await sleep(zc ? 800 : 300); /* 卸完多給手機一點時間清理再開始蓋（隧道本來就在跑，不多等） */ if (!(running && my === runId)) return }
   // 開場
   const IN = !!window.__wyIsleOff; /* v565 YES:ZERO：從島上的大門進來，這頁從書庫裡開始（4.4 秒處），外觀那段不再演一次 */
   tm('openStart');
-  let f = await load('wy-mg-open.en.html?v=963e' + (IN ? '&in=1' : ''), { drv: true, dimMs: 0, inMs: 900 }); if (!f) return; tm('openReady');
+  let f = await load('wy-mg-open.en.html?v=968e' + (IN ? '&in=1' : ''), { drv: true, dimMs: 0, inMs: 900 }); if (!f) return; tm('openReady');
   S(5); await drive(f, IN ? 4.4 : 0, 21.4); if (!(running && my === runId)) return;
   await intro(); if (!(running && my === runId)) return;
   // 轉盤＋抽 4 個場景（優先沒去過）
   const all = ['forest', 'ice', 'undersea', 'observ', 'ruins', 'balloon', 'toyshop', 'rainbow', 'fcny', 'fval'];/* English: 8 scenes + Lunar New Year + Valentine’s Day（12-23 陳老闆：英文版拿掉聖誕關，換春節關；情人節關照中文版 v942 瘦身後加入） */ let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.en.html?v=963e`)], 0) /* 12-26：預先下載的版本號要跟實際載入的一樣，第一關才真的有先抓好（原本 942 對不上，等於沒預抓） */ } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.en.html?v=968e`)], 0) /* 12-26：預先下載的版本號要跟實際載入的一樣，第一關才真的有先抓好（原本 942 對不上，等於沒預抓） */ } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.en.html?v=965e`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
-    try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.en.html?v=968e`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    try { const d0 = f.contentDocument; ['q'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) /* 12-26：關卡名稱只留場景自己的深藍名稱牌，不再藏起來 */ } catch (e) { }
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=944e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=963e`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=963e'), 'wy-mg-hall.en.html?v=944e']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=968e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=968e`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=968e'), 'wy-mg-hall.en.html?v=968e']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
-    else { /* v532：跟影片一樣，場景先完整運鏡到Prince Hamlet前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
+    else { /* v532：跟影片一樣，場景先完整運鏡到Prince Hamlet前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } try { const w = f.contentWindow, k0 = k; w.addEventListener('pointerdown', () => { if (!w.__wyHold && !w.__mgIntroDone) (window.__wyBC || (() => { }))('intro skip tap ' + k0) }, { once: true }) } catch (e) { } /* 12-26 陳老闆（冰晶城堡沒有運鏡、Logo 不見）：點畫面會跳過運鏡直接到定位，記一筆在計時裡，才知道是不是被點到；也記畫面露出來時運鏡已經走到幾成（正常應接近 0） */ try { const w = f.contentWindow; const pr = w.__mgT0 != null ? Math.min(1, (w.performance.now() - w.__mgT0) / 1000 / (w.__mgIntro || 8)) : 0; (window.__wyBC || (() => { }))('intro ' + k + ' 露出時運鏡 ' + Math.round(pr * 100) + '%' + (w.__mgIntroDone ? ' 已到定位' : '')) } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;
     const Q = pickQ(k); const r = Q ? await askQ(Q, s === picks.length - 1) : { ok: true, miss: 0 }; if (!(running && my === runId)) return;
     if (r.dead) return failScreen(opt);
@@ -575,7 +582,7 @@ async function run(opt) {
       const nk = picks[s + 1]; const [pi, who] = PORTRAITS[s % 3]; const pk = s % 3;
       const line = (NEXT_LINES[nk] && NEXT_LINES[nk][pk]) || doorLine(seals === 1 ? 'last' : r.miss ? 'hint' : 'first', pk);
       try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-      f = await load(`wy-mg-stair.en.html?v=944e&pi=${pi}&nk=${nk}&nx=${encodeURIComponent(SCENES[nk])}`, { drv: true }); if (!f) return; /* 12-09：樓梯途中不出現角色，也不帶預覽照片 */
+      f = await load(`wy-mg-stair.en.html?v=968e&pi=${pi}&nk=${nk}&nx=${encodeURIComponent(SCENES[nk])}`, { drv: true }); if (!f) return; /* 12-09：樓梯途中不出現角色，也不帶預覽照片 */
       S(8); const dur = (() => { try { return f.contentWindow.__DUR || 9 } catch (e) { return 9 } })();
       /* v538：前面已經慢慢變暗，樓梯從暗處直接開始、跑快一點 */ await drive(f, 2.8, dur, { rate: 1.25 }); if (!(running && my === runId)) return;
       { let rect = null; try { rect = f.contentWindow.__doorRect && f.contentWindow.__doorRect() } catch (e) { } pendDoor = { pi, who, rect, line, nk, at: performance.now() } } /* 開門音效改在角色推門那一刻 */
@@ -584,28 +591,30 @@ async function run(opt) {
   // Grand final：羽毛筆寫答案
   clearCard(); showSeals(false);
   try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-  f = await load('wy-mg-fin.en.html?v=963e', { drv: true, label: 'Final stage' }); if (!f) return; S(14);
+  f = await load('wy-mg-fin.en.html?v=968e', { drv: true, label: 'Final stage' }); if (!f) return; S(14);
   const FQ = pickQ('final') || { q: FINAL.q, o: FINAL.o.map(t => t.replace(/^[ABC]\s*/, '')), a: FINAL.a, h: 'Think again', x: FINAL.x, y: '' };
   try { f.contentWindow.__fin = { q: FQ.q } } catch (e) { } /* 12-02：Final stage泡泡原本固定寫借據那題，和下方題目不同 */
-  await drive(f, 0, 7.05, { skip: false }); if (!(running && my === runId)) return;
-  try { const d = f.contentDocument; [0, 1, 2].forEach(i => { const c = d.getElementById('c' + i); if (c) { c.style.pointerEvents = 'none'; c.textContent = 'ABC'[i] + ' ' + FQ.o[i] } }) } catch (e) { }
-  window.__wyMgCur = 'Grand final'; /* 12-18 陳老闆（最後一題舊題目框和新視窗疊在一起）：答題時場景裡原本的哈姆太郎題目框先藏起來，只留新視窗；答完再放回來給後面的動畫用 */ const finDlg = (() => { try { return f.contentDocument.getElementById('dlg') } catch (e) { return null } })(); if (finDlg) finDlg.style.visibility = 'hidden'; const rf = await askQ(FQ, 'fin'); if (finDlg) finDlg.style.visibility = ''; if (!(running && my === runId)) return;
+  /* 12-26 陳老闆（最後一關：根本不該出現舊的題目框）：場景裡哈姆太郎的框只講開場那句（0.6～5.2 秒），5.2 秒收起；A／B／C 小框已從場景頁刪除，題目只出現在新的題目視窗 */
+  const finDlg0 = (() => { try { return f.contentDocument.getElementById('dlg') } catch (e) { return null } })();
+  await drive(f, 0, 5.2, { skip: false }); if (!(running && my === runId)) return; if (finDlg0) finDlg0.style.visibility = 'hidden';
+  await drive(f, 5.2, 7.05, { skip: false }); if (!(running && my === runId)) return;
+  window.__wyMgCur = 'Grand final'; const finDlg = (() => { try { return f.contentDocument.getElementById('dlg') } catch (e) { return null } })(); if (finDlg) finDlg.style.visibility = 'hidden'; const rf = await askQ(FQ, 'fin'); if (!(running && my === runId)) return; /* 12-26：答完先不放回舊框，等 8.8 秒換成「答對了」那句才放回 */
   if (rf.dead) return failScreen(opt);
   clearCard(); showSeals(false);
   try { f.contentWindow.__fin = { q: FQ.q, sel: FQ.a, line: rf.miss ? 'Got it! The star gate opens!' : 'Correct! The star gate opens!'/* 12-25 陳老闆：英文縮短到原本時間內講得完 */ } } catch (e) { }
-  try { const cd = f.contentDocument.getElementById('cards'); if (cd) cd.style.display = 'none' } catch (e) { } /* 12-17 陳老闆（最後一題答完，舊的三個選項小框又跑一次）：題目已經用新的題目卡答過，場景裡原本的 A／B／C 選項框不再顯示，只留羽毛筆與星光門 */
-  await drive(f, 7.6, 13.9, { skip: false }); if (!(running && my === runId)) return;
+  await drive(f, 7.6, 8.8, { skip: false }); if (!(running && my === runId)) return; if (finDlg) finDlg.style.visibility = '';
+  await drive(f, 8.8, 13.9, { skip: false }); if (!(running && my === runId)) return;
   // 星空大廳結尾：林律師短箋只有三個圓章都在才有；最後才出現成果卡
   const nm = (() => { try { return (document.getElementById('visitorName')?.value || '').trim() || 'Legal Explorer' } catch (e) { return 'Legal Explorer' } })();
-  const stl = (() => { try { return JSON.stringify((window.__wyMgLog || []).slice(-5).map(o => [o.n, (t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const d = t.indexOf('. '); if (d > 6) t = t.slice(0, d + 1); if (t.length > 100) { t = t.slice(0, 100); t = t.slice(0, t.lastIndexOf(' ')) + '…' } return t })(o.x)/* 英文：60 字會把單字切一半 → 取第一句，超過 100 字在空格處截斷 */, o.ok ? 1 : 0])) } catch (e) { return '' } })(); f = await load(`wy-mg-hall.en.html?v=944e&nm=${encodeURIComponent(nm)}&st=${encodeURIComponent(stl)}&sc=${seals}`, { drv: true }); if (!f) return; S(15);
+  const stl = (() => { try { return JSON.stringify((window.__wyMgLog || []).slice(-5).map(o => [o.n, (t => { t = String(t || '').replace(/\s+/g, ' ').trim(); const d = t.indexOf('. '); if (d > 6) t = t.slice(0, d + 1); if (t.length > 100) { t = t.slice(0, 100); t = t.slice(0, t.lastIndexOf(' ')) + '…' } return t })(o.x)/* 英文：60 字會把單字切一半 → 取第一句，超過 100 字在空格處截斷 */, o.ok ? 1 : 0])) } catch (e) { return '' } })(); f = await load(`wy-mg-hall.en.html?v=968e&nm=${encodeURIComponent(nm)}&st=${encodeURIComponent(stl)}&sc=${seals}`, { drv: true }); if (!f) return; S(15);
   await drive(f, 0, 31.1, { skip: false });/* 12-15 15:3x 陳老闆：故事書寫這輪闖過的關；林律師手寫信不論幾個圓章都播（簽名一筆一筆寫出來）；恭喜只在最後成果卡講一次 */ if (!(running && my === runId)) return;
   let first = false; try { first = !localStorage.getItem('wyMgCleared'); localStorage.setItem('wyMgCleared', '1') } catch (e) { }
-  { const pill = $(`<div class="wymg-shot" style="position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);width:max-content;max-width:94vw;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(255,248,236,.92);border:2px solid #E2B847;box-shadow:0 4px 12px #0004;font:800 13px WYRound,'Noto Sans TC',sans-serif;color:#1A2B4C;white-space:nowrap;pointer-events:auto"><span>Want to take a screenshot of this star map?</span><button type="button" class="ok" style="border:0;border-radius:999px;background:#1A2B4C;color:#F3D9A4;font:800 13px WYRound,sans-serif;padding:6px 12px;white-space:nowrap;flex-shrink:0">Done</button><button type="button" class="no" style="border:1.5px solid #C9A66B;border-radius:999px;background:#fff;color:#1A2B4C;font:700 12px WYRound,sans-serif;padding:5px 10px;white-space:nowrap;flex-shrink:0">Skip, show my result</button></div>`); host.appendChild(pill); await new Promise(r => { pill.querySelector('.ok').onclick = r; pill.querySelector('.no').onclick = r }); pill.remove(); if (!(running && my === runId)) return } /* 12-17 陳老闆：星圖和林律師手寫卡完整停在畫面上，下方一條小提示問要不要截圖（不擋畫面），按了才出現成果卡 */
+  { const pill = $(`<div class="wymg-shot" style="position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 14px);transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;z-index:30;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-radius:999px;background:rgba(255,248,236,.92);border:2px solid #E2B847;box-shadow:0 4px 12px #0004;font:800 13px WYRound,'Noto Sans TC',sans-serif;color:#1A2B4C;white-space:normal;pointer-events:auto"><span style="flex:1 1 auto;min-width:0;line-height:1.25">Screenshot this star map?</span><button type="button" class="ok" style="border:0;border-radius:999px;background:#1A2B4C;color:#F3D9A4;font:800 13px WYRound,sans-serif;padding:6px 12px;white-space:nowrap;flex-shrink:0">Done</button><button type="button" class="no" style="border:1.5px solid #C9A66B;border-radius:999px;background:#fff;color:#1A2B4C;font:700 12px WYRound,sans-serif;padding:5px 10px;white-space:nowrap;flex-shrink:0">See result</button></div>`); host.appendChild(pill); await new Promise(r => { pill.querySelector('.ok').onclick = r; pill.querySelector('.no').onclick = r }); pill.remove(); if (!(running && my === runId)) return } /* 12-17 陳老闆：星圖和林律師手寫卡完整停在畫面上，下方一條小提示問要不要截圖（不擋畫面），按了才出現成果卡 */
   resultCard(opt, picks, first);
 }
 
 export function exit(silent, again) {
-  if (!host) return; running = false; runId++; cancelAnimationFrame(raf);
+  if (!host) return; (window.__wyBC||(()=>{}))('mg exit'); running = false; runId++; cancelAnimationFrame(raf);
   try { sfx && sfx.close() } catch (e) { }
   [...frameWrap.querySelectorAll('iframe')].forEach(kill); cur = null;
   const h = host; host = null;
