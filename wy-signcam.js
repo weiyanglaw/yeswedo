@@ -1,4 +1,4 @@
-const __inFest=o=>{for(let q=o;q;q=q.parent){if(q.name==='wyFest2')return false;const u=q.userData;if(u&&(u.legs||u.lids||u.jaw))return true;let mv=false;q.traverse&&q.traverse(x=>{const v=x.userData;if(v&&(v.jaw||v.lids))mv=true});if(mv)return true}return false};
+const __inFest=o=>{for(let q=o;q;q=q.parent){if(q.name==='wyFest2')return false;const u=q.userData;if(u&&(u.legs||u.lids||u.jaw||u.arm))return true;let mv=false;q.traverse&&q.traverse(x=>{const v=x.userData;if(v&&(v.jaw||v.lids||v.arm))mv=true});/* 12-26：薑餅人（手臂會揮）也算會動的節日人物，立牌、相機四周清場時不收（原本跳到視線上的那一個會被收起來、之後被刪掉，五個剩四個） */if(mv)return true}return false};
 // v508 島名大立牌（橋上岸處）＋相機（建築前廣場一側）分開擺；v507 島名立牌＋相機（21:26 定稿，照陳老闆參考圖）：城堡＋四島，各島整支換成島色；相機旁走近浮出「拍照」
 // setupSignCams(T,{scene,groups,xy,center,groundY,walkAllowed,addSolid,actor,inside,onPhoto})
 export function setupSignCams(T,O){
@@ -87,7 +87,7 @@ function bubbleSprite(){const c=document.createElement('canvas');c.width=360;c.h
  const sets=[];
  O.scene.updateMatrixWorld(true);const OB=[];O.scene.traverse(o=>{if(!o.isMesh||o.isSprite)return;for(let q=o;q;q=q.parent)if(q.visible===false)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();const bb=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);const sx=bb.max.x-bb.min.x,sy=bb.max.y-bb.min.y,sz=bb.max.z-bb.min.z;if(!isFinite(sx)||sy<.3||Math.max(sx,sz)>14)return;OB.push({bb,o,small:Math.max(sx,sz)<3.6&&sy<8})});
  const FLAT=[];O.scene.traverse(o=>{if(!o.isMesh||o.isSprite)return;for(let q=o;q;q=q.parent)if(q.visible===false)return;const bb=new T.Box3().setFromObject(o);const sx=bb.max.x-bb.min.x,sz=bb.max.z-bb.min.z;if(!isFinite(sx)||Math.max(sx,sz)>3.5||Math.max(sx,sz)<.12)return;FLAT.push({x:(bb.min.x+bb.max.x)/2,z:(bb.min.z+bb.max.z)/2})});
- const lampsXZ=[];O.scene.traverse(o=>{if(o.userData&&o.userData.wyBridgeLamp){const P=o.getWorldPosition(new T.Vector3());lampsXZ.push([P.x,P.z])}});
+ try{for(const k of window.__wyFestKeepOut||[]){FLAT.push({x:k.x,z:k.z});for(let j=0;j<12;j++){const an=j/12*Math.PI*2;FLAT.push({x:k.x+Math.cos(an)*k.r,z:k.z+Math.sin(an)*k.r})}}}catch(e){}/* 12-26：節日會動的擺設（薑餅人跳舞圈）整圈都算占用，不看那一刻站在哪 */const lampsXZ=[];O.scene.traverse(o=>{if(o.userData&&o.userData.wyBridgeLamp){const P=o.getWorldPosition(new T.Vector3());lampsXZ.push([P.x,P.z])}});
  const near=(x,z,R)=>{const gy=O.groundY(x,z),out=[];for(const e of OB){const b=e.bb;if(b.max.y<gy+.3||b.min.y>gy+6.5)continue;const cx=Math.max(b.min.x,Math.min(x,b.max.x)),cz=Math.max(b.min.z,Math.min(z,b.max.z));if(Math.hypot(cx-x,cz-z)<R)out.push(e)}return out};
  // 擋到的只有樹、燈、花盆這類小東西時才搬走（建築不動）；樹被拿掉就收起來不畫
  /* v509：立牌一圈 360 度、5.5 公尺內高過牌面的樹都收起來（任何角度看都不會有樹擋或穿插）；矮花盆、路燈留著 */

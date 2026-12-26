@@ -125,6 +125,7 @@ export function setupZero(T, { scene, game }) {
   const SIL = [sil(false), sil(true)];
 
   function makeCover(mode) {   // mode: 'in' 進知識島 / 'out' 回島上
+    if (mode === 'in') { try { window.__wyBC && window.__wyBC('tunnel start') } catch (e) { } } /* 12-26 知識島計時 */
     const el = document.createElement('div'); el.style.cssText = 'position:fixed;inset:0;z-index:2147482000;pointer-events:auto';
     const cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; el.appendChild(cv);
     const pr = Math.min(devicePixelRatio || 1, 1.5); let W = 0, H = 0; const fit = () => { W = innerWidth; H = innerHeight; cv.width = Math.round(W * pr); cv.height = Math.round(H * pr) }; fit();
@@ -173,7 +174,7 @@ export function setupZero(T, { scene, game }) {
       // 圓畫滿才回傳（最多等 2.5 秒）
       full() { st.ready = true; return new Promise(r => { const t0 = performance.now(); const ck = () => { if (st.p >= 1 || st.dead || performance.now() - t0 > 2500) return r(); setTimeout(ck, 40) }; ck() }) },
       reveal() { if (txt) txt.style.opacity = '0'; ui.style.display = 'none'; if (RM) { el.style.transition = 'opacity 600ms ease-out'; el.style.opacity = '0'; setTimeout(() => api.remove(), 650); return } st.open = performance.now() },
-      remove() { st.dead = true; cancelAnimationFrame(raf); try { el.remove() } catch (e) { } try { cv.width = cv.height = 0 } catch (e) { } }
+      remove() { if (mode === 'in' && !st.dead) { try { window.__wyBC && window.__wyBC('tunnel end') } catch (e) { } } st.dead = true; cancelAnimationFrame(raf); try { el.remove() } catch (e) { } try { cv.width = cv.height = 0 } catch (e) { } }
     };
     document.body.appendChild(el); draw();
     // 相容舊的淡出寫法

@@ -30,7 +30,7 @@ export function setupFest(T, c, api){
  else{const now=tpDate(),y=now.getFullYear(),md=(now.getMonth()+1)*100+now.getDate();
   if(md>=1201&&md<=1226)ACT.add('xmas');if(md>=207&&md<=214){ACT.add('val');if(md===214)day214=true}
   for(const k of ['cny','duan','qixi','moon'])for(const yy of [y,y+1]){const d=festDay(k,yy);if(!d)continue;const diff=Math.round((now-d)/864e5);if(diff>=WIN[k][0]&&diff<=WIN[k][1]){ACT.add(k);if(k==='cny'){cnyYear=yy;yuan=diff>=9}}}}
- const LIST=[...ACT];window.wyFest=LIST.join(',');window.wyFestGreeting=LIST.map(k=>GREET[k]).join('　');
+ const LIST=[...ACT];window.wyFest=LIST.join(',');/* 12-26 陳老闆（薑餅人有時不見）：薑餅人在城堡右前方 (7.7,18.5) 半徑 1.15 繞圈跳舞；立牌、相機自動選位原本只看「那一刻」薑餅人站在哪，跳到別處時相機就會選進這個圈，再把薑餅人擋掉（每次進站隨機發生）→ 節日一決定就先登記整個跳舞圈，選位一律避開 */window.__wyFestKeepOut=ACT.has('xmas')?[{x:7.7,z:18.5,r:1.15}]:[];window.wyFestGreeting=LIST.map(k=>GREET[k]).join('　');
  if(!LIST.length)return null;
  const both=ACT.has('cny')&&ACT.has('val');   // 撞期：春節在廣場與橋，情人節在四座島
  // ---------- 共用 ----------

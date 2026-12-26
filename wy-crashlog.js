@@ -25,7 +25,8 @@ if (prev && prev.alive && prev.ts && Date.now() - prev.ts < 10 * 60 * 1000) {
 // 2. 這一次：每 5 秒記一次位置
 const cur = { alive: true, t0: Date.now(), ts: Date.now(), where: where(), n: 0, bc: [] };
 /* 細部紀錄：知識島每一步當場記下（最多 16 筆），閃退後看得到停在哪一步 */
-window.__wyBC = s => { try { cur.bc.push(((Date.now() - cur.t0) / 1000).toFixed(1) + ' ' + s); if (cur.bc.length > 16) cur.bc.shift(); cur.ts = Date.now(); cur.alive = !document.hidden; wr(K, cur) } catch (e) { } };
+/* 12-26 陳老闆（光之隧道停在「0」多久）：知識島計時——從隧道開始到隧道收掉，每一步幾秒，中英文版各留最近一次，?log 顯示 */let KT = null; const ktPush = s => { try { s = String(s); if (s === 'tunnel start' || (!KT && s.startsWith('mg start'))) KT = { lang: /en\.html/.test(location.pathname) ? 'en' : 'zh', at: new Date().toISOString(), t0: Date.now(), steps: [] }; if (!KT) return; KT.steps.push([((Date.now() - KT.t0) / 1000).toFixed(1), s.slice(0, 60)]); if (KT.steps.length > 30) KT.steps.splice(1, 1); wr('wyKT_' + KT.lang, KT); if (s === 'tunnel end') KT = null } catch (e) { } };
+window.__wyBC = s => { ktPush(s); try { cur.bc.push(((Date.now() - cur.t0) / 1000).toFixed(1) + ' ' + s); if (cur.bc.length > 16) cur.bc.shift(); cur.ts = Date.now(); cur.alive = !document.hidden; wr(K, cur) } catch (e) { } };
 let lastW = '';
 const tick = () => { if (document.hidden) return; cur.ts = Date.now(); const w = where(); if (w !== lastW && w.startsWith('knowledge:')) cur.n++; lastW = w; cur.where = w; cur.alive = true; wr(K, cur) };
 tick(); setInterval(tick, 5000);
@@ -46,7 +47,7 @@ addEventListener('unhandledrejection', e => { const r = e.reason; errPush('REJ '
 if (/[?&]log\b/.test(location.search)) {
   const show = () => { const hist = rd(H) || []; const d = document.createElement('div');
     d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;background:#fffaf0;color:#2D3142;border:2px solid #C9A66B;border-radius:12px;padding:10px 12px;font:13px/1.5 WYRound,sans-serif;max-height:60vh;overflow:auto;box-shadow:0 4px 14px #0005';
-    d.innerHTML = '<b>閃退紀錄（只存在這支手機）</b><br>' + (hist.length ? hist.slice().reverse().map(r => `${r.at.replace('T', ' ').slice(0, 16)}｜在 ${r.where}｜玩了 ${r.mins} 分｜知識島 ${r.scenes} 頁｜${r.dev} ${r.dpr}x` + (r.bc && r.bc.length ? '<br><small style="color:#666">' + r.bc.join('<br>') + '</small>' : '')).join('<br>') : '目前沒有閃退紀錄') + '<br><br><b>錯誤紀錄（最近 40 筆）</b><br><small style="word-break:break-all">' + ((rd(EK) || []).slice().reverse().map(r => r[0] + '｜' + r[1] + '｜' + String(r[2]).replace(/[<>&]/g, '')).join('<br>') || '目前沒有錯誤') + '</small><br><button style="margin-top:8px;padding:4px 14px">關閉</button>';
+    const kt = ['zh', 'en'].map(k => rd('wyKT_' + k)).filter(Boolean); d.innerHTML = '<b>知識島計時（最近一次）</b><br>' + (kt.length ? kt.map(r => `${r.lang === 'en' ? '英文版' : '中文版'}｜${new Date(r.at).toLocaleString('zh-TW', { hour12: false })}<br><small style="color:#666">` + r.steps.map(x => x[0] + ' 秒　' + String(x[1]).replace(/[<>&]/g, '')).join('<br>') + '</small>').join('<br>') : '還沒有紀錄（進一次知識島再看）') + '<br><br><b>閃退紀錄（只存在這支手機）</b><br>' + (hist.length ? hist.slice().reverse().map(r => `${r.at.replace('T', ' ').slice(0, 16)}｜在 ${r.where}｜玩了 ${r.mins} 分｜知識島 ${r.scenes} 頁｜${r.dev} ${r.dpr}x` + (r.bc && r.bc.length ? '<br><small style="color:#666">' + r.bc.join('<br>') + '</small>' : '')).join('<br>') : '目前沒有閃退紀錄') + '<br><br><b>錯誤紀錄（最近 40 筆）</b><br><small style="word-break:break-all">' + ((rd(EK) || []).slice().reverse().map(r => r[0] + '｜' + r[1] + '｜' + String(r[2]).replace(/[<>&]/g, '')).join('<br>') || '目前沒有錯誤') + '</small><br><button style="margin-top:8px;padding:4px 14px">關閉</button>';
     d.querySelector('button').onclick = () => d.remove(); document.body.appendChild(d) };
   if (document.body) show(); else addEventListener('DOMContentLoaded', show);
 }
