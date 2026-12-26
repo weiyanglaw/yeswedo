@@ -2,6 +2,7 @@
 // v536 再加：一模一樣的形狀與材質合併成一份（wy-mg-slim.js），畫面不變
 // 只改裡面的做法，不改任何場景的設計；陰影不受影響
 export * from './wy-three-base.js?v=895';
+try { window.__mgT = { t0: performance.now(), cMs: 0, cN: 0, cMax: 0 } } catch (e) { } /* 12-26 知識島計時：這一頁開始跑的時間、在背後準備畫法（編譯）花的時間 */
 import { WebGLRenderer as R0, ShaderChunk as SC0, SHARED, PARENT, Color, SRGBColorSpace, NoToneMapping, PCFShadowMap, CanvasTexture as CT0, TextureLoader as TL0, Texture as TX0 } from './wy-three-base.js?v=895';
 try { if (window.__ZQ) SC0.logdepthbuf_fragment += '\n gl_FragDepth = floor(gl_FragCoord.z * ' + window.__ZQ + '.0) / ' + window.__ZQ + '.0;' } catch (e) { } /* 測試用：模擬手機較低的深度精度 */
 import { slim, watch, setInRender } from './wy-mg-slim.js?v=895';
@@ -49,7 +50,7 @@ function wrapRender(R, r0) {
 /* v556 B：在主網站裡時，不另開一張畫布，直接畫在島上那張畫布上（遊戲公司的做法：同一個畫面換場景）。
    這一頁自己的設定（色調、陰影、清除顏色、遠近算法）只在輪到這一頁畫的時候套上；沒輪到時只在背後準備，不會畫出來 */
 function sharedRenderer(o) {
-  const M = PARENT.__wyMain.renderer; /* 知識島的圖片跟原本一樣最大 512；只在畫知識島時用，島上的圖片清晰度不受影響 */ const TC = Math.min(PARENT.__wyMainMT || (PARENT.__wyMainMT = M.capabilities.maxTextureSize), window.__wyTexCap || (PARENT && PARENT.__wyMgCap) || 512); const LOG = !!(o && o.logarithmicDepthBuffer);
+  const M = PARENT.__wyMain.renderer; try { window.__wyR = M } catch (e) { } /* 知識島的圖片跟原本一樣最大 512；只在畫知識島時用，島上的圖片清晰度不受影響 */ const TC = Math.min(PARENT.__wyMainMT || (PARENT.__wyMainMT = M.capabilities.maxTextureSize), window.__wyTexCap || (PARENT && PARENT.__wyMgCap) || 512); const LOG = !!(o && o.logarithmicDepthBuffer);
   const st = { tm: NoToneMapping, tx: 1, cs: SRGBColorSpace, pr: 1, w: 300, h: 150, ac: true, cc: new Color(0), ca: (o && o.alpha) ? 0 : 1 };
   const dom = document.createElement('canvas'); dom.width = 1; dom.height = 1; dom.style.background = 'transparent'; dom.style.display = 'block';
   const sm = { enabled: false, type: PCFShadowMap, autoUpdate: true, needsUpdate: false };
@@ -91,7 +92,7 @@ function sharedRenderer(o) {
     compile(sc, cam, tg) { const k = active() ? null : keep(); try { apply(sc); return M.compile(sc, cam, tg) } finally { back(k) } },
     compileAsync(sc, cam, tg) { const k = active() ? null : keep(); try { apply(sc); return M.compileAsync ? M.compileAsync(sc, cam, tg) : Promise.resolve(M.compile(sc, cam, tg)) } finally { back(k) } },
     dispose() { }, forceContextLoss() { }, setAnimationLoop(cb) { let on = true; const lp = t => { if (!on) return; cb && cb(t); requestAnimationFrame(lp) }; if (cb) requestAnimationFrame(lp); else on = false },
-    render(sc, cam) { if (!active() && rtS) { apply(sc); return M.render(sc, cam) } if (!active()) { if (sc && sc.isScene && preNeed(sc)) { const k = keep(); try { apply(sc); M.compile(sc, cam) } catch (e) { } finally { back(k) } } return } apply(sc); lastSc = sc; lastCam = cam; if (!F.__bc) { F.__bc = 1; try { const R = M; PARENT.__wyBC && PARENT.__wyBC('first draw pr' + R.getPixelRatio().toFixed(2) + ' ' + R.domElement.width + 'x' + R.domElement.height) } catch (e) { } } const out = M.render(sc, cam); if (!M.getRenderTarget()) { const q = PARENT.__wyMgSnapReq; if (q) { try { q(M.domElement) } catch (e) { } } } return out }
+    render(sc, cam) { if (!active() && rtS) { apply(sc); return M.render(sc, cam) } if (!active()) { if (sc && sc.isScene && preNeed(sc)) { const k = keep(); const tc0 = performance.now(); try { apply(sc); M.compile(sc, cam) } catch (e) { } finally { back(k); try { const d = performance.now() - tc0, T = window.__mgT; T.cMs += d; T.cN++; if (d > T.cMax) T.cMax = d } catch (e) { } } } return } apply(sc); lastSc = sc; lastCam = cam; if (!F.__bc) { F.__bc = 1; try { const R = M; PARENT.__wyBC && PARENT.__wyBC('first draw pr' + R.getPixelRatio().toFixed(2) + ' ' + R.domElement.width + 'x' + R.domElement.height) } catch (e) { } } const out = M.render(sc, cam); if (!M.getRenderTarget()) { const q = PARENT.__wyMgSnapReq; if (q) { try { q(M.domElement) } catch (e) { } } } return out }
   };
   for (const k of ['render', 'compile', 'compileAsync', 'setRenderTarget', 'initTexture', 'clear', 'clearColor', 'clearDepth', 'readRenderTargetPixels']) { const f0 = F[k]; F[k] = function (...a) { return own(() => f0.apply(F, a)) } }
   const r0 = F.render.bind(F); wrapRender(F, r0);
@@ -104,7 +105,7 @@ export class WebGLRenderer extends R0 {
     /* 12-02 陳老闆：改一般深度後大樓頂端反而閃更多，維持原本設定 */
     super(o);
     try { const cap = window.__wyTexCap || (window.parent && window.parent.__wyMgCap) || 512; if (this.capabilities.maxTextureSize > cap) this.capabilities.maxTextureSize = cap } catch (e) { }
-    wrapRender(this, this.render.bind(this));
+    wrapRender(this, this.render.bind(this)); try { window.__wyR = this } catch (e) { }
   }
 }
 
@@ -126,19 +127,26 @@ function KEEP(c) { try { const st = String(new Error().stack || ''); if (/diskTe
 /* 12-08：同一頁同一張圖檔（例如 2048 的事務所 Logo）只載一次、共用一份畫面記憶體。原本每用一次就各載一份（一份 21MB）。圖不變 */
 /* v566 陳老闆 300MB：原本改的是島上共用的那份 TextureLoader（共用原型），每一頁的圖都記在第一頁的快取裡，關掉的頁面整頁放不掉（每關多留約 9MB）。改成這一頁自己的載入器，快取跟著這一頁一起丟掉；同一頁同一張圖只載一次的效果不變 */
 const TLC = new Map();
+/* 12-26 陳老闆（冰晶城堡一開始 Logo 是黑的）：圖檔還沒載好時貼圖是空的、畫出來是黑色；記下還有幾張圖在載，主網站等圖都載好才讓這一關露出來 */
+const TP = (d) => { try { window.__wyTexPend = Math.max(0, (window.__wyTexPend || 0) + d) } catch (e) { } };
+const TLL = []; try { window.__wyTexRefresh = () => { let n = 0; for (const w of TLL) { const t = w.deref(); if (t && t.source && t.source.data) { t.needsUpdate = true; n++; try { window.__wyR && window.__wyR.initTexture(t) } catch (e) { } } } return n } } catch (e) { } /* 12-26：圖到了以後，關卡露出的那一刻再請顯示晶片重收一次（實測：圖晚到時第一次送進去的是黑的，重送就正常） */
 export class TextureLoader extends TL0 {
   /* 12-09 陳老闆 iPhone Logo 不見：從島上進場景時，載圖會先拿到一個「還沒載好的空殼」，同一張圖第二次以後拿到的都是空殼（Logo 變白／黑）。改成載好之後才把真正的圖交給第二次以後的貼圖 */
   constructor(...a) { super(...a); this.__wyLocal = true }
   load(url, onLoad, onProgress, onError) {
     const k = this.manager && this.manager.resolveURL ? this.manager.resolveURL(url) : url; const e = TLC.get(k);
     if (e) {
-      const t = new TX0();
-      const fin = () => { t.source = e.src; t.needsUpdate = true; try { onLoad && onLoad(t) } catch (er) { console.error(er) } };
-      if (e.ok) { t.source = e.src; t.needsUpdate = true; queueMicrotask(() => { try { onLoad && onLoad(t) } catch (er) { console.error(er) } }) } else e.wait.push(fin);
+      const t = new TX0(); try { TLL.push(new WeakRef(t)) } catch (er) { }
+      /* 12-26 陳老闆（冰晶城堡 Logo 是黑的，圖晚到時整段運鏡都黑）：原本第二張以後的貼圖先拿空殼、圖到了才換成真正的圖；換的那一下顯示晶片認不出來，一直畫成黑的。改成一開始就跟第一張共用同一份圖，圖到了一起更新 */
+      if (e.main && e.main.source) t.source = e.main.source;
+      const fin = () => { if (e.src) t.source = e.src; t.needsUpdate = true; try { onLoad && onLoad(t) } catch (er) { console.error(er) } };
+      if (e.ok) { t.source = e.src; t.needsUpdate = true; queueMicrotask(() => { try { onLoad && onLoad(t) } catch (er) { console.error(er) } }) } else { TP(1); e.wait.push(() => { TP(-1); fin() }) }
       return t;
     }
-    const rec = { src: null, ok: false, wait: [] }; TLC.set(k, rec);
-    const t = super.load(url, x => { rec.src = x.source; rec.ok = true; try { onLoad && onLoad(x) } finally { for (const f of rec.wait) f(); rec.wait = [] } }, onProgress, er => { TLC.delete(k); onError && onError(er) });
+    const rec = { src: null, ok: false, wait: [], main: null }; TLC.set(k, rec); TP(1);
+    const t = super.load(url, x => { rec.src = x.source; rec.ok = true; TP(-1); try { onLoad && onLoad(x) } finally { for (const f of rec.wait) f(); rec.wait = [] } }, onProgress, er => { TLC.delete(k); TP(-1); for (const f of rec.wait) { try { f() } catch (e2) { } } rec.wait = []; onError && onError(er) });
+    rec.main = t;
+    try { TLL.push(new WeakRef(t)) } catch (er) { }
     return t;
   }
 }
