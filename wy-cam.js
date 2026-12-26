@@ -48,7 +48,9 @@ export function setupRoomCam(T, room, opt) {
       bb.setFromObject(o); bb.getSize(s); bb.getCenter(c);
       list.push({ o, box: bb.clone(), size: s.clone(), c: c.clone() });
     });
-    for (const it of list) {
+    const GF=new Map(),gbb=new T.Box3(),gsz=new T.Vector3();
+const inFurn=o=>{for(let q=o.parent;q&&q!==room.scene;q=q.parent){let r=GF.get(q);if(r===undefined){gbb.setFromObject(q);gbb.getSize(gsz);r=!gbb.isEmpty()&&gsz.x<=6&&gsz.z<=6&&gsz.y<=6&&gbb.min.y<(opt.floorY??0)+.25&&Math.min(gsz.x,gsz.z)>.35;GF.set(q,r)}if(r)return true}return false};/* 12-26 英文版轉來（家庭館書櫃上層書被當牆上裝飾切掉）：落地家具裡的零件不算牆上裝飾 */
+for (const it of list) {
       const { size: s, c } = it;
       if (!/^wyMed(Brand|Glass)$/.test(it.o.name || '') && (s.y < 3 || Math.min(s.x, s.z) > .9 || Math.max(s.x, s.z) < 1.1)) continue;   /* 12-11 三線：醫療館弧牆段（有名字）一律算牆——斜放約 45 度的段世界外框約 1.3×1.3，原本被「太厚」排除：品牌牆 15 段只有 6 段會降，整片一起降做不到 */
       const dx = c.x - C.x, dz = c.z - C.z, r = Math.hypot(dx, dz);
@@ -69,7 +71,7 @@ export function setupRoomCam(T, room, opt) {
           const near = (thinX ? Math.min(Math.abs(d.box.min.x - c.x), Math.abs(d.box.max.x - c.x)) : Math.min(Math.abs(d.box.min.z - c.z), Math.abs(d.box.max.z - c.z))) < .6;
           const tall = d.size.y >= s.y * .6 && near && thinN < 4.5;
           /* 12-11 B（陳老闆：家庭館靠牆書櫃被切成一排倒著的書）：落地、有深度的家具（書櫃、櫃子、桌椅）不是牆上裝飾，牆降下時不跟著切 */ const floorFurn = d.box.min.y < (opt.floorY ?? 0) + .25 && thinN > .35;
-          if ((deco || tall) && !floorFurn) w.deco.push(d.o);
+          if ((deco || tall) && !floorFurn && !inFurn(d.o)) w.deco.push(d.o);
         }
       }
       walls.push(w);

@@ -340,11 +340,11 @@
  let started=false;{const se=$('startExplore');if(se)se.addEventListener('click',()=>{started=true;try{const a=ac();a&&a.resume()}catch(e){}})}
  let atDoor=-1,introUntil=0;
  let playing=false,mode='',area=-1,curRoom=0,toastT=0,firstShown=false;
- function paint(c,t1,t2){badge.style.setProperty('--c1',c[0]);badge.style.setProperty('--c2',c[1]);badge.style.setProperty('--d',c[2]);tab.querySelector('b').textContent=t1;tab.querySelector('span').textContent=t2;toast.style.setProperty('--d',c[2])}
+ function paint(c,t1,t2){tab.style.visibility='';badge.style.setProperty('--c1',c[0]);badge.style.setProperty('--c2',c[1]);badge.style.setProperty('--d',c[2]);tab.querySelector('b').textContent=t1;tab.querySelector('span').textContent=t2;toast.style.setProperty('--d',c[2])}
  function shine(){tab.classList.remove('guShine');void tab.offsetWidth;tab.classList.add('guShine')}
  function flipTo(c,t1,t2,sound=true){tab.classList.remove('guFlip');void tab.offsetWidth;tab.classList.add('guFlip');setTimeout(()=>paint(c,t1,t2),300);setTimeout(shine,420);if(sound)window.wySfx('flip')}
  function rbtn(ic,lb,c,act){return '<div class="guRB" data-act="'+act+'" style="--c1:'+c[0]+';--c2:'+c[1]+';--d:'+c[2]+'"><div class="guRnd">'+IC[ic]+'</div><span class="guLbl">'+lb+'</span></div>'}
- function setOut(){mode='out';snd.style.display='grid';document.body.classList.add('gu-out');document.body.classList.remove('gu-room');badge.style.display='flex';tr.style.display='flex';tr.innerHTML=rbtn('menu','選單',THEME[0],'menu');back.classList.remove('on');toast.classList.add('gone')}
+ function setOut(){mode='out';/* 12-25 陳老闆：島名還沒填好前不露出空白框 */if(!tab.querySelector('b').textContent)tab.style.visibility='hidden';snd.style.display='grid';document.body.classList.add('gu-out');document.body.classList.remove('gu-room');badge.style.display='flex';tr.style.display='flex';tr.innerHTML=rbtn('menu','選單',THEME[0],'menu');back.classList.remove('on');toast.classList.add('gone')}
  function setRoom(i){mode='room';snd.style.display='grid';curRoom=i;document.body.classList.remove('gu-out');document.body.classList.add('gu-room');badge.style.display='flex';tr.style.display='flex';
   const c=THEME[i];tr.innerHTML='';tr.style.display='none';back.dataset.act='leave';back.classList.add('on');try{const V=JSON.parse(localStorage.getItem('wy-isles')||'[]');if(!V.includes(i)){V.push(i);localStorage.setItem('wy-isles',JSON.stringify(V))}}catch(e){}
   flipTo(c,['','訴訟法律島','醫療法律島','家庭生活島','企業商務島'][i],SLOGAN[i],!(performance.now()-(window.__wyDoorEnterT||-1e9)<2500))/* 12-10 B：從傳送門走進門進館時，館名翻牌照翻、不出聲（進門只有 YES） */;

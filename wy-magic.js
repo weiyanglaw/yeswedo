@@ -553,16 +553,16 @@ async function run(opt) {
   const all = Object.keys(SCENES).filter(k => !FEST[k]).concat(festOn()); let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=942`)], 0) } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=950`)], 0) } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.html?v=942`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.html?v=950`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=901', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=942`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=901'), 'wy-mg-hall.html?v=930']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=901', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=950`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=901'), 'wy-mg-hall.html?v=930']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
     else { /* v532：跟影片一樣，場景先完整運鏡到哈姆太郎前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;

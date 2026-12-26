@@ -237,6 +237,7 @@ export function setupHint(THREE) {
       /* 12-12 陳老闆：員工名牌（企業館林律師等）→ 太陽貼在員工本人身上、跟著員工走；點太陽等於點員工 */
       let follow = null; { const u = p.label.userData || {}; if (u.businessStaff || u.medicalAction === 'staff' || u.familyAction === 'staff' || u.litigationZone === 'staff') { const lp = p.label.getWorldPosition(new THREE.Vector3()); let bd = 4; c.sc.traverse(o => { if (!o.userData || !o.userData.chibi) return; for (let q = o.parent; q; q = q.parent) if (q.userData && q.userData.chibi) return; const w = o.getWorldPosition(new THREE.Vector3()); const d = Math.hypot(w.x - lp.x, w.z - lp.z); if (d < bd) { bd = d; follow = o } }); if (follow) { p.objs = [follow]; p.hit = [follow] } } }
       let src = p.objs.length ? p.objs : (p.hit || []); let pts = ptsOf(src); if (!pts.length) { const q = p.label.getWorldPosition(new THREE.Vector3()); pts = [q] }
+      /* 12-26 英文版轉來：茶水間飲料櫃太陽太高 → 外框上緣裁到櫃子 55% 高度 */if (/(^|=)fridge$/.test(p.id || '') && pts.length > 1) { const B = new THREE.Box3().setFromPoints(pts), yT = B.min.y + (B.max.y - B.min.y) * .55; pts = pts.map(q => q.y > yT ? new THREE.Vector3(q.x, yT, q.z) : q) }
       /* 12-11 陳老闆：家庭館「家庭會議」只算中間面對鏡頭那張長沙發（沙發是合併成一塊的，不能分零件，直接用長沙發的範圍：x −4.1～2.8、z −0.3～1.5；高度照原本） */
       if (p.id === 'familyAction=sofa' && pts.length) { const B = new THREE.Box3().setFromPoints(pts), L = c.sc.children.length ? null : null; const y0 = B.min.y, y1 = B.max.y; pts = []; for (let k = 0; k < 8; k++) pts.push(new THREE.Vector3(k & 1 ? 2.8 : -4.1, k & 2 ? y1 : y0, k & 4 ? 1.5 : -0.3)) }
       /* 太陽的世界位置：從目前鏡頭看，最靠畫面右上角的那一個角（畫面位置每一格在 place() 再對齊到外框右上角） */
@@ -291,7 +292,7 @@ export function setupHint(THREE) {
     const cam = camOf(cur.i); const h = innerHeight || 800; const unit = 2 * Math.tan(((cam && cam.fov) || 50) * Math.PI / 360) / h;
     const off = place(cam);
     /* 12-11 09:17 陳老闆：名牌 5 秒＋淡出 0.5 秒，名牌消失時太陽才出現（不重疊）；太陽在名牌淡出的同時淡入 */
-    { const k = (window.__wyRideOn ? 0 : 1) * (t < SHOW ? 0 : Math.min(1, (t - SHOW) / FADE));/* 12-15 搭電梯（走出側門起）不出太陽 */ if (SUNMAT) SUNMAT.opacity = k; if (FADEMAT) FADEMAT.opacity = k * .6; for (const s2 of cur.suns) { const sn = SEEN.has(s2.id) || (s2.lk && SEEN.has(s2.lk)); const want = sn ? FADEMAT : SUNMAT; if (want && s2.sp.material !== want) s2.sp.material = want } for (const s of cur.suns) s.sp.visible = k > 0 && !s.off }   /* 05:35 陳老闆：Logo 太陽跟其他太陽同一時間出現 */
+    { const k = (window.__wyRideOn ? 0 : 1) * Math.min(1, Math.max(0, t) / FADE);/* 12-26 陳老闆（全島統一）：介紹卡一關、名牌和小太陽同時出現，名牌 3 秒後照樣淡出，小太陽一直在；位置照原本規則避開名牌 *//* 12-15 搭電梯（走出側門起）不出太陽 */ if (SUNMAT) SUNMAT.opacity = k; if (FADEMAT) FADEMAT.opacity = k * .6; for (const s2 of cur.suns) { const sn = SEEN.has(s2.id) || (s2.lk && SEEN.has(s2.lk)); const want = sn ? FADEMAT : SUNMAT; if (want && s2.sp.material !== want) s2.sp.material = want } for (const s of cur.suns) s.sp.visible = k > 0 && !s.off }   /* 05:35 陳老闆：Logo 太陽跟其他太陽同一時間出現 */
     aboutTip(t, cam, off);
     for (const s of cur.suns) {
       const ph = ((t + s.ph) % PERIOD) / PERIOD, up = Math.abs(Math.sin(ph * Math.PI)), land = Math.max(0, 1 - up * 4);

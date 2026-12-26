@@ -312,8 +312,9 @@ export function setupFest(T, c, api){
      if(ok){v.copy(top).project(cam);ok=v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05}
      if(!ok){if(shown){tag.style.display='none';shown=false}return}
      if(!shown){tag.style.display='block';shown=true}
+     /* 12-25 陳老闆：求籤標示依距離變化——廟附近約原本 8 成，越遠越小，最小 0.45 */const dd=Math.hypot(A.position.x-TPX,A.position.z-TPZ),k=Math.max(.45,Math.min(.8,.8*12/Math.max(dd,1)));
      const x=(v.x+1)/2*innerWidth-TW/2,y=(1-v.y)/2*innerHeight-GAP-TH;/* 籤筒正中對準廟頂投影，底部在廟頂上方 GAP px */
-     tag.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'})}
+     tag.style.transformOrigin='50% 100%';tag.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+k.toFixed(3)+')'})}
    /* v501：每支籤加一句法度小提醒（依主題），不含任何保證 */
    const TIP={財運:'借錢給親友，記得留下借據或轉帳紀錄。',事業:'合作開始前，先把合約的權利義務寫清楚。',健康:'看診的病歷與收據記得保存，日後用得上。',感情:'婚前財產可以先做約定，感情更安心。',平安:'發生車禍先報警、拍照存證，再談和解。',學業:'租屋簽約前，先確認押金與修繕責任。',人緣:'網路發言前多想一下，避免涉及妨害名譽。',家庭:'遺囑要符合法定方式，才能照心意安排。',願望:'重要的承諾，記得留下書面紀錄。',合作:'合夥做生意，出資與分紅比例先白紙黑字寫好。',旅行:'出國旅遊買保險前，先看清楚理賠範圍。',新春:'新年新計畫，重要約定記得白紙黑字。'};
    let shuffled=[],first=true;const pick=()=>{if(!shuffled.length){shuffled=FORT.map((_,i)=>i);for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}}return shuffled.pop()};
@@ -476,7 +477,7 @@ export function setupFest(T, c, api){
   // v497 端午加碼：立蛋桌（正午 11:00–13:00 雞蛋自己一顆顆立起來；平常點一下也會立起來）
   {const tb=new T.Group();const top=new T.Mesh(new T.BoxGeometry(4.6,.18,1.6),M('#C8342B'));top.position.y=1.05;tb.add(top);const cl=new T.Mesh(new T.BoxGeometry(4.7,.5,1.7),M('#E23B2E'));cl.position.y=.82;tb.add(cl);
    for(const [x,z] of [[-2,-.6],[2,-.6],[-2,.6],[2,.6]]){const lg=cyl(.07,.07,.95,M('#8A5A36'),6);lg.position.set(x,.48,z);tb.add(lg)}
-   const sign=new T.Mesh(new T.PlaneGeometry(2.4,.7),new T.MeshBasicMaterial({map:canvasTex(256,76,(g2,w,h)=>{g2.fillStyle='#1F3460';g2.fillRect(0,0,w,h);g2.strokeStyle='#F2C14E';g2.lineWidth=6;g2.strokeRect(3,3,w-6,h-6);g2.fillStyle='#FFE7B0';g2.font='bold 44px WYRound,"Noto Serif TC",serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('端午立蛋',w/2,h/2+2)})}));sign.position.set(0,2.05,-.75);tb.add(sign);const sp2=cyl(.04,.04,1,gold,6);sp2.position.set(0,1.6,-.78);tb.add(sp2);
+   /* 12-25 陳老闆：立蛋標示改成節日造型「大雞蛋」（立著的蛋＋金色蛋托），比原本深藍長牌大 */const sign=new T.Mesh(new T.PlaneGeometry(1.36,1.72),new T.MeshBasicMaterial({transparent:true,alphaTest:.5,map:canvasTex(260,330,(g2,w,h)=>{g2.fillStyle='#C9A15B';g2.beginPath();g2.ellipse(w/2,h-45,80,25,0,0,7);g2.fill();g2.fillStyle='#F2C14E';g2.beginPath();g2.ellipse(w/2,h-56,70,22,0,0,7);g2.fill();g2.beginPath();g2.moveTo(w/2,10);g2.bezierCurveTo(w-18,10,w-26,h-50,w/2,h-52);g2.bezierCurveTo(26,h-50,18,10,w/2,10);g2.closePath();g2.fillStyle='#FFF6E2';g2.fill();g2.lineWidth=6;g2.strokeStyle='#E8C27A';g2.stroke();g2.fillStyle='rgba(255,255,255,.85)';g2.beginPath();g2.ellipse(88,72,16,28,-.3,0,7);g2.fill();g2.textAlign='center';g2.textBaseline='middle';g2.lineJoin='round';g2.font='bold 60px WYRound,"Noto Sans TC",sans-serif';g2.lineWidth=8;g2.strokeStyle='#FFFFFF';g2.strokeText('端午',w/2,118);g2.fillStyle='#2F7D4A';g2.fillText('端午',w/2,118);g2.strokeText('立蛋',w/2,192);g2.fillStyle='#C8342B';g2.fillText('立蛋',w/2,192)})}));sign.position.set(0,2.45,-.75);tb.add(sign);const sp2=cyl(.04,.04,1,gold,6);sp2.position.set(0,1.6,-.78);tb.add(sp2);
    const eggs=[];for(let k=0;k<6;k++){const e=sph(.24,M('#FFF6E6',{roughness:.4}),1,1.3,1);e.position.set(-1.75+k*.7,1.32,.15);e.rotation.z=Math.PI/2;tb.add(e);eggs.push({m:e,up:0,want:0})}
    const P={x:11.6,z:21.0};/* v501：移到廣場右前方，不擋城堡右側走道 */tb.rotation.y=Math.atan2(-11.1,-7.7);add(tb,P.x,P.z);solid(P.x,P.z,2.0,1.7);
    const standAll=()=>{eggs.forEach((e,k)=>setTimeout(()=>{e.want=1;beep([660+k*90],.1)},k*260));setTimeout(()=>toastMsg('立蛋成功，好運一整年'),6*260+200)};onTap(tb,standAll);

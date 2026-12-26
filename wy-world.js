@@ -90,7 +90,7 @@ const ms=Array.isArray(o.material)?o.material:[o.material];let size=-1;for(const
  const festApi={moon,dot,glow:(m,i)=>glowMats.set(m,i),phase:()=>cur,
   setSnow(){snow=true;motes.userData.snow=1;motes.material.map=dot;motes.material.size=.95;motes.material.color.set('#ffffff');motes.material.blending=T.NormalBlending;motes.material.opacity=.95;motes.material.needsUpdate=true},
   tintMotes(col){motes.userData.tint=col;motes.material.color.set(col);motes.material.needsUpdate=true}};
- let festObjs=[];import('./wy-fest.js?v=906').then(m=>{try{const before=new Set(scene.children);festTickFn=m.setupFest(T,c,festApi);festObjs=scene.children.filter(o=>!before.has(o))}catch(e){console.error('fest',e)}}).catch(e=>console.error('fest load',e));
+ let festObjs=[];import('./wy-fest.js?v=950').then(m=>{try{const before=new Set(scene.children);festTickFn=m.setupFest(T,c,festApi);festObjs=scene.children.filter(o=>!before.has(o))}catch(e){console.error('fest',e)}}).catch(e=>console.error('fest load',e));
  /* v564 安全版 B：進知識島時（島上看不到），節日裝飾的東西都不拆，只把它們在顯示晶片上的圖片、形狀、材質畫法暫時放掉；
     出知識島、島上畫面露出來之前，先全部送回顯示晶片、準備好畫法，所以不會空一下。已放掉程式備份的圖與形狀一律不動（不然畫不回來） */
  let FR=null;

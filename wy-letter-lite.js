@@ -4,9 +4,9 @@
   const SUN = '<svg viewBox="0 0 24 24" width="22" height="22" style="flex:none"><g fill="#F6B92B"><circle cx="12" cy="12" r="5.6" fill="#FFD24D" stroke="#F0A81E" stroke-width="1"/>' + [0, 45, 90, 135, 180, 225, 270, 315].map(a => `<path d="M12 1.2 L13.6 4.6 L10.4 4.6Z" transform="rotate(${a} 12 12)"/>`).join('') + '</g></svg>';
   const sc = t => t ? `linear-gradient(${L},${L}) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 3px/100% 2px no-repeat,radial-gradient(circle at 10px 0,${L} 9.5px,transparent 10px) 0 6px/20px 12px repeat-x,radial-gradient(circle at 10px 0,${L2} 9.5px,transparent 10px) 0 9px/20px 12px repeat-x`
     : `linear-gradient(${L},${L}) 0 100%/100% 7px no-repeat,repeating-linear-gradient(90deg,#fff 0 7px,transparent 7px 12px) 0 calc(100% - 3px)/100% 2px no-repeat,radial-gradient(circle at 10px 12px,${L} 9.5px,transparent 10px) 0 calc(100% - 6px)/20px 12px repeat-x,radial-gradient(circle at 10px 12px,${L2} 9.5px,transparent 10px) 0 calc(100% - 9px)/20px 12px repeat-x`;
-  const css = `@keyframes wylPop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:none}}
+  const css = `@keyframes wylPop{0%{transform:scale(.96);opacity:0}100%{transform:none;opacity:1}}
 @keyframes wylSt{0%{transform:scale(1.9) rotate(-12deg);opacity:0}70%{transform:scale(.94) rotate(6deg);opacity:1}100%{transform:rotate(5deg)}}
-.card{border-radius:36px!important;box-shadow:0 7px 0 #C99A45,0 14px 22px #0007!important;animation:wylPop .38s cubic-bezier(.3,1.4,.5,1)}
+.card{border-radius:36px!important;box-shadow:0 7px 0 #C99A45,0 14px 22px #0007!important;animation:wylPop .2s ease}
 .card>.in{border-radius:28px!important;background:${sc(1)},${sc(0)},#FFFBF2!important;padding-top:26px!important;padding-bottom:24px!important}
 .wyl-head{display:flex;align-items:center;gap:8px;padding-right:50px}.wyl-head img{width:58px;height:58px;object-fit:contain;margin:-6px -2px -6px -6px;filter:brightness(.72) saturate(1.2)}
 .wyl-firm{font:900 17px/1.15 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;white-space:nowrap}.wyl-firm small{display:block;font:800 7.6px/1.3 WYRound,system-ui,sans-serif;color:#B08A4A;letter-spacing:.4px;margin-top:2px}
