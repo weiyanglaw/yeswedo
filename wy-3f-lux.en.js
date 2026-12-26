@@ -95,7 +95,7 @@ export function apply3FLux(T, ctx) {
   for (const x of [-1.9, 1.9]) { const c = new T.Group(); c.position.set(x, 0, 1.75); c.rotation.y = Math.PI; O.add(c); c.scale.setScalar(1.45); const ro = M('#D68C96', { roughness: .6 }), roD = M('#C97C88', { roughness: .62 });
     for (const [lx, lz] of [[-.38, -.32], [.38, -.32], [-.38, .32], [.38, .32]]) add(new T.CylinderGeometry(.045, .03, .46, 8), gold, lx, .23, lz, c);
     add(RB(1.0, .34, .95, .15), ro, 0, .62, 0, c); add(RB(.86, .14, .78, .07), roD, 0, .85, .04, c);
-    const bk = add(new T.CylinderGeometry(.52, .52, .9, 28, 1, false, Math.PI / 2, Math.PI), ro, 0, 1.2, .1, c); bk.scale.z = .7;
+    const bk = add(new T.CylinderGeometry(.52, .52, .9, 28, 1, false, Math.PI / 2, Math.PI), M('#D68C96', { roughness: .6, side: T.DoubleSide }), 0, 1.2, .1, c); bk.scale.z = .7; /* 12-25 陳老闆（3 樓粉紅客椅從某些角度看椅背是空的）：圓背是半圈薄殼，原本只畫外面，從裡面看會透空 → 內外兩面都畫 */
     const pip = add(new T.TorusGeometry(.52, .04, 8, 28, Math.PI), gold, 0, 1.65, .1, c); pip.rotation.x = Math.PI / 2; pip.rotation.z = Math.PI; pip.scale.y = .7 }
 
   // ================= v507 三、老闆休息區：動森風豪華寶石綠沙發＋雙層大理石圓茶几＋圓胖單人椅＋專屬地毯 =================

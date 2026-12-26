@@ -176,7 +176,7 @@ export function setupCastleExtra(THREE, o) {
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const g = cv.getContext('2d'); g.scale(.8, .8);/* 12-15 10:1x 記憶體：黑板圖 320→256 */
     g.fillStyle = '#2E3B2F'; g.fillRect(0, 0, 320, 200); g.strokeStyle = '#F3E9DA'; g.lineWidth = 2; g.strokeRect(8, 8, 304, 184);
     g.fillStyle = '#F3E9DA'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 30px WYRound,sans-serif'; g.fillText('YES, WE DO! MENU', 160, 38);
-    g.fillStyle = '#E4C589'; g.font = '700 20px WYRound,sans-serif'; g.textAlign = 'left'; g.fillText('Attorney Pochun Lin’s Coffee', 40, 88); g.fillText('Exhibit Sandwich', 40, 122); g.fillText('Overtime Special', 40, 156);
+    g.fillStyle = '#E4C589'; g.font = '700 20px WYRound,sans-serif'; g.textAlign = 'left'; g.fillText('Pochun Lin’s Coffee', 40, 88); g.fillText('Exhibit Sandwich', 40, 122); g.fillText('Overtime Special', 40, 156);
     g.fillStyle = '#F3E9DA'; for (const [x, y] of [[262, 88], [262, 122], [262, 156]]) { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill() }
     const ct = new THREE.CanvasTexture(cv); ct.colorSpace = THREE.SRGBColorSpace; ct.generateMipmaps = false; ct.minFilter = THREE.LinearFilter;
     const wood = new THREE.MeshStandardMaterial({ color: '#8E5F3A', roughness: .7 }), gold = new THREE.MeshStandardMaterial({ color: '#E2BE72', roughness: .3, metalness: .7 });

@@ -49,7 +49,7 @@ window.__mgDispose=function(){window.__mgStop=true};
 </script>
 <style>#ov{font-family:WYRound,'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif}#q{opacity:0;transition:opacity .4s;pointer-events:auto}#q .o{cursor:pointer;transition:transform .1s}#q .o:active{transform:scale(.97)}#q .o.ok{background:#DDF5D8!important;border-color:#4CAF6A!important;color:#1E5A2E!important}#q .o.ng{background:#FBE0E0!important;border-color:#D46F6F!important;color:#8A2A2A!important}#q .ex{display:none;font-size:36px;line-height:1.55;color:#4A3420;font-weight:700;margin-top:12px;padding:12px 14px;background:#FFF1C8;border-radius:16px;border:2px dashed #C9963C}#q .nx{display:none;margin:14px auto 0;font-size:36px;font-weight:900;padding:10px 30px;border-radius:999px;border:3px solid #8A6424;background:linear-gradient(#FFEFB8,#E9C46A 50%,#C08A2E);color:#4A3420}</style>
 <script type="module">await (window.wyFontsReady||Promise.resolve());await (globalThis.WYB&&WYB.ready);
-import {setup} from './wy-mg-ac.en.js?v=944e';
+import {setup} from './wy-mg-ac.en.js?v=963e';
 const A=setup(171);const {THREE,add,S,GL,GEM,PEARL,GOLD,gy,rn,T,cvs,sc}=A;const _GC=new Map(),_GT={S:THREE.SphereGeometry,T:THREE.TorusGeometry,C:THREE.CylinderGeometry,O:THREE.ConeGeometry,B:THREE.BoxGeometry,P:THREE.CapsuleGeometry};const GC=(t,...a)=>{const k=t+a.join(',');let g=_GC.get(k);if(!g){g=new _GT[t](...a);_GC.set(k,g)}return g};
 /* 11-29 晚 陳老闆選 A 香檳玫瑰金 */A.sky([[0,'#E8CDB4'],[.45,'#F2DCC8'],[.53,'#F8E0D8'],[.6,'#FBD8D4'],[.66,'#FFF0E8'],[1,'#FFF0E8']],['#F6E4D8',90,260]);
 A.lights('#FFF4EC','#C8A890',1.25,'#FFE8D4',1.4,[-14,22,10]);
@@ -57,7 +57,15 @@ const G2=new THREE.MeshStandardMaterial({color:'#E8BC52',metalness:.35,roughness
 const P=(c,ro=.45)=>new THREE.MeshPhysicalMaterial({color:c,roughness:ro,clearcoat:.4});
 A.world(42,(x,z)=>{const d=Math.hypot(x,(z+3)*.85);if(d<6.6){const a=Math.atan2(z+3,x),r=Math.floor(d/1.2);return ((Math.floor((a+Math.PI)/(Math.PI/(5+r*2)))+r)%2)?'#FFF6EE':'#F8E2E6'}if(d<7)return '#E8BC52';return rn()<.5?'#B8C8A8':'#AABC9A'});
 // 玫瑰：多層花瓣（不是圓球），紅、粉、白、蜜桃
-const rose=(p,x,y,z,s,c)=>{const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);p.add(g);const m=P(c,.5);add(GC('S',.09,10,8),m,0,.05,0,g).scale.set(1,1.3,1);for(let l=0;l<2;l++)for(let k=0;k<5;k++){const a=k/5*Math.PI*2+l*.6;const pe=add(GC('S',.12+l*.03,10,8,0,Math.PI),m,Math.cos(a)*(.07+l*.06),0,Math.sin(a)*(.07+l*.06),g);pe.rotation.y=-a+Math.PI/2;pe.rotation.x=-.4-l*.35;pe.scale.set(1,1,.4)}return g};
+/* 12-25 陳老闆（英文版情人節關累格、玩很多地方後閃退）：玫瑰原本每朵 11 個零件各畫一次，整關 308 朵＝3,388 次，佔全關 3,600 次的九成。
+   花的形狀完全一樣（花心＋兩層各 5 片花瓣，位置都是固定算出來的），只差顏色與大小 → 把一朵玫瑰的 11 個零件先合成一個形狀，全部玫瑰共用這一份；
+   同顏色的玫瑰共用同一個材質。畫面一模一樣，每朵只畫 1 次（整關約少 3,000 次），記憶體也不會增加。 */
+const _roseM=new Map(),roseMat=c=>{let m=_roseM.get(c);if(!m){m=P(c,.5);_roseM.set(c,m)}return m};
+let _roseG=null;const roseGeo=()=>{if(_roseG)return _roseG;const tg=new THREE.Group(),m0=new THREE.MeshBasicMaterial();
+ add(GC('S',.09,10,8),m0,0,.05,0,tg).scale.set(1,1.3,1);for(let l=0;l<2;l++)for(let k=0;k<5;k++){const a=k/5*Math.PI*2+l*.6;const pe=add(GC('S',.12+l*.03,10,8,0,Math.PI),m0,Math.cos(a)*(.07+l*.06),0,Math.sin(a)*(.07+l*.06),tg);pe.rotation.y=-a+Math.PI/2;pe.rotation.x=-.4-l*.35;pe.scale.set(1,1,.4)}
+ const pos=[],nor=[],uv=[],idx=[];let base=0;for(const ch of tg.children){ch.updateMatrix();const g=ch.geometry.clone().applyMatrix4(ch.matrix);const P0=g.attributes.position,N0=g.attributes.normal,U0=g.attributes.uv;for(let i=0;i<P0.count;i++){pos.push(P0.getX(i),P0.getY(i),P0.getZ(i));nor.push(N0.getX(i),N0.getY(i),N0.getZ(i));uv.push(U0?U0.getX(i):0,U0?U0.getY(i):0)}const I=g.index;if(I){for(let i=0;i<I.count;i++)idx.push(I.getX(i)+base)}else{for(let i=0;i<P0.count;i++)idx.push(i+base)}base+=P0.count;g.dispose()}
+ const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));G.setIndex(idx);G.computeBoundingSphere();G.computeBoundingBox();m0.dispose();_roseG=G;return G};
+const rose=(p,x,y,z,s,c)=>{const g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(s);p.add(g);const ms=add(roseGeo(),roseMat(c),0,0,0,g);return g};
 // 花牆（修剪整齊的綠籬上開滿玫瑰）
 const hedge=(x,z,w,ry,cols)=>{const g=new THREE.Group();g.position.set(x,gy(x,z),z);g.rotation.y=ry;sc.add(g);add(GC('P',.7,w,8,16),S('#5AA86A',.8),0,.75,0,g).rotation.z=Math.PI/2;for(let k=0;k<Math.round(w*4);k++){const px=-w/2+rn()*w,a=rn()*Math.PI;rose(g,px,.75+Math.sin(a)*.7,Math.cos(a)*.7,.9,cols[k%cols.length])}return g};
 hedge(-6.5,-1.5,4,.5,['#E8323E','#FF8AA8']);hedge(6.5,-1.5,4,-.5,['#FFFFFF','#FFB8C8']);hedge(-8,-8,4.5,.25,['#FFB89A','#FF8AA8']);hedge(8,-8,4.5,-.25,['#E8323E','#FFFFFF']);

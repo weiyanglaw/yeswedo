@@ -52,7 +52,7 @@ const QB = {}; const QB_ZH = {
   ],
 };
 const FINAL = { q: 'A friend borrowed money with no IOU and won’t repay. Can you get it back?', o: ['A No. Without an IOU there’s no proof', 'B Yes. Transfers and messages can prove it', 'C Only if the amount is large enough'], a: 1, x: 'A loan doesn’t need an IOU. Transfer records, messages and witnesses can all prove it.' };
-const PORTRAITS = [[0, 'Attorney Pochun Lin'], [1, 'Professor Dream'], [3, 'Captain Payday']]; /* 12-09 陳老闆定案：樓梯門口台詞跟下一關有關，每關三人各一句（林律師／夢奇奇飼養者／薪水掌門人），依出場順序輪流 */ const NEXT_LINES = {"balloon": ["Next stop: the whole harbor from a hot air balloon.", "We’re lifting off. Hold on tight!", "One balloon ride, every view included."], "beach": ["夕陽很美，慢慢欣賞再出發。", "夕陽在等您，記得拍照打卡！", "夕陽不用錢，看越久越划算。"], "cake": ["Cake Market到了，甜點挑一個。", "蛋糕好香，我先拍一張再吃！", "吃甜的會開心，這筆不算浪費。"], "fcny": ["Happy Lunar New Year! I smell red envelopes ahead.", "It’s the New Year! Time to go wish everyone luck!", "New year, new start. Fresh page in the ledger."], "fduan": ["端午到了，記得吃粽子。", "龍舟要開了，快上船！", "粽子我包好了，一顆都沒少。"], "fmoon": ["月亮很圓，下一關好好賞月。", "中秋烤肉香，我聞到了！", "月圓了，月餅我請，帳我記。"], "forest": ["Take the blossom path slowly. You’ll get there.", "Such pretty flowers. That’s my new wallpaper!", "Flowers all the way. Worth every step."], "fqixi": ["七夕到了，好的約定要守住。", "鵲橋搭好了，過去看看！", "七夕的心意，不用算成本。"], "fval": ["Valentine’s Day is here. Time to say thank you.", "Happy Valentine’s Day! A heart, just for you!", "Valentine’s Day: the thought counts more than the gift."], "fxmas": ["Santa says there’s a surprise tonight.", "The tree is so bright. Make a wish!", "Christmas gift list: checked twice."], "gear": ["鐘塔到了，時間是證據之一。", "齒輪轉起來了，跟上節奏！", "時間就是成本，我們準時出發。"], "ice": ["Crystal Castle ahead. Careful, it’s slippery.", "The ice sparkles like diamonds!", "It’s freezing in there. Scarves on!"], "mirror": ["鏡子不說謊，證據也一樣。", "魔鏡亮晶晶，我要照一下！", "鏡子照得清楚，帳也要清楚。"], "observ": ["Under the stars, everything gets clearer.", "Look up. The stars are out!", "Too many stars to count. The books, I can count."], "potion": ["實驗室到了，先看說明再動手。", "藥水會冒泡，好好玩喔！", "藥水別亂喝，先看成分表。"], "rainbow": ["Through the falls, the rainbow is waiting.", "A rainbow! I get three wishes!", "Seven colors, not one missing."], "ruins": ["The bamboo grove is quiet. Good for thinking.", "So quiet in here. Shh, tiptoe.", "Bamboo grows one notch at a time. So do profits."], "skytower": ["Sky Tower到了，視野很好。", "好高喔！我要拍雲朵自拍！", "Sky Tower，租金我先不問。"], "toyshop": ["The toy shop is open. Bring your inner child.", "So many toys! I want to try them all!", "Toy shop. Budget set before we go in."], "train": ["列車準點，下一站星空。", "列車要出發了，車票拿好！", "車票我買好了，收據也留著。"], "undersea": ["The Undersea Library. Good books are waiting.", "So pretty down here. A fish just swam by!", "Undersea Library. Take your time choosing."], "western": ["騎上馬，下一站Wild West Town！", "Wild West Town！我想戴牛仔帽！", "小鎮物價實在，我很喜歡。"]};
+const PORTRAITS = [[0, 'Attorney Pochun Lin'], [1, 'Professor Dream'], [3, 'Captain Payday']]; /* 12-09 陳老闆定案：樓梯門口台詞跟下一關有關，每關三人各一句（林律師／夢奇奇飼養者／薪水掌門人），依出場順序輪流 */ const NEXT_LINES = {"balloon": ["Next stop: the harbor, by balloon!", "We’re lifting off. Hold on tight!", "One balloon ride, every view included."], "beach": ["夕陽很美，慢慢欣賞再出發。", "夕陽在等您，記得拍照打卡！", "夕陽不用錢，看越久越划算。"], "cake": ["Cake Market到了，甜點挑一個。", "蛋糕好香，我先拍一張再吃！", "吃甜的會開心，這筆不算浪費。"], "fcny": ["Happy New Year! Red envelopes ahead!", "New Year! Let’s go wish everyone luck!", "New year, fresh page in the ledger."], "fduan": ["端午到了，記得吃粽子。", "龍舟要開了，快上船！", "粽子我包好了，一顆都沒少。"], "fmoon": ["月亮很圓，下一關好好賞月。", "中秋烤肉香，我聞到了！", "月圓了，月餅我請，帳我記。"], "forest": ["Take the blossom path slowly.", "So pretty. That’s my new wallpaper!", "Flowers all the way. Worth every step."], "fqixi": ["七夕到了，好的約定要守住。", "鵲橋搭好了，過去看看！", "七夕的心意，不用算成本。"], "fval": ["Valentine’s Day! Time to say thanks.", "Happy Valentine’s! A heart for you!", "The thought counts, not the price tag."], "fxmas": ["Santa says there’s a surprise tonight.", "The tree is so bright. Make a wish!", "Christmas gift list: checked twice."], "gear": ["鐘塔到了，時間是證據之一。", "齒輪轉起來了，跟上節奏！", "時間就是成本，我們準時出發。"], "ice": ["Crystal Castle ahead. It’s slippery!", "The ice sparkles like diamonds!", "It’s freezing in there. Scarves on!"], "mirror": ["鏡子不說謊，證據也一樣。", "魔鏡亮晶晶，我要照一下！", "鏡子照得清楚，帳也要清楚。"], "observ": ["Under the stars, everything gets clearer.", "Look up. The stars are out!", "Stars? Countless. Books? All counted."], "potion": ["實驗室到了，先看說明再動手。", "藥水會冒泡，好好玩喔！", "藥水別亂喝，先看成分表。"], "rainbow": ["Through the falls, the rainbow is waiting.", "A rainbow! I get three wishes!", "Seven colors, not one missing."], "ruins": ["Quiet bamboo grove. Good for thinking.", "So quiet in here. Shh, tiptoe.", "Bamboo grows notch by notch. So do profits."], "skytower": ["Sky Tower到了，視野很好。", "好高喔！我要拍雲朵自拍！", "Sky Tower，租金我先不問。"], "toyshop": ["Toy shop’s open. Bring your inner child!", "So many toys! I want to try them all!", "Toy shop. Budget set before we go in."], "train": ["列車準點，下一站星空。", "列車要出發了，車票拿好！", "車票我買好了，收據也留著。"], "undersea": ["The Undersea Library awaits!", "So pretty down here. A fish just swam by!", "Undersea Library. Take your time choosing."], "western": ["騎上馬，下一站Wild West Town！", "Wild West Town！我想戴牛仔帽！", "小鎮物價實在，我很喜歡。"]};
 const SAY_OK = { 0: 'Well answered! That’s exactly the point.', 1: 'Correct! The next stage is just ahead~', 3: 'I did the math. Full marks!' };
 const SAY_NG = { 0: 'No worries. Just remember the key point.', 1: 'So close! You’ve got the next one~', 3: 'Remember this one and you’re ahead next time!' };
 const FOOT = 'Each case depends on its own facts｜LINE @wylaw';
@@ -177,22 +177,22 @@ const DOOR_CSS = `#wyMagic .wymg-door{position:absolute;inset:0;overflow:hidden;
 #wyMagic .wymg-door .tap{position:absolute;inset:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 #wyMagic .bub.dup:after{top:-17px;bottom:auto;left:var(--tx,50%);border:10px solid transparent;border-bottom:14px solid #E2B847}
 #wyMagic .bub .dh{display:block;text-align:right;margin:2px 12px -4px 0;font-size:10.5px;font-weight:800;color:#A07A30;letter-spacing:.5px;line-height:1.3}
-#wyMagic .bub.dr .tx{display:block;white-space:nowrap;font-size:min(17px,calc((min(84vw,350px) - 38px) / 16))}
+#wyMagic .bub.dr .tx{display:block;white-space:normal;font-size:16px;line-height:1.45}/* 12-25 陳老闆：英文句子長，原本中文的一行不換行會超出框 → 自動換行 */
 #wyMagic .bub .nx{position:absolute;right:11px;bottom:4px;font-size:11px;line-height:1;color:#C9962E;opacity:0;pointer-events:none}
 #wyMagic .bub.fin .nx{animation:wydNx .9s ease-in-out infinite}
 @keyframes wydNx{0%,100%{opacity:1;transform:translateY(0)}50%{opacity:.25;transform:translateY(2px)}}`;
 let doorCss = false;
 /* 門口台詞：一句、第一人稱、16 字以內（含標點，手機上一行放得下），依上一題的情況（一次答對／看了提示／只剩最後一個圓章）挑 */
 const DOOR_LINES = {
-  first: [['Nicely done. Next stage, we start with the facts.', 'Sharp call. I’ll open the next door for you.'],
-    ['Correct! The next one is yours too~', 'Amazing! I’m sharing this on LINE right now~'],
-    ['Nailed it in one, zero cost. The next stage is yours!', 'Full marks, clean books. I’ll get the door!']],
-  hint: [['Using the hint is like checking the statute before answering.', 'Research, then decide. That’s how I work too.'],
-    ['A hint still counts. I’ll get the door~', 'Peeked at the hint? Your secret is safe with me~'],
-    ['A hint is an investment. A right answer pays it back!', 'I’ll cover the hint fee. Get it right and we’re even!']],
-  last: [['Final stage. I double check, just like before closing a case.', 'Final stage. Stay steady. I’ll wait at the door.'],
-    ['Final stage! Phone on silent, I’m right here~', 'Last seal. I’m cheering you on!'],
-    ['Last seal. I’ll open the door with you.', 'Final stage. I’m too nervous to touch my calculator.']] };
+  first: [['Nicely done. Next up: the facts.', 'Sharp call. I’ll get the next door.'],
+    ['Correct! The next one is yours too~', 'Amazing! Sharing this on LINE~'],
+    ['First try, zero cost. Next one’s yours!', 'Full marks, clean books. Door’s mine!']],
+  hint: [['Hint first? Like checking the statute.', 'Research, then decide. Just like me.'],
+    ['A hint still counts. I’ll get the door~', 'Peeked at the hint? Your secret’s safe~'],
+    ['A hint’s an investment. You paid it off!', 'Hint’s on me. Get it right, we’re even!']],
+  last: [['Final stage. Check twice, then close it.', 'Final stage. Stay steady. I’m at the door.'],
+    ['Final stage! Phone on silent, I’m here~', 'Last seal. I’m cheering you on!'],
+    ['Last seal. I’ll open the door with you.', 'Final stage. Too nervous to count!']] };
 let doorUsed = new Set();
 function doorLine(kind, pk) { const L = DOOR_LINES[kind][pk]; const free = L.filter(t => !doorUsed.has(t)); const pool = free.length ? free : L; const t = pool[Math.floor(Math.random() * pool.length)]; doorUsed.add(t); return t }
 /* 角色圖：同一個 Q 版 3D 角色模型預先算好的 12 格（0-3 點頭、4 眨眼、5-9 轉身抬手、10-11 推門），4 欄 × 3 列 */
@@ -286,7 +286,7 @@ function doorTalk(snapSrc, d) {
     chars = [...bub.querySelectorAll('.tx i')];
     const H = innerHeight, bh = bub.offsetHeight, top0 = bub.offsetTop; const [, dTop] = css(0, T - DH * .5) /* 門頂上還有太陽飾，一起算 */, [, dBot] = css(0, feetY + FW * .05), [chX] = css(cx, 0);
     if (top0 < dBot && top0 + bh > dTop) { const nt = Math.min(H - bh - 14, dBot + 22); bub.style.top = nt + 'px'; bub.classList.add('dup'); const bl = bub.offsetLeft - bub.offsetWidth / 2; bub.style.setProperty('--tx', Math.max(118, Math.min(bub.offsetWidth - 30, chX - bl)) + 'px') }
-    startAt = performance.now(); doorAt = startAt + 3000; /* 沒碰：打字加停頓共 3 秒自動開門 */ try { window.__wyDoorT.say = startAt } catch (e) { } };
+    startAt = performance.now(); doorAt = startAt + 3000; /* 沒碰：打字加停頓共 3 秒自動開門（12-25 陳老闆：時間維持跟中文一樣，英文台詞縮短到 43 字內，3 秒內打得完） */ try { window.__wyDoorT.say = startAt } catch (e) { } };
   setTimeout(() => { if (el.isConnected) say() }, 320);
   /* 點一下（還在打字）＝整句馬上出來，1 秒後自動開門；整句已出來再點一下＝馬上開門（像動物森友會按第二下）
      按住＝暫停（角色照樣在動），放開後 1 秒開門；整句出來後框的右下角出現閃動的 ▼ */
@@ -546,23 +546,23 @@ async function run(opt) {
   if (window.__wyIsleRelease && !window.__wyNoIsle) { const zc = window.__wyZeroCover; window.__wyZeroCover = null; if (zc) ICV = zc.el; else if (window.wyZero) { const c = window.wyZero.makeCover('in'); c.st.zoom = 1; c.st.alpha = 1; c.el.style.opacity = '0'; c.el.style.transition = 'opacity 380ms ease-out'; requestAnimationFrame(() => { c.el.style.opacity = '1' }); ICV = c.el } else ICV = isleCoverIn(false); await sleep(zc ? 60 : 420); if (!(running && my === runId)) return; try { if (window.__wyIsleRestoring) await Promise.race([window.__wyIsleRestoring, sleep(8000)]) } catch (e) { } if (!(running && my === runId)) return; /* v570：剛回島又進來，先等回島做完，再把島收乾淨 */ window.__wyIsleOff = 1; try { window.__wyIsleRelease() } catch (e) { } /* 12-09 陳老闆：最高峰在剛進知識島那一刻（島還沒收完、第一頁已開始蓋）→ 等島上收完才開始蓋；隧道「0」本來就會等 */ try { await Promise.race([window.__wyIsleParking || Promise.resolve(), sleep(8000)]) } catch (e) { } await sleep(zc ? 800 : 300); /* 卸完多給手機一點時間清理再開始蓋（隧道本來就在跑，不多等） */ if (!(running && my === runId)) return }
   // 開場
   const IN = !!window.__wyIsleOff; /* v565 YES:ZERO：從島上的大門進來，這頁從書庫裡開始（4.4 秒處），外觀那段不再演一次 */
-  let f = await load('wy-mg-open.en.html?v=944e' + (IN ? '&in=1' : ''), { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
+  let f = await load('wy-mg-open.en.html?v=963e' + (IN ? '&in=1' : ''), { drv: true, dimMs: 0, inMs: 900 }); if (!f) return;
   S(5); await drive(f, IN ? 4.4 : 0, 21.4); if (!(running && my === runId)) return;
   await intro(); if (!(running && my === runId)) return;
   // 轉盤＋抽 4 個場景（優先沒去過）
   const all = ['forest', 'ice', 'undersea', 'observ', 'ruins', 'balloon', 'toyshop', 'rainbow', 'fcny', 'fval'];/* English: 8 scenes + Lunar New Year + Valentine’s Day（12-23 陳老闆：英文版拿掉聖誕關，換春節關；情人節關照中文版 v942 瘦身後加入） */ let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.en.html?v=942`)], 0) } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.en.html?v=963e`)], 0) /* 12-26：預先下載的版本號要跟實際載入的一樣，第一關才真的有先抓好（原本 942 對不上，等於沒預抓） */ } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.en.html?v=942`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.en.html?v=963e`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; ['q', 'tag'].forEach(id => { const e = d0.getElementById(id); if (e) e.style.display = 'none' }) } catch (e) { }
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=944e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=942`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=944e'), 'wy-mg-hall.en.html?v=944e']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=944e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=963e`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=963e'), 'wy-mg-hall.en.html?v=944e']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
     else { /* v532：跟影片一樣，場景先完整運鏡到Prince Hamlet前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;
@@ -583,7 +583,7 @@ async function run(opt) {
   // Grand final：羽毛筆寫答案
   clearCard(); showSeals(false);
   try { sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { }
-  f = await load('wy-mg-fin.en.html?v=944e', { drv: true, label: 'Final stage' }); if (!f) return; S(14);
+  f = await load('wy-mg-fin.en.html?v=963e', { drv: true, label: 'Final stage' }); if (!f) return; S(14);
   const FQ = pickQ('final') || { q: FINAL.q, o: FINAL.o.map(t => t.replace(/^[ABC]\s*/, '')), a: FINAL.a, h: 'Think again', x: FINAL.x, y: '' };
   try { f.contentWindow.__fin = { q: FQ.q } } catch (e) { } /* 12-02：Final stage泡泡原本固定寫借據那題，和下方題目不同 */
   await drive(f, 0, 7.05, { skip: false }); if (!(running && my === runId)) return;
@@ -591,7 +591,7 @@ async function run(opt) {
   window.__wyMgCur = 'Grand final'; /* 12-18 陳老闆（最後一題舊題目框和新視窗疊在一起）：答題時場景裡原本的哈姆太郎題目框先藏起來，只留新視窗；答完再放回來給後面的動畫用 */ const finDlg = (() => { try { return f.contentDocument.getElementById('dlg') } catch (e) { return null } })(); if (finDlg) finDlg.style.visibility = 'hidden'; const rf = await askQ(FQ, 'fin'); if (finDlg) finDlg.style.visibility = ''; if (!(running && my === runId)) return;
   if (rf.dead) return failScreen(opt);
   clearCard(); showSeals(false);
-  try { f.contentWindow.__fin = { q: FQ.q, sel: FQ.a, line: rf.miss ? 'Got it! The star map is complete. The starlight gate is opening!' : 'Correct! The star map is complete. The starlight gate is opening!' } } catch (e) { }
+  try { f.contentWindow.__fin = { q: FQ.q, sel: FQ.a, line: rf.miss ? 'Got it! The star gate opens!' : 'Correct! The star gate opens!'/* 12-25 陳老闆：英文縮短到原本時間內講得完 */ } } catch (e) { }
   try { const cd = f.contentDocument.getElementById('cards'); if (cd) cd.style.display = 'none' } catch (e) { } /* 12-17 陳老闆（最後一題答完，舊的三個選項小框又跑一次）：題目已經用新的題目卡答過，場景裡原本的 A／B／C 選項框不再顯示，只留羽毛筆與星光門 */
   await drive(f, 7.6, 13.9, { skip: false }); if (!(running && my === runId)) return;
   // 星空大廳結尾：林律師短箋只有三個圓章都在才有；最後才出現成果卡

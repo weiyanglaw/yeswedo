@@ -90,7 +90,7 @@ const doorRing=new THREE.Group();sc.add(doorRing);{const tex=T(cvs(1024,1024,(g,
 doorRing.visible=false;
 // ===== timeline =====
 const cam=new THREE.PerspectiveCamera(__hf(48,W/H),W/H,.1,300);const $=id=>document.getElementById(id);
-const __F=window.__fin||{};const LINES=[[0.6,'Final question! Write your answer with the magic quill.'],[5.2,()=>(window.__fin&&window.__fin.q)||__F.q||'You lent a friend money with no IOU, only a bank transfer record. What’s the likely problem in court?'] /* 12-02：泡泡裡的題目跟下方出的題目一致 */,[8.8,()=>(window.__fin&&window.__fin.line)||'Correct! The star map is complete. The starlight gate is opening!']];
+const __F=window.__fin||{};const LINES=[[0.6,'Final question! Write your answer with the magic quill.'],[5.2,()=>(window.__fin&&window.__fin.q)||__F.q||'You lent a friend money with no IOU, only a bank transfer record. What’s the likely problem in court?'] /* 12-02：泡泡裡的題目跟下方出的題目一致 */,[8.8,()=>(window.__fin&&window.__fin.line)||'Correct! The star gate opens!']];
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 window.__frame=(t)=>{
  // camera: orbit library -> settle on lectern
@@ -115,7 +115,7 @@ window.__frame=(t)=>{
  // page rises into door
  const rise=ease(seg(t,10.2,11.6));doorRing.visible=t>10.2;doorRing.position.set(0,lerp(1.2,4.6,rise),lerp(-.2,-.4,rise));doorRing.scale.setScalar(Math.max(.001,lerp(.3,.75,rise)));doorRing.rotation.z=t*.3;
  {HM.rotation.order='YXZ';const dx=cam.position.x-HM.position.x,dz=cam.position.z-HM.position.z,dy=cam.position.y-(HM.position.y+1.6);HM.rotation.y=Math.atan2(dx,dz);HM.rotation.x=-Math.min(.42,Math.atan2(dy,Math.hypot(dx,dz)))+Math.sin(t*2.4)*.03*(t>.6&&t<11.6?1:0);HM.rotation.z=0}HM.position.y=-.1+Math.abs(Math.sin(t*3))*(t>8.4&&t<9.6?.25:0);
- const show=(t>.6&&t<11.6);$('dlg').style.opacity=show?1:0;let line='';for(const [t0,s] of LINES){if(t>=t0)line=(typeof s==='function'?s():s).slice(0,Math.floor((t-t0)*12))}$('tx').textContent=show?line:'';
+ const show=(t>.6&&t<11.6);$('dlg').style.opacity=show?1:0;let line='';for(let li=0;li<LINES.length;li++){const [t0,s]=LINES[li];if(t>=t0){const ss=(typeof s==='function'?s():s),t1=li+1<LINES.length?LINES[li+1][0]:11.6;/* 12-25 陳老闆：英文句子長，每秒 12 字會打不完就換句 → 每句在自己那段時間的前一半打完 */line=ss.slice(0,Math.floor((t-t0)*Math.max(12,ss.length/((t1-t0)*.5))))}}$('tx').textContent=show?line:'';
  
  $('flash').style.opacity=seg(t,13.4,13.9);
  r.render(sc,cam)};

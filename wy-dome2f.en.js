@@ -1,5 +1,5 @@
 // v528 收藏展示（陳老闆 11-27 定稿）：城堡 2F 一座小玻璃罩擺飾＋選單「我的收藏」，點了打開全螢幕玻璃罩小島（wy-dome.html）
-import {actionTexture} from './wy-labels.en.js?v=892';
+import {actionTexture} from './wy-labels.en.js?v=963e';
 // 省記憶體：全螢幕小島放在獨立頁面裡，打開才建立，離開就整個釋放；開著時後面的島嶼暫停不畫
 (function(){const st=document.createElement('style');st.textContent='body.wyDomeOpen>*:not(canvas):not(#wyDomeFr):not(script):not(style):not(#wyGacha):not(#wyFrMe):not(#wyCd):not([data-wyl-body]){visibility:hidden!important}body.wyDomeOpen #wyFrMe,body.wyDomeOpen #wyCd{z-index:2147483000!important}body.wyDomeOpen [data-wyl-body]{z-index:2147483001!important}body.wyDomeOpen #wyGacha{z-index:2147483000!important}';document.head.appendChild(st)})();
 export function openDome(){if(document.getElementById('wyDomeFr'))return;window.__wyDomeOn=1;document.body.classList.add('wyDomeOpen');

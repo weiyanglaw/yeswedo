@@ -47,6 +47,9 @@ function fitSize(text, maxW, base) {
   let n = 0; for (const ch of String(text)) n += ch === ' ' ? .27 : /[\x00-\xff]/.test(ch) ? .57 : 1.04;
   return Math.max(14, Math.min(base, maxW / Math.max(1, n)));
 }
+/* 12-25 陳老闆（英文版：城堡 2 樓辦公區、醫療館的互動標示字太小看不清楚）：原本標示框是照中文 4～6 個字設計的固定寬度，英文字一長就把字縮到 14 號（中文是 26 號）。
+   改成字維持 24 號、框跟著字變寬（多出來的寬度加在框上），標示在畫面上的高度不變，所以字跟中文版一樣清楚。 */
+const extW = text => { let n = 0; for (const ch of String(text)) n += ch === ' ' ? .27 : /[\x00-\xff]/.test(ch) ? .57 : 1.04; return Math.max(0, Math.ceil(n * 27 - 186)) };
 const pillP = (x, y, w, h) => { const r = h / 2; return `M${x + r} ${y} L${x + w - r} ${y} A${r} ${r} 0 0 1 ${x + w - r} ${y + h} L${x + r} ${y + h} A${r} ${r} 0 0 1 ${x + r} ${y}Z`; };
 function scalP(x, y, w, h) {
   const n = 9, sw = w / n; let p = `M${x} ${y}`;
@@ -91,9 +94,9 @@ ${logo ? `<image href="${logo}" x="${x + 6 - 27}" y="${y + h / 2 - 27}" width="5
 function actionSVG(text, place, noTxt, col) {
   const [c1, c2] = col ? [col.bg, col.bg] : (PLACE[place] || PLACE.castle);   /* 12-13 fix_about：col＝{bg,fg} 可選換色（目前只有「認識德威陽」用）；沒給就照原樣 */
   const tf = col ? col.fg : '#FFF8E6', ts = col ? col.fg : c2;
-  const x = 22, y = 24, w = 234, h = 46;
-  const fs = fitSize(text, 196, 26);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.round(W * 96 / 300)}" viewBox="0 0 300 96">${DEFS}
+  const ex = extW(text), x = 22, y = 24, w = 234 + ex, h = 46;
+  const fs = fitSize(text, 196 + ex, 26);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(W * (300 + ex) / 300)}" height="${Math.round(W * 96 / 300)}" viewBox="0 0 ${300 + ex} 96">${DEFS}
 <linearGradient id="pc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
 <g filter="url(#sh)"><path d="${scalP(x - 3, y - 3, w + 6, h + 6)}" fill="url(#gA)"/></g><path d="${scalP(x, y, w, h)}" fill="url(#pc)"/>
 <path d="${pillP(x + 14, y + 4, w - 28, h * .36)}" fill="url(#hl)" opacity=".45"/>
@@ -103,7 +106,7 @@ ${sprig(x + w - 4, y + h + 6, 34, 40, 1.05)}</svg>`;
 /* 12-12 陳老闆：全站字型統一。SVG 當圖片畫時讀不到網站字型（會變成手機內建黑體），
    所以名牌、互動標示的字改在畫布上用昭源環方（WYRound）畫：位置、字級、字距（1）、顏色、描邊、先描邊後填色都與原本 SVG 相同；畫之前先確認字型已載入 */
 const TXT = { person: (name) => { if (/^(Attorney|Professor|Captain|Prince) /.test(name)) { const x = 60, y = 40, w = 250, h = 64, cx = x + w / 2 + 14; return { vw: 330, vh: 150, text: name, fs: 24, x: cx, y: 0, fill: '#5A3D14', lines: [{ text: name.split(' ')[0], fs: 15, x: cx, y: y + 23 }, { text: name.replace(/^\S+ /, ''), fs: Math.min(26, fitSize(name.replace(/^\S+ /, ''), 158, 27)), x: cx, y: y + 52 }] } } const x = 60, y = 40, w = 250, h = 64, fs = +fitSize(name, 158, 27).toFixed(1); return { vw: 330, vh: 150, text: String(name), fs, x: x + w / 2 + 14, y: y + h / 2 + fitSize(name, 158, 27) * .36, fill: '#5A3D14' }; },
-  action: (text, place, col) => { const c2 = col ? col.fg : (PLACE[place] || PLACE.castle)[1], x = 22, y = 24, w = 234, h = 46, fs = +fitSize(text, 196, 26).toFixed(1); return { vw: 300, vh: 96, text: String(text), fs, x: x + w / 2 - 8, y: y + h / 2 + fitSize(text, 196, 26) * .36, fill: col ? col.fg : '#FFF8E6', stroke: c2 }; } };
+  action: (text, place, col) => { const ex = extW(text), c2 = col ? col.fg : (PLACE[place] || PLACE.castle)[1], x = 22, y = 24, w = 234 + ex, h = 46, fs = +fitSize(text, 196 + ex, 26).toFixed(1); return { vw: 300 + ex, vh: 96, text: String(text), fs, x: x + w / 2 - 8, y: y + h / 2 + fitSize(text, 196 + ex, 26) * .36, fill: col ? col.fg : '#FFF8E6', stroke: c2 }; } };
 function fontReady(t) {
   let p; try { p = Promise.all([window.wyFontsReady || 0, document.fonts && document.fonts.load ? document.fonts.load(`900 ${t.fs}px WYRound`, t.text) : 0]) } catch (e) { p = Promise.resolve() }
   return Promise.race([p.catch(() => { }), new Promise(r => setTimeout(r, 4000))]);
@@ -129,7 +132,7 @@ export function personCanvas(name, w = W) {
   return { canvas: c, aspect: c.width / c.height, bind(tex) { needLogo(l => paint(c, personSVG(name, l, 1), tex, TXT.person(name))); } };
 }
 export function actionCanvas(text, place, w = W, col) {
-  const c = document.createElement('canvas'); c.width = w; c.height = Math.round(w * 96 / 300);
+  const ex = extW(text), c = document.createElement('canvas'); c.height = Math.round(w * 96 / 300); c.width = Math.round(c.height * (300 + ex) / 96);
   return { canvas: c, aspect: c.width / c.height, bind(tex) { paint(c, actionSVG(text, place, 1, col), tex, TXT.action(text, place, col)); } };
 }
 // 直接做好 three.js 貼圖

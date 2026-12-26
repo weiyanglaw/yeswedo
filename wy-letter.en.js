@@ -135,9 +135,9 @@ function dress(shell, key) {
   follow();
 }
 function setVars(panel, isle) { panel.style.setProperty('--wyM', isle[1]); panel.style.setProperty('--wyD', isle[2]); panel.style.setProperty('--wyL', mix(isle[1], '#ffffff', .55)); panel.style.setProperty('--wyL2', mix(isle[1], '#ffffff', .78)); panel.style.setProperty('--wyH', mix(isle[1], '#ffffff', .4)); }
-const LCSS0 = `@keyframes wylPop{0%{transform:scale(.86);opacity:0}60%{transform:scale(1.03);opacity:1}100%{transform:none}}
+const LCSS0 = `@keyframes wylPop{0%{opacity:0}100%{opacity:1}} /* 12-26 陳老闆（互動視窗有時從下面、有時從上面竄出來）：彈出動畫原本改的是 transform，把視窗原本「移半個自己置中」的位移整個蓋掉，前 0.38 秒視窗左上角跑到畫面中間（看起來從右下竄出）再跳回 → 彈出改成淡入，完全不動視窗位置（各視窗置中方式不同，任何縮放都會讓部分視窗位置偏移） */
 @keyframes wylSt{0%{transform:scale(1.9) rotate(-12deg);opacity:0}70%{transform:scale(.94) rotate(6deg);opacity:1}100%{transform:rotate(5deg)}}
-.wyl-pop{animation:wylPop .38s cubic-bezier(.3,1.4,.5,1)}
+.wyl-pop{animation:wylPop .2s ease}
 [data-wy-letter] .wyl-firm{font:900 17px/1.15 WYRound,'PingFang TC','Noto Sans TC',system-ui;color:#8A6424;letter-spacing:.5px;white-space:nowrap}
 [data-wy-letter] .wyl-firm small{display:block;font:800 7.6px/1.3 WYRound,system-ui,sans-serif;color:#B08A4A;letter-spacing:.4px;margin-top:2px;white-space:nowrap}
 [data-wy-letter] .wyl-tw{display:flex;align-items:center;gap:6px;margin:4px 82px 8px 0}

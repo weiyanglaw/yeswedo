@@ -94,7 +94,7 @@ const cam=new THREE.PerspectiveCamera(__hf(50,W/H),W/H,.1,300);
 const lerp=(a,b,t)=>a+(b-a)*t,ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),seg=(T,a,b)=>cl((T-a)/(b-a));
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const dlg=document.getElementById('dlg'),tx=document.getElementById('tx'),fade=document.getElementById('fade'),ttl=document.getElementById('ttl');
-const LINES=NOEXT?[[7.6,'I transform so fast, even cartoon heroes call me senior!'],[9.8,'Welcome to Lawgic!'],[12.0,'Only those who know a little law can reach the Starlit Hall at the top.']]:[[7.6,'Hey! You finally made it. Welcome to Lawgic!'],[9.8,'Here the stairs move on their own, books fly, and the doors talk...'],[12.0,'Only those who know a little law can reach the Starlit Hall at the top.']];
+const LINES=NOEXT?[[7.6,'Fastest morph ever!'],[9.8,'Welcome to Lawgic!'],[12.0,'Know law? Reach the top!']]:[[7.6,'Hey! Welcome to Lawgic!'],[9.8,'Books fly, doors talk!'],[12.0,'Know law? Reach the top!']]/* 12-25 陳老闆：時間維持跟中文一樣（每秒 11 字、每句約 2.2 秒），英文句子縮短到時間內講得完 */;
 window.__frame=(t)=>{
  // door glow & open
  const g1=seg(t,.3,1.6);mc.material.opacity=g1*.95*(1-seg(t,2.2,2.9));mL.emissiveIntensity=mR.emissiveIntensity=g1*.6;
