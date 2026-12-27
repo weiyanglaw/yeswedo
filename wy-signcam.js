@@ -105,8 +105,7 @@ function bubbleSprite(){const c=document.createElement('canvas');c.width=360;c.h
   const g=O.groups()[i];if(!g)continue;const wp=new T.Vector3();g.getWorldPosition(wp);
   let S=null,Cm=null,LD={x:0,z:34};
   if(i===0){// 城堡：大立牌在進廣場處草地、相機在噴水池廣場一側，鏡頭朝訪客走來方向
-   /* 12-27 陳老闆（畫圈指定）：牌子移到廣場左前角、相機移到廣場右前角，不擋城堡正面；從畫圈中心往外找最近、不卡東西的位置 */const ring=(tx,tz,ok)=>{const L=[];for(let dx=-3;dx<=3.01;dx+=.4)for(let dz=-3;dz<=3.01;dz+=.4)L.push([tx+dx,tz+dz]);L.sort((a,b)=>Math.hypot(a[0]-tx,a[1]-tz)-Math.hypot(b[0]-tx,b[1]-tz));for(const [x,z] of L)if(ok(x,z))return [x,z];return null};{const p=ring(-11.25,24.5,(x,z)=>clearOK(x,z,1.0));if(p){S={x:p[0],z:p[1],face:Math.atan2(0-p[0],32-p[1])};window.__wySCs=p}}if(!S)S={x:-7.6,z:18.6,face:Math.atan2(7.6,13.4)};
-   /* 12-26／12-27 陳老闆：牌子固定在左前角、相機固定在右前角，不論有沒有節日；聖誕薑餅人在廣場中間偏右，不被相機擋 */{const p=ring(11.5,24.75,(x,z)=>O.walkAllowed(x+0,z+1.6)&&clearOK(x,z,1.0));if(p){Cm={x:p[0],z:p[1],face:Math.atan2(0-p[0],30-p[1])};window.__wySCcm=p}}
+   /* 12-27 陳老闆（畫圈指定）：牌子移到廣場左前角、相機移到廣場右前角，不擋城堡正面；從畫圈中心往外找最近、不卡東西的位置 */const ring=(tx,tz,ok)=>{const L=[];for(let dx=-3;dx<=3.01;dx+=.4)for(let dz=-3;dz<=3.01;dz+=.4)L.push([tx+dx,tz+dz]);L.sort((a,b)=>Math.hypot(a[0]-tx,a[1]-tz)-Math.hypot(b[0]-tx,b[1]-tz));for(const [x,z] of L)if(ok(x,z))return [x,z];return null};{/* 12-27 陳老闆：牌子移到原本左前那棵樹的位置、相機在右邊對稱位置（左右鏡像，一邊一個） */const p=ring(10.9,21,(x,z)=>clearOK(-x,z,1.0)&&O.walkAllowed(x,z+1.6)&&clearOK(x,z,1.0));const q=p||[10.9,21];S={x:-q[0],z:q[1],face:Math.atan2(q[0],32-q[1])};window.__wySCs=[-q[0],q[1]];Cm={x:q[0],z:q[1],face:Math.atan2(-q[0],32-q[1])};window.__wySCcm=q}if(!S)S={x:-7.6,z:18.6,face:Math.atan2(7.6,13.4)};
    if(!Cm)Cm={x:11.5,z:24.75,face:Math.atan2(-11.5,5.25)};
   }else{
    // 訪客走來的橋：訴訟／家庭從城堡來，醫療／企業從訴訟／家庭來（知識島從中間來）
