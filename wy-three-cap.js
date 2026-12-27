@@ -163,8 +163,11 @@ const WYB = (() => {
   let noW = false; try { noW = !!(window.parent && window.parent !== window && window.parent.__wyNoWyb) } catch (e) { }
   const ready = (bake || noW || /[?&]nowyb=1/.test(location.search)) ? Promise.resolve() : (async () => {
     try {
-      const [r, rc] = await Promise.all([fetch('wyb-' + page + '.json?v=896'), fetch('wyb-common.json?v=895')]); if (!r.ok) return; const M = await r.json(); const C = rc.ok ? await rc.json() : {};
-      for (const k in M) if (M[k][0] === '@') { if (C[M[k].slice(1)]) M[k] = C[M[k].slice(1)]; else delete M[k] }   /* 多頁共用的圖放在共用檔，只下載一次 */
+      /* 12-27 陳老闆（中文版進知識島慢 9 秒）：根因＝每一頁都要先把 9MB 的共用圖檔整包下載完才開始，第一頁其實只用到其中 2MB。
+         改成共用的圖一張一張分開放成 wybi-名稱 圖檔，「@名稱.副檔名」就只抓這一頁要的那幾張，各自快取；舊寫法「@名稱」（沒有副檔名）照舊從共用檔拿 */
+      const r = await fetch('wyb-' + page + '.json?v=958'); if (!r.ok) return; const M = await r.json();
+      let C = {}; if (Object.values(M).some(v => v[0] === '@' && v.indexOf('.') < 0)) { try { const rc = await fetch('wyb-common.json?v=895'); if (rc.ok) C = await rc.json() } catch (e) { } }
+      for (const k in M) if (M[k][0] === '@') { const id = M[k].slice(1); if (id.indexOf('.') > 0) M[k] = 'wybi-' + id; else if (C[id]) M[k] = C[id]; else delete M[k] }
       const tmp = {}; await Promise.all(Object.entries(M).map(([k, u]) => new Promise(res => { const im = new Image(); im.onload = () => { tmp[k] = im; res() }; im.onerror = res; im.src = u })));
       Object.assign(img, tmp);   /* 全部讀好才一次啟用，不會一半用圖、一半現場畫 */
     } catch (e) { }
