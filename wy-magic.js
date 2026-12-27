@@ -557,16 +557,16 @@ async function run(opt) {
   const all = Object.keys(SCENES).filter(k => !FEST[k]).concat(festOn()); let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=955`)], 0) } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.html?v=${picks[0]==='observ'?957:955}`)], 0) } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.html?v=955`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.html?v=${k==='observ'?957:955}`, { label: '前往 ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; const q0 = d0.getElementById('q'); if (q0) q0.style.display = 'none'; const tg = d0.getElementById('tag'); if (tg) { tg.style.transition = 'opacity .6s'; tg.style.opacity = '1'; setTimeout(() => { try { tg.style.opacity = '0'; setTimeout(() => { tg.style.display = 'none' }, 650) } catch (e) { } }, window.__wyTagMs || 2600) } } catch (e) { } /* 12-26 陳老闆（關卡名字出現兩次）：關卡名只用場景裡的深藍名稱牌（質感版），露出 2.6 秒後淡出；原本把它藏起來、另外浮金色字，改成只出現這一次 */
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=954', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=955`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=954'), 'wy-mg-hall.html?v=954']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.html?v=954', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.html?v=${nk==='observ'?957:955}`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.html?v=954'), 'wy-mg-hall.html?v=954']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
     else { /* v532：跟影片一樣，場景先完整運鏡到哈姆太郎前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } try { const w = f.contentWindow, k0 = k; w.addEventListener('pointerdown', () => { if (!w.__wyHold && !w.__mgIntroDone) (window.__wyBC || (() => { }))('intro skip tap ' + k0) }, { once: true }) } catch (e) { } /* 12-26 陳老闆（冰晶城堡沒有運鏡、Logo 不見）：點畫面會跳過運鏡直接到定位，記一筆在計時裡，才知道是不是被點到；也記畫面露出來時運鏡已經走到幾成（正常應接近 0） */ try { const w = f.contentWindow; const pr = w.__mgT0 != null ? Math.min(1, (w.performance.now() - w.__mgT0) / 1000 / (w.__mgIntro || 8)) : 0; (window.__wyBC || (() => { }))('intro ' + k + ' 露出時運鏡 ' + Math.round(pr * 100) + '%' + (w.__mgIntroDone ? ' 已到定位' : '')) } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;
