@@ -561,16 +561,16 @@ async function run(opt) {
   const all = ['forest', 'ice', 'undersea', 'observ', 'ruins', 'balloon', 'toyshop', 'rainbow', 'fcny', 'fval'];/* English: 8 scenes + Lunar New Year + Valentine’s Day（12-23 陳老闆：英文版拿掉聖誕關，換春節關；情人節關照中文版 v942 瘦身後加入） */ let seen = []; try { seen = JSON.parse(localStorage.getItem('wy-mg-seen') || '[]') } catch (e) { }
   let pool = all.filter(k => !seen.includes(k)); if (pool.length < 4) { seen = []; pool = all.slice() }
   const picks = (opt.picks && opt.picks.length) ? opt.picks.slice() : shuffle(pool).slice(0, 4);
-  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.en.html?v=968e`)], 0) /* 12-26：預先下載的版本號要跟實際載入的一樣，第一關才真的有先抓好（原本 942 對不上，等於沒預抓） */ } catch (e) { }
+  try { prefetch([frameUrl(`wy-mg-s-${picks[0]}.en.html?v=${picks[0]==='observ'?'973e':'968e'}`)], 0) /* 12-26：預先下載的版本號要跟實際載入的一樣，第一關才真的有先抓好（原本 942 對不上，等於沒預抓） */ } catch (e) { }
   showSeals(false); { const wk = shuffle(all.filter(k => k !== picks[0])).slice(0, 9); wk.splice(Math.floor(Math.random() * 10), 0, picks[0]); await scrollPick(picks[0]) } if (!(running && my === runId)) return;
   let pendDoor = null; /* 12-09：樓梯走到門口後，下一關由門口角色接手 */
   for (let s = 0; s < picks.length; s++) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
-    f = await load(`wy-mg-s-${k}.en.html?v=968e`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
+    f = await load(`wy-mg-s-${k}.en.html?v=${k==='observ'?'973e':'968e'}`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
     try { const d0 = f.contentDocument; { const q0 = d0.getElementById('q'); if (q0) q0.style.display = 'none'; const t0 = d0.getElementById('tag'); if (t0) setTimeout(() => { try { t0.style.transition = 'opacity .6s'; t0.style.opacity = '0'; setTimeout(() => { try { t0.style.display = 'none' } catch (e) { } }, 600) } catch (e) { } }, window.__wyTagMs || 2600) } /* 12-26 陳老闆：關卡名只用場景裡的深藍名稱牌（露出 2.6 秒後 0.6 秒淡出），主網站不再浮出第二次 */ } catch (e) { }
     sceneName(k);
-    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=968e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=968e`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=968e'), 'wy-mg-hall.en.html?v=968e']) } catch (e) { }
+    try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=968e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=${nk==='observ'?'973e':'968e'}`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=968e'), 'wy-mg-hall.en.html?v=968e']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
     else { /* v532：跟影片一樣，場景先完整運鏡到Prince Hamlet前，再出題 */ let it = 8; try { it = f.contentWindow.__mgIntro || 8 } catch (e) { } try { const w = f.contentWindow, k0 = k; w.addEventListener('pointerdown', () => { if (!w.__wyHold && !w.__mgIntroDone) (window.__wyBC || (() => { }))('intro skip tap ' + k0) }, { once: true }) } catch (e) { } /* 12-26 陳老闆（冰晶城堡沒有運鏡、Logo 不見）：點畫面會跳過運鏡直接到定位，記一筆在計時裡，才知道是不是被點到；也記畫面露出來時運鏡已經走到幾成（正常應接近 0） */ try { const w = f.contentWindow; const pr = w.__mgT0 != null ? Math.min(1, (w.performance.now() - w.__mgT0) / 1000 / (w.__mgIntro || 8)) : 0; (window.__wyBC || (() => { }))('intro ' + k + ' 露出時運鏡 ' + Math.round(pr * 100) + '%' + (w.__mgIntroDone ? ' 已到定位' : '')) } catch (e) { } await waitScene(f, Math.min(20, it) + .3) }
     if (!(running && my === runId)) return;
