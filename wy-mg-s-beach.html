@@ -7,7 +7,7 @@
 </style></head><body>
 
 <div id="ov"><div id="tag">Sunset</div><div id="q"><div id="nm">哈姆太郎</div><div class="t">網購收到的東西跟照片差很多，七天內能不能退貨？</div><div class="o">A　可以，網購有七天猶豫期</div><div class="o">B　不行，拆封過就不能退</div><div class="o">C　要看賣家願不願意退</div></div></div>
-<script src="wy-mg-title.js?v=662"></script>
+<script src="wy-mg-title.js?v=955"></script>
 <script>
 /* 魔法律有法度：場景頁共用執行器（由主網站控制；一次只開一頁） */
 window.__mgRun=function(r,sc,cam){window.__mgCam=cam;window.__mgSc=sc;const Q=new URLSearchParams(location.search);const W=+(Q.get('w')||1080),H=+(Q.get('h')||1350);
@@ -120,7 +120,7 @@ palm(-8.5,-1,6.2,1.2,.3);palm(-10.5,-4.5,7.2,1.4,1.2);palm(8.6,-2.5,6.6,-1.3,-.2
 // string lights between palms (crisp bulbs)
 {const a=new THREE.Vector3(-8.5+.9,gy(-8.5,-1)+6.0,-1),b=new THREE.Vector3(8.6-.9,gy(8.6,-2.5)+6.4,-2.5);const pts=[];for(let i=0;i<=40;i++){const t=i/40;const p=a.clone().lerp(b,t);p.y-=Math.sin(t*Math.PI)*1.6;pts.push(p)}const cv=new THREE.CatmullRomCurve3(pts);sc.add(new THREE.Mesh(new THREE.TubeGeometry(cv,120,.02,5),S('#3A2A1A')));for(let i=1;i<30;i++){const p=cv.getPoint(i/30);const c=['#FFE6A0','#FFB8C8','#B8E8FF','#C8FFC8'][i%4];add(new THREE.SphereGeometry(.13,12,10),GL(c,.9),p.x,p.y-.15,p.z)}}
 // tiki-free: gold-capped wooden lantern posts along path
-for(const [x,z] of[[-2.2,2.4],[5.6,3.0],[-1.2,-4.2],[4.6,-4.4]]){const y=gy(x,z);add(new THREE.CylinderGeometry(.13,.16,1.6,12),S('#8A5A36',.7),x,y+.8,z);add(new THREE.BoxGeometry(.5,.6,.5),GL('#FFE2A0',.8),x,y+1.9,z);add(new THREE.ConeGeometry(.42,.35,4),GOLD,x,y+2.37,z).rotation.y=Math.PI/4;add(new THREE.BoxGeometry(.56,.06,.56),GOLD,x,y+1.58,z);const pl=new THREE.PointLight('#FFD898',8,5,1.8);pl.position.set(x,y+1.9,z);sc.add(pl)}
+/* 12-26 陳老闆（夕陽海灘：燈柱擋到貝殼 Logo）：左前那支燈柱從 (-2.2,2.4) 往左移開 */for(const [x,z] of[[-5.0,2.6],[5.6,3.0],[-1.2,-4.2],[4.6,-4.4]]){const y=gy(x,z);add(new THREE.CylinderGeometry(.13,.16,1.6,12),S('#8A5A36',.7),x,y+.8,z);add(new THREE.BoxGeometry(.5,.6,.5),GL('#FFE2A0',.8),x,y+1.9,z);add(new THREE.ConeGeometry(.42,.35,4),GOLD,x,y+2.37,z).rotation.y=Math.PI/4;add(new THREE.BoxGeometry(.56,.06,.56),GOLD,x,y+1.58,z);const pl=new THREE.PointLight('#FFD898',8,5,1.8);pl.position.set(x,y+1.9,z);sc.add(pl)}
 // rounded rocks with crystals (right)
 for(const [x,z,s2] of[[7.2,-4.6,1.3],[8.4,-3.2,.8],[6,-5.6,.7]]){const y=gy(x,z);const rk=add(new THREE.SphereGeometry(s2,24,16),S('#8A90A8',.8),x,y+s2*.35,z);rk.scale.set(1.3,.75,1);add(new THREE.OctahedronGeometry(.28*s2),new THREE.MeshPhysicalMaterial({color:'#C8F0FF',roughness:.1,clearcoat:1,emissive:new THREE.Color('#8AD8F0'),emissiveIntensity:.4}),x,y+s2*.95,z).scale.y=1.6}
 // shells, starfish, cute crab, sandcastle with flag-free gold top
