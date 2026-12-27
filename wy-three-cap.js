@@ -49,8 +49,10 @@ function wrapRender(R, r0) {
 }
 /* v556 B：在主網站裡時，不另開一張畫布，直接畫在島上那張畫布上（遊戲公司的做法：同一個畫面換場景）。
    這一頁自己的設定（色調、陰影、清除顏色、遠近算法）只在輪到這一頁畫的時候套上；沒輪到時只在背後準備，不會畫出來 */
+/* 12-27 陳老闆（齒輪鐘塔反光零件畫不出來，只發生在他的 iPhone）：畫法編譯失敗時，記下是哪一類零件、反光圖當時的大小與來源，寫進錯誤紀錄並自動回報匿名統計，不用陳老闆重測 */
+function wyShErr(R) { try { if (!R || R.__wyShE) return; R.__wyShE = 1; R.debug.onShaderError = (gl, prog, vs, fs) => { try { const W = (typeof PARENT !== 'undefined' && PARENT) || window; const fl = String(gl.getShaderInfoLog(fs) || '').trim(), vl = String(gl.getShaderInfoLog(vs) || '').trim(), src = String(gl.getShaderSource(fs) || ''); const d = k => { const m = new RegExp('#define ' + k + ' ([^\\n]*)').exec(src); return m ? m[1].trim() : '' }; const feat = ['USE_MAP', 'USE_EMISSIVEMAP', 'USE_CLEARCOAT', 'USE_IRIDESCENCE', 'USE_SHEEN', 'USE_TRANSMISSION', 'USE_ENVMAP', 'ENVMAP_TYPE_CUBE_UV', 'USE_INSTANCING', 'USE_COLOR', 'DOUBLE_SIDED', 'FLIP_SIDED'].filter(k => src.indexOf('#define ' + k) >= 0).map(k => k.replace(/^USE_|^ENVMAP_TYPE_/, '')).join(','); const sc = W.__wyLastSc || window.__wySc; const env = sc && sc.environment; const ei = env ? [env.image && env.image.width, env.image && env.image.height, env.mapping, env.isRenderTargetTexture ? 'rt' : 'tx', 'v' + env.version, env.__wyStub || (env.image && env.image.__wyStub) ? 'stub' : ''].join('/') : 'none'; const info = { page: String(W.__wyMgCurUrl || location.pathname).split('?')[0].split('/').pop().slice(-30), cuH: d('CUBEUV_TEXEL_HEIGHT'), cuMip: d('CUBEUV_MAX_MIP'), feat, env: ei, err: (fl || vl).slice(0, 160) }; console.error('THREE.WebGLProgram: Shader Error wyinfo ' + JSON.stringify(info)); try { const T = W.wyTrack || window.wyTrack; T && T('render_error', info) } catch (e) { } } catch (e) { } } } catch (e) { } }
 function sharedRenderer(o) {
-  const M = PARENT.__wyMain.renderer; try { window.__wyR = M } catch (e) { } /* 知識島的圖片跟原本一樣最大 512；只在畫知識島時用，島上的圖片清晰度不受影響 */ const TC = Math.min(PARENT.__wyMainMT || (PARENT.__wyMainMT = M.capabilities.maxTextureSize), window.__wyTexCap || (PARENT && PARENT.__wyMgCap) || 512); const LOG = !!(o && o.logarithmicDepthBuffer);
+  const M = PARENT.__wyMain.renderer; try { window.__wyR = M } catch (e) { } wyShErr(M); /* 知識島的圖片跟原本一樣最大 512；只在畫知識島時用，島上的圖片清晰度不受影響 */ const TC = Math.min(PARENT.__wyMainMT || (PARENT.__wyMainMT = M.capabilities.maxTextureSize), window.__wyTexCap || (PARENT && PARENT.__wyMgCap) || 512); const LOG = !!(o && o.logarithmicDepthBuffer);
   const st = { tm: NoToneMapping, tx: 1, cs: SRGBColorSpace, pr: 1, w: 300, h: 150, ac: true, cc: new Color(0), ca: (o && o.alpha) ? 0 : 1 };
   const dom = document.createElement('canvas'); dom.width = 1; dom.height = 1; dom.style.background = 'transparent'; dom.style.display = 'block';
   const sm = { enabled: false, type: PCFShadowMap, autoUpdate: true, needsUpdate: false };
@@ -92,7 +94,7 @@ function sharedRenderer(o) {
     compile(sc, cam, tg) { const k = active() ? null : keep(); try { apply(sc); return M.compile(sc, cam, tg) } finally { back(k) } },
     compileAsync(sc, cam, tg) { const k = active() ? null : keep(); try { apply(sc); return M.compileAsync ? M.compileAsync(sc, cam, tg) : Promise.resolve(M.compile(sc, cam, tg)) } finally { back(k) } },
     dispose() { }, forceContextLoss() { }, setAnimationLoop(cb) { let on = true; const lp = t => { if (!on) return; cb && cb(t); requestAnimationFrame(lp) }; if (cb) requestAnimationFrame(lp); else on = false },
-    render(sc, cam) { if (!active() && rtS) { apply(sc); return M.render(sc, cam) } if (!active()) { if (sc && sc.isScene && preNeed(sc)) { const k = keep(); const tc0 = performance.now(); try { apply(sc); M.compile(sc, cam) } catch (e) { } finally { back(k); try { const d = performance.now() - tc0, T = window.__mgT; T.cMs += d; T.cN++; if (d > T.cMax) T.cMax = d } catch (e) { } } } return } apply(sc); lastSc = sc; lastCam = cam; if (!F.__bc) { F.__bc = 1; try { const R = M; PARENT.__wyBC && PARENT.__wyBC('first draw pr' + R.getPixelRatio().toFixed(2) + ' ' + R.domElement.width + 'x' + R.domElement.height) } catch (e) { } } const out = M.render(sc, cam); if (!M.getRenderTarget()) { const q = PARENT.__wyMgSnapReq; if (q) { try { q(M.domElement) } catch (e) { } } } return out }
+    render(sc, cam) { try { if (sc && sc.isScene) PARENT.__wyLastSc = sc } catch (e) { } if (!active() && rtS) { apply(sc); return M.render(sc, cam) } if (!active()) { if (sc && sc.isScene && preNeed(sc)) { const k = keep(); const tc0 = performance.now(); try { apply(sc); M.compile(sc, cam) } catch (e) { } finally { back(k); try { const d = performance.now() - tc0, T = window.__mgT; T.cMs += d; T.cN++; if (d > T.cMax) T.cMax = d } catch (e) { } } } return } apply(sc); lastSc = sc; lastCam = cam; if (!F.__bc) { F.__bc = 1; try { const R = M; PARENT.__wyBC && PARENT.__wyBC('first draw pr' + R.getPixelRatio().toFixed(2) + ' ' + R.domElement.width + 'x' + R.domElement.height) } catch (e) { } } const out = M.render(sc, cam); if (!M.getRenderTarget()) { const q = PARENT.__wyMgSnapReq; if (q) { try { q(M.domElement) } catch (e) { } } } return out }
   };
   for (const k of ['render', 'compile', 'compileAsync', 'setRenderTarget', 'initTexture', 'clear', 'clearColor', 'clearDepth', 'readRenderTargetPixels']) { const f0 = F[k]; F[k] = function (...a) { return own(() => f0.apply(F, a)) } }
   const r0 = F.render.bind(F); wrapRender(F, r0);
@@ -105,7 +107,7 @@ export class WebGLRenderer extends R0 {
     /* 12-02 陳老闆：改一般深度後大樓頂端反而閃更多，維持原本設定 */
     super(o);
     try { const cap = window.__wyTexCap || (window.parent && window.parent.__wyMgCap) || 512; if (this.capabilities.maxTextureSize > cap) this.capabilities.maxTextureSize = cap } catch (e) { }
-    wrapRender(this, this.render.bind(this)); try { window.__wyR = this } catch (e) { }
+    wrapRender(this, this.render.bind(this)); try { window.__wyR = this } catch (e) { } wyShErr(this);
   }
 }
 
