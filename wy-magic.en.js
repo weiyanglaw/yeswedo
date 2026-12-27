@@ -568,7 +568,7 @@ async function run(opt) {
     const k = picks[s];
     try { sfx && sfx.stop(5); sfx && sfx.sceneStop && sfx.sceneStop() } catch (e) { } /* v535 進場景後不再放開場神秘音樂 */
     f = await load(`wy-mg-s-${k}.en.html?v=968e`, { label: 'Heading to ' + SCENES[k], drv: k === 'forest', door: pendDoor }); pendDoor = null; if (!f) return; S(3); try { sfx && sfx.scene && sfx.scene(k) } catch (e) { }
-    try { const d0 = f.contentDocument; { const q0 = d0.getElementById('q'); if (q0) q0.style.display = 'none'; const t0 = d0.getElementById('tag'); if (t0) setTimeout(() => { try { t0.style.transition = 'opacity .6s'; t0.style.opacity = '0'; setTimeout(() => { try { t0.style.display = 'none' } catch (e) { } }, 600) } catch (e) { } }, 2600) } /* 12-26 陳老闆：關卡名只用場景裡的深藍名稱牌（露出 2.6 秒後 0.6 秒淡出），主網站不再浮出第二次 */ } catch (e) { }
+    try { const d0 = f.contentDocument; { const q0 = d0.getElementById('q'); if (q0) q0.style.display = 'none'; const t0 = d0.getElementById('tag'); if (t0) setTimeout(() => { try { t0.style.transition = 'opacity .6s'; t0.style.opacity = '0'; setTimeout(() => { try { t0.style.display = 'none' } catch (e) { } }, 600) } catch (e) { } }, window.__wyTagMs || 2600) } /* 12-26 陳老闆：關卡名只用場景裡的深藍名稱牌（露出 2.6 秒後 0.6 秒淡出），主網站不再浮出第二次 */ } catch (e) { }
     sceneName(k);
     try { if (s < picks.length - 1) { const nk = picks[s + 1]; prefetch(['wy-mg-stair.en.html?v=968e', `wy-door-ch${PORTRAITS[s % 3][0]}.webp`, frameUrl(`wy-mg-s-${nk}.en.html?v=968e`)]) /* 12-09：不再抓上一關、下一關的預覽照片；改抓門口角色圖 */ } else prefetch([frameUrl('wy-mg-fin.en.html?v=968e'), 'wy-mg-hall.en.html?v=968e']) } catch (e) { }
     if (k === 'forest') { await drive(f, 0, 8.5, { skip: false }); }
